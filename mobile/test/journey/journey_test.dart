@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 
 /// The critical journey, end to end against the generated fixtures (mobile-app.md, Testing
 /// notes): connect, sign in, add a transaction, see the balance change, go offline, see the stale
@@ -48,19 +49,17 @@ void main() {
     await openTab(tester, 'Transactions');
     expect(find.text('Greenfield Market'), findsWidgets);
 
-    // Choose the checking account and read its balance, then record a coffee.
-    await tester.ensureVisible(find.text('Everyday Checking •4417'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Everyday Checking •4417'));
-    await settle(tester);
+    // Filter to the checking account and read its balance, then record a coffee: Add spending
+    // opens on the filtered account.
+    await filterAccount(tester, 'Everyday Checking •4417');
     final before = _balance(tester);
 
-    await tester.tap(find.text('Record a transaction'));
-    await settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '4.50');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
+    await addSpending(tester);
+    await tester.enterText(find.widgetWithText(TextFormField, 'How much?'), '4.50');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Where?'), 'Corner Kitchen');
     await tester.pump(const Duration(milliseconds: 400));
     await settle(tester);
+    await openAddMore(tester);
     await tapVisible(tester, find.byType(DropdownButtonFormField<String?>).first);
     await settle(tester);
     await tester.tap(find.text('Eating Out').last);
@@ -81,8 +80,7 @@ void main() {
 
     // Sign out: revoked server-side when reachable, wiped regardless.
     server.offline = false;
-    await tester.tap(find.text('More'));
-    await settle(tester);
+    await openTab(tester, 'More');
     await tapVisible(tester, find.text('Sign out'));
     await settle(tester);
     await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));

@@ -103,6 +103,7 @@ describe('LoginPage', () => {
     ['expired', 'Your session ended. Sign in again to continue.'],
     ['created', 'Your account is ready. Sign in to continue.'],
     ['joined', 'You have joined the household. Sign in to continue.'],
+    ['password-changed', 'Password changed. Sign in again with the new one.'],
   ])('explains why the visitor is here when the reason is %s', async (reason, sentence) => {
     const fixture = await render(`/login?reason=${reason}`);
 
@@ -114,6 +115,25 @@ describe('LoginPage', () => {
 
     expect(fixture.nativeElement.querySelector('[role=status]')).toBeNull();
     expect(fixture.nativeElement.innerHTML).not.toContain('<script>');
+  });
+
+  it('welcomes the visitor and names the server they reached', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('h1')?.textContent).toContain('Welcome back');
+    expect(root.textContent).toContain(`Sign in to Budget Owl on ${location.host}`);
+    expect(root.textContent).toContain('Your data stays on this server.');
+  });
+
+  it('offers only email and password, since no other way to sign in is built', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect([...root.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+      'Sign in',
+    ]);
+    expect(root.textContent).not.toContain('Sign in with');
   });
 
   it('labels both fields', async () => {

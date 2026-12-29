@@ -164,7 +164,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         if (canWrite && hasActive)
           TextButton.icon(
             onPressed: online ? () => _open(all: all) : _offline,
-            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
+            style: online ? null : TextButton.styleFrom(foregroundColor: c.ink2),
             icon: const Icon(Icons.add),
             label: Text(l.categories_add),
           ),

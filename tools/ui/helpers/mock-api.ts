@@ -501,6 +501,8 @@ export type ApiCall = {
   headers?: Record<string, string>;
   /** The parsed JSON body, when there was one. Fixture traffic only; never real credentials. */
   body?: unknown;
+  /** The query string's parameters, for asserting which filter a read asked for. */
+  query?: Record<string, string>;
 };
 
 /** Who the mocked session belongs to. `anonymous` answers 401 to `/api/auth/me`. */
@@ -644,6 +646,13 @@ export type MockOptions = {
    * 404 `request-rejected`, as a server a release behind does; the client then reads the ledger.
    */
   recorded?: 'plain' | 'suggest' | 'unsupported';
+  /**
+   * `GET /api/needs-you/summary` (0.9.0, bank-connections.md, *Needs you summary*). Unset, it
+   * answers 404 `request-rejected`, as a server a release behind does, and the shell adds up the
+   * reads Needs you makes: every spec's badge stays what its reads say. Given, it is the body the
+   * summary answers, for a check that the shell reads it.
+   */
+  needsYouSummary?: Record<string, number>;
   /**
    * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
    * household is not in (a bill with a remembered account, a payment recorded with no transaction).
@@ -1110,8 +1119,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1341,6 +1349,15 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
+  const moveBalance = (accountId: string, by: bigint) => {
+    const account = DEMO_ACCOUNTS.find((one) => one.id === accountId);
+    if (account) {
+      correctedBalance.set(
+        accountId,
+        (correctedBalance.get(accountId) ?? cents(account.balance)) + by,
+      );
+    }
+  };
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
     const set = correctedBalance.get(row.id);
     return set === undefined ? row : { ...row, balance: fromCents(set) };
@@ -1545,7 +1562,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     const url = new URL(route.request().url());
     const method = route.request().method();
     const body = readBody(route);
-    calls.push({ method, path: url.pathname, headers: route.request().headers(), body });
+    calls.push({
+      method,
+      path: url.pathname,
+      headers: route.request().headers(),
+      body,
+      query: Object.fromEntries(url.searchParams),
+    });
 
     const at = `${method} ${url.pathname}`;
     const field = (name: string): unknown =>
@@ -1711,6 +1734,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return problem(route, DEMO_PROBLEMS.notFound);
     }
 
+    // ---- Needs you's counts (0.9.0) -----------------------------------------------------------
+    if (at === 'GET /api/needs-you/summary') {
+      if (!options.needsYouSummary) {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      return json(route, 200, options.needsYouSummary);
+    }
+
     // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
     if (/^\/api\/(rules|rule-runs|bill-suggestions)(\/|$)/.test(url.pathname)) {
       if (rulesMode === 'unsupported') {
@@ -1852,6 +1888,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       session = 'owner';
       return json(route, 200, DEMO_ME);
+    }
+    if (at === 'POST /api/auth/password') {
+      // As the server does: every session of this person ends, this one included.
+      session = 'anonymous';
+      return route.fulfill({ status: 204 });
     }
     if (at === 'POST /api/auth/logout') {
       const was = session;
@@ -2590,6 +2631,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
       const tagId = url.searchParams.get('tagId');
+      // 0.9.0: where the row came from (a bank sync, or anything else) and one payee's rows.
+      const source = url.searchParams.get('source');
+      const payeeId = url.searchParams.get('payeeId');
 
       // A recorded correction has the fixture rows' shape; the cast keeps their field types.
       const rows = [
@@ -2606,6 +2650,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         if (uncategorised && (!needs || one.transfer)) return false;
         if (categoryId && !lines.some((line) => line.categoryId === categoryId)) return false;
         if (tagId && !tagsOfRow(one).some((tag) => tag.id === tagId)) return false;
+        const synced = (one as { synced?: boolean }).synced === true;
+        if (source === 'BANK' && !synced) return false;
+        if (source === 'HAND' && synced) return false;
+        if (payeeId && one.payeeId !== payeeId) return false;
         if (from && one.date < from) return false;
         if (to && one.date > to) return false;
         if (search) {
@@ -2634,16 +2682,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           }
         : {};
 
+      // One per day, newest first, every matching row of that day summed in cents; a day in two
+      // currencies carries nulls, never a converted figure (the server's rule, ADR-0022).
+      const days = [...new Set(rows.map((one) => one.date))];
+      const dayTotals = days.map((date) => {
+        const ofDay = rows.filter((one) => one.date === date);
+        const kinds = new Set(ofDay.map((one) => one.currency));
+        return kinds.size === 1
+          ? {
+              date,
+              total: fromCents(ofDay.reduce((sum, one) => sum + cents(one.amount), 0n)),
+              currency: [...kinds][0],
+            }
+          : { date, total: null, currency: null };
+      });
+
       return json(route, 200, {
         content: rows,
         pageTotal: total,
         pageTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
         ...tagTotals,
+        dayTotals,
         page: 0,
         size: 50,
         totalElements: rows.length,
         totalPages: rows.length === 0 ? 0 : 1,
       });
+    }
+    // The timeline's row questions (transactions.md, *Redesign (A)*): the bank's "same one?"
+    // questions and its pairs, joined into one chip a row. A household with no bank connection has
+    // neither, which is what the real server answers. `mockBank` registers after this and answers
+    // both with its own, so a spec with a connection still sees its questions.
+    if (at === 'GET /api/bank-matches') {
+      return json(route, 200, { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+    }
+    if (at === 'GET /api/bank-pairs') {
+      return json(route, 200, { paired: [], questions: [], waiting: [] });
     }
     if (at === 'GET /api/transactions/payee-suggestions') {
       const typed = (url.searchParams.get('typed') ?? '').toLowerCase();
@@ -3306,7 +3380,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (occurrenceRoute) {
       const [, billId, dueDate] = occurrenceRoute;
       if (method === 'DELETE') {
-        // Forgetting: the row goes back to whatever the schedule projects.
+        // Forgetting: the row goes back to whatever the schedule projects, and the payment it
+        // recorded leaves its account (ADR-0045).
+        const forgotten = recordedOccurrences.get(`${billId}|${dueDate}`);
+        if (forgotten?.recordedTransaction && typeof forgotten.paidFromAccountId === 'string') {
+          moveBalance(forgotten.paidFromAccountId, cents(String(forgotten.actualAmount)));
+        }
         recordedOccurrences.delete(`${billId}|${dueDate}`);
         return route.fulfill({ status: 204 });
       }
@@ -3353,6 +3432,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         version: 0,
       };
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
+      // The recorded payment moves the account it came from (CLAUDE.md #13).
+      if (paidFrom && actualAmount !== null) {
+        moveBalance(paidFrom.id, -cents(String(actualAmount)));
+      }
       return json(route, 200, written);
     }
     // ---- a bill's amount history (#61, ADR-0056) -------------------------------------------
@@ -3441,7 +3524,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           version: found.version + 1,
         });
       }
-      return json(route, 200, billAsOfToday(found));
+      // Read back as the list is: what this run recorded shows in the month asked for.
+      return json(route, 200, {
+        ...billAsOfToday(found),
+        occurrences: occurrencesIn(
+          found,
+          url.searchParams.get('period') ?? '2026-08',
+          recordedOccurrences,
+          options.today,
+        ),
+      });
     }
 
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right

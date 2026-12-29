@@ -928,6 +928,7 @@ export const DEMO_ACCOUNTS = [
     createdAt: '2026-06-01T09:05:00Z',
     updatedAt: '2026-08-20T11:20:00Z',
     version: 2,
+    lastActivityOn: '2026-08-20',
   },
   {
     id: 'acc-0002',
@@ -942,6 +943,7 @@ export const DEMO_ACCOUNTS = [
     createdAt: '2026-06-01T09:07:00Z',
     updatedAt: '2026-08-16T10:02:00Z',
     version: 1,
+    lastActivityOn: '2026-08-16',
   },
   {
     id: 'acc-0003',
@@ -960,6 +962,7 @@ export const DEMO_ACCOUNTS = [
     createdAt: '2026-06-02T18:40:00Z',
     updatedAt: '2026-08-09T08:15:00Z',
     version: 3,
+    lastActivityOn: '2026-08-09',
   },
   {
     id: 'acc-0004',
@@ -974,6 +977,7 @@ export const DEMO_ACCOUNTS = [
     createdAt: '2026-06-04T07:30:00Z',
     updatedAt: '2026-06-04T07:30:00Z',
     version: 0,
+    lastActivityOn: null,
   },
   {
     id: 'acc-0005',
@@ -988,6 +992,7 @@ export const DEMO_ACCOUNTS = [
     createdAt: '2026-06-01T09:12:00Z',
     updatedAt: '2026-07-18T16:45:00Z',
     version: 4,
+    lastActivityOn: null,
   },
 ] as const;
 

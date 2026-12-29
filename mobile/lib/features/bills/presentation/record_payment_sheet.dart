@@ -275,7 +275,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           if (linkedAccount != null) ...[
             Text(
               l.bills_paidFromFixed(linkedAccount),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
             fieldGap,
           ],
@@ -304,7 +304,7 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             const SizedBox(height: SpaceTokens.s2),
             Text(
               l.bills_paidFromArchivedAsk(widget.bill.paidFromAccountName!),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
           ],
           fieldGap,

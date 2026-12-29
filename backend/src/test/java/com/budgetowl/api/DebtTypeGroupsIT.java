@@ -21,7 +21,10 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtTypeGroupsIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     @Test
     void each_type_the_household_has_gets_its_own_debt_free_month_soonest_first() throws Exception {
@@ -36,7 +39,7 @@ class DebtTypeGroupsIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + car + "/payments",
-                                "{\"paidDate\":\"" + TODAY + "\",\"amount\":\"510.00\"}");
+                                "{\"paidDate\":\"" + today() + "\",\"amount\":\"510.00\"}");
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         long version = household.owner().get("/api/debt-plan").numberField("version");
         household
@@ -67,7 +70,7 @@ class DebtTypeGroupsIT extends ApiTestBase {
             if (type.equals("CAR_LOAN")) {
                 assertThat(group.get("debtFreeMonth").isNull()).isTrue();
                 assertThat(group.get("paidOffMonth").asString())
-                        .isEqualTo(YearMonth.from(LocalDate.parse(TODAY)).toString());
+                        .isEqualTo(YearMonth.from(LocalDate.parse(today())).toString());
                 continue;
             }
             YearMonth debtFree = YearMonth.parse(group.get("debtFreeMonth").asString());
@@ -122,7 +125,7 @@ class DebtTypeGroupsIT extends ApiTestBase {
                                                         : "INSTALLMENT",
                                                 type,
                                                 balance,
-                                                TODAY,
+                                                today(),
                                                 apr,
                                                 minimum));
         assertThat(created.status()).as(created.body()).isEqualTo(201);

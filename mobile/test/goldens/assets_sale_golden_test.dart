@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/asset_card_steps.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
-import '../support/metal_fold_steps.dart';
 import '../support/metal_history_shape.dart';
 import '../support/sale_shape.dart';
 import 'golden_harness.dart';
@@ -30,7 +30,7 @@ Future<TestPhone> _phone(
 
 Future<void> _openAssets(WidgetTester tester) async {
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
 }
 
 Future<TestPhone> _holding(
@@ -41,8 +41,7 @@ Future<TestPhone> _holding(
 }) async {
   final phone = await _phone(tester, v, who: who, state: state);
   await _openAssets(tester);
-  await toggleMetal(tester, 'GOLD');
-  await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
+  await openAsset(tester, 'Gold sovereigns');
   return phone;
 }
 
@@ -131,26 +130,27 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // The Sold section of a tab: a home-like asset sold whole, with its amount, account and Undo.
+  // The Sold section, last on Things you own: an asset sold whole, its amount, account and Undo.
   Scenario('assets-sold', _three, (tester, v) async {
     final phone = await _phone(tester, v, sale: SaleFake(guitarSold: true));
     await _openAssets(tester);
-    await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
+    await scrollTo(tester, 'Sold');
     return phone;
   }),
 
-  // A metal holding sold to nothing sits under Sold on its tab, with its history one tap away.
+  // A metal holding sold to nothing sits under Sold, with its history one tap away.
   Scenario('assets-sold-metal', [light], (tester, v) async {
     final phone = await _phone(tester, v, sale: SaleFake(goldSoldOut: true));
     await _openAssets(tester);
+    await scrollTo(tester, 'Sold');
     return phone;
   }),
 
-  // A non-metal asset's row on its tab offers Sell.
+  // A non-metal asset's card offers I sold it.
   Scenario('assets-sell-row', [light], (tester, v) async {
     final phone = await _phone(tester, v);
     await _openAssets(tester);
-    await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
+    await scrollTo(tester, 'Everything else');
     return phone;
   }),
 ];

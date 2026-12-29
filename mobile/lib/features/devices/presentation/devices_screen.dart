@@ -6,8 +6,10 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/devices/data/devices.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,14 +102,21 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                if (devices.isEmpty) Lede(l.devices_empty),
-                for (final device in devices)
-                  _DeviceRow(
-                    device: device,
-                    busy: _busyId == device.id,
-                    online: online,
-                    onSignOut: () => _signOut(device),
-                  ),
+                SettingsCard(
+                  title: l.devices_heading,
+                  children: [
+                    if (devices.isEmpty) Hint(l.devices_empty),
+                    for (final (index, device) in devices.indexed) ...[
+                      if (index > 0) Divider(height: 1, color: context.colors.line),
+                      _DeviceRow(
+                        device: device,
+                        busy: _busyId == device.id,
+                        online: online,
+                        onSignOut: () => _signOut(device),
+                      ),
+                    ],
+                  ],
+                ),
                 const Gutter(child: OfflineNote()),
               ],
             ),
@@ -122,7 +131,6 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   /// Every other member's devices, for an owner. Their own are the list above, not repeated.
   Widget _household(BuildContext context, {required String myMembershipId, required bool online}) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     final error = _householdError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,36 +152,27 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               children: [
                 if (stale != null) Gutter(child: stale),
                 if (others.isEmpty) Lede(l.devices_householdEmpty),
-                for (final member in others) ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      SpaceTokens.s4,
-                      SpaceTokens.s3,
-                      SpaceTokens.s4,
-                      SpaceTokens.s1,
+                for (final member in others)
+                  SettingsCard(
+                    title: member.displayName,
+                    action: StatusChip(
+                      tone: roleTone(member.role),
+                      icon: member.role == Role.viewer ? BoIcons.eye : null,
+                      label: roleLabel(l, member.role),
                     ),
-                    child: Semantics(
-                      header: true,
-                      child: Wrap(
-                        spacing: SpaceTokens.s2,
-                        runSpacing: SpaceTokens.s1,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(member.displayName, style: text.titleMedium),
-                          Tag(roleLabel(l, member.role)),
-                        ],
-                      ),
-                    ),
+                    children: [
+                      if (member.devices.isEmpty) Hint(l.devices_empty),
+                      for (final (index, device) in member.devices.indexed) ...[
+                        if (index > 0) Divider(height: 1, color: context.colors.line),
+                        _DeviceRow(
+                          device: device,
+                          busy: _busyId == device.id,
+                          online: online,
+                          onSignOut: () => _signOutMember(device),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (member.devices.isEmpty) Lede(l.devices_empty),
-                  for (final device in member.devices)
-                    _DeviceRow(
-                      device: device,
-                      busy: _busyId == device.id,
-                      online: online,
-                      onSignOut: () => _signOutMember(device),
-                    ),
-                ],
               ],
             );
           },
@@ -204,54 +203,52 @@ class _DeviceRow extends StatelessWidget {
     final dates = DateFormat.yMMMd(context.localeName);
     final lastUsed = device.lastUsedAt;
     return Padding(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: SpaceTokens.s4,
-        vertical: SpaceTokens.s1,
-      ),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-          child: Column(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    device.isPhone ? Icons.smartphone_outlined : Icons.language_outlined,
-                    color: c.muted,
-                  ),
-                  const SizedBox(width: SpaceTokens.s2),
-                  Expanded(child: Text(device.label, style: text.titleMedium)),
-                ],
-              ),
-              const SizedBox(height: SpaceTokens.s1),
-              Text(
-                [
-                  if (device.isPhone) l.devices_kindApp else l.devices_kindSession,
-                  l.devices_signedInAt(dates.format(device.createdAt.toLocal())),
-                  if (lastUsed != null) l.devices_lastUsed(dates.format(lastUsed.toLocal())),
-                ].join(' · '),
-                style: text.bodySmall?.copyWith(color: c.muted),
-              ),
-              if (device.current) ...[
-                const SizedBox(height: SpaceTokens.s2),
-                Text(
-                  device.isPhone ? l.devices_thisPhone : l.devices_thisDevice,
-                  style: text.labelLarge?.copyWith(color: c.accentText),
-                ),
-              ],
-              const SizedBox(height: SpaceTokens.s2),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: OutlinedButton(
-                  // This phone can always sign itself out: the wipe needs no server.
-                  onPressed: busy || (!online && !device.current) ? null : onSignOut,
-                  child: Text(device.current ? l.devices_signOutHere : l.devices_signOut),
+              BoIcon(device.isPhone ? BoIcons.phone : BoIcons.globe, size: 22, color: c.ink2),
+              const SizedBox(width: SpaceTokens.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(device.label, style: text.titleMedium),
+                    Text(
+                      [
+                        if (device.isPhone) l.devices_kindApp else l.devices_kindSession,
+                        l.devices_signedInAt(dates.format(device.createdAt.toLocal())),
+                        if (lastUsed != null) l.devices_lastUsed(dates.format(lastUsed.toLocal())),
+                      ].join(' · '),
+                      style: text.bodySmall?.copyWith(color: c.ink3),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: SpaceTokens.s2),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (device.current)
+                StatusChip(
+                  tone: ChipTone.positive,
+                  label: device.isPhone ? l.devices_thisPhone : l.devices_thisDevice,
+                ),
+              OutlinedButton(
+                // This phone can always sign itself out: the wipe needs no server.
+                onPressed: busy || (!online && !device.current) ? null : onSignOut,
+                child: Text(device.current ? l.devices_signOutHere : l.devices_signOut),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

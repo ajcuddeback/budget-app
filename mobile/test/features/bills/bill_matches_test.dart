@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/bill_match_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 void main() {
@@ -409,10 +410,10 @@ void main() {
         sent = body;
         return (status: 200, body: body);
       },
-      on: (p) => p.tap('Budget'),
+      on: (p) => p.openBills(),
     );
 
-    await p.tapTooltip('Actions for Phone');
+    await tapVisible(tester, more('Phone').first);
     await p.tap('Edit');
     final label = find.text('How it shows on your statement');
     await tester.scrollUntilVisible(

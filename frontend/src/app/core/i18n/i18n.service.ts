@@ -141,6 +141,28 @@ export class I18nService {
     }).format(date);
   }
 
+  /** "Thursday, August 20": a calendar date with its weekday and no year, in the locale's order. */
+  formatWeekdayDate(iso: string | null | undefined): string {
+    return this.formatWithWeekday(iso, 'long');
+  }
+
+  /** "Thursday, Aug 20" — a calendar date as a ledger's day heading, with no year. */
+  formatDayHeading(iso: string | null | undefined): string {
+    return this.formatWithWeekday(iso, 'short');
+  }
+
+  private formatWithWeekday(iso: string | null | undefined, month: 'long' | 'short'): string {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), {
+      weekday: 'long',
+      month,
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(iso));
+  }
+
   /**
    * A period — `2026-08` — as the month it names: "August 2026", never "2026-08".
    *
@@ -196,6 +218,17 @@ export class I18nService {
     // 2024-01-01 was a Monday, so the offset is the ISO number itself.
     return new Intl.DateTimeFormat(this.locale(), { weekday: 'long' }).format(
       new Date(2024, 0, isoDay),
+    );
+  }
+
+  /** "Sun" — a `YYYY-MM-DD` date's weekday, short, in the active locale. */
+  formatWeekdayShort(isoDate: string): string {
+    const [year, month, day] = isoDate.split('-').map(Number);
+    if (!year || !month || !day) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), { weekday: 'short' }).format(
+      new Date(year, month - 1, day),
     );
   }
 

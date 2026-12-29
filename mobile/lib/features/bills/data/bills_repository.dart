@@ -268,6 +268,27 @@ final class BillsWriter {
   Future<void> forget(String billId, CalendarDate dueDate) =>
       _write('DELETE', _occurrence(billId, dueDate));
 
+  /// Forgets a payment this phone recorded, but only while it is still that payment: the
+  /// occurrence is re-read and left alone, returning false, unless it is still `PAID` with the
+  /// [recorded] occurrence's transaction and account. Someone may have relinked or re-recorded it
+  /// since, and Undo must never take away what they did.
+  Future<bool> forgetIfUnchanged(String billId, CalendarDate dueDate, JsonMap? recorded) async {
+    final api = _ref.read(apiClientProvider);
+    if (api == null) throw const AppError.unexpected();
+    final now = Bill.fromJson(
+      await api.getJson(_bill(billId), query: {'period': YearMonth.of(dueDate).wire}),
+    ).occurrences.where((o) => o.dueDate == dueDate).firstOrNull;
+    final unchanged =
+        recorded != null &&
+        now != null &&
+        now.status == OccurrenceStatus.paid &&
+        now.transactionId != null &&
+        now.transactionId == recorded.stringOrNull('transactionId') &&
+        now.paidFromAccountId == recorded.stringOrNull('paidFromAccountId');
+    if (unchanged) await forget(billId, dueDate);
+    return unchanged;
+  }
+
   /// Returns the new bill's id, for a step that follows it ("Looks like a bill", #98).
   Future<String?> createBill(BillForm form) async =>
       (await _write('POST', '/api/bills', createBillBody(form)))?.stringOrNull('id');

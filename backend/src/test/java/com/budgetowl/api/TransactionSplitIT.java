@@ -40,9 +40,18 @@ import tools.jackson.databind.json.JsonMapper;
 class TransactionSplitIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final String DATE = TODAY.toString();
-    private static final String MONTH = YearMonth.from(TODAY).toString();
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static String date() {
+        return today().toString();
+    }
+
+    private static String month() {
+        return YearMonth.from(today()).toString();
+    }
 
     @Autowired private CheckInLedgerRepository checkInLedger;
     @Autowired private TransactionTemplate transaction;
@@ -62,7 +71,7 @@ class TransactionSplitIT extends ApiTestBase {
     void splitting_files_each_line_under_its_category_and_moves_no_money() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", groceries());
         String balanceBefore = balanceOf(household.owner(), account);
 
         ApiResponse split =
@@ -87,7 +96,7 @@ class TransactionSplitIT extends ApiTestBase {
     void lines_that_do_not_add_up_are_refused_with_the_remainder_and_nothing_changes() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", groceries());
 
         ApiResponse refused =
                 split(household.owner(), row, 0, lines("-60.00", groceries(), "-30.00", home()));
@@ -105,7 +114,7 @@ class TransactionSplitIT extends ApiTestBase {
     void a_third_each_adds_up_only_when_the_rounding_is_said_out_loud() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
 
         ApiResponse even =
                 split(
@@ -138,7 +147,7 @@ class TransactionSplitIT extends ApiTestBase {
     void a_malformed_split_is_refused(String body) {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
 
         ApiResponse refused = split(household.owner(), row, 0, body);
 
@@ -150,7 +159,7 @@ class TransactionSplitIT extends ApiTestBase {
     void more_than_twenty_lines_is_refused() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-21.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-21.00", null);
         String body =
                 java.util.stream.IntStream.range(0, 21)
                         .mapToObj(i -> "{\"amount\":\"-1.00\"}")
@@ -163,7 +172,7 @@ class TransactionSplitIT extends ApiTestBase {
     void money_in_splits_with_positive_lines() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "80.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "80.00", null);
 
         ApiResponse split =
                 split(household.owner(), row, 0, lines("50.00", groceries(), "30.00", home()));
@@ -184,7 +193,7 @@ class TransactionSplitIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"splits\":%s}"
-                                        .formatted(account, DATE, lines));
+                                        .formatted(account, date(), lines));
         ApiResponse both =
                 household
                         .owner()
@@ -192,7 +201,7 @@ class TransactionSplitIT extends ApiTestBase {
                                 "/api/transactions",
                                 ("{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\","
                                                 + "\"categoryId\":\"%s\",\"splits\":%s}")
-                                        .formatted(account, DATE, groceries(), lines));
+                                        .formatted(account, date(), groceries(), lines));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         assertThat(lineAmounts(read201(created))).containsExactly("-7.5000", "-2.5000");
@@ -213,7 +222,7 @@ class TransactionSplitIT extends ApiTestBase {
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"splits\":%s}"
                                         .formatted(
                                                 account,
-                                                DATE,
+                                                date(),
                                                 lines("-7.50", null, "-2.00", null)));
 
         assertThat(refused.status()).isEqualTo(422);
@@ -236,7 +245,7 @@ class TransactionSplitIT extends ApiTestBase {
                         .patch(
                                 "/api/transactions/" + row,
                                 "{\"version\":%d,\"date\":\"%s\",\"amount\":\"-100.00\",\"payeeName\":\"Market\",\"categoryId\":null,\"note\":\"weekly shop\"}"
-                                        .formatted(versionOf(household.owner(), row), DATE));
+                                        .formatted(versionOf(household.owner(), row), date()));
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
         assertThat(lineAmounts(read(edited))).containsExactly("-60.0000", "-40.0000");
@@ -319,7 +328,7 @@ class TransactionSplitIT extends ApiTestBase {
     void a_stale_version_cannot_overwrite_the_lines() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
         long read = versionOf(household.owner(), row);
 
         ApiResponse first =
@@ -357,7 +366,7 @@ class TransactionSplitIT extends ApiTestBase {
     void a_viewer_cannot_split() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
 
         ApiResponse refused =
                 split(
@@ -374,7 +383,7 @@ class TransactionSplitIT extends ApiTestBase {
     void a_line_under_a_category_that_is_not_the_households_is_not_found() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
 
         ApiResponse refused =
                 split(
@@ -397,7 +406,7 @@ class TransactionSplitIT extends ApiTestBase {
                         .post(
                                 "/api/transfers",
                                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"10.00\"}"
-                                        .formatted(current, savings, DATE));
+                                        .formatted(current, savings, date()));
         UUID leg =
                 jdbc.queryForObject(
                         "SELECT id FROM transactions WHERE account_id = ?", UUID.class, current);
@@ -434,7 +443,7 @@ class TransactionSplitIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         UUID envelope = envelope(household.owner());
-        UUID filed = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID filed = createTransaction(household.owner(), account, date(), "-20.00", null);
         assertThat(attach(household.owner(), envelope, filed).status()).isEqualTo(201);
         UUID split = splitRow(household.owner(), account);
 
@@ -467,11 +476,11 @@ class TransactionSplitIT extends ApiTestBase {
                         .post(
                                 "/api/assets",
                                 "{\"name\":\"Robo\",\"kind\":\"INVESTMENT\",\"valuation\":\"MANUAL\",\"currency\":\"%s\",\"value\":\"1000.00\",\"valueAsOf\":\"%s\"}"
-                                        .formatted(currency, TODAY.minusDays(30)));
+                                        .formatted(currency, today().minusDays(30)));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         UUID robo = UUID.fromString(created.stringField("id"));
         UUID split = splitRow(household.owner(), account);
-        UUID filed = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID filed = createTransaction(household.owner(), account, date(), "-20.00", null);
         ApiResponse fileFirst =
                 household
                         .owner()
@@ -520,7 +529,7 @@ class TransactionSplitIT extends ApiTestBase {
         UUID current = createAccount(household.owner(), "Current", null);
         UUID savings = createAccount(household.owner(), "Savings", null);
         UUID split = splitRow(household.owner(), current);
-        UUID arriving = createTransaction(household.owner(), savings, DATE, "100.00", null);
+        UUID arriving = createTransaction(household.owner(), savings, date(), "100.00", null);
 
         ApiResponse paired =
                 household
@@ -546,9 +555,9 @@ class TransactionSplitIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/accounts/" + card + "/cash-back",
-                                "{\"amount\":\"25.00\",\"date\":\"%s\"}".formatted(DATE));
+                                "{\"amount\":\"25.00\",\"date\":\"%s\"}".formatted(date()));
         UUID cashBack = UUID.fromString(read201(recorded).get("transactionId").asString());
-        UUID bankRow = createTransaction(household.owner(), card, DATE, "15.00", null);
+        UUID bankRow = createTransaction(household.owner(), card, date(), "15.00", null);
         jdbc.update(
                 "UPDATE transactions SET external_id = ? WHERE id = ?",
                 "sfin1:" + bankRow,
@@ -576,7 +585,7 @@ class TransactionSplitIT extends ApiTestBase {
                                 "/api/accounts/" + card + "/cash-back",
                                 "{\"amount\":\"15.00\",\"date\":\"%s\",\"bankMatchToken\":\"%s\"}"
                                         .formatted(
-                                                DATE,
+                                                date(),
                                                 bankMatchToken(household.owner(), card, "15.00")));
 
         assertThat(splitCashBack.status()).isEqualTo(409);
@@ -639,7 +648,7 @@ class TransactionSplitIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + visa + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"80.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
-                                        .formatted(DATE, account));
+                                        .formatted(date(), account));
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         UUID row = UUID.fromString(logged.stringField("transactionId"));
         assertThat(
@@ -731,7 +740,7 @@ class TransactionSplitIT extends ApiTestBase {
                                 .owner()
                                 .get(
                                         "/api/reports/spending-by-category?from=%s&to=%s"
-                                                .formatted(MONTH, MONTH)));
+                                                .formatted(month(), month())));
         JsonNode categories = report.get("currencies").get(0).get("categories");
 
         assertThat(spendingOf(categories, "Groceries")).isEqualTo("60.0000");
@@ -762,7 +771,7 @@ class TransactionSplitIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         UUID gifts = createCategory(household.owner(), "Gifts", "EXPENSE", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
         assertThat(
                         split(
                                         household.owner(),
@@ -785,10 +794,10 @@ class TransactionSplitIT extends ApiTestBase {
     void the_check_in_never_asks_one_category_for_a_split_row() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", null);
         UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
-        LocalDate from = TODAY.minusDays(7);
-        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, TODAY)).isOne();
+        LocalDate from = today().minusDays(7);
+        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, today())).isOne();
 
         split(
                 household.owner(),
@@ -796,10 +805,10 @@ class TransactionSplitIT extends ApiTestBase {
                 versionOf(household.owner(), row),
                 lines("-60.00", null, "-40.00", groceries()));
 
-        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, TODAY)).isZero();
+        assertThat(checkInLedger.countUncategorised(householdId, "GBP", from, today())).isZero();
         assertThat(
                         checkInLedger.uncategorised(
-                                householdId, "GBP", from, TODAY, PageRequest.of(0, 50)))
+                                householdId, "GBP", from, today(), PageRequest.of(0, 50)))
                 .isEmpty();
     }
 
@@ -807,8 +816,8 @@ class TransactionSplitIT extends ApiTestBase {
     void whats_left_does_not_move_when_a_row_is_split() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-100.00", groceries());
-        String path = "/api/periods/" + MONTH + "/summary";
+        UUID row = createTransaction(household.owner(), account, date(), "-100.00", groceries());
+        String path = "/api/periods/" + month() + "/summary";
         JsonNode before = read(household.owner().get(path));
 
         split(
@@ -830,7 +839,7 @@ class TransactionSplitIT extends ApiTestBase {
         root.addAppender(captured);
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-8765.43", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-8765.43", null);
 
         split(
                 household.owner(),
@@ -888,7 +897,7 @@ class TransactionSplitIT extends ApiTestBase {
                 client.post(
                         "/api/bank-candidates",
                         "{\"legs\":[{\"accountId\":\"%s\",\"amount\":\"%s\",\"date\":\"%s\"}]}"
-                                .formatted(account, amount, DATE));
+                                .formatted(account, amount, date()));
         return read(found).get("legs").get(0).get("candidates").get(0).get("token").asString();
     }
 
@@ -902,7 +911,7 @@ class TransactionSplitIT extends ApiTestBase {
 
     /** A -100 row split 60 Groceries / 40 Home. */
     private UUID splitRow(ApiClient client, UUID account) {
-        UUID row = createTransaction(client, account, DATE, "-100.00", null);
+        UUID row = createTransaction(client, account, date(), "-100.00", null);
         ApiResponse split =
                 split(
                         client,
@@ -977,7 +986,7 @@ class TransactionSplitIT extends ApiTestBase {
         JsonNode currencies =
                 read(client.get(
                                 "/api/reports/income-and-spending?from=%s&to=%s"
-                                        .formatted(MONTH, MONTH)))
+                                        .formatted(month(), month())))
                         .get("currencies");
         return currencies.isEmpty()
                 ? "none"
@@ -989,7 +998,7 @@ class TransactionSplitIT extends ApiTestBase {
                 client.post(
                         "/api/envelopes",
                         "{\"name\":\"Groceries\",\"period\":\"%s\",\"amount\":\"400.00\"}"
-                                .formatted(MONTH));
+                                .formatted(month()));
         return UUID.fromString(read201(created).get("id").asString());
     }
 

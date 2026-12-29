@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/session/current_user.dart';
+import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,6 +100,31 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('household-details', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Household');
+    await scrollTo(tester, 'Rules for new rows');
+    return phone;
+  }),
+
+  Scenario('household-edit', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Household');
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Rename'));
+    return phone;
+  }),
+
+  Scenario('household-role-menu', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Household');
+    await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
+    return phone;
+  }),
+
+  Scenario('household-role-confirm', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Household');
+    await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
+    await tapText(tester, 'Viewer');
+    return phone;
+  }),
+
   Scenario('household-viewer', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Household', who: 'viewer');
     await scrollTo(tester, 'Leave');
@@ -109,9 +135,10 @@ final List<Scenario> scenarios = [
     // Grace's phone read the household while she was an owner; demoted since, the server refuses.
     final phone = await openFromMore(tester, v, 'Household', state: 'grace-demoted', who: 'member');
     await scrollTo(tester, 'Alan');
-    await tapVisible(tester, find.byType(DropdownButton<Role>).last);
+    await tapVisible(tester, find.byType(PopupMenuButton<Role>).last);
     await tapText(tester, 'Member');
-    await scrollTo(tester, 'Members');
+    await tapText(tester, 'Make member');
+    await scrollTo(tester, 'People');
     return phone;
   }),
 
@@ -199,7 +226,14 @@ final List<Scenario> scenarios = [
       ..notificationsAllowed = false
       ..allowsWhenAsked = false;
     await revealIn(tester, find.text('Card reminders'));
-    await tapText(tester, 'Card reminders');
+    // Redesign (A): the switch sits at the row's end, apart from its words.
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.ancestor(of: find.text('Card reminders'), matching: find.byType(SettingsRow)),
+        matching: find.byType(Switch),
+      ),
+    );
     await revealIn(tester, find.textContaining('Notifications are off'));
     return phone;
   }),
@@ -219,15 +253,52 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Settings, Redesign (A): the cards further down, and the password form.
+  Scenario('preferences-privacy', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', who: 'viewer');
+    await scrollTo(tester, 'Reminders and calendars');
+    return phone;
+  }),
+
+  Scenario('preferences-about', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', who: 'viewer');
+    await scrollTo(tester, 'Stored on your server only.');
+    return phone;
+  }),
+
+  Scenario('password-form', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', who: 'viewer');
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Change'));
+    return phone;
+  }),
+
+  Scenario('password-wrong-current', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', who: 'viewer');
+    (phone.server as FixtureServer).intercept = (method, uri, body) =>
+        method == 'POST' && uri.path == '/api/auth/password'
+        ? (status: 403, body: {'status': 403, 'code': 'current-password-incorrect'})
+        : null;
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Change'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Current password'), 'not it');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'New password'),
+      'a new and longer passphrase',
+    );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Change password'));
+    return phone;
+  }),
+
   // ---- Calendar link (#153, ADR-0075): before one is made, and the link shown once.
   Scenario('calendar-link-none', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await tapVisible(tester, find.byTooltip('Calendar feed'));
     await scrollTo(tester, 'Make a calendar link');
     return phone;
   }),
 
   Scenario('calendar-link-made', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await tapVisible(tester, find.byTooltip('Calendar feed'));
     await scrollTo(tester, 'Make a calendar link');
     await tapText(tester, 'Make a calendar link');
     await scrollTo(tester, 'Copy link');
@@ -240,32 +311,32 @@ final List<Scenario> scenarios = [
   // ---- Admin → System health (ADR-0070)
   Scenario('system-health', everyWay, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
-    await tapText(tester, 'Open System health');
+    await tapVisible(tester, find.text('Health'));
     return phone;
   }),
 
   Scenario('system-health-jobs', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
-    await tapText(tester, 'Open System health');
+    await tapVisible(tester, find.text('Health'));
     await scrollTo(tester, 'Net worth history');
     return phone;
   }),
 
   Scenario('system-health-attention', everyWay, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin', state: 'health-attention');
-    await tapText(tester, 'Open System health');
+    await tapVisible(tester, find.text('Health'));
     return phone;
   }),
 
   Scenario('system-health-failed', everyWay, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin', state: 'health-failed');
-    await tapText(tester, 'Open System health');
+    await tapVisible(tester, find.text('Health'));
     return phone;
   }),
 
   Scenario('system-health-no-backup', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin', state: 'health-none');
-    await tapText(tester, 'Open System health');
+    await tapVisible(tester, find.text('Health'));
     await scrollTo(tester, 'No backup record');
     return phone;
   }),
@@ -319,6 +390,7 @@ final List<Scenario> scenarios = [
   // ---- Admin → Notifications (ADR-0074): the switch and the home-network list
   Scenario('admin-notifications', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
     await scrollTo(tester, 'Servers on your own network');
     return phone;
   }),
@@ -326,14 +398,39 @@ final List<Scenario> scenarios = [
   // ---- Admin → Bank connections (#158, ADR-0077): the switch, and where the key is kept
   Scenario('admin-bank-connections', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
     await scrollTo(tester, 'This server itself and cloud metadata addresses are always refused.');
     return phone;
   }),
 
+  // Folded by default (the owner's decision, 2026-12-27): the heading says how many are on.
+  Scenario('admin-features', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    // The time zone is the last thing above the card: the folded card sits under it whole.
+    await scrollTo(tester, 'Time zone');
+    return phone;
+  }),
+
+  Scenario('admin-features-open', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
+    await scrollTo(tester, 'Time zone');
+    return phone;
+  }),
+
+  Scenario('admin-tiles-attention', bothThemes, (tester, v) {
+    return openFromMore(tester, v, 'Admin', state: 'health-attention');
+  }),
+
+  Scenario('admin-tiles-no-backup', bothThemes, (tester, v) {
+    return openFromMore(tester, v, 'Admin', state: 'health-none');
+  }),
+
   Scenario('admin-signing-in', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
-    await tapVisible(tester, find.widgetWithText(SwitchListTile, 'Let anyone create an account'));
-    await scrollTo(tester, 'Registration');
+    await tapText(tester, 'Anyone');
+    await revealIn(tester, find.textContaining('Saving now will open registration.'));
+    await settle(tester);
     return phone;
   }),
 
@@ -388,7 +485,7 @@ final List<Scenario> scenarios = [
       body['oidcClientSecret']! as String,
     );
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
-    await scrollTo(tester, 'Signing in');
+    await scrollTo(tester, 'Sign-ups and sign-in');
     return phone;
   }),
 
@@ -413,7 +510,7 @@ final List<Scenario> scenarios = [
       find.widgetWithText(SwitchListTile, 'Offer sign-in with an email address and a password'),
     );
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
-    await scrollTo(tester, 'Signing in');
+    await scrollTo(tester, 'Sign-ups and sign-in');
     return phone;
   }),
 
@@ -450,6 +547,10 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 ];
+
+/// Opens Admin's folded *Optional features*.
+Future<void> openFeatures(WidgetTester tester) =>
+    tapVisible(tester, find.text('Optional features (all off)', findRichText: true));
 
 /// Preferences for the owner of the card story (`cards.generated.json`), which records the
 /// reminders read that a phone with reminders on makes.

@@ -359,6 +359,7 @@ final class PlanLinked {
     required this.debtPaymentRecorded,
     this.alreadyLogged = false,
     this.asked = false,
+    this.response,
   });
 
   factory PlanLinked.fromJson(JsonMap? json) => PlanLinked(
@@ -366,6 +367,7 @@ final class PlanLinked {
     // Absent from an older server (0.8.2): read as false.
     alreadyLogged: json?.stringOrNull('debtPaymentSkipped') == 'ALREADY_LOGGED',
     asked: json?.stringOrNull('debtPaymentSkipped') == 'ASKED',
+    response: json,
   );
 
   final bool debtPaymentRecorded;
@@ -375,6 +377,10 @@ final class PlanLinked {
 
   /// A payment on the loan may be this one: none was logged, and Needs you asks (0.8.3).
   final bool asked;
+
+  /// The server's whole answer: for the occurrence `PUT`, the occurrence as it now stands, which an
+  /// Undo compares with before it forgets anything (`BillsWriter.forgetIfUnchanged`).
+  final JsonMap? response;
 }
 
 /// One row already recorded that looks like the one about to be saved (#115, "Already recorded?").

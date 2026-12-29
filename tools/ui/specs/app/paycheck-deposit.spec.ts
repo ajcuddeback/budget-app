@@ -17,15 +17,20 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
     });
 
+    async function openMore(paycheck: import('@playwright/test').Locator) {
+      await paycheck.locator('summary').filter({ hasText: 'More for Salary' }).click();
+    }
+
     async function openDialog(page: import('@playwright/test').Page) {
       await page.goto('/bills');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      // Redesign A: one row per paycheck under Coming in; where it went and Undo are under More.
       const paycheck = page
-        .locator('.income-source, article, li')
-        .filter({ hasText: 'Salary' })
-        .locator('.paycheck')
+        .getByRole('region', { name: 'Coming in', exact: true })
+        .getByRole('listitem')
+        .filter({ has: page.getByText('Salary', { exact: true }) })
         .first();
-      await paycheck.getByRole('button', { name: 'Received' }).click();
+      await paycheck.getByRole('button', { name: /^Received/ }).click();
       return { paycheck, dialog: page.getByRole('dialog') };
     }
 
@@ -39,7 +44,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, ticked, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received' }).click();
+      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
@@ -47,6 +52,7 @@ for (const theme of ['light', 'dark'] as const) {
         recordDeposit: true,
         requireDeposit: true,
       });
+      await openMore(paycheck);
       await expect(paycheck).toContainText('In Everyday Checking');
       await ui.shot(`bills-deposit-recorded-${theme}`);
       ui.noErrors();
@@ -66,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, suggested, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received' }).click();
+      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
@@ -74,6 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
         transactionId: 'txn-7001',
         requireDeposit: true,
       });
+      await openMore(paycheck);
       await expect(paycheck.getByRole('button', { name: 'Undo' })).toBeVisible();
       ui.noErrors();
     });
@@ -118,12 +125,13 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, linking, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received' }).click();
+      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
       const body = calls.find((c) => c.method === 'PUT')!.body as Record<string, unknown>;
       expect(body).toEqual({ transactionId: 'txn-7001', requireDeposit: true });
+      await openMore(paycheck);
       await expect(paycheck.getByRole('button', { name: 'Undo' })).toBeVisible();
       await expect(paycheck).not.toContainText('In Everyday Checking');
       ui.noErrors();
@@ -149,7 +157,7 @@ for (const theme of ['light', 'dark'] as const) {
       const { dialog } = await openDialog(page);
 
       await expect(dialog.getByText('Record the deposit in Transactions first')).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Received' })).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: 'Received', exact: true })).toBeDisabled();
       await expect(dialog.getByRole('link', { name: 'Open Transactions' })).toBeVisible();
       await ui.shot(`bills-received-record-first-${theme}`);
       expect(await ui.a11y(`the received dialog, record first, ${theme}`)).toBe(0);

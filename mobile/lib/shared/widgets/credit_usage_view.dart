@@ -49,9 +49,9 @@ class CreditUsageView extends StatelessWidget {
         amountFraction(usage.owed.amount.toString(), usage.creditLimit.amount.toString()) ?? 0;
     final filled = fraction <= 0 ? 0.0 : (fraction > 1 ? 1.0 : fraction);
     final fill = switch (usage.level) {
-      UsageLevel.warning => c.accent,
-      UsageLevel.high => c.accentText,
-      _ => c.accent2,
+      UsageLevel.warning => c.warning,
+      UsageLevel.high => c.negative,
+      _ => c.jarFill,
     };
     final available = usage.overLimit
         ? l.creditUsage_overBy(
@@ -59,7 +59,7 @@ class CreditUsageView extends StatelessWidget {
           )
         : l.creditUsage_available(context.money(usage.available));
     final lineStyle = compact
-        ? text.bodySmall?.copyWith(color: c.muted)
+        ? text.bodySmall?.copyWith(color: c.ink2)
         : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
     final said = name == null ? l.creditUsage_meterLabel : l.creditUsage_meterLabelNamed(name!);
     final note = compact ? null : _note(context);
@@ -77,7 +77,7 @@ class CreditUsageView extends StatelessWidget {
               available,
               textDirection: context.amountDirection,
               style: (compact ? text.bodySmall : text.bodyMedium)?.copyWith(
-                color: usage.overLimit ? c.accentText : (compact ? c.muted : null),
+                color: usage.overLimit ? c.negative : (compact ? c.ink2 : null),
                 fontWeight: usage.overLimit ? FontWeight.w600 : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -95,7 +95,7 @@ class CreditUsageView extends StatelessWidget {
               height: compact ? SpaceTokens.s1 : SpaceTokens.s2,
               child: Stack(
                 children: [
-                  Positioned.fill(child: ColoredBox(color: c.goalTrack)),
+                  Positioned.fill(child: ColoredBox(color: c.barTrack)),
                   FractionallySizedBox(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: filled,
@@ -126,14 +126,14 @@ class CreditUsageView extends StatelessWidget {
       _ => l.creditUsage_note(threshold),
     };
     if (usage.level == UsageLevel.note) {
-      return Text(said, style: text.bodySmall?.copyWith(color: c.muted));
+      return Text(said, style: text.bodySmall?.copyWith(color: c.ink2));
     }
-    // A warning is the web's alert: a bordered block tinted with the accent.
+    // A warning is a bordered block on the warning's own soft ground.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Color.alphaBlend(c.accent.withValues(alpha: 0.14), c.bg),
+        color: c.warningSoft,
         borderRadius: BorderRadius.circular(RadiusTokens.md),
-        border: Border.all(color: c.accent),
+        border: Border.all(color: c.warning),
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(

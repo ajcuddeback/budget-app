@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
+import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -73,3 +74,28 @@ Future<AppError?> refusal(Future<Object?> Function() write) async {
 
 /// The sentence a person is shown for [error], in English.
 String english(AppError error) => errorText(AppLocalizationsEn(), error, 'en_US');
+
+/// The switch of Admin's Optional features row [name] (Redesign (A)): it carries the row's name.
+Finder featureSwitch(String name) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == name),
+  matching: find.byType(Switch),
+);
+
+/// Preferences → Reminders and calendars → Calendar feed (Redesign (A): its own page).
+Future<void> openCalendarFeed(WidgetTester tester) =>
+    tapVisible(tester, find.byTooltip('Calendar feed'));
+
+/// Preferences → Reminders and calendars → Notifications.
+Future<void> openNotifications(WidgetTester tester) =>
+    tapVisible(tester, find.byTooltip('Notifications'));
+
+/// Admin's *Optional features* start folded (admin-console.md, *Redesign (A)*): opens them, and
+/// leaves them open if they already are.
+Future<void> openOptionalFeatures(WidgetTester tester) async {
+  final heading = find.byType(FeaturesHeading);
+  await revealIn(tester, heading);
+  if (!tester.widget<FeaturesHeading>(heading).open) {
+    await tester.tap(heading);
+    await settle(tester);
+  }
+}

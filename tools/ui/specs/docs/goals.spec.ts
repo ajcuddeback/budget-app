@@ -28,12 +28,12 @@ test('@doc the goals page and adding a goal', async ({ page, doc }) => {
   await expect(page.getByRole('heading', { name: 'Goals', level: 1 })).toBeVisible();
   await doc.capture(
     'list',
-    'The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.',
+    'The Goals page: New laptop, Japan and Emergency fund as cards, each with how much is saved of the target, a bar, and a line saying what it takes.',
     { fullPage: true },
   );
 
-  const add = page.getByRole('button', { name: 'Add a goal' }).first();
-  await doc.capture('add-button', 'The Add a goal button at the top right of the Goals page.', {
+  const add = page.getByRole('button', { name: 'New goal' });
+  await doc.capture('add-button', 'The New goal button at the top right of the Goals page.', {
     highlight: add,
     step: 1,
   });
@@ -55,11 +55,11 @@ test('@doc the goals page and adding a goal', async ({ page, doc }) => {
   );
 
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Show archived goals' }).click();
-  await expect(page.getByRole('link', { name: /Open.*Wedding gift/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Show \d+ finished goals?$/ }).click();
+  await expect(page.getByRole('link', { name: 'Wedding gift' })).toBeVisible();
   await doc.capture(
     'archived',
-    'The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month’s plan.',
+    'The Finished goals section, shown under the cards, with the Wedding gift goal and the note that it is no longer part of the month’s plan.',
     { focus: page.locator('#goals-archived') },
   );
 });
@@ -104,7 +104,7 @@ test('@doc one goal, setting money aside and taking it out', async ({ page, doc 
     focus: page.getByRole('status').filter({ hasText: 'Money set aside.' }),
   });
 
-  await page.getByRole('button', { name: 'Take money out' }).click();
+  await page.getByRole('button', { name: 'Take some out' }).click();
   const out = page.getByRole('dialog', { name: 'Take money out of Emergency fund' });
   await out.getByLabel('Amount').fill('250');
   await out.getByLabel('Note (optional)').fill('New tyres');

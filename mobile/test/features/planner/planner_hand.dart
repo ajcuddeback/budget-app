@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
+import '../../support/harness.dart';
 import '../plans_harness.dart';
 
 /// The answers `planner.generated.json` does not carry, written by hand (the exception the fixture
@@ -37,7 +38,12 @@ final class Hand {
     return route(body, uri);
   }
 
-  void attach(FixtureServer server) => server.intercept = call;
+  /// Answers first; a route it does not have goes on to what was attached before (the members).
+  void attach(FixtureServer server) {
+    final before = server.intercept;
+    server.intercept = (method, uri, body) =>
+        call(method, uri, body) ?? before?.call(method, uri, body);
+  }
 }
 
 /// A problem response as the API sends one.
@@ -71,6 +77,45 @@ Map<String, Object?> changeBody(
   'createdAt': '2026-08-20T12:00:00Z',
 };
 
+/// The household's members, which the recording predates (Redesign (A)): the list names who made
+/// each scenario. Ada is the recorded owner; every recorded scenario is hers.
+const List<Map<String, Object?>> plannerMembers = [
+  {
+    'id': 'mem-ada',
+    'userId': 'user-ada',
+    'email': 'ada@example.com',
+    'displayName': 'Ada',
+    'role': 'OWNER',
+    'joinedAt': '2026-01-01T00:00:00Z',
+  },
+];
+
+/// Answers the members read with [members], or [status] when it is not 200.
+void answerMembers(
+  FixtureServer server, {
+  List<Map<String, Object?>> members = plannerMembers,
+  int status = 200,
+}) {
+  final before = server.intercept;
+  server.intercept = (method, uri, body) {
+    if (method == 'GET' && uri.path == '/api/households/current/members') {
+      return status == 200
+          ? (
+              status: 200,
+              body: {
+                'content': members,
+                'page': 0,
+                'size': 200,
+                'totalElements': members.length,
+                'totalPages': 1,
+              },
+            )
+          : (status: status, body: problem(status, 'request-rejected'));
+    }
+    return before?.call(method, uri, body);
+  };
+}
+
 /// Answers `GET /api/income/{id}` with the body the backend recorded for it.
 ///
 /// The fixture server reserves that path for a hand-written route (the check-in's, #87) and answers
@@ -103,15 +148,17 @@ Future<Plans> openPlanner(
   who: who,
   prepare: (s) {
     useRecordedIncome(s);
+    answerMembers(s);
     prepare?.call(s);
   },
   on: (p) async {
     await p.tap('More');
-    await p.tap('Planner');
+    await p.tap('What if…');
   },
 );
 
-/// Opens More, Planner, then the scenario called Raise in October (and its Month segment).
+/// Opens More, Planner, then the scenario called Raise in October (and, with [month], *Every figure
+/// for {month}*: the month's full figures and every item).
 Future<Plans> openScenario(
   WidgetTester tester, {
   String state = 'bill-and-extra-added',
@@ -121,8 +168,21 @@ Future<Plans> openScenario(
 }) async {
   final p = await openPlanner(tester, state: state, who: who, prepare: prepare);
   await p.tap('Raise in October');
-  if (month) await p.tap('Month');
+  if (month) await openAll(tester);
   return p;
+}
+
+/// Opens *Every figure for {month}*: the month's full figures and every item, with their controls.
+Future<void> openAll(WidgetTester tester) async {
+  final all = find.textContaining('Every figure for ');
+  await tester.scrollUntilVisible(
+    all,
+    200,
+    scrollable: find
+        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+        .last,
+  );
+  await tapVisible(tester, all.last);
 }
 
 /// A button by its accessible name, which says what it acts on: *Edit Salary*.

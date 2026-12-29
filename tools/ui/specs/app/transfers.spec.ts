@@ -1,3 +1,4 @@
+import { ledger, ledgerRow, openLedger, openRow, formDialog } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -13,8 +14,15 @@ import { expect, test } from '../../helpers/ui-test.js';
  *   the same number and a field for it is a chance for them to disagree.
  * - **A transfer to itself is refused as it is chosen**, not on submit.
  * - **Edit and Delete act on the pair.** Acting on one leg answers 409, so a row that cannot
- *   address its pair must offer neither rather than a button that can only fail.
+ *   address its pair must offer neither rather than a button that can only fail. They live in the
+ *   detail panel's transfer box, with Split into two rows.
+ *
+ * Both legs of a transfer collapse into one ledger row, "Moved to {account}", unless an account
+ * filter is set; then each account shows its own leg, with its sign.
  */
+
+/** The demo transfer, both legs on the page: Everyday Checking to Emergency Fund. */
+const MOVED = 'Moved to Emergency Fund, $500.00, Everyday Checking → Emergency Fund';
 
 test.describe('moving money, as an owner', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,16 +41,34 @@ test.describe('moving money, as an owner', () => {
   });
 
   test('reads a transfer as a transfer, not as a purchase with no payee', async ({ page, ui }) => {
-    await page.goto('/transactions');
+    await openLedger(page);
 
-    // Both legs are in the ledger, because each account has to show its own movement.
-    const rows = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' });
-    await expect(rows).toHaveCount(2);
+    // Both legs are on the page, and they are one movement, so they are one row.
+    const rows = ledger(page).getByRole('button').filter({ hasText: 'Between your accounts' });
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toHaveAccessibleName(MOVED);
+    // Moved, not spent: the amount wears no sign.
+    await expect(rows.first()).toContainText('$500.00');
+    await expect(rows.first()).not.toContainText('-$500.00');
     // "No payee" on a transfer reads as missing data. It is not missing; there is no payee.
     await expect(rows.first()).not.toContainText('No payee');
 
     await ui.shot('transfers-ledger-row');
     ui.noErrors();
+  });
+
+  test('with one account in view, each account shows its own leg with its sign', async ({
+    page,
+  }) => {
+    await openLedger(page);
+
+    await page.getByLabel('Account').first().selectOption({ label: 'Everyday Checking' });
+    await expect(ledgerRow(page, 'Transfer out, $500.00')).toContainText('-$500.00');
+    await expect(ledger(page).getByText(/^Moved to/)).toHaveCount(0);
+
+    await page.getByLabel('Account').first().selectOption({ label: 'Emergency Fund' });
+    await expect(ledgerRow(page, 'Transfer in, $500.00')).toBeVisible();
+    await expect(ledger(page).getByText(/^Moved to/)).toHaveCount(0);
   });
 
   test('asks for one amount when both accounts share a currency', async ({ page, ui }) => {
@@ -169,12 +195,16 @@ test.describe('moving money, as an owner', () => {
 
   test('edits the pair, and offers no way to move it between accounts', async ({ page, ui }) => {
     const calls = await mockApi(page, { session: 'owner' });
-    await page.goto('/transactions');
+    await openLedger(page);
 
-    const row = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first();
-    await row.getByRole('button', { name: /Edit/ }).click();
+    const panel = await openRow(page, MOVED);
+    await expect(panel.getByRole('heading', { name: 'Moved to Emergency Fund' })).toBeVisible();
+    await expect(panel.getByText('Money moved between your own accounts.')).toBeVisible();
+    // A transfer is not spending: nothing in the panel offers to file it.
+    await expect(panel.getByRole('button', { name: /^What was it\?/ })).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Edit', exact: true }).click();
 
-    const dialog = page.getByRole('dialog');
+    const dialog = formDialog(page);
     // The accounts are fixed at creation, as a transaction's are — so they are named, not
     // offered, and the sheet says what to do instead rather than leaving somebody hunting.
     await expect(dialog.getByLabel(/Out of/)).toHaveCount(0);
@@ -189,17 +219,27 @@ test.describe('moving money, as an owner', () => {
     ui.noErrors();
   });
 
-  test('says both halves go when deleting one', async ({ page, ui }) => {
-    await page.goto('/transactions');
+  test('says both halves go when deleting one, then deletes the pair', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await openLedger(page);
 
-    const row = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first();
-    await row.getByRole('button', { name: /Delete/ }).click();
+    const panel = await openRow(page, MOVED);
+    await panel.getByRole('button', { name: 'Delete', exact: true }).click();
 
     // The thing somebody is actually afraid of, answered before they commit.
-    await expect(page.getByRole('dialog')).toContainText(/Both halves/i);
+    const confirm = page.getByRole('dialog', { name: 'Delete this transfer?' });
+    await expect(confirm).toContainText(/Both halves/i);
+    expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
 
     await ui.shot('transfers-delete-confirm');
     expect(await ui.a11y('the delete confirmation')).toBe(0);
+
+    // Addressed by the pair's group id, never by either leg's transaction id (ADR-0033).
+    await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Transfer deleted.' })).toBeVisible();
+    expect(
+      calls.some((call) => call.method === 'DELETE' && call.path === '/api/transfers/tgr-0001'),
+    ).toBe(true);
     ui.noErrors();
   });
 });
@@ -207,12 +247,15 @@ test.describe('moving money, as an owner', () => {
 test.describe('moving money, as a viewer', () => {
   test('shows transfers and offers nothing to change', async ({ page, ui }) => {
     await mockApi(page, { session: 'viewer' });
-    await page.goto('/transactions');
+    await openLedger(page);
 
-    await expect(
-      page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first(),
-    ).toBeVisible();
+    await expect(ledgerRow(page, MOVED)).toBeVisible();
     await expect(page.getByRole('button', { name: /Move money/ })).toHaveCount(0);
+    const panel = await openRow(page, MOVED);
+    await expect(panel.getByText('Money moved between your own accounts.')).toBeVisible();
+    // The one control is Close: no Edit, Split into two rows or Delete.
+    await expect(panel.getByRole('button')).toHaveCount(1);
+    await expect(panel.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
 
     await ui.shot('transfers-viewer');
     expect(await ui.a11y('the ledger as a viewer')).toBe(0);

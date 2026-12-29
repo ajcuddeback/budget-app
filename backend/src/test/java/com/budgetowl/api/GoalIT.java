@@ -29,8 +29,13 @@ import org.junit.jupiter.params.provider.MethodSource;
         writers = {com.budgetowl.goal.service.GoalService.class})
 class GoalIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth NOW = YearMonth.from(TODAY);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth now() {
+        return YearMonth.from(today());
+    }
 
     // ------------------------------------------------------------------------------- create
 
@@ -69,11 +74,11 @@ class GoalIT extends ApiTestBase {
                         {"name":"Japan","targetAmount":"3500.00","targetMonth":"%s",
                          "startingAmount":"890.00","monthlyContribution":"110.00"}
                         """
-                                .formatted(NOW.plusMonths(15)));
+                                .formatted(now().plusMonths(15)));
 
         ApiResponse plan = household.owner().get("/api/goals/" + goal + "/contribution-plan");
         assertThat(plan.numberField("totalElements")).isEqualTo(1L);
-        assertThat(plan.stringField("fromPeriod")).isEqualTo(NOW.toString());
+        assertThat(plan.stringField("fromPeriod")).isEqualTo(now().toString());
         assertThat(plan.stringField("monthlyAmount")).isEqualTo("110.0000");
 
         ApiResponse read = household.owner().get("/api/goals/" + goal);
@@ -83,7 +88,7 @@ class GoalIT extends ApiTestBase {
         assertThat(read.stringField("requiredMonthly")).isEqualTo("163.13");
         assertThat(read.stringField("planned")).isEqualTo("110.0000");
         assertThat(read.stringField("stillToCome")).isEqualTo("110.0000");
-        assertThat(read.stringField("period")).isEqualTo(NOW.toString());
+        assertThat(read.stringField("period")).isEqualTo(now().toString());
         // The starting amount is what was already saved; it is never this month's contribution.
         assertThat(read.stringField("recorded")).isEqualTo("0.0000");
     }
@@ -96,7 +101,7 @@ class GoalIT extends ApiTestBase {
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"6000.12\",\"startingAmount\":\"0.01\"}");
 
-        ApiResponse contributed = contribute(household.owner(), goal, "-12.34", TODAY);
+        ApiResponse contributed = contribute(household.owner(), goal, "-12.34", today());
 
         assertThat(contributed.status()).isEqualTo(201);
         assertThat(contributed.stringField("amount")).isEqualTo("-12.3400");
@@ -120,7 +125,7 @@ class GoalIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
-                                "{\"amount\":110.00,\"date\":\"" + TODAY + "\"}");
+                                "{\"amount\":110.00,\"date\":\"" + today() + "\"}");
         assertThat(numericContribution.status()).isEqualTo(400);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM goal_contributions", Long.class))
                 .isZero();
@@ -178,7 +183,7 @@ class GoalIT extends ApiTestBase {
         assertThat(pence.status()).isEqualTo(400);
         assertThat(household.owner().get("/api/goals/" + whole).stringField("currency"))
                 .isEqualTo("JPY");
-        assertThat(contribute(household.owner(), whole, "100.5", TODAY).status()).isEqualTo(400);
+        assertThat(contribute(household.owner(), whole, "100.5", today()).status()).isEqualTo(400);
     }
 
     @Test
@@ -434,10 +439,10 @@ class GoalIT extends ApiTestBase {
                 createGoal(
                         household.owner(),
                         "{\"name\":\"Japan\",\"targetAmount\":\"3500\",\"monthlyContribution\":\"110\"}");
-        setPlan(household.owner(), goal, NOW.plusMonths(3), "200").status();
+        setPlan(household.owner(), goal, now().plusMonths(3), "200").status();
 
-        ApiResponse raised = setPlan(household.owner(), goal, NOW.plusMonths(1), "165");
-        ApiResponse again = setPlan(household.owner(), goal, NOW.plusMonths(1), "165");
+        ApiResponse raised = setPlan(household.owner(), goal, now().plusMonths(1), "165");
+        ApiResponse again = setPlan(household.owner(), goal, now().plusMonths(1), "165");
 
         assertThat(raised.status()).isEqualTo(200);
         assertThat(again.status()).isEqualTo(200);
@@ -447,8 +452,10 @@ class GoalIT extends ApiTestBase {
         ApiResponse plan = household.owner().get("/api/goals/" + goal + "/contribution-plan");
         assertThat(plan.numberField("totalElements")).isEqualTo(2L);
         assertThat(plan.body())
-                .contains("\"fromPeriod\":\"" + NOW + "\"", "\"fromPeriod\":\"" + NOW.plusMonths(1))
-                .doesNotContain(NOW.plusMonths(3).toString())
+                .contains(
+                        "\"fromPeriod\":\"" + now() + "\"",
+                        "\"fromPeriod\":\"" + now().plusMonths(1))
+                .doesNotContain(now().plusMonths(3).toString())
                 .doesNotContain("200.0000");
     }
 
@@ -457,7 +464,7 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID goal = createGoal(household.owner(), "{\"name\":\"Japan\",\"targetAmount\":\"3500\"}");
 
-        ApiResponse refused = setPlan(household.owner(), goal, NOW.minusMonths(1), "110");
+        ApiResponse refused = setPlan(household.owner(), goal, now().minusMonths(1), "110");
 
         assertThat(refused.status()).isEqualTo(422);
         assertThat(refused.stringField("code")).isEqualTo("goal-plan-period-past");
@@ -471,12 +478,12 @@ class GoalIT extends ApiTestBase {
         UUID goal = createGoal(household.owner(), "{\"name\":\"Japan\",\"targetAmount\":\"3500\"}");
         long before = version(household.owner(), goal);
 
-        setPlan(household.owner(), goal, NOW, "110");
+        setPlan(household.owner(), goal, now(), "110");
         ApiResponse stale =
                 household
                         .member()
                         .put(
-                                "/api/goals/" + goal + "/contribution-plan/" + NOW,
+                                "/api/goals/" + goal + "/contribution-plan/" + now(),
                                 "{\"monthlyAmount\":\"120\",\"version\":%d}".formatted(before));
 
         assertThat(version(household.owner(), goal)).isGreaterThan(before);
@@ -512,7 +519,7 @@ class GoalIT extends ApiTestBase {
                                 .formatted(savings));
         String balanceBefore = household.owner().get("/api/accounts/" + savings).body();
 
-        assertThat(contribute(household.owner(), goal, "500", TODAY).status()).isEqualTo(201);
+        assertThat(contribute(household.owner(), goal, "500", today()).status()).isEqualTo(201);
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class)).isZero();
         assertThat(household.owner().get("/api/accounts/" + savings).body())
@@ -526,9 +533,9 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID goal = createGoal(household.owner(), "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
 
-        assertThat(contribute(household.owner(), goal, "10", TODAY.plusDays(1)).status())
+        assertThat(contribute(household.owner(), goal, "10", today().plusDays(1)).status())
                 .isEqualTo(201);
-        ApiResponse refused = contribute(household.owner(), goal, "10", TODAY.plusDays(2));
+        ApiResponse refused = contribute(household.owner(), goal, "10", today().plusDays(2));
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("\"field\":\"date\"");
     }
@@ -541,8 +548,8 @@ class GoalIT extends ApiTestBase {
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"6000\",\"startingAmount\":\"2000\"}");
 
-        ApiResponse zero = contribute(household.owner(), goal, "0.00", TODAY);
-        ApiResponse withdrawal = contribute(household.owner(), goal, "-2500", TODAY);
+        ApiResponse zero = contribute(household.owner(), goal, "0.00", today());
+        ApiResponse withdrawal = contribute(household.owner(), goal, "-2500", today());
 
         assertThat(zero.status()).isEqualTo(400);
         assertThat(withdrawal.status()).isEqualTo(201);
@@ -555,9 +562,9 @@ class GoalIT extends ApiTestBase {
     void the_history_is_newest_first_and_two_rows_on_one_day_keep_the_order_they_were_written() {
         Household household = seedHousehold();
         UUID goal = createGoal(household.owner(), "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
-        contribute(household.owner(), goal, "1", TODAY.minusDays(3));
-        contribute(household.owner(), goal, "2", TODAY);
-        contribute(household.owner(), goal, "3", TODAY);
+        contribute(household.owner(), goal, "1", today().minusDays(3));
+        contribute(household.owner(), goal, "2", today());
+        contribute(household.owner(), goal, "3", today());
 
         ApiResponse history = household.owner().get("/api/goals/" + goal + "/contributions");
 
@@ -574,7 +581,7 @@ class GoalIT extends ApiTestBase {
                         .post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"10\",\"date\":\"%s\",\"note\":\"birthday\"}"
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         String path = "/api/goals/" + goal + "/contributions/" + created.stringField("id");
 
         ApiResponse amountOnly =
@@ -601,7 +608,7 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID mine = createGoal(household.owner(), "{\"name\":\"A\",\"targetAmount\":\"10\"}");
         UUID other = createGoal(household.owner(), "{\"name\":\"B\",\"targetAmount\":\"10\"}");
-        String contribution = contribute(household.owner(), other, "5", TODAY).stringField("id");
+        String contribution = contribute(household.owner(), other, "5", today()).stringField("id");
 
         ApiResponse patched =
                 household
@@ -623,7 +630,7 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID savings = createAccount(household.owner(), "Savings", null);
         UUID transaction =
-                createTransaction(household.owner(), savings, TODAY.toString(), "250.00", null);
+                createTransaction(household.owner(), savings, today().toString(), "250.00", null);
         UUID first = createGoal(household.owner(), "{\"name\":\"A\",\"targetAmount\":\"10\"}");
         UUID second = createGoal(household.owner(), "{\"name\":\"B\",\"targetAmount\":\"10\"}");
 
@@ -641,7 +648,7 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID savings = createAccount(household.owner(), "Savings", null);
         UUID transaction =
-                createTransaction(household.owner(), savings, TODAY.toString(), "250.00", null);
+                createTransaction(household.owner(), savings, today().toString(), "250.00", null);
         UUID goal = createGoal(household.owner(), "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
         contributeWith(household.owner(), goal, transaction);
 
@@ -660,13 +667,13 @@ class GoalIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID savings = createAccount(household.owner(), "Savings", null);
         UUID transaction =
-                createTransaction(household.owner(), savings, TODAY.toString(), "250.00", null);
+                createTransaction(household.owner(), savings, today().toString(), "250.00", null);
         UUID goal =
                 createGoal(
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"6000\",\"monthlyContribution\":\"100\"}");
         contributeWith(household.owner(), goal, transaction);
-        contribute(household.owner(), goal, "10", TODAY);
+        contribute(household.owner(), goal, "10", today());
 
         assertThat(household.owner().delete("/api/goals/" + goal).status()).isEqualTo(204);
 
@@ -683,11 +690,11 @@ class GoalIT extends ApiTestBase {
     void an_archived_goal_takes_no_contribution_and_no_plan_change_and_keeps_its_history() {
         Household household = seedHousehold();
         UUID goal = createGoal(household.owner(), "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
-        contribute(household.owner(), goal, "10", TODAY);
+        contribute(household.owner(), goal, "10", today());
         household.owner().post("/api/goals/" + goal + "/archive", null);
 
-        ApiResponse contribution = contribute(household.owner(), goal, "10", TODAY);
-        ApiResponse plan = setPlan(household.owner(), goal, NOW, "50");
+        ApiResponse contribution = contribute(household.owner(), goal, "10", today());
+        ApiResponse plan = setPlan(household.owner(), goal, now(), "50");
 
         assertThat(contribution.status()).isEqualTo(409);
         assertThat(contribution.stringField("code")).isEqualTo("goal-archived");
@@ -709,7 +716,7 @@ class GoalIT extends ApiTestBase {
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"100\",\"startingAmount\":\"100\"}");
 
-        assertThat(contribute(household.owner(), goal, "25", TODAY).status()).isEqualTo(201);
+        assertThat(contribute(household.owner(), goal, "25", today()).status()).isEqualTo(201);
 
         ApiResponse read = household.owner().get("/api/goals/" + goal);
         assertThat(read.body()).contains("\"reached\":true");
@@ -733,9 +740,9 @@ class GoalIT extends ApiTestBase {
                         {"name":"Japan","targetAmount":"3500","targetMonth":"%s",
                          "monthlyContribution":"110"}
                         """
-                                .formatted(NOW.plusMonths(15)));
-        contribute(household.owner(), goal, "890", TODAY.withDayOfMonth(1).minusDays(1));
-        contribute(household.owner(), goal, "40", TODAY);
+                                .formatted(now().plusMonths(15)));
+        contribute(household.owner(), goal, "890", today().withDayOfMonth(1).minusDays(1));
+        contribute(household.owner(), goal, "40", today());
 
         ApiResponse preview =
                 household
@@ -743,7 +750,7 @@ class GoalIT extends ApiTestBase {
                         .post(
                                 "/api/goals/" + goal + "/projection-preview",
                                 "{\"monthlyAmount\":\"165\"}");
-        ApiResponse saved = setPlan(household.owner(), goal, NOW, "165");
+        ApiResponse saved = setPlan(household.owner(), goal, now(), "165");
 
         assertThat(preview.status()).isEqualTo(200);
         assertThat(object(preview.body(), "projection"))
@@ -779,7 +786,7 @@ class GoalIT extends ApiTestBase {
     @Test
     void the_draft_preview_is_exactly_what_creating_that_goal_then_reports() {
         Household household = seedHousehold();
-        String month = NOW.plusMonths(15).toString();
+        String month = now().plusMonths(15).toString();
 
         ApiResponse preview =
                 household
@@ -907,7 +914,7 @@ class GoalIT extends ApiTestBase {
                 createGoal(
                         household.owner(),
                         "{\"name\":\"Japan\",\"targetAmount\":\"3500\",\"monthlyContribution\":\"110\"}");
-        contribute(household.owner(), goal, "110", TODAY);
+        contribute(household.owner(), goal, "110", today());
 
         assertThat(household.viewer().get("/api/goals").numberField("totalElements")).isEqualTo(1L);
         assertThat(household.viewer().get("/api/goals/" + goal).stringField("saved"))
@@ -949,10 +956,10 @@ class GoalIT extends ApiTestBase {
         ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
 
         assertThat(phone.get("/api/goals/" + goal).status()).isEqualTo(200);
-        assertThat(contribute(phone, goal, "110", TODAY).status())
+        assertThat(contribute(phone, goal, "110", today()).status())
                 .as("CSRF does not apply to a bearer request; authorization still does")
                 .isEqualTo(201);
-        assertThat(contribute(viewersPhone, goal, "110", TODAY).status())
+        assertThat(contribute(viewersPhone, goal, "110", today()).status())
                 .as("neither transport may skip a check the other applies (ADR-0018)")
                 .isEqualTo(403);
         assertThat(viewersPhone.get("/api/goals/" + goal).status()).isEqualTo(200);

@@ -9,6 +9,12 @@
  * `mobile/test/fixtures/planner.generated.json`.
  */
 
+import { DEMO_MEMBERS } from './demo-data.js';
+
+/** Who made each seeded scenario: the list names them (planner.md, Redesign (A)). */
+const ALEX = DEMO_MEMBERS[0].userId;
+const SAM = DEMO_MEMBERS[1].userId;
+
 /**
  * `debt-bill` is `empty` plus one scenario that removes the Car payment, a bill that pays the Car
  * loan (#135), so a spec can see the removed line say its debt's minimum goes too.
@@ -232,11 +238,11 @@ export function createPlannerMock(
     payload,
     createdAt: NOW,
   });
-  const seed = (name: string, changes: MockChange[]): void => {
+  const seed = (name: string, changes: MockChange[], createdBy: string = ALEX): void => {
     scenarios.push({
       id: next('scn'),
       name,
-      createdBy: 'user-ada',
+      createdBy,
       version: 0,
       changes: changes.map((one, index) => ({ ...one, seq: index + 1 })),
     });
@@ -246,35 +252,46 @@ export function createPlannerMock(
     seed('Pay Tesla off early', [
       change('EDIT', 'DEBT_PLAN', null, null, { extraAmount: '400.0000' }),
     ]);
-    seed('New job in March', [
-      change('ADD', 'INCOME', 'inc-new-1', 'Consulting', {
-        name: 'Consulting',
-        amount: '900.0000',
-        schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
-      }),
-      change('ADD', 'BILL', 'bil-new-1', 'Car loan', {
-        name: 'Car loan',
-        expectedAmount: '310.0000',
-        schedule: { kind: 'MONTHLY', dayOfMonth: 10 },
-      }),
-      change('EDIT', 'BILL', 'bil-0001', 'Rent', { expectedAmount: '1500.0000' }, 'TARGET_CHANGED'),
-      change('REMOVE', 'BILL', 'bil-0004', 'Gym', {}, null, 1),
-      change('EDIT', 'ENVELOPE', 'env-groceries', 'Groceries', { amount: '650.0000' }),
-      change('REMOVE', 'BILL', 'bil-gone', 'Old streaming', {}, 'TARGET_GONE'),
-      ...(mode === 'demo-goals'
-        ? [
-            change(
-              'EDIT',
-              'GOAL',
-              'gol-0001',
-              'Japan',
-              { fromPeriod: shiftMonth(thisMonth, 1), monthlyAmount: '60.0000' },
-              null,
-              2,
-            ),
-          ]
-        : []),
-    ]);
+    seed(
+      'New job in March',
+      [
+        change('ADD', 'INCOME', 'inc-new-1', 'Consulting', {
+          name: 'Consulting',
+          amount: '900.0000',
+          schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
+        }),
+        change('ADD', 'BILL', 'bil-new-1', 'Car loan', {
+          name: 'Car loan',
+          expectedAmount: '310.0000',
+          schedule: { kind: 'MONTHLY', dayOfMonth: 10 },
+        }),
+        change(
+          'EDIT',
+          'BILL',
+          'bil-0001',
+          'Rent',
+          { expectedAmount: '1500.0000' },
+          'TARGET_CHANGED',
+        ),
+        change('REMOVE', 'BILL', 'bil-0004', 'Gym', {}, null, 1),
+        change('EDIT', 'ENVELOPE', 'env-groceries', 'Groceries', { amount: '650.0000' }),
+        change('REMOVE', 'BILL', 'bil-gone', 'Old streaming', {}, 'TARGET_GONE'),
+        ...(mode === 'demo-goals'
+          ? [
+              change(
+                'EDIT',
+                'GOAL',
+                'gol-0001',
+                'Japan',
+                { fromPeriod: shiftMonth(thisMonth, 1), monthlyAmount: '60.0000' },
+                null,
+                2,
+              ),
+            ]
+          : []),
+      ],
+      SAM,
+    );
   }
 
   if (mode === 'goals') {
@@ -631,7 +648,7 @@ export function createPlannerMock(
         const made: MockScenario = {
           id: next('scn'),
           name,
-          createdBy: 'user-ada',
+          createdBy: ALEX,
           version: 0,
           changes: (source?.changes ?? []).map((c) => ({ ...c, id: next('chg') })),
         };

@@ -17,8 +17,13 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class GoalFromAccountIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth NOW = YearMonth.from(TODAY);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth now() {
+        return YearMonth.from(today());
+    }
 
     @Test
     void from_another_account_records_one_transfer_into_the_goals_account_linked_to_it() {
@@ -193,7 +198,7 @@ class GoalFromAccountIT extends ApiTestBase {
                 .post(
                         "/api/goals/" + goal + "/contributions",
                         "{\"amount\":\"80.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                .formatted(TODAY, arrived));
+                                .formatted(today(), arrived));
 
         household.owner().delete("/api/transfers/" + transferGroup());
 
@@ -264,8 +269,9 @@ class GoalFromAccountIT extends ApiTestBase {
         UUID savings = createAccount(household.owner(), "Savings", "2222");
         UUID first = goalKeptIn(household.owner(), savings);
         UUID second = goal(household.owner(), "Holiday", null);
-        UUID out = createTransaction(household.owner(), checking, TODAY.toString(), "-60.00", null);
-        UUID in = createTransaction(household.owner(), savings, TODAY.toString(), "60.00", null);
+        UUID out =
+                createTransaction(household.owner(), checking, today().toString(), "-60.00", null);
+        UUID in = createTransaction(household.owner(), savings, today().toString(), "60.00", null);
         contributionTo(household.owner(), first, "60.00", in);
         contributionTo(household.owner(), second, "60.00", out);
 
@@ -374,7 +380,7 @@ class GoalFromAccountIT extends ApiTestBase {
         household
                 .owner()
                 .put(
-                        "/api/goals/" + goal + "/contribution-plan/" + NOW,
+                        "/api/goals/" + goal + "/contribution-plan/" + now(),
                         "{\"monthlyAmount\":\"110.00\",\"version\":%d}"
                                 .formatted(
                                         household
@@ -448,7 +454,7 @@ class GoalFromAccountIT extends ApiTestBase {
         return client.post(
                 "/api/goals/" + goal + "/contributions",
                 "{\"amount\":\"%s\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
-                        .formatted(amount, TODAY, from));
+                        .formatted(amount, today(), from));
     }
 
     private static ApiResponse transfer(
@@ -459,13 +465,13 @@ class GoalFromAccountIT extends ApiTestBase {
                         .formatted(
                                 from,
                                 to,
-                                TODAY,
+                                today(),
                                 amount,
                                 goal == null ? "" : ",\"goalId\":\"" + goal + "\""));
     }
 
     private static ApiResponse summary(ApiClient client) {
-        return client.get("/api/periods/" + NOW + "/summary");
+        return client.get("/api/periods/" + now() + "/summary");
     }
 
     private static String reason(ApiResponse refused) {
@@ -494,7 +500,7 @@ class GoalFromAccountIT extends ApiTestBase {
                 "{\"amount\":\"%s\",\"date\":\"%s\"%s}"
                         .formatted(
                                 amount,
-                                TODAY,
+                                today(),
                                 transaction == null
                                         ? ""
                                         : ",\"transactionId\":\"" + transaction + "\""));

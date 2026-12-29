@@ -60,7 +60,9 @@ class NoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final edge = success ? c.accent2 : c.accent;
+    // The web's .alert: a notice is info, a confirmation positive, each on its own soft ground.
+    final edge = success ? c.positive : c.info;
+    final ground = success ? c.positiveSoft : c.infoSoft;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -71,7 +73,7 @@ class NoticeBanner extends StatelessWidget {
           vertical: SpaceTokens.s3,
         ),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(edge.withAlpha(36), c.bg),
+          color: ground,
           borderRadius: BorderRadius.circular(RadiusTokens.md),
           border: BorderDirectional(
             start: BorderSide(color: edge, width: 6),
@@ -85,7 +87,7 @@ class NoticeBanner extends StatelessWidget {
           crossAxisAlignment: action == null ? CrossAxisAlignment.start : CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20, color: c.text),
+              Icon(icon, size: 20, color: c.ink),
               const SizedBox(width: SpaceTokens.s2),
             ],
             Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
@@ -121,7 +123,7 @@ class ErrorPanel extends StatelessWidget {
             const SizedBox(height: SpaceTokens.s2),
             Text(
               l.error_reference(error.correlationId!),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
           ],
           if (onRetry != null) ...[
@@ -214,7 +216,7 @@ class TrustedThroughNote extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final quiet = text.bodyMedium?.copyWith(color: c.muted);
+    final quiet = text.bodyMedium?.copyWith(color: c.ink2);
     // Body size, in the theme's title weight: emphasised, not a caption.
     final strong = text.bodyMedium?.copyWith(fontWeight: text.titleSmall?.fontWeight);
     final name = pin.subject;
@@ -227,7 +229,7 @@ class TrustedThroughNote extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(lead, style: missing ? strong?.copyWith(color: c.accentText) : quiet),
+        Text(lead, style: missing ? strong?.copyWith(color: c.warning) : quiet),
         const SizedBox(height: SpaceTokens.s1),
         Text.rich(
           TextSpan(
@@ -235,7 +237,7 @@ class TrustedThroughNote extends ConsumerWidget {
               if (name != null) ...[
                 TextSpan(
                   text: isolated(name),
-                  style: strong?.copyWith(color: c.text),
+                  style: strong?.copyWith(color: c.ink),
                 ),
                 const TextSpan(text: '  '),
               ],
@@ -297,8 +299,8 @@ Future<bool> confirmAction(
         if (destructive)
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: dialogContext.colors.accentText,
-              side: BorderSide(color: dialogContext.colors.accentText),
+              foregroundColor: dialogContext.colors.negative,
+              side: BorderSide(color: dialogContext.colors.negative),
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(action),

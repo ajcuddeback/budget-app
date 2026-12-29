@@ -122,7 +122,7 @@ void main() {
     final seen = <Object?>[];
     await ledger(tester, seen: seen, fresh: () => false);
     expect(find.text('New'), findsNothing);
-    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Greenfield Market'), findsWidgets);
     expect(seen, isEmpty);
   });
 
@@ -139,9 +139,10 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilterChip, 'New from your bank'));
     expect(asked.single.queryParameters, containsPair('newFromBank', 'true'));
     expect(find.textContaining('Nothing matches'), findsOneWidget);
-    await tester.tap(find.byTooltip('Remove this filter'));
-    await settle(tester);
-    expect(find.widgetWithText(FilterChip, 'New from your bank'), findsOneWidget);
+    // Tapped again, it comes off, as the other chips do.
+    await tapVisible(tester, find.widgetWithText(FilterChip, 'New from your bank'));
+    final chip = find.widgetWithText(FilterChip, 'New from your bank');
+    expect(tester.widget<FilterChip>(chip).selected, isFalse);
     expect(asked, hasLength(1));
     expect(find.text('New'), findsNWidgets(2));
   });

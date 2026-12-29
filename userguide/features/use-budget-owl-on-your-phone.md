@@ -184,7 +184,7 @@ Two things to know about an iPhone app built this way:
 
 5. Select **Sign in**.
 
-   You'll see **Home**, with five tabs along the bottom.
+   You'll see **Home**, with a bar of five along the bottom.
 
 The app signs in with an email address and a password only. If your server has turned that off in
 favour of its own login provider, the app says so, and you sign in on the web instead.
@@ -219,7 +219,7 @@ favour of its own login provider, the app says so, and you sign in on the web in
 
 You'll see this on Android, and only if your server uses its own certificate authority: a
 certificate maker the person who runs it set up themselves, and installed on your phone. It appears
-on the connect screen and under **Server** on the **More** tab, with the authority's name and the
+on the connect screen and under **Server** in **More**, with the authority's name and the
 start of its fingerprint.
 
 ![Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.](../images/use-budget-owl-on-your-phone--trusted-through.png)
@@ -253,7 +253,7 @@ it's back, the app can't reach your server, and the note says so.
   [Use your own certificate authority](../give-your-server-an-https-address.md#3-use-your-own-certificate-authority)
   has the steps for each phone. Then switch back to Budget Owl.
 - **If your server now has a different kind of certificate**, select **Use a different server**
-  (or **Change server** on the **More** tab) and connect again. This signs you out and erases what
+  (or **Change server** in **More**) and connect again. This signs you out and erases what
   the app keeps on this phone. Your household's data stays on the server.
 
 ## Use it without a signal
@@ -285,13 +285,13 @@ If the message stays, tell the person who runs your server.
 **Signing out erases everything Budget Owl keeps on this phone.** Your household's data stays on
 the server. The app remembers only your server's address, so signing back in is quick.
 
-1. Select **More**.
+1. Select **More** in the bar along the bottom.
 
 2. Scroll to the bottom.
 
    You'll see **Server**, with your server's name and **Change server**, then **Sign out**.
 
-   ![The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.](../images/use-budget-owl-on-your-phone--more-server.png)
+   ![The bottom of More: the server, the certificate authority it is trusted through, Change server, and Sign out.](../images/use-budget-owl-on-your-phone--more-server.png)
 
 3. Select **Sign out**.
 
@@ -306,7 +306,7 @@ server moves to a new address.
 
 ### See where you are signed in
 
-Select **More**, then **Devices**. Every browser and phone where you're signed in is listed, and
+Select **More**, then **Devices** under **Settings**. Every browser and phone where you're signed in is listed, and
 this one is marked **This phone**.
 
 ![The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.](../images/use-budget-owl-on-your-phone--devices.png)
@@ -325,7 +325,8 @@ in again with their password.
 
 1. Sign in to Budget Owl on the web, from any browser.
 
-2. Select **More** in the menu across the top, then **Devices**.
+2. Select your name at the bottom of the menu on the left, then **Devices**. In a narrow window,
+   select **More** in the bar along the bottom, then **Devices**.
 
 3. Find your phone by its name: the **Name for this phone** you gave it when you signed in.
 
@@ -361,36 +362,47 @@ Full steps for the web: [See where you are signed in, and sign a device out](you
 Most of Budget Owl works the same way on your phone, and the other guides apply as written. These
 are the differences.
 
-**Five tabs along the bottom: Home, Transactions, Budget, Accounts and More.** Everything else is
-under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Envelopes**, **Categories**,
-**Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
-person who runs the server. **Bank connections** is there too once bank connections are turned on.
-**Net worth** opens from its card on **Home**, or from **Assets**.
+**A bar of five along the bottom: Home, Transactions, Budget, Accounts and More.** At the top, the
+name of the place you're in, the **Needs you** inbox with a count of what's waiting, and your
+initials, which open **Preferences**.
 
-**Home is where the app opens.** It shows how this month is going: **What's left this month**
-(your income less what's committed, as on the
-[Budget tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
-left, your **Accounts**, **Goals**, **Debt plan** and, once you have an asset, **Net worth**. Select a card to open its screen, or a goal
-to open that goal. You change things on each card's own screen; the one thing Home does itself is
-**Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
-a weekly check-in is waiting, its card is next: select **Start now** or **Continue** to do it.
+- **Budget** has three tabs under the top bar: **This month** (your envelopes), **Bills & income**
+  and **Insights**. **Accounts** has **Accounts**, **Things you own** and **Net worth**.
+- **More** holds the rest, in groups: **Every week** (**Check-in** and **Needs you**), **Plans**
+  (**Goals**, **Debt plan** and **What if…**), **Your money** (**Net worth**, **Things you own**
+  and **Insights**) and **Settings** (**Preferences**, **Household**, **Categories** and
+  **Devices**, plus **Banks** once bank connections are turned on, and **Admin** for the person who
+  runs the server). **Import**, **What's new** and **About** come after them.
+- **The inbox** at the top opens **Needs you**: the questions Budget Owl couldn't settle on its own.
+  Its count is how many are waiting, and it's gone when nothing is.
 
-![Home: Add envelope to this month, the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
+**Home is where the app opens.** One sentence at the top says how this month is going, such as
+_"You're covered for August, with $857.10 still free."_, with what's **Coming in**, what's
+**Planned out** and the **Bills still to pay**. Under it come the weekly check-in, **Needs you**,
+the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+left, **Spending by category**, **Goals and debt** and your **Accounts**, with **Net worth** as
+their last line once you have an asset. Select a card to open its screen. You change things on
+each card's own screen; Home only answers the questions under **Needs you**. While a weekly
+check-in is waiting, select **Start now** or **Continue** to do it. See
+[See how your month is going](see-how-your-month-is-going.md).
 
-![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
+![Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.](../images/use-budget-owl-on-your-phone--home.png)
 
-![The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.](../images/use-budget-owl-on-your-phone--more.png)
+![Transactions, with the round + button above the bar along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-- **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
-  is at the top.
+![More, in groups: Every week, Plans, Your money and Settings.](../images/use-budget-owl-on-your-phone--more.png)
+
+- **Add spending** is the round **+** button at the bottom right, on **Home**,
+  **Transactions** and **Budget**. It opens **Transactions** with the form ready. **Move money** is
+  at the top of **Transactions**.
 - **To edit, retire or delete a bill, income source or envelope, select its name.** A list opens
   with **Edit**, **Delete** and the rest. The **⋮** beside a bill (**⋯** under an envelope) opens
   the same list.
-- **Put in envelope is in a transaction's actions.** Select the transaction, then
-  **Put in envelope**, choose the envelope, and select **Put in envelope** again.
-  The row then says **Envelope:** and the envelope's name.
-- **"Envelope: Groceries" and "Bill: Rent" under a transaction are labels.** On the web they open
-  the envelope or the bill; in the app, go to **Envelopes** or **Budget** yourself.
+- **Put in an envelope is in a transaction's details.** Select the transaction, then
+  **Put in an envelope**, choose the envelope, and select **Put in envelope**. The row then wears
+  the envelope's chip, such as **Groceries envelope**.
+- **"Groceries envelope" and "Paid Rent bill" on a transaction are labels.** To see the envelope
+  or the bill, go to **Budget**: **This month** for the envelope, **Bills & income** for the bill.
 - **"Paid from Everyday Checking"** under an envelope entry or a paid bill opens **Transactions**,
   showing that account on the day the payment was made.
 - **Paid with**, **Paid from** and **Envelope** work as they do on the web (see
@@ -398,9 +410,10 @@ a weekly check-in is waiting, its card is next: select **Start now** or **Contin
   and [Record a transaction](record-a-transaction.md)). The account each one remembers is kept on
   this phone for you, and forgotten when you sign out.
 
-![Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
+![Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
 
 - **Screens under More have no back arrow.** Select **More** again, or use your phone's back gesture.
+  A screen with tabs, such as **Goals**, shows its place's other tabs under the top bar.
 - **Accounts are grouped by currency, with no currency subtotal.** On the web each currency group
   has a **Subtotal**; the app shows each account's balance, and a **Total** on a type that holds
   more than one account, as the web does.

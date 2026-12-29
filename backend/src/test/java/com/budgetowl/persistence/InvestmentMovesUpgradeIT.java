@@ -50,7 +50,9 @@ class InvestmentMovesUpgradeIT {
     private static final UUID RULE = UUID.fromString("00000000-0000-0000-0000-0000000001f2");
     private static final UUID TRANSFER = UUID.fromString("00000000-0000-0000-0000-0000000001a2");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -110,7 +112,7 @@ class InvestmentMovesUpgradeIT {
                 id == null ? UUID.randomUUID() : id,
                 DEMO,
                 CHECKING,
-                TODAY.minusDays(daysAgo),
+                today().minusDays(daysAgo),
                 amount,
                 category);
     }
@@ -124,7 +126,7 @@ class InvestmentMovesUpgradeIT {
                 DEMO,
                 BROKERAGE,
                 value,
-                TODAY.minusDays(daysAgo));
+                today().minusDays(daysAgo));
     }
 
     @Autowired private AccountService accounts;
@@ -166,7 +168,7 @@ class InvestmentMovesUpgradeIT {
                 .isEqualByComparingTo("3015.8000");
         assertThat(assets.get(OWNER, BROKERAGE).value().amount())
                 .isEqualByComparingTo("10000.0000");
-        YearMonth month = YearMonth.from(TODAY.minusDays(1));
+        YearMonth month = YearMonth.from(today().minusDays(1));
         assertThat(summaries.summarise(OWNER, month).movedToInvestments().amount())
                 .isEqualByComparingTo("0");
     }
@@ -183,11 +185,11 @@ class InvestmentMovesUpgradeIT {
                 UUID.randomUUID(),
                 DEMO,
                 BROKERAGE,
-                TODAY.minusDays(100));
+                today().minusDays(100));
         jdbc.update(
                 "DELETE FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
                 BROKERAGE,
-                TODAY.minusDays(100));
+                today().minusDays(100));
 
         assertThat(
                         jdbc.queryForObject(
@@ -208,7 +210,7 @@ class InvestmentMovesUpgradeIT {
         assertThat(accounts.get(OWNER, CHECKING).balance().amount()).isEqualByComparingTo(balance);
         assertThat(
                         summaries
-                                .summarise(OWNER, YearMonth.from(TODAY.minusDays(1)))
+                                .summarise(OWNER, YearMonth.from(today().minusDays(1)))
                                 .movedToInvestments()
                                 .amount())
                 .isEqualByComparingTo("500");

@@ -13,9 +13,9 @@ use-budget-owl-on-your-phone http-refused connect-cleartext-refused An http:// a
 use-budget-owl-on-your-phone certificate-untrusted connect-certificate-untrusted The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.
 use-budget-owl-on-your-phone trusted-through connect-choices-pinned Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.
 use-budget-owl-on-your-phone authority-missing connect-choices-pin-missing The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.
-use-budget-owl-on-your-phone home home Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.
-use-budget-owl-on-your-phone transactions transactions The Transactions tab, with the Record a transaction button and the five tabs along the bottom.
-use-budget-owl-on-your-phone envelope-labels transactions-chips Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.
+use-budget-owl-on-your-phone home home Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.
+use-budget-owl-on-your-phone transactions transactions The Transactions tab, with the round + button for Add spending and the five tabs along the bottom.
+use-budget-owl-on-your-phone envelope-labels transactions-chips Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.
 use-budget-owl-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
 use-budget-owl-on-your-phone offline-write preferences-offline Your preferences with Save greyed out and the note You're offline — this needs a connection.
 use-budget-owl-on-your-phone more more The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.

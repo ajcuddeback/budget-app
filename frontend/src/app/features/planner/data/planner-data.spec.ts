@@ -9,6 +9,7 @@ import {
   buildPayload,
   clearingDates,
   canApply,
+  changeLine,
   defaultMonth,
   directionOf,
   editBase,
@@ -19,6 +20,7 @@ import {
   previewRows,
   stepInForce,
 } from './planner-logic';
+import { comparison } from '../../../testing/planner';
 import { RealItem, ScenarioChange } from './planner.models';
 import { PlannerService } from './planner.service';
 
@@ -478,5 +480,95 @@ describe('a goal change (#136)', () => {
     expect(stepInForce(steps, '2027-05')).toBe('110.0000');
     expect(stepInForce(steps, '2027-06')).toBe('300.0000');
     expect(stepInForce(steps, '2029-01')).toBe('300.0000');
+  });
+});
+
+describe('changeLine', () => {
+  const base: ScenarioChange = {
+    id: 'c1',
+    seq: 1,
+    kind: 'EDIT',
+    targetType: 'BILL',
+    targetId: 'b1',
+    targetName: 'Rent',
+    status: 'APPLIES',
+    payload: { expectedAmount: '1250.0000' },
+    createdAt: '2026-12-04T09:00:00Z',
+  };
+
+  it('puts the real figure beside an edit, and when it starts', () => {
+    expect(
+      changeLine(
+        { ...base, payload: { ...base.payload, effectiveFrom: '2027-10-01' } },
+        comparison(),
+      ),
+    ).toEqual({
+      key: 'planner.change.line.fromToFrom',
+      params: {
+        from: { money: '1450.0000' },
+        to: { money: '1250.0000' },
+        when: { date: '2027-10-01' },
+      },
+    });
+  });
+
+  it('gives the new figure alone when the real one is not in the month shown', () => {
+    expect(changeLine(base, null)).toEqual({
+      key: 'planner.change.line.amount',
+      params: { amount: { money: '1250.0000' } },
+    });
+  });
+
+  it('says an added envelope is once, in its month', () => {
+    const added: ScenarioChange = {
+      ...base,
+      kind: 'ADD',
+      targetType: 'ENVELOPE',
+      targetId: null,
+      payload: { name: 'Moving costs', amount: '600.0000', month: '2027-09' },
+    };
+    expect(changeLine(added, comparison())).toEqual({
+      key: 'planner.change.line.amountIn',
+      params: { amount: { money: '600.0000' }, when: { month: '2027-09' } },
+    });
+  });
+
+  it('reads the debt plan extra from its own line', () => {
+    const extra: ScenarioChange = {
+      ...base,
+      targetType: 'DEBT_PLAN',
+      targetId: null,
+      payload: { extraAmount: '300.0000' },
+    };
+    expect(changeLine(extra, comparison())?.params).toEqual({
+      from: { money: '0.0000' },
+      to: { money: '300.0000' },
+    });
+  });
+
+  it('says a removal leaves the item out, and retired income its last pay', () => {
+    expect(changeLine({ ...base, kind: 'REMOVE', payload: {} }, comparison())?.key).toBe(
+      'planner.change.line.leftOut',
+    );
+    expect(
+      changeLine(
+        { ...base, kind: 'REMOVE', targetType: 'INCOME', payload: { endDate: '2027-03-31' } },
+        comparison(),
+      ),
+    ).toEqual({ key: 'planner.change.line.lastPay', params: { date: { date: '2027-03-31' } } });
+  });
+
+  it('says a goal pause from its month', () => {
+    const pause: ScenarioChange = {
+      ...base,
+      targetType: 'GOAL',
+      targetId: 'g1',
+      payload: { fromPeriod: '2027-03', monthlyAmount: '0.0000' },
+    };
+    expect(changeLine(pause, comparison())?.key).toBe('planner.change.line.pause');
+  });
+
+  it('has no line for a change that sets no amount', () => {
+    expect(changeLine({ ...base, payload: { name: 'Flat' } }, comparison())).toBeNull();
   });
 });

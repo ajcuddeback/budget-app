@@ -3,6 +3,7 @@ import 'package:budget_owl/features/assets/domain/moves.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/harness.dart';
 import '../../support/investment_shape.dart';
 import '../plans_harness.dart';
@@ -45,9 +46,8 @@ void main() {
         prepare: (s) => fake.installOn(s),
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
-          await tapVisible(tester, find.widgetWithText(Tab, 'Investments'));
-          await tapVisible(tester, find.widgetWithText(TextButton, 'Holdings').first);
+          await p.tap('Things you own');
+          await openKind(tester, 'Investments');
         },
       );
     }

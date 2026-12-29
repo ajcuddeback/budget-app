@@ -61,7 +61,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -78,7 +79,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -411,7 +413,16 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card",
@@ -1058,6 +1069,250 @@
     "status" : 200,
     "body" : {
       "items" : [ ]
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-09-travel-card-41-2000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-09",
+        "amount" : "-41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "41.2000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-05-travel-card-62-0000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-05",
+        "amount" : "-62.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-city-transit",
+        "payeeName" : "City Transit",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "62.0000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-103.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-city-transit&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-05-travel-card-62-0000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-05",
+        "amount" : "-62.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-city-transit",
+        "payeeName" : "City Transit",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "62.0000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-62.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-kitchen&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-09-travel-card-41-2000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-09",
+        "amount" : "-41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "41.2000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-41.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -1105,7 +1360,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -1122,7 +1378,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -1455,7 +1712,16 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -2102,6 +2368,128 @@
     "status" : 200,
     "body" : {
       "items" : [ ]
+    }
+  }, {
+    "state" : "card-viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-09-travel-card-41-2000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-09",
+        "amount" : "-41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "41.2000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-05-travel-card-62-0000",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-05",
+        "amount" : "-62.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-city-transit",
+        "payeeName" : "City Transit",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "62.0000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-103.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "card-viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "card-viewer",
@@ -2246,7 +2634,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -2263,7 +2652,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -2596,7 +2986,16 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-thresholds",
@@ -3336,7 +3735,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -3353,7 +3753,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -3748,7 +4149,20 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-paid",
@@ -4496,7 +4910,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -4513,7 +4928,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -4956,7 +5372,20 @@
       "totalElements" : 5,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-4.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-interest",
@@ -5964,7 +6393,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -5981,7 +6411,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -6424,7 +6855,20 @@
       "totalElements" : 5,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-4.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-in-plan",
@@ -7496,7 +7940,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -7513,7 +7958,8 @@
         "apr" : "22.900",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -7894,7 +8340,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-4.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "card-undone",

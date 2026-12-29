@@ -10,9 +10,9 @@ a new one, track a brokerage as an investment or a loan as a debt, or leave it o
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
-2. Select **Link accounts**.
+2. Select **Link more accounts** under the accounts on your SimpleFIN Bridge card.
 
    Right after you connect, you're already there. You see one box for each account SimpleFIN
    found, with its balance at the bank. Each box has one list, **Use it as**, and every one starts
@@ -85,11 +85,12 @@ none of your accounts changes.
 
    ![Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
 
-After you save, the connection lists it under **Tracked as investments**, with _"Value from the
-bank. No transactions sync."_ If your bank also sent what the account holds, those holdings show
-on the investment's **Holdings** page. See [Track your investments](track-your-investments.md).
+After you save, the connection lists it with its other accounts, as **Retirement brokerage**
+with **Linked · value only**: the bank sends its value, and no transactions sync. If your bank also
+sent what the account holds, those holdings show on the investment's **Holdings** page. See
+[Track your investments](track-your-investments.md).
 
-![The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
+![Retirement brokerage among the connection's accounts: Linked · value only, a Linked chip, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
 
 To stop, select **Stop tracking** beside it. The values already recorded stay, and you can type
 the value yourself from then on.
@@ -119,7 +120,7 @@ Budget Owl doesn't hold has no list: it only says so, and is left out.
 
 ## On the phone
 
-Open **More**, then **Bank connections**, then tap **Link accounts**. **Use it as** and **Sync
+Open **More**, then **Banks**, then tap **Link more accounts**. **Use it as** and **Sync
 from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
 the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahead.
 
@@ -135,7 +136,7 @@ a [goal](save-towards-a-goal.md) for each vault. The goals keep track of what ea
 
 ## Change or remove a link
 
-Go back to **Banks**, then **Link accounts**. Change **Use it as** and select **Save links**. Only the
+Go back to **Banks**, then **Link more accounts**. Change **Use it as** and select **Save links**. Only the
 boxes you changed are affected.
 
 - To stop syncing an account, set **Use it as** to **Don't sync**. The transactions already brought in stay.

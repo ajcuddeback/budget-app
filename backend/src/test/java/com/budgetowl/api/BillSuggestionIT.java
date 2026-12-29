@@ -23,7 +23,9 @@ class BillSuggestionIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
@@ -68,7 +70,7 @@ class BillSuggestionIT extends ApiTestBase {
     }
 
     private JsonNode suggestions(ApiClient client) {
-        ApiResponse listed = client.get("/api/bill-suggestions?today=" + TODAY);
+        ApiResponse listed = client.get("/api/bill-suggestions?today=" + today());
         assertThat(listed.status()).as(listed.body()).isEqualTo(200);
         return JSON.readTree(listed.body()).get("content");
     }
@@ -76,7 +78,7 @@ class BillSuggestionIT extends ApiTestBase {
     private UUID threeMonthsOf(Household household, String payee) {
         UUID account = createAccount(household.owner(), "Current", "2211");
         for (int back = 2; back >= 0; back--) {
-            charge(household.owner(), account, TODAY.minusMonths(back), "-15.49", payee);
+            charge(household.owner(), account, today().minusMonths(back), "-15.49", payee);
         }
         return account;
     }
@@ -96,10 +98,11 @@ class BillSuggestionIT extends ApiTestBase {
         assertThat(suggestion.get("amount").asString()).isEqualTo("15.4900");
         assertThat(suggestion.get("cadence").asString()).isEqualTo("MONTHLY");
         assertThat(suggestion.get("occurrences").asInt()).isEqualTo(3);
-        assertThat(suggestion.get("nextDate").asString()).isEqualTo(TODAY.plusMonths(1).toString());
+        assertThat(suggestion.get("nextDate").asString())
+                .isEqualTo(today().plusMonths(1).toString());
         assertThat(suggestion.get("schedule").get("kind").asString()).isEqualTo("MONTHLY");
         assertThat(suggestion.get("schedule").get("dayOfMonth").asInt())
-                .isEqualTo(TODAY.getDayOfMonth());
+                .isEqualTo(today().getDayOfMonth());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM bills", Long.class))
                 .as("never auto-created")
                 .isEqualTo(bills);
@@ -186,11 +189,16 @@ class BillSuggestionIT extends ApiTestBase {
     void irregular_charges_and_money_in_are_not_offered() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", "2211");
-        charge(household.owner(), account, TODAY.minusDays(45), "-40.00", "CORNER SHOP");
-        charge(household.owner(), account, TODAY.minusDays(20), "-40.00", "CORNER SHOP");
-        charge(household.owner(), account, TODAY.minusDays(2), "-40.00", "CORNER SHOP");
+        charge(household.owner(), account, today().minusDays(45), "-40.00", "CORNER SHOP");
+        charge(household.owner(), account, today().minusDays(20), "-40.00", "CORNER SHOP");
+        charge(household.owner(), account, today().minusDays(2), "-40.00", "CORNER SHOP");
         for (int back = 2; back >= 0; back--) {
-            charge(household.owner(), account, TODAY.minusMonths(back), "2400.00", "ACME PAYROLL");
+            charge(
+                    household.owner(),
+                    account,
+                    today().minusMonths(back),
+                    "2400.00",
+                    "ACME PAYROLL");
         }
 
         assertThat(suggestions(household.owner())).isEmpty();

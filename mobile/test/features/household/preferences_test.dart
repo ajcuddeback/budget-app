@@ -22,7 +22,7 @@ void main() {
     String who = 'viewer',
   }) => openFromMore(tester, 'Preferences', state: state, who: who);
 
-  testWidgets('a VIEWER saves their own currency and language: self-scoped, so allowed', (
+  testWidgets("a VIEWER's currency and language save as each is chosen: self-scoped, so allowed", (
     tester,
   ) async {
     final (server, _) = await openPreferences(tester);
@@ -35,22 +35,31 @@ void main() {
       item: 'EUR · €',
       up: false,
     );
+    // Sent at once, with no Save button: both fields, the language still following the device.
+    expect(writes(server), ['PATCH /api/households/current/members/me']);
+    expect(server.state, 'prefs-currency');
     await pickFromMenu(
       tester,
       open: find.text('Follow this device'),
       item: 'Deutsch (Deutschland) · de-DE',
       up: false,
     );
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
-    expect(writes(server), ['PATCH /api/households/current/members/me']);
+    expect(find.widgetWithText(FilledButton, 'Save'), findsNothing);
+    expect(writes(server), [
+      'PATCH /api/households/current/members/me',
+      'PATCH /api/households/current/members/me',
+    ]);
     expect(server.state, 'prefs-saved');
+    expect(find.text('EUR · €'), findsOneWidget);
+    expect(find.text('Deutsch (Deutschland) · de-DE'), findsOneWidget);
     expect(find.text('Preferences saved.'), findsOneWidget);
-    // The member is re-read, which carries the preference; every live read follows it.
+    // The member is re-read after each save, which carries the preference; every live read
+    // follows it: the first read, then one for each save.
     final membership = containerOf(tester).read(signedInProvider)!.membership!;
     expect(membership.displayCurrency, 'EUR');
     expect(membership.locale, 'de-DE');
-    expect(server.served.where((s) => s.startsWith('GET /api/periods/')).length, 2);
+    expect(server.served.where((s) => s.startsWith('GET /api/periods/')).length, 3);
   });
 
   testWidgets('"follow the default" is sent as null, which is a meaning rather than a gap', (
@@ -60,15 +69,18 @@ void main() {
     expect(find.text('EUR · €'), findsOneWidget);
 
     await pickFromMenu(tester, open: find.text('EUR · €'), item: 'Follow the household (USD)');
+    expect(server.state, 'prefs-locale');
     await pickFromMenu(
       tester,
       open: find.text('Deutsch (Deutschland) · de-DE'),
       item: 'Follow this device',
     );
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
-    // The fake answers only the recorded body, {"displayCurrency":null,"locale":null}.
-    expect(writes(server), ['PATCH /api/households/current/members/me']);
+    // The fake answers only the recorded bodies, the last {"displayCurrency":null,"locale":null}.
+    expect(writes(server), [
+      'PATCH /api/households/current/members/me',
+      'PATCH /api/households/current/members/me',
+    ]);
     expect(server.state, 'household');
     expect(containerOf(tester).read(signedInProvider)!.membership!.displayCurrency, isNull);
   });
@@ -80,16 +92,19 @@ void main() {
     expect(find.textContaining('Dates and numbers follow it'), findsNothing);
   });
 
-  testWidgets('offline, saving is disabled and the theme still changes', (tester) async {
+  testWidgets('offline, language and currency cannot change and the theme still can', (
+    tester,
+  ) async {
     final (server, phone) = await openPreferences(tester);
     server.offline = true;
     containerOf(tester).read(reachabilityProvider.notifier).record(Reachability.offline);
     await settle(tester);
 
-    expect(
-      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,
-      isNull,
-    );
+    for (final field in tester.widgetList<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    )) {
+      expect(field.onChanged, isNull);
+    }
     expect(find.text("You're offline — this needs a connection"), findsOneWidget);
 
     await tapVisible(tester, find.text('Dark'));

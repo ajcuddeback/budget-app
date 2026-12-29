@@ -15,45 +15,49 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-   ![The Assets link in the More menu.](../images/track-what-you-own--assets-link.png)
+   ![The Things you own tab of Accounts.](../images/track-what-you-own--assets-link.png)
 
    In the mobile app, it's under **More**.
 
-   The **Assets** page has a tab for each kind of asset you hold: **Metals**, **Property**,
-   **Vehicles**, **Investments** and **Other**. A kind you hold nothing of has no tab. It opens on **Metals**.
+   **Things you own** opens. At the top it says what everything is worth today. Below, each thing
+   has its own card, in groups: **Home and vehicles**, **Precious metals**, **Investments** and
+   **Everything else**. A group you hold nothing in isn't shown.
 
-   ![The Assets page opening on the Metals tab: a tab for each kind you hold, the total for that kind, Metals over time, and one row each for gold and silver.](../images/track-what-you-own--list.png)
+   ![Things you own: what it is all worth, then a card for each thing in its group: Home and vehicles, Precious metals, Everything else.](../images/track-what-you-own--list.png)
 
-2. Select a tab, like **Vehicles**.
+2. Look at a card, like the car's.
 
-   Each tab shows the **Total** for that kind, then a chart of its value over time, then the assets
-   themselves. Each asset shows its value and where that value came from: _"Updated August 2026"_
-   for a value you typed, or _"Spot $2,341.10/oz on Aug 20, 2026"_ for metal at the live price. An
-   asset linked to a loan also says your equity, like _"Equity $5,850.00 · owes $10,650.00 on Car
-   loan"_.
+   Each card shows what the thing is, its value, and where that value came from, in words:
+   _"Your value · Aug 15"_ for a value you typed, _"Estimate · Aug 15"_ with an **Estimate** label
+   for one your server worked out, _"Live price · 9:12 AM"_ for metal at the live price, or
+   _"From your bank · Aug 19"_. A thing linked to a loan also says what's still owed on it and
+   what's yours outright, like _"Car loan still owed −$10,650.00"_ and _"Yours outright
+   $5,850.00"_.
 
-   ![The Vehicles tab: the total, Value over time, and the Subaru Outback with its equity against the car loan and Value history, Sell, Edit and Delete beside it.](../images/track-what-you-own--vehicles.png)
+   ![The Subaru Outback's card: Your value · Aug 15, $16,500.00, what is still owed on the car loan and what is yours outright, then Update the value, Estimate the value, I sold it and Delete.](../images/track-what-you-own--vehicles.png)
 
-   On the **Metals** tab, each metal you hold (gold, silver, platinum or palladium) is one row with
-   a colour swatch, how many holdings it has and their total. Select the row to see the holdings.
-   See [See your metals over time](see-your-metals-over-time.md).
+   Select its name to open its own page: **Value history** for a home, vehicle or other thing, or
+   **Buy and sell** for a metal. See
+   [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md).
 
-   Beside each asset are buttons for what you can do with it:
+   Under each card are buttons for what you can do with it:
 
-   - **Value history** (a home, vehicle or other asset): see and add what it was worth on other
-     dates. See [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md).
-   - **Buy and sell** (a metal): sell some or add more. See
+   - **Update the value**: change its value, name or loan.
+   - **Estimate the value** (a car): see [Estimate your car's value](estimate-your-cars-value.md).
+   - **Follow house prices** (a home): see
+     [Follow house prices for your home](follow-house-prices-for-your-home.md).
+   - **I sold it**: record that you sold it. See
      [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md).
-   - **Sell** (a home, vehicle or other asset): record that you sold it.
-   - **Edit** and **Delete**.
+   - **Delete**.
 
-3. Select **Add an asset**.
+3. Select **Add something**.
 
-   ![The Add an asset button at the top of the Assets page.](../images/track-what-you-own--add-button.png)
+   ![The Add something button at the top of Things you own.](../images/track-what-you-own--add-button.png)
 
-   The **Add an asset** window opens.
+   The **Add an asset** window opens. With nothing added yet, **Add something** is under
+   _"Nothing here yet"_.
 
 4. Choose what it is in **What it is**: **Homes and property**, **Vehicles**, **Precious metals**,
    **Investments** or **Other assets**.
@@ -81,7 +85,7 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
 9. Select **Add an asset** at the foot of the window.
 
-   You'll see _"Our home added."_ and it joins the list under its kind.
+   You'll see _"Our home added."_ and it gets its own card in its group.
 
 ## Add gold, silver or another metal
 
@@ -121,26 +125,26 @@ To keep every value you've had, with its date, see
 [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md).
 To change the figure now:
 
-1. Select **Edit** beside the asset.
+1. Select **Update the value** under the thing's card.
 
 2. Enter the new figure in **Value** and its date in **Value as of**.
 
 3. Select **Save**.
 
-   The asset shows the new value and month. The old value is kept, which is how
+   The card shows the new value and _"Your value"_ with its date. The old value is kept, which is how
    [See your net worth](see-your-net-worth.md) shows your net worth in earlier
    months.
 
 ## What you'll see
 
-Linked to a loan, the asset shows your **equity**: its value less what the loan still owes. The
-loan's own page in **Debt plan** says the same under its balance, on the **Overview** tab.
+Linked to a loan, the card shows what's **yours outright**: its value less what the loan still
+owes. The loan's own page in **Debt plan** says the same under its balance, on the **Overview** tab.
 
 ![The car loan's page, with the line under its balance saying the Subaru Outback's equity, its value and what the loan owes.](../images/track-what-you-own--debt-equity.png)
 
-In the mobile app the Assets screen shows the same tabs, one under another.
+In the mobile app, Things you own shows the same cards, one under another.
 
-![The Assets screen in the app: the Subaru Outback under Vehicles with its equity against the car loan, and gold sovereigns under Precious metals at the spot price.](../images/track-what-you-own--phone.png)
+![Things you own in the app: the Subaru Outback's card under Home and vehicles, with what's still owed and what's yours outright, and the gold sovereigns under Precious metals at the live price.](../images/track-what-you-own--phone.png)
 
 ## Things that can go wrong
 
@@ -164,7 +168,7 @@ and add it again with the live price.
 
 **Delete takes the asset's history with it.**
 Every value you recorded for it goes too. A loan it secured stays in your debt plan, unchanged. If
-you sold it, use **Sell** instead, so its history is kept. See
+you sold it, use **I sold it** instead, so its history is kept. See
 [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md).
 
 ## Related

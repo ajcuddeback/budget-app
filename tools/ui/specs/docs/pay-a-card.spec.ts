@@ -85,10 +85,12 @@ test('@doc what a card payment does to a debt and a bill', async ({ page, doc })
   );
 
   await page.goto('/bills');
-  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
-  const row = page.locator('li.occurrence', { hasText: 'Paid by a card payment' });
+  const row = page
+    .getByRole('region', { name: 'Paid', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: 'Paid by a card payment' });
   await expect(row).toHaveCount(1);
-  await doc.capture('bill-row', 'A bill row tagged Paid by a card payment.', {
+  await doc.capture('bill-row', 'The Travel Card payment under Paid: Paid by a card payment · Aug 18, 2026, Paid, $200.00. It is circled.', {
     highlight: row,
     step: 1,
   });

@@ -26,7 +26,10 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class MoneyLockOrderRaceIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
     private static final int ROUNDS = 5;
 
     @Test
@@ -73,13 +76,13 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                                             household.owner(),
                                             goal,
                                             "{\"amount\":\"25.00\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
-                                                    .formatted(TODAY, current)),
+                                                    .formatted(today(), current)),
                             () ->
                                     contribute(
                                             household.member(),
                                             goal,
                                             "{\"amount\":\"-10.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\"}"
-                                                    .formatted(TODAY, current)));
+                                                    .formatted(today(), current)));
 
             assertThat(answers)
                     .as("round %d: %s", round, answers)
@@ -133,7 +136,7 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
         for (int tries = 1; current.compareTo(card) > 0; tries++) {
             current = account(household.owner(), "Current " + tries, "CHECKING", "500.00");
         }
-        UUID item = createTransaction(household.owner(), card, TODAY.toString(), "-40.00", null);
+        UUID item = createTransaction(household.owner(), card, today().toString(), "-40.00", null);
         UUID from = current;
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -148,7 +151,7 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                                             .post(
                                                     "/api/accounts/" + card + "/card-payments",
                                                     "{\"fromAccountId\":\"%s\",\"amount\":\"40.00\",\"date\":\"%s\",\"itemIds\":[\"%s\"]}"
-                                                            .formatted(from, TODAY, item)));
+                                                            .formatted(from, today(), item)));
             awaitBackendsBlockedBy(gate, 1);
             Future<ApiResponse> crediting =
                     pool.submit(
@@ -158,7 +161,7 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                                             .post(
                                                     "/api/accounts/" + card + "/cash-back",
                                                     "{\"amount\":\"5.00\",\"date\":\"%s\",\"depositAccountId\":\"%s\"}"
-                                                            .formatted(TODAY, from)));
+                                                            .formatted(today(), from)));
             awaitBackendsBlockedBy(gate, 2);
             gate.rollback();
             return new Interleaved(
@@ -175,7 +178,7 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
         return client.post(
                 "/api/transfers",
                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"%s\"}"
-                        .formatted(from, to, TODAY, amount));
+                        .formatted(from, to, today(), amount));
     }
 
     private static ApiResponse contribute(ApiClient client, UUID goal, String body) {

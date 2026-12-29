@@ -15,25 +15,36 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Needs you** in the menu on the left.
 
-2. Select the line saying how many **bank transactions need an answer**.
+   On a narrow screen, it's under **More** in the bar. Its count says how many questions are
+   waiting. On **Settings**, then **Banks**, the line saying how many
+   **bank transactions need an answer** opens the same page.
 
    ![A connection with the line 2 bank transactions need an answer ringed.](../images/answer-bank-questions--link.png)
 
-   You see **Needs you**. Each question shows the bank's version beside the one **Already entered**.
-   When a question has a **Skip** button, a line at the top reminds you that **Skip** keeps the
-   bank row out for good.
+   You see **Needs you**, with **Only what Budget Owl couldn't be sure about. One tap each.** Every
+   kind of question is in this one list. This guide covers the bank's "Same one?" questions. Each
+   shows the bank's version, **From the bank**, beside the one **Already entered**. When a question
+   has a **Skip for good** button, a line above them reminds you that **Skip keeps the bank row out
+   for good.**
 
    ![Two questions. A bakery purchase has Same one, New one and Skip. A streaming charge has only New one and Skip, with the line That entry already came from a bank or file.](../images/answer-bank-questions--list.png)
 
-3. Choose one answer.
+2. Choose one answer.
 
    | Button | Use it when | What happens |
    |---|---|---|
    | **Same one** | It's the purchase you already entered. | Nothing new is added. Your entry is matched to the bank's, and can take the bank's date. |
    | **New one** | It's a second, separate purchase. | It's added, and changes the balance. |
-   | **Skip** | You don't want it at all. | It's never added and never asked again. |
+   | **Skip for good** | You don't want it at all. | It's never added and never asked again. |
+
+   Under the buttons, a line says what **Same one** does: **'Same one' keeps your row and adds the
+   bank's details. Nothing is counted twice.**
+
+   **Skip for good** asks once more before it does anything. **Yes, skip it** and **Cancel**
+   take its place. Select **Yes, skip it** to skip the bank's row, or **Cancel** to keep the
+   question.
 
    The question leaves the list, and you see what happened, for example
    **Matched to your entry.**
@@ -42,6 +53,12 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 There is no undo button here. If you chose **New one** by mistake, delete the extra row in
 **Transactions**.
+
+You can also answer from the **Needs you** card on **Home**. It shows the first three questions,
+with the same buttons, and **See all** opens the whole list.
+
+Once you've answered everything, the page says **Everything else is handled.** and when your banks
+were last checked, such as **Banks checked today at 6:00 AM.**
 
 ## When the bank's amount is different
 
@@ -56,7 +73,7 @@ quarter of each other. The question shows both amounts, for example
   follows.
 - If your entry paid a bill, a debt or a goal, or is a paycheck or part of a card payment or
   transfer, its amount stays, and a line says so, for example **It paid a bill, so its amount
-  stays. Change it on the bill first.** Only **New one** and **Skip** are offered. Change the
+  stays. Change it on the bill first.** Only **New one** and **Skip for good** are offered. Change the
   amount there, and the question then offers **Same one**.
 
 A bigger difference, or a different payee, isn't asked about: it comes in as a new transaction.
@@ -71,22 +88,23 @@ afterwards. It also asks when the payee matches and the amount is
 
 **Until you answer, both are in your balance**, so the money counts twice for now.
 
-1. Select **More** in the menu across the top, then **Banks**.
-
-2. Select the line saying how many **bank transactions need an answer**.
+1. Select **Needs you** in the menu on the left.
 
    The question says **You recorded this after the bank brought it in.** It shows the bank's
    version beside the one **You recorded**.
 
    ![Two questions, each saying You recorded this after the bank brought it in. Corner Bakery has Keep yours, with the bank's details, Keep both and Remove the bank's copy. Streambox has the line Yours came from a bank or file, so it can't take these details, with Keep both and Remove the bank's copy.](../images/answer-bank-questions--after-list.png)
 
-3. Choose one answer.
+2. Choose one answer.
 
    | Button | Use it when | What happens |
    |---|---|---|
    | **Keep yours, with the bank's details** | It's the same purchase. | Your entry stays, matched to the bank's, and takes the bank's date. The bank's copy is removed. |
    | **Keep both** | They're two separate purchases. | Both stay and both count. You aren't asked again. |
    | **Remove the bank's copy** | It's the same purchase, and you want your entry left exactly as it is. | The bank's copy is removed, with any category you gave it. Your entry doesn't change. |
+
+   **Remove the bank's copy** asks once more before it does anything: select **Yes, skip it**
+   to remove it, or **Cancel**.
 
    The question leaves the list, and you see what happened, for example
    **Kept yours and removed the bank's copy.**
@@ -121,10 +139,10 @@ See [Record a payment your bank has already brought in](use-the-banks-row.md).
 
 ## On the phone
 
-The questions are on **More**, then **Bank connections**, and in step 1 of the check-in. The
-bank's version is above yours. A line may say **Same one takes the bank's date.** or **payee**.
-Tapping **Skip** asks **Skip this bank row?** first. The Home screen's check-in card counts these
-questions too.
+The questions are on **Needs you**, which opens from the inbox button in the app bar and is also
+in **More**. They're in step 1 of the check-in too, and on Home's **Needs you** card. The bank's
+version is above yours. Tapping **Skip for good** asks **Skip this bank row?** first, with
+**Skip for good** to confirm.
 
 ![A Same one? question in the app, with Same one, New one and Skip.](../images/answer-bank-questions--phone.png)
 
@@ -157,7 +175,7 @@ You can read the questions, but there are no buttons. You see **An owner or memb
 
 **There is no Same one button.**
 The entry it looks like already came from a bank or a file, so it can't be matched again. Choose
-**New one** if it's a second purchase, or **Skip** if it's the same one.
+**New one** if it's a second purchase, or **Skip for good** if it's the same one.
 
 **There is no Keep yours, with the bank's details button.**
 You see **Yours came from a bank or file, so it can't take these details.** Choose **Keep both** if they're two
@@ -167,7 +185,7 @@ purchases, or **Remove the bank's copy** if it's the same one.
 Delete the extra one in **Transactions**.
 
 **"The entry it looked like has changed or gone."**
-Someone edited or deleted it. Choose **New one** to add the bank's version, or **Skip**. For a
+Someone edited or deleted it. Choose **New one** to add the bank's version, or **Skip for good**. For a
 question about something you recorded after the bank, only **Keep both** is left.
 
 **"That question changed. Check it again."**
@@ -181,6 +199,9 @@ Something changed while you were looking. Read the question again and answer it.
 - [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
 - [Record a payment your bank has already brought in](use-the-banks-row.md)
 - [Do your weekly check-in](do-your-weekly-check-in.md)
+- [See how your month is going](see-how-your-month-is-going.md) — the **Needs you** card on Home
 - [Match bills to your bank statement](match-bills-to-your-bank-statement.md#when-budget-owl-asks-you) — the bill and loan questions in the same list
+- [Mark a bill paid](mark-a-bill-paid.md#from-needs-you) — **Kept by hand** bills in the same list
+- [Turn regular charges into bills](turn-regular-charges-into-bills.md#from-needs-you) — bill suggestions in the same list
 - [Pay a card](pay-a-card.md#a-payment-from-your-bank-to-a-card-it-doesnt-sync) — "Was this a payment to …?"
 - [Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md#what-needs-you-will-and-wont-ask) — "Was your payment … the … payment?" and "Record it on …?"

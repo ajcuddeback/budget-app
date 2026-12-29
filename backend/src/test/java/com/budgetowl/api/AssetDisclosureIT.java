@@ -50,7 +50,9 @@ class AssetDisclosureIT extends ApiTestBase {
     private static final String QUANTITY = "7.654321";
     private static final String SPOT = "2468.1357";
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     @Autowired private MetalPriceRepository prices;
     @Autowired private MetalPriceReadingRepository readings;
@@ -124,7 +126,7 @@ class AssetDisclosureIT extends ApiTestBase {
                          "value":"%s","valueAsOf":"%s","metal":"GOLD","quantity":"%s",
                          "unit":"GRAM","purity":"0.9167","note":"%s"}
                         """
-                                .formatted(NAME, VALUE, TODAY, QUANTITY, NOTE));
+                                .formatted(NAME, VALUE, today(), QUANTITY, NOTE));
         if (created.status() != 201) {
             throw new AssertionError("could not create an asset: " + created.body());
         }
@@ -139,7 +141,7 @@ class AssetDisclosureIT extends ApiTestBase {
         owner.patch(
                 path,
                 "{\"value\":\"%s\",\"valueAsOf\":\"%s\",\"version\":%d}"
-                        .formatted(NEW_VALUE, TODAY, owner.get(path).numberField("version")));
+                        .formatted(NEW_VALUE, today(), owner.get(path).numberField("version")));
         owner.patch(
                 path,
                 "{\"valuation\":\"LIVE_PRICE\",\"version\":%d}"
@@ -157,7 +159,7 @@ class AssetDisclosureIT extends ApiTestBase {
                         {"name":"%s","kind":"OTHER","valuation":"MANUAL","value":"%s",
                          "valueAsOf":"%s","note":"%s"}
                         """
-                                .formatted(NAME, VALUE, TODAY, NOTE));
+                                .formatted(NAME, VALUE, today(), NOTE));
         owner.get("/api/assets/" + UUID.randomUUID());
         owner.patch(path, "{\"name\":\"%s\",\"version\":0}".formatted(NAME));
         owner.post("/api/assets", "{\"name\":\"" + NAME + "\",\"value\":");
@@ -167,13 +169,13 @@ class AssetDisclosureIT extends ApiTestBase {
                 {"name":"%s","kind":"OTHER","valuation":"MANUAL","value":"%s.123",
                  "valueAsOf":"%s"}
                 """
-                        .formatted(NAME, REJECTED, TODAY));
+                        .formatted(NAME, REJECTED, today()));
         owner.post(
                 "/api/assets",
                 """
                 {"name":"%s","kind":"OTHER","valuation":"MANUAL","value":%s,"valueAsOf":"%s"}
                 """
-                        .formatted(NAME, REJECTED, TODAY));
+                        .formatted(NAME, REJECTED, today()));
 
         owner.delete(path);
     }

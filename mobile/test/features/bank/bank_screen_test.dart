@@ -9,7 +9,7 @@ void main() {
   testWidgets('a server older than bank connections shows nothing new', (tester) async {
     await bankPhone(tester, null);
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Banks'), findsNothing);
     await openTab(tester, 'Accounts');
     expect(find.textContaining('Bank balance'), findsNothing);
   });
@@ -20,7 +20,7 @@ void main() {
     // Switched off in Admin and never used here: nothing under More. Admin still has the switch.
     await bankPhone(tester, BankShape(enabled: false, acknowledged: false, connections: []));
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Banks'), findsNothing);
     expect(find.text('Admin'), findsOneWidget);
   });
 
@@ -30,7 +30,7 @@ void main() {
       BankShape(enabled: false, acknowledged: false, questions: [question()]),
     );
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsOneWidget);
+    expect(find.text('Banks'), findsOneWidget);
   });
 
   testWidgets('with no usable key, says why in one sentence and offers only Disconnect', (
@@ -48,9 +48,9 @@ void main() {
     expect(find.textContaining('upgrade.sh'), findsNothing);
     expect(find.text('Connect your bank'), findsNothing);
     await revealIn(tester, find.text('Disconnect'));
-    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Check now'), findsNothing);
     expect(find.text('Reconnect'), findsNothing);
-    expect(find.text('Link accounts'), findsNothing);
+    expect(find.text('Link more accounts'), findsNothing);
   });
 
   testWidgets('with no key, a member is told who can turn it on', (tester) async {
@@ -73,9 +73,9 @@ void main() {
     expect(find.textContaining('Everyone in your household sees everything'), findsNothing);
     // What is already connected is still listed, held.
     await revealIn(tester, find.text('Disconnect'));
-    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Check now'), findsNothing);
     expect(find.text('Reconnect'), findsNothing);
-    expect(find.text('Link accounts'), findsNothing);
+    expect(find.text('Link more accounts'), findsNothing);
   });
 
   testWidgets('switched off, a member is told who can turn it on, with nothing to press', (
@@ -87,7 +87,7 @@ void main() {
       find.text('Bank connections are off until whoever runs your server turns them on.'),
       findsOneWidget,
     );
-    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Check now'), findsNothing);
   });
 
   testWidgets('switched on, the owner is asked for the notice as before', (tester) async {
@@ -109,7 +109,9 @@ void main() {
     expect(find.text('Connect your bank'), findsOneWidget);
   });
 
-  testWidgets('the list says the state, last sync and the bank messages in words', (tester) async {
+  testWidgets('the card says the bridge, the state, the checks and the bank messages in words', (
+    tester,
+  ) async {
     await bankPhone(
       tester,
       BankShape(
@@ -123,15 +125,58 @@ void main() {
       ),
     );
     await openBank(tester);
-    expect(find.text('Some problems'), findsOneWidget);
+    expect(find.text('SimpleFIN Bridge'), findsOneWidget);
+    expect(find.text('Your own SimpleFIN account · read-only'), findsOneWidget);
+    expect(find.text("Can't reach the bank"), findsOneWidget);
     expect(
       find.text('Some accounts or rows could not be synced. The rest came in.'),
       findsOneWidget,
     );
-    expect(find.textContaining('Checked with your bank today at'), findsOneWidget);
+    expect(find.text('Last checked'), findsOneWidget);
+    expect(find.textContaining('Today, '), findsOneWidget);
+    await revealIn(tester, find.text("Your bank's own data"));
+    expect(find.textContaining('As of '), findsOneWidget);
+    expect(find.text('Banks often lag a day.'), findsOneWidget);
     await revealIn(tester, find.text('Sign in at SoFi again.'));
     await revealIn(tester, find.text('SimpleFIN no longer returns this account.'));
     await revealIn(tester, find.text("1 bank row couldn't be read. Type it by hand."));
+    expect(find.text('Linked · new transactions come in'), findsOneWidget);
+  });
+
+  for (final (status, words) in [
+    ('OK', 'Working'),
+    ('SUSPENDED', 'Paused'),
+    ('PROVIDER_DOWN', "Can't reach the bank"),
+    ('NEEDS_RECONNECT', "Can't reach the bank"),
+    ('PARTIAL', "Can't reach the bank"),
+  ]) {
+    testWidgets('a $status connection carries the chip "$words"', (tester) async {
+      await bankPhone(
+        tester,
+        BankShape(
+          connections: [
+            connection(status: status, suspendReason: status == 'SUSPENDED' ? 'RESTORED' : null),
+          ],
+        ),
+        who: 'viewer',
+      );
+      await openBank(tester);
+      expect(find.text(words), findsOneWidget);
+    });
+  }
+
+  testWidgets('opening the page never asks the bank for its accounts', (tester) async {
+    final (_, server) = await bankPhone(tester, BankShape());
+    await openBank(tester);
+    await revealIn(tester, find.text('Link more accounts'));
+    expect(server.served.where((line) => line.contains('/provider-accounts')), isEmpty);
+  });
+
+  testWidgets('an owner with a connection is offered Link another bank', (tester) async {
+    await bankPhone(tester, BankShape());
+    await openBank(tester);
+    expect(find.text('Link another bank'), findsOneWidget);
+    expect(find.text('Connect your bank'), findsNothing);
   });
 
   testWidgets('says when the bank is next checked, and nothing when none is scheduled (#174)', (
@@ -139,13 +184,31 @@ void main() {
   ) async {
     await bankPhone(tester, BankShape(connections: [connection()]));
     await openBank(tester);
-    expect(find.textContaining('Next check about'), findsOneWidget);
+    expect(find.text('Next check'), findsOneWidget);
+    expect(find.textContaining('Around '), findsOneWidget);
   });
 
-  testWidgets('says no next check when the server sends none (#174)', (tester) async {
+  testWidgets('a server that sends no schedule gets it in words (#174)', (tester) async {
     await bankPhone(tester, BankShape(connections: [connection(nextCheckAt: null)]));
     await openBank(tester);
-    expect(find.textContaining('Next check about'), findsNothing);
+    expect(find.text('About every 6 hours'), findsOneWidget);
+    expect(find.textContaining('Around '), findsNothing);
+  });
+
+  testWidgets('nextSyncAt (API gap 1) is read first; a null one says no next check', (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          {...connection(), 'nextSyncAt': null},
+        ],
+      ),
+    );
+    await openBank(tester);
+    expect(find.text('Next check'), findsNothing);
+    expect(find.text('About every 6 hours'), findsNothing);
   });
 
   testWidgets('a restored connection says so and Resume asks first', (tester) async {
@@ -155,7 +218,7 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     expect(find.text('Paused'), findsOneWidget);
-    await revealIn(tester, find.text('Sync now is off while the connection is paused.'));
+    await revealIn(tester, find.text('Check now is off while the connection is paused.'));
     await tapVisible(tester, find.text('Resume'));
     expect(find.textContaining('removed since that backup'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Resume')));
@@ -185,17 +248,16 @@ void main() {
     expect(shape.writes.single.$2, {'setupToken': 'new-token'});
   });
 
-  testWidgets('Sync now says its limits, and a refusal says how long to wait', (tester) async {
+  testWidgets('a refused Check now says how long to wait', (tester) async {
     final shape = BankShape()
       ..refusals['/sync'] = problem(429, 'rate-limited', params: {'retryAfterSeconds': 600});
     await bankPhone(tester, shape);
     await openBank(tester);
-    await revealIn(tester, find.text('At most once every 15 minutes, 4 times a day.'));
-    await tapVisible(tester, find.text('Sync now'));
+    await tapVisible(tester, find.text('Check now'));
     await revealIn(tester, find.text('Too many attempts. Wait 10 minutes and try again.'));
   });
 
-  testWidgets('Sync now is held, with the reason, until the server would take it', (tester) async {
+  testWidgets('Check now is held, with the reason, until the server would take it', (tester) async {
     final shape = BankShape(
       connections: [
         connection(syncNowBlockedReason: 'rate-limited', syncNowAllowedAt: '2026-08-20T12:10:00Z'),
@@ -204,8 +266,8 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     await revealIn(tester, find.textContaining('up to 4 times a day, 15 minutes apart. Next:'));
-    final button = find.widgetWithText(FilledButton, 'Sync now');
-    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    final button = find.widgetWithText(OutlinedButton, 'Check now');
+    expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
   });
 
   testWidgets('a sync running elsewhere holds the button too', (tester) async {
@@ -214,9 +276,9 @@ void main() {
       BankShape(connections: [connection(syncNowBlockedReason: 'sync-in-progress')]),
     );
     await openBank(tester);
-    await revealIn(tester, find.text('A sync is running now.'));
-    final button = find.widgetWithText(FilledButton, 'Sync now');
-    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await revealIn(tester, find.text('A check is running now.'));
+    final button = find.widgetWithText(OutlinedButton, 'Check now');
+    expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
   });
 
   testWidgets('Disconnect confirms, naming the token to disable', (tester) async {
@@ -243,12 +305,13 @@ void main() {
       who: 'member',
     );
     await openBank(tester);
-    await revealIn(tester, find.text('Sync now'));
+    await revealIn(tester, find.text('Check now'));
     expect(find.text('Dismiss'), findsOneWidget);
     expect(find.text('Connect your bank'), findsNothing);
+    expect(find.text('Link another bank'), findsNothing);
     expect(find.text('Disconnect'), findsNothing);
     expect(find.text('Reconnect'), findsNothing);
-    expect(find.text('Link accounts'), findsNothing);
+    expect(find.text('Link more accounts'), findsNothing);
   });
 
   testWidgets('a viewer reads everything and has no control', (tester) async {
@@ -264,7 +327,19 @@ void main() {
     );
     await openBank(tester);
     await revealIn(tester, find.text("2 bank rows couldn't be read. Type them by hand."));
-    for (final control in ['Sync now', 'Dismiss', 'Disconnect', 'Same one', 'New one', 'Skip']) {
+    for (final control in [
+      'Check now',
+      'Dismiss',
+      'Disconnect',
+      'Reconnect',
+      'Link another bank',
+      'Link more accounts',
+      'Import',
+      'Update the balance',
+      'Same one',
+      'New one',
+      'Skip for good',
+    ]) {
       expect(find.text(control), findsNothing);
     }
     expect(find.text('Skip keeps the bank row out for good.'), findsNothing);
@@ -281,12 +356,8 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     await revealIn(tester, find.text('Retirement brokerage'));
-    expect(find.text('Value from the bank. No transactions sync.'), findsOneWidget);
+    expect(find.text('Linked · value only'), findsOneWidget);
     expect(find.text('1 of the bank’s holdings couldn’t be read.'), findsOneWidget);
-    await revealIn(
-      tester,
-      find.text('A brokerage’s balance is what it’s worth. Recording it moves no money.'),
-    );
     await tapVisible(tester, find.text('Stop tracking'));
     expect(shape.writes.single.$1, 'DELETE /api/bank-investment-links/inv-link-1');
   });
@@ -323,7 +394,7 @@ void main() {
     });
   });
 
-  testWidgets('a loan kept from the bank is listed with what is owed, and no new button', (
+  testWidgets('a loan kept from the bank is listed as balance only, and no new button', (
     tester,
   ) async {
     await bankPhone(
@@ -353,7 +424,53 @@ void main() {
     );
     await openBank(tester);
     await revealIn(tester, find.text('Car loan'));
-    await revealIn(tester, find.textContaining('owed at the bank'));
+    await revealIn(tester, find.text('Linked · balance only'));
+  });
+
+  group('Kept by hand', () {
+    testWidgets('lists the accounts no bank is linked to, each with what it offers', (
+      tester,
+    ) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      await revealIn(tester, find.text('Kept by hand'));
+      await revealIn(tester, find.text('Import').first);
+      await revealIn(tester, find.text('Update the balance').first);
+    });
+
+    testWidgets('says when each was last updated, and nothing for one with no rows yet', (
+      tester,
+    ) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      await revealIn(tester, find.text('Travel Card'));
+      // The demo's Travel Card's newest row is Aug 9; Berlin Savings has none.
+      expect(find.text('Last updated Aug 9, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Last updated', skipOffstage: false), findsNWidgets(2));
+    });
+
+    testWidgets('an account a bank is linked to is not kept by hand', (tester) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      await revealIn(tester, find.text('Kept by hand'));
+      // Once, under Accounts from this bank; never again under Kept by hand.
+      expect(find.text('Everyday Checking', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('Update the balance opens Correct balance', (tester) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      await tapVisible(tester, find.text('Update the balance').first);
+      expect(find.text('Correct balance'), findsWidgets);
+    });
+
+    testWidgets('a viewer sees the accounts and no action', (tester) async {
+      await bankPhone(tester, BankShape(), who: 'viewer');
+      await openBank(tester);
+      await revealIn(tester, find.text('Kept by hand'));
+      expect(find.text('Import'), findsNothing);
+      expect(find.text('Update the balance'), findsNothing);
+    });
   });
 
   testWidgets('a quiet bank says so on its link, to a viewer too (#184, rule 33f)', (tester) async {
@@ -372,9 +489,15 @@ void main() {
       who: 'viewer',
     );
     await openBank(tester);
-    await revealIn(tester, find.text("SoFi hasn't sent anything new since Aug 18, 2026."));
-    // Once: the second link is not quiet. Rows left out and pending are said on the account.
-    expect(find.text('You may need to sign in again at SimpleFIN Bridge.'), findsOneWidget);
+    // The link's one line; once, since the second link is not quiet. Rows left out are said on
+    // the account, and pending charges only while the bank is not quiet.
+    await revealIn(
+      tester,
+      find.text(
+        "SoFi hasn't sent anything new since Aug 18, 2026. "
+        'You may need to sign in again at SimpleFIN Bridge.',
+      ),
+    );
     expect(find.textContaining('left out'), findsNothing);
     expect(find.textContaining('pending at the bank'), findsNothing);
   });
@@ -386,5 +509,24 @@ void main() {
     await openBank(tester);
     await revealIn(tester, find.text('Everyday Checking'));
     expect(find.textContaining("hasn't sent anything new"), findsNothing);
+  });
+
+  testWidgets("a bank that is not quiet says its link's pending charges, as the web", (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(links: [bankLink(pendingRows: 2)]),
+        ],
+      ),
+    );
+    await openBank(tester);
+    await revealIn(
+      tester,
+      find.text("2 charges pending at the bank. They'll show up here once they post."),
+    );
+    expect(find.text('Linked · new transactions come in'), findsNothing);
   });
 }

@@ -54,7 +54,9 @@ class HomeIndexUpgradeIT {
     private static final UUID BROKERAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
     private static final UUID COTTAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c7");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -63,16 +65,16 @@ class HomeIndexUpgradeIT {
             owner.setAutoCommit(false);
             UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", null);
-            value(owner, HOME, "380000.00", TODAY.minusDays(400), "MANUAL");
-            value(owner, HOME, "410000.00", TODAY.minusDays(30), "MANUAL");
+            value(owner, HOME, "380000.00", today().minusDays(400), "MANUAL");
+            value(owner, HOME, "410000.00", today().minusDays(30), "MANUAL");
             asset(owner, CAR, "Subaru", "VEHICLE", null);
-            value(owner, CAR, "16500.00", TODAY.minusDays(15), "MANUAL");
+            value(owner, CAR, "16500.00", today().minusDays(15), "MANUAL");
             asset(owner, BARS, "Silver bars", "PRECIOUS_METAL", "SILVER");
-            value(owner, BARS, "570.00", TODAY.minusDays(10), "MANUAL");
+            value(owner, BARS, "570.00", today().minusDays(10), "MANUAL");
             asset(owner, BROKERAGE, "Brokerage", "INVESTMENT", null);
-            value(owner, BROKERAGE, "52000.00", TODAY.minusDays(2), "BANK");
+            value(owner, BROKERAGE, "52000.00", today().minusDays(2), "BANK");
             asset(owner, COTTAGE, "Cottage", "PROPERTY", null);
-            value(owner, COTTAGE, "200000.00", TODAY.minusDays(60), "MANUAL");
+            value(owner, COTTAGE, "200000.00", today().minusDays(60), "MANUAL");
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V76 database", e);
@@ -82,7 +84,7 @@ class HomeIndexUpgradeIT {
     private static void asset(Connection owner, UUID id, String name, String kind, String metal)
             throws SQLException {
         OffsetDateTime created =
-                OffsetDateTime.of(TODAY.minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
+                OffsetDateTime.of(today().minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
         UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
@@ -138,7 +140,7 @@ class HomeIndexUpgradeIT {
         AssetView brokerage = assets.get(OWNER, BROKERAGE);
 
         assertThat(home.value().amount()).isEqualByComparingTo("410000");
-        assertThat(home.valueAsOf()).isEqualTo(TODAY.minusDays(30));
+        assertThat(home.valueAsOf()).isEqualTo(today().minusDays(30));
         assertThat(car.value().amount()).isEqualByComparingTo("16500");
         assertThat(brokerage.valueSource().name()).isEqualTo("BANK");
         assertThat(List.of(home, car, bars, brokerage))
@@ -210,7 +212,7 @@ class HomeIndexUpgradeIT {
     @Test
     void a_home_from_before_the_upgrade_can_follow_the_index() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-        IndexQuarter from = IndexQuarter.of(TODAY.minusDays(60));
+        IndexQuarter from = IndexQuarter.of(today().minusDays(60));
         jdbc.update("UPDATE instance_settings SET house_price_index_enabled = true");
         jdbc.update(
                 "INSERT INTO house_price_index_places (area, place_id, name)"

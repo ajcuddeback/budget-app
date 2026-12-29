@@ -262,10 +262,14 @@ alongside so you decide with context. Writes: category, payee rule."*
   four-minute pass is not the tool for a ten-thousand-row first import.
 - Each row takes a category from the usual picker (archived categories are not offered), or
   **Leave it**.
-- **"Always file {payee} here"** is a checkbox on each row that has a payee. It is **off by
-  default**. On completion, a ticked row writes a **payee rule**: one per payee, `payee → category`,
-  replacing any existing rule for that payee. The row says so before you finish (*"Replaces your
-  rule filing it under Shopping"*).
+- **"Remember these shops next time"** is one switch for the step (since the 0.9.0 redesign; it was
+  an *"Always file {payee} here"* checkbox per row). It is **off by default**, and shown only to a
+  writer when a row has a payee. Turning it on or off re-sends each filed row's answer with
+  `remember` set, one request per row as before, and a row filed while it is on is sent with
+  `remember: true`. Under the switch: *"Only the shops filed in this check-in. Their next rows are
+  filed the same way."* The answers stay per row on the server. On completion, a remembered row writes
+  a **payee rule**: one per payee, `payee → category`, replacing any existing rule for that payee.
+  The row says so before you finish (*"Replaces your rule filing it under Shopping"*).
 - **A payee rule only pre-answers.** In a later check-in, an uncategorised row whose payee has a
   rule arrives already answered, marked *"your rule"*, and the person can change it. It is
   applied when that check-in is completed. A row placed by a rule is not a question, so a week
@@ -831,8 +835,9 @@ of Home (`dashboard.md`): *"Check-in · Due Sunday. 3 charges waiting on a categ
 For a draft the button reads *"Continue"*, for a `VIEWER` *"Open"*, and on a completed week the
 card is hidden. The count comes from `GET /api/check-ins/current`.
 
-**Every answer saves as it is given**, and the screen says so: *"Your answers are kept as you go,
-on any device. Nothing changes in your budget until you finish."* This replaces the canvas's
+**Every answer saves as it is given**, and the screen says so: *"Saved as you go. Stop any
+time."* (0.9.0; before it, *"Your answers are kept as you go, on any device. Nothing changes in
+your budget until you finish."*). This replaces the canvas's
 *"Nothing is saved until you finish"*, which is untrue of a persisted draft and would teach
 people to fear closing the tab.
 
@@ -842,22 +847,31 @@ From *"Web — weekly check-in as one page"*: *"On a wide screen the steps becom
 see at once — same four decisions, same order, but you can answer them in any order and watch the
 total at the bottom settle as you go."*
 
-- **Header.** A status chip (*In progress*), *"Check-in for week 34 · 2 of 3 answered"*, the
-  eyebrow *"Sunday check-in · week 34 · Aug 17–23"*, a heading in the display face, and the
-  saved-as-you-go line. A row of step chips follows, one per **shown** step, each reading *done*
-  or its name (*"1 · done"*, *"3 · bills"*). Each chip links to its section.
-- **1 · What's new**, with a status (*"Both handled"*). **Needs you**: each question as a
-  row: payee, date, the reason (*"usually $42"*), the amount, then the choices as buttons.
-- **2 · Categorize**, with *"3 of 3 placed"*. One row per charge (payee, date, amount, category
-  picker) and the *Always file … here* checkbox under the picker. Rows placed by a rule say
-  *your rule* and are changeable. Beneath the rows, the week's spending in one line (*"Spent
-  $487 so far this week"*).
-- **3 · Bills**, with *"1 waiting on you"*. The mapping question as a card (*Map it* /
-  *Different bill* / *Not a bill*), then the table: **Bill · Date · Status · Amount**, the
-  canvas's four columns, and the still-to-pay line.
-- **4 · Next week**, with *"You came in $63 under target"*. The choices as a radio group with no
-  default, each with its effect line. Then the next-week figure, large (*"Next week you can spend
-  $480 · ≈ $68/day"*), the due-next-week sentence, the streak line, and **Finish check-in**.
+- **Header.** The eyebrow *"Sunday check-in · week 34 · Aug 17, 2026 – Aug 23, 2026"*, `h1`
+  *"Four small steps, then you're done"* (*"Done for week 34."* once completed) and *"Saved as you
+  go. Stop any time."* Then the stepper: a pill per **shown** step, linking to its section, done
+  ones ticked on `--positive-soft`, the current one `--brand`; under it *"Step 2 of 4 ·
+  Categorize · 1 done"*.
+- **1 · What's new**, its status as a chip (*"Both handled"*). **Needs you**: each question as the
+  shared inbox card (payee and avatar, the kind, the reason, the amount, the choices),
+  with one note under the answers saying what the primary one moves, from the server's own fields
+  (*"Marks Gym paid with this charge. No new money is recorded."*, *"You'll choose the account it
+  came from."*), tied to it by `aria-describedby`. After an answer, *"You said: Prepaid"*. *For
+  your information* says *"Just so you know. Nothing to answer."*
+- **2 · Categorize**, *"Pick one. Budget Owl can remember the shop."* One row per charge (avatar,
+  payee, date, amount) with up to two category chips (the answer's, the pre-answer's, the rule's)
+  and **Other…**, which opens the picker; with no chip the picker shows at once. Rows placed by a
+  rule say *Your rule* and are changeable. Then the step's *Remember these shops next time* switch,
+  *"You spent $487.00 this week."* and *"$63.00 under your weekly figure."* (*over* in
+  `--negative`).
+- **3 · Bills**. The mapping question as the inbox card (*Yes, add it* / *Different bill* / *Not a
+  bill*), then a row per bill (date block, name, status chip, amount) and *"$640.99 still to pay
+  this month."*
+- **4 · Next week**, `h2` *"You came in $63.00 under"*, then *"Where should it go?"*: the choices as
+  full-width rows with no default, each with its effect line (*Roll it into next week* adds *"No
+  money moves."*). A surface card holds the figure (*"Next week you can spend $480.00 · About
+  $68.57 a day"*), *"3 bills due next week: …"*, the streak with the happy owl, **Finish
+  check-in** and *"2 of 3 answered"*.
 - The figure **updates as answers are saved**, from the server's response and never computed in
   the browser. It sits in an `aria-live="polite"` region, so a change is announced.
 
@@ -866,22 +880,12 @@ total at the bottom settle as you go."*
 From *"Weekly check-in · steps"*: *"Each step ends by naming the next one, so the progress bar is
 never the only thing telling you where you are."*
 
-- A progress bar over the **shown** steps. Each screen has the eyebrow *"Sunday check-in · week
-  34"* and its own heading. The canvas's are *"Two things to look at"*, *"Four minutes, then
-  you're done"*, *"Bills this month"* and *"You came in $63 under"*. Each heading is a message
-  with parameters, never a fixed string.
-- **Step 1**: under *Needs you*, *Bigger than usual · 1 charge* (*Yes, prepaid* / *Leave it*),
-  then *"Quiet week otherwise…"*; under *For your information*, the paycheck cards with *Mark
-  received*. The step's cards are spaced by `SpaceTokens.s3`, since the theme gives a card no
-  margin. The footer is *Next: categorize*.
-- **Step 2**: *"3 charges need a category"*, with rows showing a chosen category (*"Dining ✓"*)
-  or **Choose**, which opens the category picker as a sheet. A *"Week in one line"* card follows
-  (*"You spent $487 — $63 under your weekly pace"*), then *Next: bills*.
-- **Step 3**: the *One to map* card (*Yes, map it* / *Different bill*), the bill rows with *Paid*
-  or *In 3 days*, and the still-to-pay card. Then *Next: next week*.
-- **Step 4**: *"Where should it go?"* with the three choices as full-width selectable rows, then
-  *"Next week you can spend · $480 · ≈ $68/day"*, the due-next-week line, the streak line, and
-  **Done for the week**.
+- The same header and stepper as the desktop, the stepper in place of the old progress bar; a
+  pill opens its step. Each heading is a message with parameters, never a fixed string.
+- Each step's cards and lines are the desktop's, one step per screen, each ending with *Next:
+  categorize*, *Next: bills*, *Next: next week*. A category chip answers at once; **Other…** opens
+  the category sheet. Step 4 ends with **Finish check-in**, as on the desktop (it read *Done for the
+  week* before 0.9.0).
 - Back and forward never lose an answer, because each one is already on the server.
 
 ### Both viewports
@@ -895,8 +899,8 @@ never the only thing telling you where you are."*
   Next week: $480."*
 - **`VIEWER`**: every section, item, answer and figure, read-only. No Start, no choice controls,
   no Finish, no Discard. A not-started week reads *"Not started yet"* over the computed items.
-- **Empty and quiet states.** With nothing to ask and no surplus, the page is the step 4 figure
-  and **Finish**. A household with no bills, no envelopes and no income has `left` ≤ 0 for the
+- **Empty and quiet states.** With nothing to ask, the sleepy owl says *"Nothing new this week."*
+  over the steps, and **Finish** is still offered. A household with no bills, no envelopes and no income has `left` ≤ 0 for the
   month, and the figure says so, negative if it is negative. It is never presented as $0
   available.
 - **Rules.** The categories page gains a **Payee rules** disclosure (*"SQ \*BLUE BOTTLE →
@@ -1522,3 +1526,66 @@ fixed, and three Lows: one fixed, two recorded below.
 - **Other per-read work is bounded but not minimal** (audit, low 2, the remainder). `attachableFor`
   scans the window's rows for each charge, and with no debt plan the allocation step projects up
   to 50 debts. Both are capped (200 items per step, 50 debts); neither grows without bound.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 6 of `../plans/redesign-a.md` (0.9.x). In the sidebar under *Every week*
+(badge *Sun*, or the waiting count), and first in the phone's More. Mockups:
+`../plans/redesign-a/check-in-*.png`. Tokens from `design/tokens/warm.css`. **No rule above
+changes**: the same four steps, the same draft, every figure from the server's response.
+
+**Header.** Eyebrow *"Sunday check-in · week 34 · Aug 17–23"* (`week`, `weekStart`, `weekEnd`);
+`h1` *"Four small steps, then you're done"* (the canvas's *"Four minutes…"* promised a time no figure
+supports); *"Saved as you go. Stop any time."* Then a **stepper**: one pill per shown step, *done*
+ones with a check on `--positive-soft`, the current one `--brand` with `--on-brand` text, and
+*"Step 2 of 4 · Categorize · 1 done"* under it. Desktop keeps one page with all sections; the phone
+keeps one step per screen with the stepper in place of the progress bar.
+
+**1 · What's new.** Status chip (*"Both handled"*). Each **Needs you** question as the shared inbox
+card (payee, *"$184.60 · usually $98–$142"* from `amount` and `usual`, the choices as buttons; after
+an answer, *"you said: prepaid"*). Under *For your information*, an `--info-soft` row per income
+line, *"Weekend work arrives Friday"*, *"Just so you know. Nothing to answer."*
+
+**2 · Categorize.** *"3 charges need a category"* and *"Pick one. Budget Owl can remember the shop."*
+A row per item: the payee avatar, payee, date, amount, then up to two category chips (the rule's
+pre-answer and the item's suggestions, as the step already offers) and **Other…**; a placed row shows
+its chip filled with a check. *Remember these shops next time* is one switch for the step (the
+existing *Always file … here*, applied to each answered row). Then two lines, one fact each: *"You
+spent $487.00 this week."* (`weekSpending`) and *"$63.00 under your weekly figure."* (`surplus`;
+*"over"* in `--negative` when below zero).
+
+**3 · Bills.** The mapping question as the shared inbox card (*Yes, add it* / *Different bill* /
+*Not a bill*), the bill rows (date block, name, *Paid* chip or *In 3 days*, amount), and *"$608.00 of
+$2,301.10 still to pay this month."* (`stillToPay`, `bills`).
+
+**4 · Next week.** `h2` *"You came in $63.00 under"* (`surplus`). *"Where should it go?"*, the
+`choices` as full-width selectable rows with no default, each with the line saying what moves (the
+existing effect lines, recommendation 2's pattern): *"Records a $63.00 payment from Everyday
+Checking."*, *"Moves $63.00 into Emergency Fund for Japan."*, *"No money moves."* Then a `--surface`
+card: *"Next week you can spend"*, `nextWeekTarget` (`--font-display`, `--text-hero`), *"About $68 a
+day"* (`basePerDay`), *"2 bills due next week: Cleaner and Council tax."* (`dueNextWeek`), and the
+streak, *"5 weeks in a row."* (`streak.weeks`) with `owl-happy.svg` (`--owl-sm`), the screen's one
+owl moment. The figure sits in an `aria-live="polite"` region, as today. **Finish check-in** (primary)
+and *"2 of 3 answered"*.
+
+**States.** Nothing to do this week: `owl-sleepy.svg`, *"Nothing new this week."*, **Finish
+check-in**. Completed: the summary card and *"Done for week 34."* `VIEWER`: reads every step; no
+answers, no Finish. **Phone and tests**: the check-in screens take the stepper and cards; tests that
+no figure is computed on the client (unchanged), the headings are messages with parameters, the
+stepper's states, `VIEWER`. Goldens light and dark. User guide: *do-your-weekly-check-in*.
+
+**Built (web and phone).** All of the above, with the shared inbox card, avatar, chip, icon and owl
+note (`app-inbox-item` / `InboxItem`, `app-avatar` / `PayeeAvatar`, `app-chip` / `StatusChip`,
+`app-icon` / `BoIcon`, `app-owl-note` / `OwlNote`). Endpoints and request bodies are unchanged.
+Where it differs from the text:
+
+- **The range** reads *"Aug 17, 2026 – Aug 23, 2026"*: the existing `checkIn.range` with the
+  locale's medium dates, on both clients, since the phone's formatter has no date-range form.
+- **Still to pay** is *"$640.99 still to pay this month."*: the week carries no month's bill total,
+  and the client does not add the rows up.
+- **Bill rows** say *Due Aug 25, 2026*, not *In 3 days*: a day count needs the client's clock.
+- **Chips** are the answer's, the pre-answer's and the rule's category; the server sends no other
+  suggestion.
+- **The owl** is one per screen: with *Nothing new this week.* showing, the streak is a plain line.
+- **The note** on a card is said only where the server's fields name what moves (attach to a
+  named bill, mark an overdue bill paid).

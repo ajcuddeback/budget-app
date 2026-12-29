@@ -4,6 +4,8 @@ import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { ROLE_KEY } from '../../../core/i18n/role-keys';
+import { RouterLink } from '@angular/router';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -20,7 +22,14 @@ import { DevicesService } from '../data/devices.service';
  */
 @Component({
   selector: 'app-devices-page',
-  imports: [TranslatePipe, ErrorAlertComponent, DeviceListComponent, ConfirmDialogComponent],
+  imports: [
+    TranslatePipe,
+    ErrorAlertComponent,
+    DeviceListComponent,
+    ConfirmDialogComponent,
+    RouterLink,
+    ChipComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './devices.page.html',
   styleUrl: './devices.page.css',

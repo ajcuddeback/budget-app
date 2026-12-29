@@ -29,6 +29,12 @@ test.beforeEach(async ({ page }) => {
 const card = (page: Page, heading: string) =>
   page.locator('section.card').filter({ hasText: heading }).first();
 
+/** A card of the plan page, by the name its heading gives it. */
+const area = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
+/** The card at the top of the plan page, named by its sentence: *Debt-free by April 2029.* */
+const hero = (page: Page) => page.getByRole('region', { name: /^Debt-free by / });
+
 /**
  * A card of the detail page, by the id its heading carries.
  *
@@ -77,56 +83,61 @@ test('@doc the debt plan, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'page',
-    'The Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.',
+    'The Debt plan page: the debt-free month at the top, Balance to zero, Your debts in order, Planned extras, Interest, and More about this plan folded at the foot.',
     { fullPage: true },
   );
 
   await doc.capture(
     'commitment',
-    'The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.',
-    { focus: page.locator('.header-strip') },
+    'The card at the top: Debt-free by April 2029, $26,480.00 to go across 3 debts, and Each month $905.00, Minimums $645.00, Your extra $260.00 and Interest saved $3,794.28.',
+    { focus: hero(page) },
   );
 
+  const debts = area(page, 'Your debts, in order');
+  await debts.scrollIntoViewIfNeeded();
   await doc.capture(
     'strategy',
-    'The Order of attack card with Avalanche, Snowball and Your own order as three buttons, Avalanche in use.',
-    { highlight: page.getByRole('group', { name: 'Order of attack' }), step: 2 },
+    'Your debts, in order, with Highest rate first, Smallest first and My order above the debts, Highest rate first in use.',
+    { highlight: debts.getByRole('group', { name: 'Order of attack' }), step: 2 },
   );
 
   await doc.capture(
     'chart',
-    'The Balance to zero card: one line per order of attack with your extra, a dotted No extra line beside them, a marked month for each debt it clears, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than with no extra.',
-    { focus: card(page, 'Balance to zero') },
-  );
-
-  await doc.capture(
-    'groups',
-    'The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.',
-    { focus: region(page, 'debt-groups-heading') },
-  );
-
-  await doc.capture(
-    'saved',
-    'The Interest: before and after card: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.',
-    { focus: card(page, 'Interest: before and after') },
-  );
-
-  await doc.capture(
-    'compare',
-    'The Avalanche or snowball card: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then the sentence that compares them.',
-    { focus: card(page, 'Avalanche or snowball') },
+    'The Balance to zero card: the Actual line up to Today, the plan with your extra and the dotted Minimums only line beyond it, the numbered list of changes and payoffs, and the 1 year and All buttons.',
+    { focus: area(page, 'Balance to zero') },
   );
 
   await doc.capture(
     'debts',
-    'The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.',
-    { focus: card(page, 'Your debts') },
+    'Your debts, in order: Visa on rung 1, then Car loan and Student loan, each with its rate, what it pays, how much is paid, when it is gone, its balance, Pay extra and Edit terms.',
+    { focus: debts },
   );
 
   await doc.capture(
     'footer',
-    'The line at the foot of the page saying the minimums are each counted once in Bills and income.',
-    { focus: page.locator('.footer-line') },
+    'The line at the foot of Your debts: Minimums, each counted once in Budget: $645.00.',
+    { focus: debts.getByText('Minimums, each counted once in Budget') },
+  );
+
+  await page.getByText('More about this plan', { exact: true }).click();
+  await expect(area(page, 'By type')).toBeVisible();
+
+  await doc.capture(
+    'groups',
+    'The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.',
+    { focus: area(page, 'By type') },
+  );
+
+  await doc.capture(
+    'compare',
+    'Highest rate first or smallest first: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then what an extra $50.00 a month would do.',
+    { focus: area(page, 'Highest rate first or smallest first') },
+  );
+
+  await doc.capture(
+    'saved',
+    'Interest: before and after: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.',
+    { focus: area(page, 'Interest: before and after') },
   );
 });
 
@@ -162,11 +173,13 @@ test('@doc a debt paid off keeps its minimum in the plan', async ({ page, doc })
   }
 
   await page.goto('/debt-plan');
-  await expect(page.getByText('freed from Visa')).toBeVisible();
+  await page.getByText('More about this plan', { exact: true }).click();
+  const freed = page.getByText('freed from Visa');
+  await expect(freed).toBeVisible();
   await doc.capture(
     'freed',
-    'The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.',
-    { focus: page.locator('.header-strip') },
+    'More about this plan once the Visa is paid off: the same monthly commitment, and the extra plus the minimum freed from the Visa.',
+    { focus: freed.locator('xpath=..') },
   );
 });
 
@@ -192,11 +205,12 @@ test('@doc the debt plan with nothing in it', async ({ page, doc }) => {
   );
 
   await page.goto('/debt-plan');
-  await expect(page.getByText('Nothing owed here yet')).toBeVisible();
+  const empty = page.locator('section.empty');
+  await expect(empty).toContainText('No debts. Nothing to plan.');
   await doc.capture(
     'empty',
-    'The Debt plan page with no debts: Nothing owed here yet, what a debt is, the note about a minimum that is already a bill, and an Add a debt button.',
-    { highlight: page.getByRole('button', { name: 'Add a debt' }), step: 2 },
+    'The Debt plan page with no debts: No debts. Nothing to plan., the note about a minimum that is already a bill, and an Add a debt button circled.',
+    { highlight: empty.getByRole('button', { name: 'Add a debt' }), step: 2 },
   );
 });
 
@@ -206,7 +220,7 @@ test('@doc adding a debt', async ({ page, doc }) => {
   await page.goto('/debt-plan');
   await doc.capture(
     'add-button',
-    'The Your debts card with the Add a debt button beside its heading.',
+    'The top of the Debt plan page, with the Add a debt button circled beside Pay a card.',
     { highlight: page.getByRole('button', { name: 'Add a debt' }), step: 2 },
   );
 
@@ -376,10 +390,10 @@ test('@doc logging a debt payment', async ({ page, doc }) => {
   await doc.capture(
     'log-button',
     'The two buttons under the debt name: Log a payment and Edit terms.',
-    { highlight: page.getByRole('button', { name: 'Log a payment' }), step: 2 },
+    { highlight: page.getByRole('button', { name: 'Log a payment' }).first(), step: 2 },
   );
 
-  await page.getByRole('button', { name: 'Log a payment' }).click();
+  await page.getByRole('button', { name: 'Log a payment' }).first().click();
   const dialog = page.getByRole('dialog');
   // The sheet opens with the scheduled figure in it and asks the server what that would record.
   await expect(dialog.locator('.preview')).toContainText('principal');
@@ -487,7 +501,7 @@ test('@doc the split for a one-tap amount', async ({ page, doc }) => {
   doc.guide('log-a-debt-payment');
 
   await page.goto('/debt-plan/deb-0001');
-  await page.getByRole('button', { name: 'Log a payment' }).click();
+  await page.getByRole('button', { name: 'Log a payment' }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('.preview')).toContainText('principal');
 
@@ -515,7 +529,7 @@ test('@doc when the split cannot be shown', async ({ page, doc }) => {
   );
 
   await page.goto('/debt-plan/deb-0001');
-  await page.getByRole('button', { name: 'Log a payment' }).click();
+  await page.getByRole('button', { name: 'Log a payment' }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Couldn\'t work out the split', { exact: false })).toBeVisible();
   await doc.capture(
@@ -534,71 +548,48 @@ test('@doc setting your own order', async ({ page, doc }) => {
   await page.goto('/debt-plan');
   await expect(page.getByRole('heading', { name: 'Debt plan', level: 1 })).toBeVisible();
 
-  const orders = page.getByRole('group', { name: 'Order of attack' });
-  await doc.capture('own-order-button', 'The Order of attack card with Your own order circled.', {
-    highlight: orders.getByRole('button', { name: /Your own order/ }),
-    step: 1,
-  });
-
-  await orders.getByRole('button', { name: /Your own order/ }).click();
-  await expect(page.getByRole('button', { name: /Your own order/, pressed: true })).toBeVisible();
-
-  await doc.capture(
-    'own-order-chosen',
-    'The top of the page after choosing Your own order: the saved message and the Order of attack card with Your own order in use.',
-    {},
-  );
-
-  await doc.capture(
-    'own-order-compare',
-    'The Avalanche or snowball card with a line above the two cards saying what your own order costs.',
-    { focus: card(page, 'Avalanche or snowball') },
-  );
-
-  await doc.capture(
-    'own-order-chart',
-    'The Balance to zero card under Your own order before anything is moved: one line keyed to all three orders.',
-    { focus: card(page, 'Balance to zero') },
-  );
-
-  const list = card(page, 'Your debts');
+  const list = area(page, 'Your debts, in order');
+  const orders = list.getByRole('group', { name: 'Order of attack' });
   // Into view BEFORE the capture: the ring is drawn fixed to the viewport, and a focused shot that
   // has to scroll to reach its element leaves the ring behind on whatever was there before.
   await list.scrollIntoViewIfNeeded();
-  await doc.capture(
-    'own-order-moves',
-    'The Your debts table with Move up and Move down on each row, Move up on Car loan circled.',
-    {
-      focus: list,
-      highlight: list.getByRole('button', { name: 'Move up: Car loan' }),
-      step: 2,
-    },
-  );
+  await doc.capture('own-order-button', 'Your debts, in order, with My order circled.', {
+    highlight: orders.getByRole('button', { name: 'My order' }),
+    step: 1,
+  });
 
-  // The what-if (+$50 a month) after the move is the generator's projection for THIS order
-  // (DemoFixtureIT, keyed "… CUSTOM <order>"), so the line the page shows is the server's.
-
-  // One move: the car loan to rung 1. Visa, Car, Student becomes Car, Visa, Student — an order the
-  // generator produced, so every figure after it is the server's for that order.
-  await list.getByRole('button', { name: 'Move up: Car loan' }).click();
-  await expect(card(page, 'Avalanche or snowball')).toContainText('$3,811.53');
+  await orders.getByRole('button', { name: 'My order' }).click();
+  await expect(orders.getByRole('button', { name: 'My order', pressed: true })).toBeVisible();
+  await expect(page.getByText('Order of attack saved.')).toBeVisible();
 
   await doc.capture(
-    'own-order-moved',
-    'The Your debts table after moving Car loan up: Car loan on rung 1 with the extra, Visa on rung 2, and new dates.',
+    'own-order-chosen',
+    'Your debts under My order: the line My order: debt-free April 2029, with $2,880.41 of interest along the way, and Move up and Move down on each debt.',
     { focus: list },
   );
 
   await doc.capture(
-    'own-order-moved-compare',
-    'The Avalanche or snowball card after the move: the line above the cards with the new debt-free month and interest, and the two cards unchanged.',
-    { focus: card(page, 'Avalanche or snowball') },
+    'own-order-moves',
+    'Your debts under My order, with Move up on Car loan circled. Visa, on rung 1, has only Move down; Student loan, on rung 3, has only Move up.',
+    { focus: list, highlight: list.getByRole('button', { name: 'Move up: Car loan' }), step: 2 },
+  );
+
+  // One move: the car loan to rung 1. Visa, Car, Student becomes Car, Visa, Student — an order the
+  // generator produced (DemoFixtureIT, keyed "… CUSTOM <order>"), so every figure after it is the
+  // server's for that order.
+  await list.getByRole('button', { name: 'Move up: Car loan' }).click();
+  await expect(list).toContainText('$3,811.53');
+
+  await doc.capture(
+    'own-order-moved',
+    'Your debts after moving Car loan up: My order: debt-free May 2029, with $3,811.53 of interest along the way; Car loan on rung 1 with the extra, Visa on rung 2, and new dates.',
+    { focus: list },
   );
 
   await doc.capture(
     'own-order-moved-chart',
-    'The Balance to zero card after the move: your own order drawn as its own line beside avalanche and snowball.',
-    { focus: card(page, 'Balance to zero') },
+    'The Balance to zero card after the move: the plan line follows your order, and the list under the chart names the car loan first.',
+    { focus: area(page, 'Balance to zero') },
   );
 });
 
@@ -633,7 +624,7 @@ test('@doc your own order as a viewer', async ({ page, doc }) => {
   await doc.capture(
     'viewer-own-order',
     'The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.',
-    { focus: card(page, 'Your debts') },
+    { focus: area(page, 'Your debts, in order') },
   );
 });
 
@@ -730,13 +721,12 @@ test('@doc the chart with what actually happened', async ({ page, doc }) => {
   doc.guide('choose-how-to-clear-your-debts');
 
   await page.goto('/debt-plan');
-  const chart = card(page, 'Balance to zero');
+  const chart = area(page, 'Balance to zero');
   await expect(chart.getByRole('group', { name: 'Time range' })).toBeVisible();
-  await expect(chart.getByRole('table')).toBeVisible();
 
   await doc.capture(
     'actual-chart',
-    'The Balance to zero card with a solid Actual line, a labelled Today line the projections carry on from, numbered markers, the 1 year and All buttons, and the Paid each month table under the chart.',
+    'The Balance to zero card with a solid Actual line, a labelled Today line the projections carry on from, numbered markers, and the 1 year and All buttons.',
     { focus: chart },
   );
 

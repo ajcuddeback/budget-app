@@ -56,8 +56,9 @@ export interface ChartSeries {
    * greyscale (WCAG 1.4.1). Absent, the debt plan's colours apply.
    *
    * The colour itself is the page's: `--chart-tone-accent` and `--chart-tone-accent-2`, falling
-   * back to the accent roles, so a page can step a tone for contrast or for dark mode without this
-   * component knowing why.
+   * back to `--chart-2` and `--jar-fill` (not `--chart-1`, which is the brand the main line is
+   * drawn in; the phone's second accent is `jarFill` too), so a page can step a tone for contrast
+   * or for dark mode without this component knowing why.
    */
   readonly tone?: 'accent' | 'accent-2';
   /**
@@ -428,12 +429,12 @@ const COINCIDENT_TOLERANCE = 0.005;
     }
 
     .chart-baseline {
-      stroke: var(--color-divider);
+      stroke: var(--line);
       stroke-width: 1;
     }
 
     .chart-zero {
-      stroke: var(--color-muted);
+      stroke: var(--ink-2);
       stroke-width: 1;
       stroke-dasharray: 4 3;
     }
@@ -446,13 +447,13 @@ const COINCIDENT_TOLERANCE = 0.005;
       font-size: 0.75rem;
       line-height: 1;
       text-align: end;
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-variant-numeric: tabular-nums;
       pointer-events: none;
     }
 
     .chart-line {
-      stroke: var(--color-accent-text);
+      stroke: var(--brand);
       /* 2 and 2.5 are stroke widths in device pixels, which no token carries. */
       stroke-width: 2.5;
       stroke-linejoin: round;
@@ -462,7 +463,7 @@ const COINCIDENT_TOLERANCE = 0.005;
     /* Weight AND dash, never colour alone: the two lines must be distinguishable in greyscale and
        by somebody who cannot tell the two accents apart (WCAG 1.4.1). */
     .chart-line.is-compared {
-      stroke: var(--color-muted);
+      stroke: var(--ink-2);
       stroke-width: 2;
       stroke-dasharray: 5 4;
     }
@@ -470,7 +471,7 @@ const COINCIDENT_TOLERANCE = 0.005;
     /* Finer and more finely dashed than a compared line, so the two muted lines stay apart in
        greyscale too. */
     .chart-line.is-baseline {
-      stroke: var(--color-muted);
+      stroke: var(--ink-2);
       stroke-width: 1.5;
       stroke-dasharray: 1.5 4;
     }
@@ -478,15 +479,15 @@ const COINCIDENT_TOLERANCE = 0.005;
     /* A peer's colour. After .is-compared, at the same specificity, so it replaces the colour and
        keeps the dash and the weight. */
     .chart-line.tone-accent {
-      stroke: var(--chart-tone-accent, var(--color-accent));
+      stroke: var(--chart-tone-accent, var(--chart-2));
     }
 
     .chart-line.tone-accent-2 {
-      stroke: var(--chart-tone-accent-2, var(--color-accent-2));
+      stroke: var(--chart-tone-accent-2, var(--jar-fill));
     }
 
     .chart-mark {
-      stroke: var(--color-accent-2);
+      stroke: var(--jar-fill);
       stroke-width: 2;
       stroke-dasharray: 2 3;
     }
@@ -514,9 +515,9 @@ const COINCIDENT_TOLERANCE = 0.005;
       padding-inline: var(--space-1);
       font-size: 0.75rem;
       line-height: 1.25rem;
-      color: var(--color-muted);
+      color: var(--ink-2);
       /* The card's own ground, so a neighbouring marker's line passes behind the words. */
-      background: var(--color-surface);
+      background: var(--surface);
       white-space: nowrap;
       pointer-events: none;
     }
@@ -535,7 +536,7 @@ const COINCIDENT_TOLERANCE = 0.005;
       list-style-position: inside;
       padding: 0;
       font-size: 0.8125rem;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .chart-axis {
@@ -544,7 +545,7 @@ const COINCIDENT_TOLERANCE = 0.005;
       margin: var(--space-1) 0 0;
       padding-inline-start: var(--gutter);
       font-size: 0.8125rem;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .chart-legend {
@@ -567,31 +568,31 @@ const COINCIDENT_TOLERANCE = 0.005;
       /* A legend key: 1.25rem by 3px of line, matching the stroke it stands for. */
       inline-size: 1.25rem;
       block-size: 0;
-      border-block-start: 3px solid var(--color-accent-text);
+      border-block-start: 3px solid var(--brand);
     }
 
     .chart-swatch.is-compared {
       border-block-start-style: dashed;
-      border-color: var(--color-muted);
+      border-color: var(--ink-2);
     }
 
     .chart-swatch.is-baseline {
       border-block-start-style: dotted;
-      border-color: var(--color-muted);
+      border-color: var(--ink-2);
     }
 
     .chart-swatch.tone-accent {
-      border-color: var(--chart-tone-accent, var(--color-accent));
+      border-color: var(--chart-tone-accent, var(--chart-2));
     }
 
     .chart-swatch.tone-accent-2 {
-      border-color: var(--chart-tone-accent-2, var(--color-accent-2));
+      border-color: var(--chart-tone-accent-2, var(--jar-fill));
     }
 
     /* Prose where the picture would have been, not an empty box with an axis around it. */
     .chart-unavailable {
       margin: 0;
-      color: var(--color-muted);
+      color: var(--ink-2);
       max-inline-size: 60ch;
     }
 
@@ -599,7 +600,7 @@ const COINCIDENT_TOLERANCE = 0.005;
     .chart-assumption {
       margin: var(--space-2) 0 0;
       font-size: 0.875rem;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
   `,
 })

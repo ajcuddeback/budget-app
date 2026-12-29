@@ -46,7 +46,9 @@ class PayoffPlanExtraUpgradeIT {
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a2");
     private static final UUID HOUSEHOLD = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
 
-    static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -212,7 +214,7 @@ class PayoffPlanExtraUpgradeIT {
                                     "0",
                                     "40",
                                     "80",
-                                    TODAY.minusMonths(4));
+                                    today().minusMonths(4));
                             plan(owner, HOUSEHOLD, "300.00");
                         });
 
@@ -265,7 +267,7 @@ class PayoffPlanExtraUpgradeIT {
             String minimum,
             String balance)
             throws SQLException {
-        return debt(connection, household, name, kind, currency, apr, minimum, balance, TODAY);
+        return debt(connection, household, name, kind, currency, apr, minimum, balance, today());
     }
 
     static UUID debt(
@@ -309,7 +311,7 @@ class PayoffPlanExtraUpgradeIT {
                         + " 'USER_LOGGED')",
                 household,
                 debt,
-                TODAY,
+                today(),
                 amount,
                 amount);
     }

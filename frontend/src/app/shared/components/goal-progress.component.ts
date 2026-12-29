@@ -71,13 +71,13 @@ import { amountFraction, compareAmounts } from '../../core/money';
 
     /* The colour a negative "left" uses on Bills & Income: the olive accent reads as success. */
     .goal-figure.is-negative {
-      color: var(--color-accent-text);
+      color: var(--negative);
     }
 
     .goal-bar {
       block-size: var(--space-2);
       border-radius: var(--radius-sm);
-      background: var(--color-goal-track);
+      background: var(--bar-track);
       overflow: hidden;
     }
 
@@ -89,7 +89,7 @@ import { amountFraction, compareAmounts } from '../../core/money';
       block-size: 100%;
       max-inline-size: 100%;
       border-radius: inherit;
-      background: var(--color-accent-2);
+      background: var(--jar-fill);
     }
   `,
 })

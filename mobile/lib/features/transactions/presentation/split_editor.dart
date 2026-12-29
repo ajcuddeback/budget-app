@@ -86,7 +86,7 @@ class SplitEditor extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
-          child: Text(l.transactions_splitHint, style: text.bodySmall?.copyWith(color: c.muted)),
+          child: Text(l.transactions_splitHint, style: text.bodySmall?.copyWith(color: c.ink2)),
         ),
         for (var i = 0; i < lines.length; i++)
           Padding(
@@ -112,7 +112,7 @@ class SplitEditor extends StatelessWidget {
                     ? l.transactions_splitUnknown
                     : '${l.transactions_splitLeft} ${leftText(context, left, currency!)}',
                 style: text.titleSmall?.copyWith(
-                  color: addsUp ? context.palette.incoming : c.accentText,
+                  color: addsUp ? context.palette.incoming : c.negative,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -126,7 +126,7 @@ class SplitEditor extends StatelessWidget {
             else
               Text(
                 l.transactions_splitMaxLines('$maxSplitLines'),
-                style: text.bodySmall?.copyWith(color: c.muted),
+                style: text.bodySmall?.copyWith(color: c.ink2),
               ),
           ],
         ),

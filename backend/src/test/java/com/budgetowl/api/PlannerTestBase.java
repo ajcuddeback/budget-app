@@ -17,7 +17,9 @@ abstract class PlannerTestBase extends ApiTestBase {
 
     protected static final JsonMapper JSON = JsonMapper.builder().build();
 
-    protected static final YearMonth NOW = YearMonth.now(ZoneOffset.UTC);
+    protected static YearMonth now() {
+        return YearMonth.now(ZoneOffset.UTC);
+    }
 
     protected static final String MONTHLY_1 = "{\"kind\":\"MONTHLY\",\"dayOfMonth\":1}";
 
@@ -47,7 +49,7 @@ abstract class PlannerTestBase extends ApiTestBase {
         createDebt(owner, "Visa", "6180.00", "22.900", "185.00", null);
         UUID groceries = null;
         for (int ahead = 0; ahead <= 4; ahead++) {
-            UUID id = envelope(owner, "Groceries", NOW.plusMonths(ahead).toString(), "400.00");
+            UUID id = envelope(owner, "Groceries", now().plusMonths(ahead).toString(), "400.00");
             groceries = groceries == null ? id : groceries;
         }
         created(

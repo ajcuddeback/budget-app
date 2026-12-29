@@ -38,12 +38,13 @@ async function serveBalanceStates(page: import('@playwright/test').Page): Promis
  * not do, and the first thing to go stale. What it does pin is what would otherwise render as a
  * lie:
  *
- * - **Both strategies are drawn whichever is selected** — the comparison is a product requirement.
+ * - **Both strategies are compared whichever is selected**, under More about this plan.
+ * - **Every figure that is ours says Estimate** where it is shown.
  * - **The chart is readable without being seen.** A line a screen reader cannot use is a picture
  *   of somebody's money; axe would not catch that on its own, so the description is asserted.
  * - **The counted-once rule is on the page**, in the household's own language.
  * - **A `VIEWER` has no write control at all** — absent, not disabled-looking.
- * - **The same debts appear in both structures**: the table at desktop, the ladder at 390.
+ * - **One row per debt, in order**, at desktop and at 390.
  */
 test.describe('the debt plan, as an owner', () => {
   test.beforeEach(async ({ page }) => {
@@ -58,48 +59,47 @@ test.describe('the debt plan, as an owner', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: /Debt plan/ })).toBeVisible();
 
-    // Both named strategies, whichever is in use: the comparison card is not a view of the
-    // selection.
-    const comparison = page.getByRole('region', { name: /Avalanche or snowball/ });
-    await expect(comparison).toContainText('Avalanche');
-    await expect(comparison).toContainText('Snowball');
+    // The plan card: the sentence, what is left, and Interest saved marked as an estimate.
+    const plan = page.getByRole('region', { name: /^Debt-free by / });
+    await expect(plan).toContainText('On this plan');
+    await expect(plan).toContainText(/to go across \d+ debts\./);
+    await expect(plan.getByText('Interest saved', { exact: true })).toBeVisible();
+    await expect(plan.getByText('Estimate', { exact: true })).toBeVisible();
 
     // The chart, and the words that carry the same figures.
     const chart = page.getByRole('img', { name: 'Balance to zero' });
     await expect(chart).toBeVisible();
     const described = await chart.getAttribute('aria-describedby');
     expect(described).toBeTruthy();
-    await expect(page.locator(`#${described}`)).toContainText(/Avalanche with your extra:/);
-    // Beside it, the same order at its minimums, as the server projected it, and what the extra
-    // buys against it.
+    await expect(page.locator(`#${described}`)).toContainText(/Your plan:/);
+    // Beside it, the same order at its minimums, as the server projected it.
     const card = page.getByRole('region', { name: /Balance to zero/ });
-    await expect(card.locator('.chart-legend')).toContainText(
-      'No extra (freed minimums still roll)',
-    );
+    await expect(card.locator('.chart-legend')).toContainText('Minimums only');
     await expect(card.locator('polyline.is-baseline')).toHaveCount(1);
-    await expect(card).toContainText(
+    await card.getByRole('button', { name: 'Show as a table' }).click();
+    await expect(card.getByRole('table')).toBeVisible();
+
+    // Both named orders, whichever is in use, under More about this plan.
+    await page.getByText('More about this plan').click();
+    const comparison = page.getByRole('region', { name: /Highest rate first or smallest first/ });
+    await expect(comparison).toContainText('Highest rate first');
+    await expect(comparison).toContainText('Smallest first');
+    await expect(comparison).toContainText(
       '18 months sooner and $2,769.40 less interest than with no extra.',
     );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
     await expect(page.getByText(/counted once in Budget/i)).toBeVisible();
 
-    // The table on a desktop, the ladder on a phone — and the table no wider than its card: one
-    // that scrolls sideways is one nobody reads the right-hand end of.
-    const list = page.getByRole('region', { name: 'Your debts' });
-    const table = list.getByRole('table');
-    if ((page.viewportSize()?.width ?? 0) >= 1024) {
-      await expect(table).toBeVisible();
-      const [card, drawn] = await Promise.all([list.boundingBox(), table.boundingBox()]);
-      expect(drawn?.width ?? Infinity).toBeLessThanOrEqual(card?.width ?? 0);
-      await expect(table).toContainText('42.1% paid');
-    } else {
-      await expect(table).toBeHidden();
-      await expect(list.getByRole('heading', { level: 3, name: 'Visa' })).toBeVisible();
-    }
-    // Each debt is named by its type beside its lender.
-    await expect(list).toContainText('Car loan · Ally');
-    await expect(list).toContainText('Student loan · Nelnet');
+    // One row per debt, in order, each with its source in words and its progress.
+    const list = page.getByRole('region', { name: 'Your debts, in order' });
+    await expect(list.getByRole('heading', { level: 3, name: /Visa/ })).toBeVisible();
+    await expect(list).toContainText('42.1% paid');
+    await expect(list.getByText(/^By hand · /).first()).toBeVisible();
+
+    // The Interest card: three figures, each an estimate.
+    const interest = page.getByRole('region', { name: 'Interest', exact: true });
+    await expect(interest.getByText('Estimate', { exact: true })).toHaveCount(3);
 
     await ui.shot('debt-plan-overview');
     expect(await ui.a11y('the debt plan, populated')).toBe(0);
@@ -111,9 +111,9 @@ test.describe('the debt plan, as an owner', () => {
     await page.goto('/debt-plan');
 
     const orders = page.getByRole('group', { name: /Order of attack/ });
-    await expect(orders.getByRole('button', { name: 'Avalanche' })).toBeVisible();
-    await expect(orders.getByRole('button', { name: 'Snowball' })).toBeVisible();
-    await expect(orders.getByRole('button', { name: /Your own order/ })).toBeVisible();
+    await expect(orders.getByRole('button', { name: 'Highest rate first' })).toBeVisible();
+    await expect(orders.getByRole('button', { name: 'Smallest first' })).toBeVisible();
+    await expect(orders.getByRole('button', { name: 'My order' })).toBeVisible();
     // Pressed rather than merely coloured, so the selection is audible as well as visible.
     await expect(orders.getByRole('button', { pressed: true })).toHaveCount(1);
 
@@ -293,6 +293,8 @@ test.describe('one debt, as an owner', () => {
 
     // Three payoffs, then the demo history's two milestones and Today (#73).
     await expect(page.locator('.chart-markers li')).toHaveCount(6);
+    // The groups by type live under More about this plan.
+    await page.getByText('More about this plan').click();
     await expect(page.getByRole('heading', { name: 'By type' })).toBeVisible();
     await page.getByRole('heading', { name: 'By type' }).scrollIntoViewIfNeeded();
 
@@ -476,38 +478,28 @@ test.describe('the household arranging its own order', () => {
     await page.goto('/debt-plan');
     await page
       .getByRole('group', { name: /Order of attack/ })
-      .getByRole('button', {
-        name: /Your own order/,
-      })
+      .getByRole('button', { name: 'My order' })
       .click();
-    await expect(page.getByRole('button', { name: /Your own order/, pressed: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'My order', pressed: true })).toBeVisible();
+    await page.getByText('More about this plan').click();
   });
 
   test('changes nothing until something is moved', async ({ page, ui }) => {
-    // Choosing Your own order sends the order already on screen, so the plan it comes back with
+    // Choosing My order sends the order already on screen, so the plan it comes back with
     // is the one that was there: debt-free April 2029 and $2,880.41, exactly as under avalanche.
-    const comparison = page.getByRole('region', { name: /Avalanche or snowball/ });
-    await expect(comparison).toContainText(
-      'Your own order: debt-free April 2029, with $2,880.41 of interest',
-    );
-    await expect(page.getByRole('region', { name: 'Your debts' })).toContainText(
-      'Move a debt up or down',
-    );
-    // All three orders are the same line here, so the chart draws one and keys all three on it
-    // rather than offering three keys over a single visible stroke. No extra is not an order, and
-    // keeps its own key; so does the Actual line, which is not an order (#73).
+    const list = page.getByRole('region', { name: 'Your debts, in order' });
+    await expect(list).toContainText('My order: debt-free April 2029, with $2,880.41 of interest');
+    await expect(list).toContainText('Move a debt up or down');
+    // The chart keys what happened, the plan in force, and the same order with no extra (#73).
     const chart = page.getByRole('region', { name: /Balance to zero/ });
-    await expect(chart.locator('.chart-legend li')).toHaveCount(3);
-    await expect(chart.locator('.chart-legend li').first()).toHaveText('Actual');
-    await expect(chart.locator('.chart-legend li').nth(1)).toHaveText(
-      'Your own order with your extra · Avalanche · Snowball',
-    );
-    await expect(chart.locator('.chart-legend li').last()).toHaveText(
-      'No extra (freed minimums still roll)',
-    );
+    await expect(chart.locator('.chart-legend li')).toHaveText([
+      'Actual',
+      'Your plan',
+      'Minimums only',
+    ]);
 
     await ui.shot('debt-plan-own-order');
-    expect(await ui.a11y('the plan under Your own order')).toBe(0);
+    expect(await ui.a11y('the plan under My order')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });
@@ -516,7 +508,7 @@ test.describe('the household arranging its own order', () => {
     page,
     ui,
   }) => {
-    const list = page.getByRole('region', { name: 'Your debts' });
+    const list = page.getByRole('region', { name: 'Your debts, in order' });
     // Buttons, not a drag handle: every one reachable from a keyboard and named for a screen
     // reader. The visible label is inside the accessible name, so the two agree (WCAG 2.5.3).
     await expect(list.getByRole('button', { name: 'Move up: Visa' })).toHaveCount(0);
@@ -529,7 +521,7 @@ test.describe('the household arranging its own order', () => {
   });
 
   test('recomputes every date from the order the household chose', async ({ page, ui }) => {
-    const list = page.getByRole('region', { name: 'Your debts' });
+    const list = page.getByRole('region', { name: 'Your debts, in order' });
 
     // Visa, Car, Student → Student, Car, Visa. Three moves, and the server answers each one.
     await list.getByRole('button', { name: 'Move up: Student loan' }).click();
@@ -539,13 +531,11 @@ test.describe('the household arranging its own order', () => {
 
     // Paying the 4.5% loan first costs $1,688 more and finishes two months later, and the page
     // says so — the figures are the server's, not a local reshuffle of the old ones.
-    const comparison = page.getByRole('region', { name: /Avalanche or snowball/ });
     // $4,568.81 exactly: interest is rounded to the cent every month, so the total the server
     // sends is already a figure in cents and the page shows it as it is.
-    await expect(comparison).toContainText(
-      'Your own order: debt-free June 2029, with $4,568.81 of interest',
-    );
+    await expect(list).toContainText('My order: debt-free June 2029, with $4,568.81 of interest');
     // And both cards still carry their own: the comparison is not a view of the choice.
+    const comparison = page.getByRole('region', { name: /Highest rate first or smallest first/ });
     await expect(comparison).toContainText('$2,880.41');
 
     await ui.shot('debt-plan-own-order-reversed');
@@ -657,7 +647,7 @@ test.describe('a balance nobody has confirmed lately', () => {
   }) => {
     await page.goto('/debt-plan');
 
-    const list = page.getByRole('region', { name: 'Your debts' });
+    const list = page.getByRole('region', { name: 'Your debts, in order' });
     await expect(list).toContainText('3 months assumed since you last confirmed it');
     await expect(list).toContainText('Estimated for over a year');
     await expect(list).toContainText('Check a statement');
@@ -709,7 +699,11 @@ test.describe('the debt plan, as a viewer', () => {
     // Absent, not disabled-looking: a control that is always on screen and always refused
     // teaches people to ignore refusals.
     await expect(page.getByRole('button', { name: 'Add a debt' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Use avalanche/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Use highest rate first/ })).toHaveCount(0);
+    for (const name of [/Pay a card/, /Pay extra/, /^Change/, /Plan one/, /I've paid it/]) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+      await expect(page.getByRole('link', { name })).toHaveCount(0);
+    }
     await expect(page.getByRole('group', { name: /Order of attack/ })).toHaveCount(0);
     await expect(page.getByText(/Your plan uses/)).toBeVisible();
 
@@ -739,8 +733,9 @@ test.describe('Balance to zero, with what actually happened (#73)', () => {
     await expect(listed).toContainText('Store card paid off');
     await expect(card).toContainText('Actual progress starts');
 
-    // Paid each month, under the chart, most recent first.
-    const paid = card.getByRole('table', { name: /paid towards the plan/ });
+    // Paid each month, most recent first, under More about this plan.
+    await page.getByText('More about this plan').click();
+    const paid = page.getByRole('table', { name: /paid towards the plan/ });
     await expect(paid).toBeVisible();
     await expect(paid.locator('tbody tr')).not.toHaveCount(0);
 

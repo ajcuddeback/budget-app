@@ -12,19 +12,21 @@ earlier month, so nothing you have already paid or planned shifts underneath you
 
 ## Change a bill's amount from a date
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
-2. Select **Edit** on the bill.
+2. Select **More** on the bill's row.
+
+3. Select **Edit**.
 
    The **Edit bill** window opens.
 
-3. Enter the new **Amount**.
+4. Enter the new **Amount**.
 
    A box called **From when?** appears near the bottom of the window. It stays hidden until you
    change something that can take effect on a date: the **Amount**, **The amount varies**, or
    **Give or take**. Changing only the name or the category doesn't ask.
 
-4. Choose the date in **From when?**
+5. Choose the date in **From when?**
 
    ![The Edit bill window after the amount was changed: From when? is set to 09/01/2026, with a note that due dates before it keep the amount they had.](../images/change-a-bill-or-debt-from-a-date--bill-from-when.png)
 
@@ -32,7 +34,7 @@ earlier month, so nothing you have already paid or planned shifts underneath you
    to correct an amount you should have changed before. The note under the box says what to expect:
    due dates before it keep the amount they had. The way the date is written follows your browser.
 
-5. Select **Save**.
+6. Select **Save**.
 
    The window closes. Due dates from your chosen date onward use the new amount; earlier ones keep
    the old amount.
@@ -43,7 +45,7 @@ was paid.
 
 ## See and remove a bill's changes
 
-Open **Edit** on the bill and look under **Amount history**. It lists each change, newest first,
+Select **More** on the bill's row, then **Edit**, and look under **Amount history**. It lists each change, newest first,
 and ends with **From the start**.
 
 ![The foot of the Edit bill window. Amount history lists From Jul 1, 2026, $110.00 to $120.00, with a Remove button, and From the start, $110.00 varies by $22.00.](../images/change-a-bill-or-debt-from-a-date--bill-amount-history.png)
@@ -52,10 +54,10 @@ To take a change back, select **Remove** beside it, then select **Remove** in th
 **Remove this change?** The bill goes back to the amount it had before that change. **From the
 start** has no **Remove**, because it is the amount the bill began with.
 
-A bill with a change still to come says **Changes from** and the date, in small type under its name
-in **Your bills**.
+A bill with a change still to come says **Changes from** and the date, among the details under
+**More** on its row.
 
-If you are a viewer, select **Amount history** on the bill. You see the same list with no
+If you are a viewer, select **More** on the bill's row, then **Amount history**. You see the same list with no
 **Remove**.
 
 ## Change a debt's terms from a month

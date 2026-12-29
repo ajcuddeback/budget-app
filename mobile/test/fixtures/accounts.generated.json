@@ -61,7 +61,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -78,7 +79,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -95,7 +97,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -112,7 +115,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -129,7 +133,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -146,7 +151,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -534,7 +540,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "accounts",
@@ -884,7 +907,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -901,7 +925,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -918,7 +943,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -935,7 +961,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -952,7 +979,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -969,7 +997,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -1357,7 +1386,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "accounts-viewer",
@@ -1669,7 +1715,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "lastActivityOn" : null
     },
     "then" : "account-added"
   }, {
@@ -1718,7 +1765,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -1735,7 +1783,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -1752,7 +1801,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -1769,7 +1819,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -1786,7 +1837,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -1803,7 +1855,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -1820,7 +1873,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -2208,7 +2262,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-added",
@@ -2498,7 +2569,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "lastActivityOn" : "2026-08-09"
     },
     "then" : "account-edited"
   }, {
@@ -2547,7 +2619,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -2564,7 +2637,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -2581,7 +2655,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -2598,7 +2673,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -2615,7 +2691,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -2632,7 +2709,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -2649,7 +2727,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -3037,7 +3116,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-edited",
@@ -3323,7 +3419,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "lastActivityOn" : null
     },
     "then" : "account-archived"
   }, {
@@ -3372,7 +3469,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -3389,7 +3487,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -3406,7 +3505,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -3423,7 +3523,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -3440,7 +3541,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -3457,7 +3559,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -3474,7 +3577,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -3862,7 +3966,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-archived",
@@ -4148,7 +4269,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 2
+      "version" : 2,
+      "lastActivityOn" : "2026-07-15"
     },
     "then" : "account-unarchived"
   }, {
@@ -4197,7 +4319,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -4214,7 +4337,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -4231,7 +4355,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -4248,7 +4373,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-gift-card",
         "name" : "Gift Card",
@@ -4265,7 +4391,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -4282,7 +4409,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -4299,7 +4427,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -4687,7 +4816,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-unarchived",
@@ -5005,7 +5151,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -5022,7 +5169,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -5039,7 +5187,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -5056,7 +5205,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -5073,7 +5223,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -5090,7 +5241,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -5478,7 +5630,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-deleted",
@@ -5807,7 +5976,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -5824,7 +5994,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -5841,7 +6012,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Joint",
@@ -5858,7 +6030,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -5875,7 +6048,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -5892,7 +6066,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -6280,7 +6455,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-conflict",
@@ -6566,7 +6758,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "lastActivityOn" : "2026-08-03"
     }
   }, {
     "state" : "account-conflict",
@@ -6595,7 +6788,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 2
+      "version" : 2,
+      "lastActivityOn" : "2026-08-03"
     },
     "then" : "account-overwritten"
   }, {
@@ -6644,7 +6838,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-cash-tin",
         "name" : "Cash Tin",
@@ -6661,7 +6856,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-emergency-fund",
         "name" : "Emergency Fund",
@@ -6678,7 +6874,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -6695,7 +6892,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "lastActivityOn" : "2026-08-03"
       }, {
         "id" : "acc-old-joint-account",
         "name" : "Old Joint Account",
@@ -6712,7 +6910,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "lastActivityOn" : "2026-07-15"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Rewards",
@@ -6729,7 +6928,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -7117,7 +7317,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-overwritten",

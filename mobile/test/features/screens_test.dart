@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 
 /// Every built screen's behaviour, through the widget tree, against the generated fixtures: what is
 /// shown, what is sent, and what is refused before anything is sent.
@@ -81,6 +82,56 @@ void main() {
     });
   });
 
+  testWidgets('setup checks each step before the next, Back keeps what was typed, and nothing '
+      'is sent before the last step', (tester) async {
+    final server = FixtureServer.load('first-run', state: 'fresh');
+    await pumpApp(tester, TestPhone(server: server)..connected());
+    await tapText(tester, 'Set up a new server');
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text("Let's get you set up"), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Ada');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'ada@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct-horse-battery');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    // The currency starts at the web's default, so only the name is left to type.
+    expect(find.widgetWithText(TextFormField, 'USD'), findsOneWidget);
+
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Back'));
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Ada'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'ada@example.com'), findsOneWidget);
+    expect(server.served.where((s) => !s.startsWith('GET ')), isEmpty);
+  });
+
+  testWidgets('a setup that does not go through clears the password and goes back to step 1', (
+    tester,
+  ) async {
+    final server = FixtureServer.load('first-run', state: 'fresh');
+    await pumpApp(tester, TestPhone(server: server)..connected());
+    await tapText(tester, 'Set up a new server');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Ada');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'ada@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct-horse-battery');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Household name'), 'Rivera');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+
+    // The CSRF read answers, then the connection drops before the create is sent.
+    server.offlineAfter = 'GET /api/setup/status';
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
+
+    expect(server.served, isNot(contains('POST /api/setup/first-user')));
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Ada'), findsOneWidget);
+    expect(find.text('correct-horse-battery'), findsNothing);
+    final password = tester.widget<TextFormField>(find.widgetWithText(TextFormField, 'Password'));
+    expect(password.controller!.text, isEmpty);
+  });
+
   testWidgets('setup creates the owner with the CSRF pair, then signs in', (tester) async {
     final server = FixtureServer.load('first-run', state: 'fresh');
     final phone = TestPhone(server: server)..connected();
@@ -100,16 +151,23 @@ void main() {
       find.widgetWithText(TextFormField, 'Password'),
       body['password']! as String,
     );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Name your household'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Household name'),
       body['householdName']! as String,
     );
-    await revealIn(tester, find.widgetWithText(TextFormField, 'Base currency'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Base currency'), 'usd');
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
+    await revealIn(tester, find.widgetWithText(TextFormField, 'Main currency'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Main currency'), 'usd');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Ready when you are'), findsOneWidget);
+    expect(find.text(body['householdName']! as String), findsOneWidget);
+    expect(server.served, isNot(contains('POST /api/setup/first-user')));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
 
-    expect(server.served, contains('POST /api/setup/first-user'));
-    expect(find.text('No accounts yet'), findsOneWidget);
+    // One request, with all five fields (the fake answers only the recorded body).
+    expect(server.served.where((s) => s == 'POST /api/setup/first-user').length, 1);
+    expect(find.textContaining('Welcome, '), findsOneWidget);
     await openTab(tester, 'Transactions');
     expect(
       find.text('A transaction has to go somewhere, so add an account first.'),
@@ -228,12 +286,16 @@ void main() {
       final (server, _) = await signedIn(tester, state: 'viewer', who: 'viewer');
 
       expect(find.text('Greenfield Market'), findsWidgets);
-      expect(find.text('Record a transaction'), findsNothing);
+      expect(find.text('Add spending'), findsNothing);
+      expect(find.byTooltip('Add spending'), findsNothing);
+      // No ⋯ menu: Move money, Pay a card and Import a file are all writes.
+      expect(find.byTooltip('More actions'), findsNothing);
       expect(find.text('Move money'), findsNothing);
+      // The pending shop's sheet: the facts, and no Mark cleared or anything else to press.
+      await tapVisible(tester, find.text('Greenfield Market').first);
+      expect(inDetail(find.text('Typed by hand.')), findsOneWidget);
       expect(find.text('Mark cleared'), findsNothing);
-      await tester.tap(find.text('Metro Power').first);
-      await settle(tester);
-      expect(find.text('Edit'), findsNothing);
+      expect(inDetail(find.byType(InkWell)), findsNothing);
       expect(server.served.where((s) => !s.startsWith('GET')), isEmpty);
     });
 
@@ -270,18 +332,29 @@ void main() {
     testWidgets('"Needs a category" is a filter you can stand in', (tester) async {
       final (server, _) = await signedIn(tester);
 
-      await tapText(tester, 'Needs a category');
+      // The chip counts the whole queue: one row in the demo.
+      await tapVisible(tester, find.widgetWithText(FilterChip, 'Needs a category · 1'));
 
-      expect(server.served.last, contains('uncategorised=true'));
+      expect(server.served, contains('GET /api/transactions?page=0&size=50&uncategorised=true'));
       expect(find.text('Metro Power'), findsNothing);
       expect(find.text('Greenfield Market'), findsOneWidget);
+      // Every date: the month chip says so, and the end line has no month to go back to.
+      expect(find.widgetWithText(ActionChip, 'Any time'), findsOneWidget);
+      expect(find.textContaining("That's everything since"), findsNothing);
+      // Standing in it, the owl note that leads to it is not said again.
+      expect(find.text('Show them'), findsNothing);
+
+      // Turned off, the month comes back.
+      await tapVisible(tester, find.widgetWithText(FilterChip, 'Needs a category · 1'));
+      expect(find.text('Metro Power'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'August 2026'), findsOneWidget);
     });
 
     testWidgets('filing the pending shop sends only its category and version', (tester) async {
       final (server, _) = await signedIn(tester, state: 'deleted');
 
-      await tapVisible(tester, find.text('Greenfield Market').first);
-      await tapText(tester, 'Add a category');
+      await openRow(tester, 'Greenfield Market');
+      await inSheet(tester, 'What was it?');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String?>).first);
       await tapText(tester, 'Groceries');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
@@ -295,16 +368,28 @@ void main() {
     ) async {
       final (server, _) = await signedIn(tester, state: 'categorised');
 
-      expect(find.text('Mark cleared'), findsOneWidget);
+      // A cleared row's sheet has none.
+      await openRow(tester, 'Metro Power');
+      expect(inDetail(find.text('Typed by hand.')), findsOneWidget);
+      expect(find.text('Mark cleared'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+
+      // The pending shop's says so in its Typed by hand box, with the button.
+      await openRow(tester, 'Greenfield Market');
+      expect(inDetail(find.text('Pending')), findsOneWidget);
+      expect(inDetail(find.text('Mark cleared')), findsOneWidget);
       expect(
         tester.getSize(find.widgetWithText(TextButton, 'Mark cleared')).height,
         greaterThanOrEqualTo(44),
       );
-      await tapVisible(tester, find.text('Mark cleared'));
+      await inSheet(tester, 'Mark cleared');
 
+      // The recorded exchange: {"version": 1, "status": "CLEARED"}, and nothing else.
       expect(server.served, contains('PATCH /api/transactions/row-2026-08-20-acc-0001-out-92.15'));
       expect(server.state, 'cleared');
       expect(find.text('Marked as cleared.'), findsOneWidget);
+      await openRow(tester, 'Greenfield Market');
       expect(find.text('Mark cleared'), findsNothing);
     });
 
@@ -314,8 +399,7 @@ void main() {
       final (server, _) = await signedIn(tester);
       final reads = server.served.where((s) => s.startsWith('GET /api/transactions?')).length;
 
-      await tapVisible(tester, find.text('Greenfield Market').first);
-      await tapText(tester, 'Edit');
+      await editRow(tester, 'Greenfield Market');
       await revealIn(tester, find.widgetWithText(TextFormField, 'Note'));
       await tester.enterText(find.widgetWithText(TextFormField, 'Note'), 'weekly shop');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
@@ -333,8 +417,9 @@ void main() {
     testWidgets('deleting asks first, then deletes', (tester) async {
       final (server, _) = await signedIn(tester, state: 'added');
 
-      await tapVisible(tester, find.text('Corner Kitchen').first);
-      await tapText(tester, 'Delete');
+      // Delete is at the foot of the edit form now, out of the row.
+      await editRow(tester, 'Corner Kitchen');
+      await tapInForm(tester, find.widgetWithText(TextButton, 'Delete'));
       expect(find.text('Delete this transaction?'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete'));
 
@@ -351,15 +436,11 @@ void main() {
       final before = server.served.length;
       // Nothing was attempted yet: no standing banner (only the stale label, once it is stale).
       expect(find.text("You're offline — this needs a connection"), findsNothing);
-      // The button stays readable over the rows: opaque, not the translucent divider colour.
-      final fab = tester.widget<FloatingActionButton>(find.byType(FloatingActionButton));
-      expect(fab.backgroundColor?.a, 1.0);
-      expect(fab.onPressed, isNotNull, reason: 'a tap explains, rather than doing nothing');
-
-      await tapVisible(tester, find.text('Record a transaction'));
+      await addSpending(tester);
 
       expect(find.text("You're offline — this needs a connection"), findsOneWidget);
-      expect(find.text('Record a transaction'), findsOneWidget, reason: 'no sheet opened');
+      expect(find.widgetWithText(AppBar, 'Add spending'), findsNothing, reason: 'no sheet opened');
+      expect(find.byTooltip('Add spending'), findsOneWidget);
       expect(server.served.length, before);
     });
   });
@@ -368,7 +449,7 @@ void main() {
     testWidgets('moving money sends one figure within one currency', (tester) async {
       final (server, _) = await signedIn(tester, state: 'categorised');
 
-      await tapText(tester, 'Move money');
+      await moreAction(tester, 'Move money');
       expect(find.textContaining("isn't spending or income"), findsOneWidget);
       expect(find.text('Category'), findsNothing);
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
@@ -390,7 +471,7 @@ void main() {
     ) async {
       await signedIn(tester, state: 'categorised');
 
-      await tapText(tester, 'Move money');
+      await moreAction(tester, 'Move money');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tapText(tester, 'Everyday Checking •4417 (USD)');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
@@ -408,7 +489,7 @@ void main() {
       final (server, _) = await signedIn(tester, state: 'categorised');
       final before = server.served.length;
 
-      await tapText(tester, 'Move money');
+      await moreAction(tester, 'Move money');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tapText(tester, 'Travel Card •8820 (USD)');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
@@ -421,7 +502,7 @@ void main() {
     testWidgets('across currencies, what arrived is asked for and sent', (tester) async {
       final (server, _) = await signedIn(tester, state: 'transfer-deleted');
 
-      await tapText(tester, 'Move money');
+      await moreAction(tester, 'Move money');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tapText(tester, 'Everyday Checking •4417 (USD)');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
@@ -437,8 +518,9 @@ void main() {
     testWidgets('an edit has no account pickers and sends only what changed', (tester) async {
       final (server, _) = await signedIn(tester, state: 'moved');
 
-      await tapVisible(tester, find.text('Transfer out').first);
-      await tapText(tester, 'Edit');
+      // Both legs on the page: one row, Moved to. The newest is the one just made.
+      await openRow(tester, 'Moved to Emergency Fund');
+      await inSheet(tester, 'Edit');
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
       expect(find.textContaining('delete and re-make it'), findsOneWidget);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that left'), '250.00');
@@ -453,8 +535,8 @@ void main() {
     ) async {
       await signedIn(tester, state: 'crossed');
 
-      await tapVisible(tester, find.text('Transfer in').first);
-      await tapText(tester, 'Edit');
+      await openRow(tester, 'Moved to Berlin Savings');
+      await inSheet(tester, 'Edit');
 
       expect(find.text('That works out at 1 USD = 0.925 EUR.'), findsOneWidget);
       expect(find.textContaining("Not your bank's rate"), findsOneWidget);
@@ -463,8 +545,8 @@ void main() {
     testWidgets('deleting a transfer says both halves go, and deletes the pair', (tester) async {
       final (server, _) = await signedIn(tester, state: 'transfer-edited');
 
-      await tapVisible(tester, find.text('Transfer out').first);
-      await tapText(tester, 'Delete');
+      await openRow(tester, 'Moved to Emergency Fund');
+      await inSheet(tester, 'Delete');
       expect(find.textContaining('Both halves go'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete'));
 
@@ -475,8 +557,9 @@ void main() {
     testWidgets("split asks first, with the pair's own version", (tester) async {
       final (server, _) = await signedIn(tester, state: 'crossed');
 
-      await tapVisible(tester, find.text('Transfer out').at(1));
-      await tapText(tester, 'Split into two rows');
+      // August 16's, between Checking and the Emergency Fund (tgr-0001).
+      await openRow(tester, 'Moved to Emergency Fund');
+      await inSheet(tester, 'Split into two rows');
       expect(find.textContaining('lose category and payee'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Split'));
 
@@ -490,7 +573,7 @@ void main() {
       await revealIn(tester, find.text(r'−⁠$500.00'));
       await tester.tap(find.text(r'−⁠$500.00'));
       await settle(tester);
-      await tapText(tester, 'This is a transfer…');
+      await inSheet(tester, 'This is a transfer…');
       expect(find.widgetWithText(FilledButton, 'Pair these two rows'), findsOneWidget);
       expect(
         tester
@@ -511,7 +594,7 @@ void main() {
       await signedIn(tester);
 
       await tapVisible(tester, find.text('Greenfield Market').at(2));
-      await tapText(tester, 'This is a transfer…');
+      await inSheet(tester, 'This is a transfer…');
       await tapVisible(tester, find.textContaining('Aug 9, 2026 · Travel Card'));
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Pair these two rows'));
 
@@ -579,30 +662,40 @@ void main() {
   });
 
   group('more', () {
-    testWidgets("lists the rest in the web's order, with Admin for the administrator", (
+    testWidgets('groups the places the bar has no room for, with Admin for the administrator', (
       tester,
     ) async {
       await signedIn(tester);
       await tapText(tester, 'More');
 
       final labels = [
-        'Debt plan',
+        'Every week',
+        'Check-in',
+        'Needs you',
+        'Plans',
         'Goals',
-        'Envelopes',
-        'Categories',
+        'Debt plan',
+        'What if…',
+        'Your money',
+        'Net worth',
+        'Things you own',
         'Insights',
-        'Import',
-        'Household',
-        'Devices',
+        'Settings',
         'Preferences',
+        'Household',
         'Admin',
+        'Categories',
+        'Devices',
+        'Import',
+        "What's new",
         'About',
       ];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, [...ys]..sort());
-      // Reached from Home's card and Assets, as on the web; Banks only where bank connections
-      // are in use (0.8.0).
-      expect(find.text('Net worth'), findsNothing);
+      // Envelopes, Bills & income and Accounts are tabs of the bar's places, not More's.
+      expect(find.text('Envelopes'), findsNothing);
+      // Banks only where bank connections are in use (0.8.0).
+      expect(find.text('Banks'), findsNothing);
     });
 
     testWidgets('hides Admin from anyone else', (tester) async {

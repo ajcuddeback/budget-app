@@ -18,6 +18,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { BankConnectionCardComponent } from '../components/connection-card.component';
+import { KeptByHandComponent } from '../components/kept-by-hand.component';
 import { BankTokenFormComponent } from '../components/token-form.component';
 import { BankConnection, BankLink, InvestmentLink, BankStatus } from '../data/bank.models';
 import { BankService } from '../data/bank.service';
@@ -43,7 +44,11 @@ const NOTICE_LINES: readonly MessageKey[] = [
   'bank.notice.everyone',
 ];
 
-/** Bank connections: turning it on, connecting, and each connection's state (rules 1 to 6). */
+/**
+ * Banks: turning it on, linking a bank, each connection's state (rules 1 to 6), and the accounts
+ * kept by hand. Bank links are optional; the page reads no bank's account list on its own, because
+ * that call spends the request budget (rule 15).
+ */
 @Component({
   selector: 'app-bank-connections-page',
   imports: [
@@ -55,6 +60,7 @@ const NOTICE_LINES: readonly MessageKey[] = [
     ConfirmDialogComponent,
     BankConnectionCardComponent,
     BankTokenFormComponent,
+    KeptByHandComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connections.page.html',
@@ -100,6 +106,15 @@ export class BankConnectionsPage {
 
   /** The add form is open beside existing connections. With none, it is always there. */
   protected readonly adding = signal(false);
+  /** Link another bank: beside the connections there are, for an owner who has accepted the notice. */
+  protected readonly canLinkAnother = computed(
+    () =>
+      this.usable() &&
+      this.isOwner() &&
+      this.status()?.acknowledged === true &&
+      this.connections().length > 0 &&
+      !this.adding(),
+  );
   protected readonly connecting = signal(false);
   protected readonly connectError = signal<ApiError | null>(null);
   /** The connection whose reconnect form is open. */

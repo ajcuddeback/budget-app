@@ -1,19 +1,25 @@
-<div class="page-narrow stack">
-  <div>
-    <h1 class="page-title">{{ 'login.title' | t }}</h1>
-    <p class="page-lede">{{ 'login.lede' | t }}</p>
-  </div>
+<div class="auth-shell">
+  <img class="auth-mark" src="favicon.svg" alt="" />
 
-  @if (notice(); as key) {
-    <div class="alert alert-success" role="status">
-      <p>{{ key | t }}</p>
+  <section class="auth-card" aria-labelledby="login-heading">
+    <h1 class="page-title" id="login-heading">{{ 'signIn.welcome' | t }}</h1>
+    <p class="page-lede">{{ 'signIn.where' | t: { host } }}</p>
+
+    <div class="stack">
+      @if (notice(); as key) {
+        <div class="alert alert-success" role="status">
+          <p>{{ key | t }}</p>
+        </div>
+      }
+
+      <app-login-form [busy]="busy()" (submitted)="signIn($event)" />
+
+      <app-error-alert [error]="error()" />
     </div>
-  }
 
-  <app-error-alert [error]="error()" />
-
-  <section class="card" aria-labelledby="login-heading">
-    <h2 class="card-title" id="login-heading">{{ 'login.heading' | t }}</h2>
-    <app-login-form [busy]="busy()" (submitted)="signIn($event)" />
+    <p class="auth-footer">
+      <app-icon name="lock" />
+      {{ 'signIn.footer' | t }}
+    </p>
   </section>
 </div>

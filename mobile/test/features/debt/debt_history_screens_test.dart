@@ -3,7 +3,6 @@ import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/debt_history_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -39,7 +38,7 @@ void main() {
     String who = 'owner',
   }) async {
     final p = await plan(tester, prepare: prepare, state: state, who: who);
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await p.tap('Payments');
     return p;
   }
@@ -120,6 +119,7 @@ void main() {
 
     testWidgets('lists what was paid each month, most recent first', (tester) async {
       await plan(tester, prepare: withHistory);
+      await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
 
       expect(text('Paid each month'), findsOneWidget);
       final july = tester.getTopLeft(text('July 2026'));
@@ -136,6 +136,7 @@ void main() {
         tester,
         prepare: (s) => s.planHistory = planHistoryShape(extraPaidMonths: 9),
       );
+      await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
 
       expect(text('Show all 16 months'), findsOneWidget);
       expect(text('May 2025'), findsNothing, reason: 'the thirteenth back, beyond the twelve');
@@ -198,6 +199,7 @@ void main() {
 
     testWidgets('a VIEWER reads the same history, with no control that writes', (tester) async {
       final p = await plan(tester, prepare: withHistory, state: 'viewer', who: 'viewer');
+      await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
 
       expect(text('Paid each month'), findsOneWidget);
       expect(p.writes, isEmpty);

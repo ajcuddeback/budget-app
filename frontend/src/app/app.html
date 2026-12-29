@@ -2,127 +2,187 @@
   {{ 'app.skipToContent' | t }}
 </a>
 
-<header class="masthead page">
-  <a class="brand" routerLink="/">{{ 'app.name' | t }}</a>
+<!-- Every place, once: the sidebar from 64 rem, and the drawer More opens below it. -->
+<ng-template #placeList let-inDrawer="inDrawer">
+  <a class="logo" routerLink="/home">
+    <img src="/favicon.svg" alt="" width="40" height="40" />
+    <span>{{ 'app.name' | t }}</span>
+  </a>
+  @if (!inDrawer) {
+    <button type="button" class="jump-open" (click)="jump()?.open()">
+      <span>{{ 'jump.open' | t }}</span>
+      <kbd aria-hidden="true">{{ shortcut }}</kbd>
+    </button>
+  }
+  <nav class="places" [attr.aria-label]="'nav.label' | t">
+    <ul class="place-list">
+      @for (id of mainPlaces; track id) {
+        <li>
+          <a
+            class="place-link"
+            [routerLink]="places[id].path"
+            [attr.aria-current]="place() === id ? 'page' : null"
+            >{{ places[id].label | t }}</a
+          >
+        </li>
+      }
+    </ul>
+    <p class="place-group" aria-hidden="true">{{ 'shell.everyWeek' | t }}</p>
+    <ul class="place-list" [attr.aria-label]="'shell.everyWeek' | t">
+      <li>
+        <a
+          class="place-link"
+          routerLink="/check-in"
+          [attr.aria-current]="place() === 'checkIn' ? 'page' : null"
+        >
+          <span>{{ 'place.checkIn' | t }}</span>
+          @if (checkInDay(); as day) {
+            <span class="badge badge-week">{{ day }}</span>
+          }
+        </a>
+      </li>
+      <li>
+        <a
+          class="place-link"
+          routerLink="/needs-you"
+          [attr.aria-current]="place() === 'needsYou' ? 'page' : null"
+          [attr.aria-label]="needsYouLabel()"
+        >
+          <span>{{ 'place.needsYou' | t }}</span>
+          @if (shell.needsYou() > 0) {
+            <span class="badge badge-count" aria-hidden="true">{{ shell.needsYou() }}</span>
+          }
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="sidebar-foot">
+    <button type="button" class="place-link" (click)="toggleTheme()">
+      {{ lookLabel() | t }}
+    </button>
+    <a
+      class="place-link"
+      routerLink="/preferences"
+      [attr.aria-current]="place() === 'settings' ? 'page' : null"
+      >{{ 'place.settings' | t }}</a
+    >
+    @if (inDrawer) {
+      <a class="place-link" routerLink="/devices">{{ 'nav.devices' | t }}</a>
+      <button type="button" class="place-link" (click)="signOut()">
+        {{ 'nav.signOut' | t }}
+      </button>
+    } @else {
+      <div class="member">
+        <button
+          type="button"
+          id="member-button"
+          class="member-button"
+          aria-controls="member-menu"
+          [attr.aria-expanded]="memberOpen()"
+          (click)="memberOpen.set(!memberOpen())"
+        >
+          <span class="initials" aria-hidden="true">{{ initials() }}</span>
+          <span class="member-text">
+            <span class="member-name">{{ memberName() }}</span>
+            <span class="member-household">{{ householdName() }}</span>
+          </span>
+        </button>
+        @if (memberOpen()) {
+          <ul id="member-menu" class="member-menu">
+            <li>
+              <a routerLink="/preferences">{{ 'nav.preferences' | t }}</a>
+            </li>
+            <li>
+              <a routerLink="/devices">{{ 'nav.devices' | t }}</a>
+            </li>
+            <li>
+              <button type="button" (click)="signOut()">{{ 'nav.signOut' | t }}</button>
+            </li>
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
 
-  @if (signedIn()) {
-    <!-- The phone's four tabs, then everything else under More in the phone's order (#91): one
-         row at any width, and the same places on both clients. -->
-    <nav class="nav" [attr.aria-label]="'nav.label' | t">
-      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.home' | t
-      }}</a>
-      <a routerLink="/transactions" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.transactions' | t
-      }}</a>
-      <a routerLink="/bills" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.bills' | t
-      }}</a>
-      <a routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.accounts' | t
-      }}</a>
-      <details #more class="more" routerLinkActive="active" (toggle)="moreToggled()">
-        <summary>{{ 'nav.more' | t }}</summary>
-        <ul class="more-menu">
-          <li>
-            <a routerLink="/check-in" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.checkIn' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/planner" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.planner' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/debt-plan" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.debtPlan' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/goals" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.goals' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/assets" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.assets' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/envelopes" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.envelopes' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/categories" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.categories' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.insights' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/household" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.household' | t
-            }}</a>
-          </li>
-          <li>
-            <a routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.devices' | t
-            }}</a>
-          </li>
-          <!-- Only where bank connections are in use, as on the phone (0.8.0). Administrators reach
-               the switch through Admin either way. -->
-          @if (banksListed()) {
-            <li>
-              <a
-                routerLink="/bank-connections"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >{{ 'bank.nav' | t }}</a
-              >
-            </li>
-          }
-          <li>
-            <a routerLink="/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.preferences' | t
-            }}</a>
-          </li>
-          <!-- Hidden rather than shown-and-refused (admin-console.md): an operator menu that is
-               always visible and always refuses teaches people to ignore refusals. The API refuses
-               regardless. -->
-          @if (instanceAdmin()) {
-            <li>
-              <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-                'nav.admin' | t
-              }}</a>
-            </li>
-          }
-          <li>
-            <a routerLink="/whats-new" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-              'nav.whatsNew' | t
-            }}</a>
-          </li>
-        </ul>
-      </details>
-    </nav>
+@if (signedIn()) {
+  <aside class="sidebar">
+    <ng-container *ngTemplateOutlet="placeList; context: { inDrawer: false }" />
+  </aside>
+
+  <header class="app-bar">
+    <img class="app-bar-mark" src="/favicon.svg" alt="" width="32" height="32" />
+    <span class="app-bar-title">{{ placeLabel() | t }}</span>
+    <a class="app-bar-button" routerLink="/needs-you" [attr.aria-label]="needsYouLabel()">
+      <app-icon class="app-bar-icon" name="inbox" />
+      @if (shell.needsYou() > 0) {
+        <span class="badge badge-count" aria-hidden="true">{{ shell.needsYou() }}</span>
+      }
+    </a>
+    <a
+      class="app-bar-button initials"
+      routerLink="/preferences"
+      [attr.aria-label]="'place.settings' | t"
+    >
+      <span aria-hidden="true">{{ initials() }}</span>
+    </a>
+  </header>
+
+  @if (drawerOpen()) {
+    <dialog appModal class="drawer" (dismissed)="closeDrawer()">
+      <div class="drawer-body">
+        <button type="button" class="btn btn-ghost btn-small drawer-close" (click)="closeDrawer()">
+          {{ 'shell.close' | t }}
+        </button>
+        <ng-container *ngTemplateOutlet="placeList; context: { inDrawer: true }" />
+      </div>
+    </dialog>
   }
 
-  <div class="masthead-actions">
+  <app-jump-bar />
+} @else {
+  <header class="masthead">
+    <a class="brand" routerLink="/">{{ 'app.name' | t }}</a>
     <button type="button" class="btn btn-secondary btn-small" (click)="toggleTheme()">
       {{ themeLabel() | t }}
     </button>
-    @if (signedIn()) {
-      <button type="button" class="btn btn-secondary btn-small" (click)="signOut()">
-        {{ 'nav.signOut' | t }}
-      </button>
-    }
-  </div>
-</header>
+  </header>
+}
 
 <main id="main" class="page main" tabindex="-1">
+  @if (signedIn() && tabs().length > 0) {
+    <!-- The place's pages as links, the phone's PlaceTabs track; current by place, not by URL. -->
+    <nav class="place-tabs" [attr.aria-label]="'shell.tabs' | t: { place: (placeLabel() | t) }">
+      @for (tab of tabs(); track tab.path) {
+        <a
+          [routerLink]="tab.path"
+          [attr.aria-current]="tab.path === currentTab() ? 'page' : null"
+          >{{ tab.label | t }}</a
+        >
+      }
+    </nav>
+  }
   <router-outlet />
 </main>
+
+@if (signedIn()) {
+  <nav class="bottom-bar" [attr.aria-label]="'shell.places' | t">
+    @for (id of barPlaces; track id) {
+      <a [routerLink]="places[id].path" [attr.aria-current]="place() === id ? 'page' : null">{{
+        places[id].label | t
+      }}</a>
+    }
+    <button type="button" aria-haspopup="dialog" [class.current]="inMore()" (click)="openDrawer()">
+      {{ 'nav.more' | t }}
+    </button>
+  </nav>
+  @if (showAdd()) {
+    <a
+      class="add-button"
+      routerLink="/transactions"
+      [queryParams]="{ do: 'add' }"
+      [attr.aria-label]="'shell.addSpending' | t"
+      ><span aria-hidden="true">+</span></a
+    >
+  }
+}

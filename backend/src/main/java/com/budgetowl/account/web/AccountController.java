@@ -172,6 +172,7 @@ public class AccountController {
                 account.createdAt(),
                 account.updatedAt(),
                 account.version(),
+                account.lastActivityOn(),
                 bank(account.bank()));
     }
 

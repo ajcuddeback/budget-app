@@ -301,7 +301,8 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "empty",
@@ -633,7 +634,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -650,7 +652,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -938,7 +941,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "plans",
@@ -4715,6 +4723,133 @@
       "size" : 50,
       "totalElements" : 1,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-07-25-acc-0001-out-60",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-25",
+        "amount" : "-60.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-60.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-comcast-xfinity&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-07-25-acc-0001-out-60",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-25",
+        "amount" : "-60.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-60.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "plans",
@@ -9268,7 +9403,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -9285,7 +9421,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -9573,7 +9710,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -13353,6 +13495,79 @@
     }
   }, {
     "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-07-25-acc-0001-out-60",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-25",
+        "amount" : "-60.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-60.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "viewer",
     "method" : "POST",
     "path" : "/api/assets",
     "auth" : "viewer",
@@ -13470,7 +13685,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -13487,7 +13703,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -13775,7 +13992,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "asset-added",
@@ -17635,7 +17857,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -17652,7 +17875,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -17940,7 +18164,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "asset-added",
@@ -21867,7 +22096,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -21884,7 +22114,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -22172,7 +22403,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "value-updated",
@@ -26063,7 +26299,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -26080,7 +26317,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -26368,7 +26606,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "deleted",

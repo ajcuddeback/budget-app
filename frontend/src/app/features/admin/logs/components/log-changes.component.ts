@@ -53,7 +53,7 @@ export interface LogChangeRowView {
       list-style: none;
       margin: var(--space-3) 0 0;
       padding: 0;
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
     }
 
     .changes li {
@@ -61,7 +61,7 @@ export interface LogChangeRowView {
       flex-direction: column;
       gap: var(--space-1);
       padding-block: var(--space-3);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
     }
 
     .changes li:last-child {
@@ -69,7 +69,7 @@ export interface LogChangeRowView {
     }
 
     .empty {
-      color: var(--color-muted);
+      color: var(--ink-2);
       margin: var(--space-2) 0 0;
     }
   `,

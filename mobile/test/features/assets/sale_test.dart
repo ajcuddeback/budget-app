@@ -7,8 +7,8 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/harness.dart';
-import '../../support/metal_fold_steps.dart';
 import '../../support/metal_history_shape.dart';
 import '../../support/sale_shape.dart';
 import '../plans_harness.dart';
@@ -246,7 +246,7 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
         },
       );
     }
@@ -258,8 +258,7 @@ void main() {
       SaleFake? sale,
     }) async {
       final p = await openAssets(tester, who: who, state: state, sale: sale);
-      await toggleMetal(tester, 'GOLD');
-      await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
+      await openAsset(tester, 'Gold sovereigns');
       return p;
     }
 
@@ -526,8 +525,7 @@ void main() {
       testWidgets('a home, car or other asset is sold whole, from its row', (tester) async {
         final p = await openAssets(tester);
 
-        await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
-        await tapVisible(tester, find.bySemanticsLabel('Sell 1968 Gibson guitar'));
+        await tapVisible(tester, find.bySemanticsLabel('I sold it, 1968 Gibson guitar'));
         expect(text('Sell 1968 Gibson guitar'), findsOneWidget);
         expect(
           text('The whole asset is sold. It moves to Sold and keeps its history.'),
@@ -797,7 +795,6 @@ void main() {
           sale: SaleFake(canWrite: false, guitarSold: true),
         );
 
-        await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
         expect(text(r'Sold Aug 18, 2026 for $4,000.00'), findsOneWidget);
         expect(find.text('Undo sale', skipOffstage: false), findsNothing);
         expect(find.text('Sell', skipOffstage: false), findsNothing);
@@ -916,7 +913,6 @@ void main() {
       ) async {
         final p = await openAssets(tester, sale: SaleFake(guitarSold: true));
 
-        await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
         expect(text('Sold'), findsOneWidget);
         expect(text('1968 Gibson guitar'), findsOneWidget);
         expect(text(r'Sold Aug 18, 2026 for $4,000.00'), findsOneWidget);
@@ -942,7 +938,7 @@ void main() {
         expect(fake.moved['acc-0001'], Decimal.zero);
         // Back in the active list.
         expect(text('Sold'), findsNothing);
-        expect(find.bySemanticsLabel('Sell 1968 Gibson guitar'), findsOneWidget);
+        expect(find.bySemanticsLabel('I sold it, 1968 Gibson guitar'), findsOneWidget);
       });
 
       testWidgets('says no money moved for a sale that put none in an account', (tester) async {
@@ -951,7 +947,6 @@ void main() {
           ..guitarSoldAccount = null;
         await openAssets(tester, sale: fake);
 
-        await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
         expect(text('No account changed'), findsOneWidget);
         await tapVisible(tester, find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'));
         expect(
@@ -963,7 +958,6 @@ void main() {
       testWidgets('says why an undo was refused', (tester) async {
         final p = await openAssets(tester, sale: SaleFake(guitarSold: true));
 
-        await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
         fake.refuseNext = (status: 409, body: {'code': 'asset-sale-settled'});
         await tapVisible(tester, find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'));
         await confirm(tester, 'Undo sale');
@@ -982,7 +976,6 @@ void main() {
         (tester) async {
           await openAssets(tester, sale: SaleFake(guitarSold: true, valueRoutes: true));
 
-          await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
           // No second, similar button on the sold row.
           expect(find.widgetWithText(TextButton, 'Value history'), findsNothing);
           expect(find.bySemanticsLabel('Undo sale of 1968 Gibson guitar'), findsOneWidget);
@@ -1011,7 +1004,7 @@ void main() {
         expect(text('Sold'), findsOneWidget);
         expect(text('Gold sovereigns'), findsOneWidget);
         expect(text('Sold Aug 10, 2026'), findsOneWidget);
-        await tapVisible(tester, find.bySemanticsLabel('Buy and sell, Gold sovereigns'));
+        await openAsset(tester, 'Gold sovereigns');
         expect(text('0 g'), findsOneWidget);
         expect(text("You've sold all of this. Add more to hold it again."), findsOneWidget);
         // Its sales are entries: Undo is there.
@@ -1028,12 +1021,9 @@ void main() {
           final p = await openAssets(tester, sale: SaleFake(release: release));
 
           // No Sell on a non-metal, the old link on a metal.
-          await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
-          expect(find.bySemanticsLabel('Sell 1968 Gibson guitar'), findsNothing);
-          await tapVisible(tester, find.widgetWithText(Tab, 'Metals'));
-          await toggleMetal(tester, 'GOLD');
+          expect(find.bySemanticsLabel('I sold it, 1968 Gibson guitar'), findsNothing);
           expect(find.bySemanticsLabel('Buy and sell, Gold sovereigns'), findsNothing);
-          await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
+          await openAsset(tester, 'Gold sovereigns');
 
           expect(text('Bought and sold'), findsWidgets);
           expect(text('Add an entry'), findsOneWidget);
@@ -1055,7 +1045,7 @@ void main() {
       testWidgets('the Add an asset sheet does not ask what you paid', (tester) async {
         await openAssets(tester, sale: SaleFake(release: '0.6.0'));
 
-        await tapVisible(tester, find.text('Add an asset').first);
+        await tapVisible(tester, find.text('Add something').first);
         await tapVisible(
           tester,
           find.widgetWithText(DropdownButtonFormField<String>, 'What it is'),
@@ -1072,7 +1062,7 @@ void main() {
       testWidgets('can say what you paid and from which account', (tester) async {
         final p = await openAssets(tester);
 
-        await tapVisible(tester, find.text('Add an asset').first);
+        await tapVisible(tester, find.text('Add something').first);
         await tapVisible(
           tester,
           find.widgetWithText(DropdownButtonFormField<String>, 'What it is'),

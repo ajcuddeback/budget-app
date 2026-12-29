@@ -5,8 +5,8 @@ import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/harness.dart';
-import '../../support/metal_fold_steps.dart';
 import '../../support/metal_history_shape.dart';
 import '../plans_harness.dart';
 
@@ -94,9 +94,8 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
-          await toggleMetal(tester, 'GOLD');
-          await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
+          await p.tap('Things you own');
+          await openAsset(tester, 'Gold sovereigns');
         },
       );
     }

@@ -7,6 +7,7 @@ import {
   defaultExtraPart,
   hasPaymentsLinked,
   isPastMonth,
+  chosenExtra,
   openExtrasFor,
   plannedExtraPatchIsEmpty,
   plannedExtraProgress,
@@ -112,6 +113,16 @@ describe('openExtrasFor', () => {
   it('finds nothing for another month or a debt with no row', () => {
     expect(openExtrasFor(rows, 'deb-0001', '2026-11')).toEqual([]);
     expect(openExtrasFor(rows, 'deb-9', '2026-12')).toEqual([]);
+  });
+
+  it("counts toward the row the person picked, not the month's first (#186)", () => {
+    expect(chosenExtra(rows, 'deb-0001', '2026-12', 'pe-2')?.id).toBe('pe-2');
+    expect(chosenExtra(rows, 'deb-0001', '2026-12', null)?.id).toBe('pe-1');
+    // A pick that is paid, another debt's or another month's falls back to the first open one.
+    expect(chosenExtra(rows, 'deb-0001', '2026-12', 'pe-5')?.id).toBe('pe-1');
+    expect(chosenExtra(rows, 'deb-0001', '2026-12', 'pe-3')?.id).toBe('pe-1');
+    expect(chosenExtra(rows, 'deb-0001', '2026-12', 'pe-6')?.id).toBe('pe-1');
+    expect(chosenExtra(rows, 'deb-9', '2026-12', 'pe-1')).toBeNull();
   });
 });
 

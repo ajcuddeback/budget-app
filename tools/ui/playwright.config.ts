@@ -4,6 +4,11 @@ import { OUT_DIR } from './helpers/artifacts.js';
 
 const BASE_URL = process.env.UI_BASE_URL ?? 'http://localhost:4200';
 const executablePath = chromiumExecutable();
+// UI_COLOR_SCHEME=dark (or light) runs every spec with that operating-system preference, which the
+// app follows until a member picks a theme. Dark mode is first-class (design/README.md), so a
+// redesign is checked with the whole suite in both. Unset, Chromium's default (light) applies.
+const scheme = process.env.UI_COLOR_SCHEME;
+const colorScheme = scheme === 'dark' || scheme === 'light' ? scheme : undefined;
 
 export default defineConfig({
   testDir: './specs',
@@ -27,6 +32,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: { executablePath },
+    colorScheme,
   },
 
   projects: [

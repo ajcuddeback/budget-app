@@ -157,6 +157,32 @@ async function press(rendered: Rendered, name: RegExp | string): Promise<void> {
   await settle(rendered.fixture);
 }
 
+/** "Which envelope?" is a row of radio chips, each a label around its radio; "None" is none. */
+function envelopeChips(root: HTMLElement): HTMLLabelElement[] {
+  const fieldset = Array.from(root.querySelectorAll('fieldset')).find((one) =>
+    one.querySelector('legend')?.textContent?.includes('Which envelope?'),
+  );
+  return Array.from(fieldset?.querySelectorAll<HTMLLabelElement>('label') ?? []);
+}
+
+async function pickEnvelope(fixture: ComponentFixture<unknown>, name: string): Promise<void> {
+  const chip = envelopeChips(fixture.nativeElement).find((label) =>
+    label.textContent?.trim().startsWith(name),
+  );
+  if (!chip) {
+    throw new Error(`no envelope chip ${name}`);
+  }
+  chip.querySelector<HTMLInputElement>('input[type=radio]')!.click();
+  await settle(fixture);
+}
+
+/** The chip whose radio is checked, by the words on it. */
+const envelopeChosen = (root: HTMLElement): string | undefined =>
+  envelopeChips(root)
+    .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
+    ?.textContent?.replace(/\s+/g, ' ')
+    .trim();
+
 const remainder = (rendered: Rendered): string =>
   (rendered.root.querySelector('#split-remainder')?.textContent ?? '').replace(/\s+/g, ' ').trim();
 const save = (rendered: Rendered): HTMLButtonElement => buttonNamed(rendered.root, /^\s*Save\s*$/);
@@ -387,12 +413,12 @@ describe('TransactionDialogComponent: splitting one transaction (#96)', () => {
 
   it('offers either an envelope or a split on a new row, never both', async () => {
     const rendered = await render({ envelopes: [ENVELOPE] });
-    await choose(rendered, '#transaction-envelope', 'e1');
+    await pickEnvelope(rendered.fixture, 'Food');
     expect(() => buttonNamed(rendered.root, /^\s*Split\s*$/)).toThrow();
 
-    await choose(rendered, '#transaction-envelope', '');
+    await pickEnvelope(rendered.fixture, 'None');
     await press(rendered, /^\s*Split\s*$/);
-    expect(rendered.root.querySelector('#transaction-envelope')).toBeNull();
+    expect(rendered.root.textContent).not.toContain('Which envelope?');
   });
 });
 
@@ -559,34 +585,27 @@ describe('TransactionDialogComponent pre-filled bill (#115)', () => {
   it('pre-fills nothing once an envelope is chosen', async () => {
     const fixture = await renderHost();
     const root: HTMLElement = fixture.nativeElement;
-    const envelope = root.querySelector<HTMLSelectElement>('#transaction-envelope')!;
-    envelope.value = 'e1';
-    envelope.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    await pickEnvelope(fixture, 'Food');
 
     fixture.componentInstance.candidates.set(SUGGESTED);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await settle(fixture);
 
     // An envelope and a bill rule each other out: the field is not offered at all.
     expect(root.querySelector('#transaction-plan')).toBeNull();
-    expect(envelope.value).toBe('e1');
+    expect(root.textContent).not.toContain('Pays the Water bill');
+    expect(envelopeChosen(root)).toContain('Food');
   });
 
   it('pre-fills nothing once Envelope was used, even back to No envelope', async () => {
     const fixture = await renderHost();
     const root: HTMLElement = fixture.nativeElement;
-    const envelope = root.querySelector<HTMLSelectElement>('#transaction-envelope')!;
-    envelope.value = 'e1';
-    envelope.dispatchEvent(new Event('change'));
-    envelope.value = '';
-    envelope.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    await pickEnvelope(fixture, 'Food');
+    await pickEnvelope(fixture, 'None');
 
     fixture.componentInstance.candidates.set(SUGGESTED);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await settle(fixture);
 
+    expect(root.textContent).not.toContain('Pays the Water bill');
     expect(root.querySelector<HTMLSelectElement>('#transaction-plan')!.value).toBe('');
     expect(root.querySelector('#transaction-plan-hint')?.textContent).not.toContain('Suggested');
   });
@@ -598,9 +617,213 @@ describe('TransactionDialogComponent pre-filled bill (#115)', () => {
     await fixture.whenStable();
 
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector<HTMLSelectElement>('#transaction-plan')!.value).toBe(
-      'bill|b1|2026-11-10',
+    // Chosen for the person, and said as one line while they leave it be.
+    expect(root.querySelector('.suggested-line')?.textContent).toContain(
+      'Pays the Water bill · Suggested',
     );
-    expect(root.querySelector('#transaction-envelope')).toBeNull();
+    expect(root.querySelector('#transaction-plan')).toBeNull();
+    expect(root.textContent).not.toContain('Which envelope?');
+  });
+
+  it('opens the field inside the disclosure on Change, with the suggestion still chosen', async () => {
+    const fixture = await renderHost();
+    fixture.componentInstance.candidates.set(SUGGESTED);
+    await settle(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+
+    buttonNamed(root, /^\s*Change\s*$/).click();
+    await settle(fixture);
+
+    const select = root.querySelector<HTMLSelectElement>('#transaction-plan')!;
+    expect(select.closest('details')?.open).toBe(true);
+    expect(select.value).toBe('bill|b1|2026-11-10');
+    expect(root.querySelector('#transaction-plan-hint')?.textContent).toContain(
+      'Suggested: you linked this payee before',
+    );
+    expect(root.querySelector('.suggested-line')).toBeNull();
+  });
+
+  it('sends the suggested bill on Save without the field ever being opened', async () => {
+    const fixture = await renderHost();
+    const sent: TransactionFormValue[] = [];
+    fixture.debugElement
+      .query((element) => element.name === 'app-transaction-dialog')
+      .componentInstance.submitted.subscribe((value: TransactionFormValue) => sent.push(value));
+    fixture.componentInstance.candidates.set(SUGGESTED);
+    await settle(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+    const amount = root.querySelector<HTMLInputElement>('#transaction-amount')!;
+    amount.value = '40';
+    amount.dispatchEvent(new Event('input'));
+    await settle(fixture);
+
+    buttonNamed(root, /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0].planLink).toEqual({ billId: 'b1', dueDate: '2026-11-10' });
+  });
+});
+
+describe('TransactionDialogComponent: a bank-synced row on Edit', () => {
+  const SYNCED: Transaction = { ...SHOP, synced: true };
+
+  it("shows the bank's amount, date and account as text, with no field for them", async () => {
+    const rendered = await render({ transaction: SYNCED });
+
+    expect(rendered.root.textContent).toContain(
+      'The amount, date and account come from your bank.',
+    );
+    expect(rendered.root.querySelector('.locked-facts')?.textContent).toContain('-£42.50');
+    expect(rendered.root.querySelector('#transaction-amount')).toBeNull();
+    expect(rendered.root.querySelector('#transaction-date')).toBeNull();
+    expect(rendered.root.querySelector('#transaction-account')).toBeNull();
+    expect(rendered.root.querySelector('input[value=out]')).toBeNull();
+    // What is the person's own stays editable.
+    expect(rendered.root.querySelector('#transaction-note')).not.toBeNull();
+    expect(rendered.root.querySelector('#transaction-category')).not.toBeNull();
+  });
+
+  it('opens the three fields on Change it anyway, filled with what the bank sent', async () => {
+    const rendered = await render({ transaction: SYNCED });
+
+    await press(rendered, /Change it anyway/);
+
+    expect(rendered.root.querySelector<HTMLInputElement>('#transaction-amount')!.value).toBe(
+      '42.5',
+    );
+    expect(rendered.root.querySelector<HTMLInputElement>('#transaction-date')!.value).toBe(
+      '2026-11-11',
+    );
+    expect(rendered.root.querySelector('#transaction-account')).not.toBeNull();
+    expect(rendered.root.textContent).not.toContain('come from your bank');
+  });
+
+  it('sends a changed amount once unlocked: the lock is the client’s, not the server’s', async () => {
+    const rendered = await render({ transaction: SYNCED });
+    await press(rendered, /Change it anyway/);
+
+    await typeInto(rendered, '#transaction-amount', '50');
+    await press(rendered, /^\s*Save\s*$/);
+
+    expect(rendered.sent).toHaveLength(1);
+    expect(rendered.sent[0]).toEqual(expect.objectContaining({ amount: '50', direction: 'out' }));
+  });
+
+  it('keeps the bank’s figures when saved without unlocking', async () => {
+    const rendered = await render({ transaction: SYNCED });
+
+    await typeInto(rendered, '#transaction-note', 'for the hall');
+    await press(rendered, /^\s*Save\s*$/);
+
+    expect(rendered.sent[0]).toEqual(
+      expect.objectContaining({ amount: '42.5', date: '2026-11-11', accountId: 'a1' }),
+    );
+  });
+
+  it('never locks a row that was typed by hand', async () => {
+    const rendered = await render({ transaction: SHOP });
+
+    expect(rendered.root.querySelector('#transaction-amount')).not.toBeNull();
+    expect(rendered.root.textContent).not.toContain('Change it anyway');
+  });
+});
+
+describe('TransactionDialogComponent: Delete from the Edit footer', () => {
+  async function deletes(
+    transaction: Transaction | null,
+  ): Promise<{ rendered: Rendered; asked: Transaction[] }> {
+    const rendered = await render({ transaction });
+    const asked: Transaction[] = [];
+    rendered.fixture.componentInstance.deleteRequested.subscribe((row) => asked.push(row));
+    return { rendered, asked };
+  }
+
+  it('asks the page to delete the row being edited, and sends no save', async () => {
+    const { rendered, asked } = await deletes(SHOP);
+
+    await press(rendered, /^\s*Delete\s*$/);
+
+    expect(asked).toEqual([SHOP]);
+    expect(rendered.sent).toEqual([]);
+  });
+
+  it('offers no Delete on a new row, which has nothing to delete', async () => {
+    const { rendered } = await deletes(null);
+
+    expect(() => buttonNamed(rendered.root, /^\s*Delete\s*$/)).toThrow();
+  });
+
+  it('offers no Delete in the dialog for a balance correction: the panel holds it', async () => {
+    const { rendered } = await deletes({ ...SHOP, balanceCorrection: true });
+
+    expect(() => buttonNamed(rendered.root, /^\s*Delete\s*$/)).toThrow();
+  });
+});
+
+describe('TransactionDialogComponent: Add spending', () => {
+  const label = (root: HTMLElement, id: string): string =>
+    root.querySelector(`label[for=${id}]`)?.textContent?.trim() ?? '';
+
+  it('is titled Add spending and asks How much, Where, Paid with and When for money out', async () => {
+    const rendered = await render();
+
+    expect(rendered.root.querySelector('h2')?.textContent?.trim()).toBe('Add spending');
+    expect(label(rendered.root, 'transaction-amount')).toBe('How much?');
+    expect(label(rendered.root, 'transaction-payee')).toBe('Where?');
+    expect(label(rendered.root, 'transaction-account')).toBe('Paid with');
+    expect(label(rendered.root, 'transaction-date')).toBe('When');
+  });
+
+  it('asks From and Into for money in', async () => {
+    const rendered = await render();
+
+    rendered.root.querySelector<HTMLInputElement>('input[value=in]')!.click();
+    await settle(rendered.fixture);
+
+    expect(label(rendered.root, 'transaction-payee')).toBe('From?');
+    expect(label(rendered.root, 'transaction-account')).toBe('Into');
+  });
+
+  it('keeps category, tags, split and note inside a closed disclosure', async () => {
+    const rendered = await render();
+
+    const disclosure = rendered.root.querySelector('details')!;
+    expect(disclosure.open).toBe(false);
+    expect(disclosure.querySelector('summary')?.textContent).toContain(
+      '+ Category, note, tags or split',
+    );
+    for (const id of ['transaction-category', 'transaction-tags', 'transaction-note']) {
+      expect(disclosure.querySelector(`#${id}`)).not.toBeNull();
+    }
+  });
+
+  it('offers each envelope as a chip with what it has left, then None', async () => {
+    const rendered = await render({ envelopes: [ENVELOPE] });
+
+    const fieldset = Array.from(rendered.root.querySelectorAll('fieldset')).find((one) =>
+      one.textContent?.includes('Which envelope?'),
+    )!;
+    expect(fieldset.textContent?.replace(/\s+/g, ' ')).toContain('Food · £200.00 left');
+    expect(fieldset.textContent).toContain('None');
+    expect(envelopeChosen(rendered.root)).toBe('None');
+  });
+
+  it('sends the envelope chosen from its chip', async () => {
+    const rendered = await render({ envelopes: [ENVELOPE] });
+    await typeInto(rendered, '#transaction-amount', '12');
+
+    await pickEnvelope(rendered.fixture, 'Food');
+    await press(rendered, /^\s*Save\s*$/);
+
+    expect(rendered.sent[0].envelopeId).toBe('e1');
+  });
+
+  it('keeps Edit’s own labels and no disclosure', async () => {
+    const rendered = await render({ transaction: SHOP });
+
+    expect(rendered.root.querySelector('h2')?.textContent?.trim()).toBe('Edit transaction');
+    expect(label(rendered.root, 'transaction-amount')).toBe('Amount');
+    expect(rendered.root.querySelector('details')).toBeNull();
   });
 });

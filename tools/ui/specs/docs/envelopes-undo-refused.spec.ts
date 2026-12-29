@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { detailPanel, formDialog } from '../../helpers/ledger.js';
 
 /**
  * The refusal for #92, for the guide log-spend-in-an-envelope: deleting an entry whose payment your
@@ -25,11 +26,16 @@ test('@doc deleting an envelope entry your bank has matched is refused', async (
       }),
     });
   });
-  await page.goto('/envelopes');
-  const groceries = page.locator('.envelope').filter({ hasText: 'Groceries' });
-  await groceries.getByRole('button', { name: /Show 3 entries/ }).click();
-  await groceries.getByRole('button', { name: 'Delete', exact: true }).nth(1).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await page.goto('/budget');
+  await page.getByRole('button', { name: /^Groceries, / }).click();
+  // The second entry: its own Delete, not the envelope's.
+  await detailPanel(page)
+    .getByRole('listitem')
+    .nth(1)
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
+  await formDialog(page).getByRole('button', { name: 'Delete' }).click();
   const refusal = page.getByText("This entry is matched to your bank, so it can't be removed here.");
   await expect(refusal.first()).toBeVisible();
   await refusal.first().scrollIntoViewIfNeeded();

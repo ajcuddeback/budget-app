@@ -233,7 +233,14 @@ was right for the case in front of it and wrong for the next.
     payment?"* of the first owed date after the window (`possibleDueDate`). Counting only dates
     still due (round 5) let a late payment for the 17th, typed on the 27th after the 17th's row had
     left the loan as it was, claim the 31st silently, so the 31st's own row then never reached the
-    loan. **Nothing reads the
+    loan. **When the one date owed near it already shows paid** (by a row or a tick) and a later
+    owed date exists within two months, both are offered and nothing is claimed alone (round 7,
+    the owner's rule): the person may have left the loan as it was on purpose, and this be the
+    next installment paid early. With no answer the payment stays undecided, and an undecided
+    payment may pay the dates in its window and the first date after it, so every link it may be
+    asks; claiming the paid date alone let a fortnightly installment paid a week early and typed
+    on the loan claim the 17th the person had said No to, and its bank row then paid the loan a
+    second time. **Nothing reads the
     claim again** from the payment's date or what other payments reached since. The rule reads
     stored claims only: a bank row's date answers the date the row claims, a typed payment answers
     its stored claim, and nothing else. Only the person's own writes move a claim: *Yes, that was
@@ -248,7 +255,9 @@ was right for the case in front of it and wrong for the next.
     typed beside the bank's own is caught before it is logged; it is a question, never a claim.
     **A payment from before V100 keeps a null claim and is never guessed**: `claim_decided` is
     false on every existing row, and such a payment answers no date. It *may* pay any of the
-    bill's dates in its window, and one within three days of a row at the row's amount may be the
+    bill's dates in its window or the first one after it (so one typed within two months of a
+    bill date may be asked about once after the upgrade), and one within three days of a row at
+    the row's amount may be the
     row's: either holds the pay-down and Needs you asks, never paid down silently and never skipped
     silently. An older phone that does not ask which date leaves the payment undecided, which
     reads the same way. *Why stored now, when 0.8.1 refused it* (`docs/features/debt-plan.md`): the refusal rested on

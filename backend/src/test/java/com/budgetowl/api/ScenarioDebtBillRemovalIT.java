@@ -21,7 +21,9 @@ import tools.jackson.databind.JsonNode;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ScenarioDebtBillRemovalIT extends PlannerTestBase {
 
-    private static final YearMonth NEXT = NOW.plusMonths(1);
+    private static YearMonth next() {
+        return now().plusMonths(1);
+    }
 
     @Test
     void removing_a_debts_bill_raises_what_is_left_by_the_bill_and_drops_the_debt_payment() {
@@ -30,7 +32,7 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "No car loan");
         change(owner, scenario, "REMOVE", "BILL", plan.carPayment(), "{}");
 
-        for (YearMonth month : new YearMonth[] {NOW, NEXT, NOW.plusMonths(6)}) {
+        for (YearMonth month : new YearMonth[] {now(), next(), now().plusMonths(6)}) {
             JsonNode compared = comparison(owner, scenario, month);
             JsonNode real = compared.get("real");
             JsonNode scenarioSide = compared.get("scenario");
@@ -56,7 +58,7 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "No car loan");
         change(owner, scenario, "REMOVE", "BILL", plan.carPayment(), "{}");
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         JsonNode line = line(compared.get("bills"), "Car payment");
         assertThat(line.get("mark").asString()).isEqualTo("REMOVED");
@@ -79,7 +81,7 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "No phone");
         change(owner, scenario, "REMOVE", "BILL", plan.phone(), "{}");
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("30.0000");
         assertThat(compared.get("difference").get("debtPayments").asString()).isEqualTo("0.0000");
@@ -95,7 +97,7 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
         change(owner, scenario, "REMOVE", "BILL", plan.carPayment(), "{}");
         change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"100.00\"}");
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         assertThat(compared.get("debtPlanExtra").get("scenario").asString()).isEqualTo("100.0000");
         // +342 for the bill and its minimum, -100 for the extra the scenario sets.
@@ -108,10 +110,10 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
         Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "No car loan");
         UUID change = change(owner, scenario, "REMOVE", "BILL", plan.carPayment(), "{}");
-        String leftBefore = summary(owner, NEXT).get("left").asString();
-        String debtsBefore = summary(owner, NEXT).get("debtPayments").asString();
+        String leftBefore = summary(owner, next()).get("left").asString();
+        String debtsBefore = summary(owner, next()).get("debtPayments").asString();
         long version =
-                ok(owner.get("/api/bills/" + plan.carPayment() + "?period=" + NEXT))
+                ok(owner.get("/api/bills/" + plan.carPayment() + "?period=" + next()))
                         .get("version")
                         .asLong();
 
@@ -120,10 +122,10 @@ class ScenarioDebtBillRemovalIT extends PlannerTestBase {
                         "/api/scenarios/" + scenario + "/changes/" + change + "/apply",
                         "{\"targetVersion\":%d}".formatted(version)));
 
-        JsonNode bill = ok(owner.get("/api/bills/" + plan.carPayment() + "?period=" + NEXT));
+        JsonNode bill = ok(owner.get("/api/bills/" + plan.carPayment() + "?period=" + next()));
         assertThat(bill.get("active").asBoolean()).isFalse();
         // The debt is still there and still counts its minimum in the real budget.
-        JsonNode after = summary(owner, NEXT);
+        JsonNode after = summary(owner, next());
         assertThat(after.get("left").asString()).isEqualTo(leftBefore);
         assertThat(after.get("debtPayments").asString()).isEqualTo(debtsBefore);
         assertThat(after.get("debtPayments").asString()).isEqualTo("527.0000");

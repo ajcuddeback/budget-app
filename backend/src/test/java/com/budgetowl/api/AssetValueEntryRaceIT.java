@@ -17,20 +17,23 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AssetValueEntryRaceIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TODAY.minusDays(100));
+                .formatted(today().minusDays(100));
+    }
 
     @Test
     void two_deletes_of_the_last_two_entries_at_once_leave_exactly_one() throws Exception {
         Household household = seedHousehold();
         for (int round = 0; round < 5; round++) {
-            ApiResponse created = household.owner().post("/api/assets", HOME);
+            ApiResponse created = household.owner().post("/api/assets", home());
             assertThat(created.status()).isEqualTo(201);
             UUID home = UUID.fromString(created.stringField("id"));
             assertThat(
@@ -39,7 +42,7 @@ class AssetValueEntryRaceIT extends ApiTestBase {
                                     .post(
                                             "/api/assets/" + home + "/value-entries",
                                             "{\"value\":\"400000\",\"date\":\""
-                                                    + TODAY.minusDays(200)
+                                                    + today().minusDays(200)
                                                     + "\"}")
                                     .status())
                     .isEqualTo(201);
@@ -91,7 +94,8 @@ class AssetValueEntryRaceIT extends ApiTestBase {
         Household household = seedHousehold();
         for (int round = 0; round < 5; round++) {
             UUID home =
-                    UUID.fromString(household.owner().post("/api/assets", HOME).stringField("id"));
+                    UUID.fromString(
+                            household.owner().post("/api/assets", home()).stringField("id"));
             UUID first =
                     jdbc.queryForObject(
                             "SELECT id FROM asset_values WHERE asset_id = ?", UUID.class, home);
@@ -104,7 +108,7 @@ class AssetValueEntryRaceIT extends ApiTestBase {
                                     .patch(
                                             "/api/assets/" + home,
                                             "{\"value\":\"450000\",\"valueAsOf\":\""
-                                                    + TODAY
+                                                    + today()
                                                     + "\",\"version\":"
                                                     + version
                                                     + "}"),

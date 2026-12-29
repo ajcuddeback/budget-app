@@ -476,7 +476,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
             child: Text(
               l.creditUsage_limitOnCard,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
           ),
         if (!_editing && accountId == null) ...[

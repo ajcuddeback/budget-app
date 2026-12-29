@@ -6,20 +6,30 @@ import {
   inject,
   signal,
   untracked,
+  WritableSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { MessageKey } from '../../../core/i18n/messages';
+import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { AccountDialogComponent, ConflictingField } from '../components/account-dialog.component';
 import { AccountListComponent } from '../components/account-list.component';
-import { groupByCurrency, orderedByName } from '../data/account-grouping';
+import { orderedByName } from '../data/account-grouping';
+import {
+  bankNameOf,
+  connectionsToCheck,
+  currencyCard,
+  groupAccounts,
+  newestSync,
+  soonestCheck,
+} from '../data/accounts-overview';
 import {
   AccountField,
   AccountFormValue,
@@ -40,6 +50,24 @@ import { CorrectBalanceComponent } from '../components/correct-balance.component
 import { AccountsService } from '../data/accounts.service';
 import { CardsService } from '../data/cards.service';
 import { CreditUsage, HouseholdCardUsage } from '../../../shared/credit-usage';
+import { CurrencyCardComponent } from '../components/currency-card.component';
+import { OwedListComponent } from '../components/owed-list.component';
+import { AssetsService } from '../../assets/data/assets.service';
+import type { NetWorth } from '../../assets/data/asset.models';
+import { BankService } from '../../bank/data/bank.service';
+import type { BankConnection } from '../../bank/data/bank.models';
+import { localDay } from '../../bank/data/bank-check';
+import { syncBlockedBy } from '../../bank/data/bank-text';
+import { DebtsService } from '../../debt/data/debts.service';
+import type { Debt } from '../../debt/data/debt.models';
+
+/** A read beside the list: its rows, or that it failed. `null` before it answers. */
+interface Said {
+  key: MessageKey;
+  params: MessageParams;
+}
+
+type Side<T> = { ok: true; value: T } | { ok: false } | null;
 
 /** What the dialog is open for. A `null` account means "add one". */
 interface DialogTarget {
@@ -90,6 +118,9 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
     AccountDialogComponent,
     CorrectBalanceComponent,
     ConfirmDialogComponent,
+    CurrencyCardComponent,
+    OwedListComponent,
+    OwlNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './accounts.page.html',
@@ -100,6 +131,9 @@ export class AccountsPage {
   private readonly cards = inject(CardsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly debtsService = inject(DebtsService);
+  private readonly bankService = inject(BankService);
+  private readonly assetsService = inject(AssetsService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -129,17 +163,57 @@ export class AccountsPage {
 
   protected readonly active = computed(() => this.accounts().filter((a) => !a.archived));
   protected readonly archived = computed(() => this.accounts().filter((a) => a.archived));
-  protected readonly activeGroups = computed(() => groupByCurrency(this.active()));
-  /** Any account is linked to a bank, so the others say they are kept by hand (#174). */
-  protected readonly bankInUse = computed(() => this.accounts().some((account) => !!account.bank));
-  protected readonly archivedGroups = computed(() => groupByCurrency(this.archived()));
 
-  /**
-   * Subtotals appear only once there is more than one currency to keep apart. With a single
-   * currency a subtotal would be a household total, and whether this screen shows one is an open
-   * question in the feature doc — inventing one here risks two totals computed two ways.
-   */
-  protected readonly multipleCurrencies = computed(() => this.activeGroups().length > 1);
+  /** `GET /api/debts`, `GET /api/bank-connections`, `GET /api/net-worth`: each fails on its own. */
+  private readonly debts = signal<Side<readonly Debt[]>>(null);
+  private readonly connections = signal<Side<readonly BankConnection[]>>(null);
+  protected readonly worth = signal<Side<NetWorth>>(null);
+
+  protected readonly debtsFailed = computed(() => this.debts()?.ok === false);
+  private readonly connectionList = computed(() => {
+    const read = this.connections();
+    return read?.ok ? read.value : [];
+  });
+
+  protected readonly groups = computed(() => {
+    const read = this.debts();
+    return groupAccounts(this.accounts(), read?.ok ? read.value : [], this.connectionList());
+  });
+  protected readonly bankNames = computed(
+    () =>
+      new Map(
+        this.groups()
+          .linked.map((account) => [account.id, bankNameOf(account.id, this.connectionList())])
+          .filter((entry): entry is [string, string] => entry[1] !== null),
+      ),
+  );
+  protected readonly currency = computed(() => currencyCard(this.accounts(), this.baseCurrency()));
+  /** Bank connections are in use here: the empty state offers linking one. */
+  protected readonly bankAvailable = computed(() => this.connections()?.ok === true);
+
+  /** "Last check today at 6:00 AM." from the newest `bank.lastSyncedAt`. */
+  protected readonly lastCheck = computed(() =>
+    this.when(
+      newestSync(this.groups().linked),
+      'accounts.linked.lastToday',
+      'accounts.linked.lastOn',
+    ),
+  );
+  /** "Next check around 12:00 PM." from the soonest scheduled check. */
+  protected readonly nextCheck = computed(() =>
+    this.when(
+      soonestCheck(this.connectionList()),
+      'accounts.linked.nextToday',
+      'accounts.linked.nextOn',
+    ),
+  );
+  /** Why *Check now* is held, as on Banks: the first connection's reason, when every one is held. */
+  protected readonly checkHeld = computed<MessageKey | null>(() => {
+    const asked = connectionsToCheck(this.connectionList());
+    const reasons = asked.map((connection) => syncBlockedBy(connection));
+    return asked.length > 0 && reasons.every((reason) => reason !== null) ? reasons[0] : null;
+  });
+  protected readonly checking = signal(false);
 
   /** The server paginates. Saying so beats quietly showing part of a list of money. */
   protected readonly notShown = computed(() =>
@@ -210,12 +284,107 @@ export class AccountsPage {
 
   constructor() {
     void this.load();
+    void this.readSides();
     // Whenever the list changes (a load, a limit edited, a card archived), usage follows it.
     effect(() => {
       if (this.accounts().length > 0) {
         untracked(() => void this.readUsage());
       }
     });
+  }
+
+  private when(at: string | null, today: MessageKey, other: MessageKey): Said | null {
+    if (!at) {
+      return null;
+    }
+    const time = this.i18n.formatTime(at);
+    return localDay(new Date(at)) === localDay(new Date())
+      ? { key: today, params: { time } }
+      : { key: other, params: { date: this.i18n.formatDate(at), time } };
+  }
+
+  protected totalParams(total: CreditUsage): MessageParams {
+    return {
+      percent: this.i18n.formatPercent(total.utilization),
+      limit: this.i18n.formatMoney(total.creditLimit, total.currency),
+      available: this.i18n.formatMoney(total.available, total.currency),
+    };
+  }
+
+  /** The three reads beside the list. A failure hides or marks only its own card. */
+  private async readSides(): Promise<void> {
+    await this.auth.ensureLoaded();
+    if (!this.auth.membership()) {
+      return;
+    }
+    await Promise.all([
+      this.readSide(
+        this.debts,
+        () => this.debtsService.list(),
+        (list) => list.debts,
+      ),
+      this.readSide(
+        this.connections,
+        () => this.bankService.connections(),
+        (page) => page.content,
+      ),
+      this.readSide(
+        this.worth,
+        () => this.assetsService.netWorth(),
+        (worth) => worth,
+      ),
+    ]);
+  }
+
+  private async readSide<R, T>(
+    into: WritableSignal<Side<T>>,
+    read: () => Observable<R>,
+    pick: (answer: R) => T,
+  ): Promise<void> {
+    try {
+      into.set({ ok: true, value: pick(await firstValueFrom(read())) });
+    } catch {
+      into.set({ ok: false });
+    }
+  }
+
+  protected retryDebts(): void {
+    void this.readSide(
+      this.debts,
+      () => this.debtsService.list(),
+      (list) => list.debts,
+    );
+  }
+
+  /** *Check now*: each connection with a linked account, as Banks does; held ones are skipped. */
+  protected async checkNow(): Promise<void> {
+    if (this.checking()) {
+      return;
+    }
+    this.checking.set(true);
+    this.actionError.set(null);
+    this.actionErrorAccount.set(null);
+    this.notice.set(null);
+    try {
+      for (const connection of connectionsToCheck(this.connectionList())) {
+        if (syncBlockedBy(connection) === null) {
+          await firstValueFrom(this.bankService.sync(connection.id));
+        }
+      }
+      this.notice.set('accounts.linked.checked');
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.checking.set(false);
+      await Promise.all([
+        this.refresh(),
+        this.readSide(
+          this.connections,
+          () => this.bankService.connections(),
+          (page) => page.content,
+        ),
+      ]);
+    }
   }
 
   /** Beside the list: failing to read it never fails the page, and a stale answer is dropped. */

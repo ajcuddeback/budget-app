@@ -9,7 +9,7 @@ out, your home's value moves the way house prices there moved.
 - Whoever runs your server needs to turn on the house price index first. See
   [Turn on the house price index](turn-on-the-house-price-index.md). If they haven't, your home's
   form doesn't offer it.
-- You need a home on **Assets**. See [Track what you own](track-what-you-own.md).
+- You need a home on **Things you own**. See [Track what you own](track-what-you-own.md).
 - You need to be an owner or a member of your household. Viewers can see the value but can't
   change it.
 
@@ -25,18 +25,19 @@ estimate. It's labelled as one everywhere it shows.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Assets**, and select the **Property** tab.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-   Your home is listed with its value and when it was last updated. Under it is **Follow house
-   prices in your area**.
+   **Things you own** opens. Your home has its own card under **Home and vehicles**, with its value
+   and _"Your value"_ and the day it's from. Under it is **Follow house prices**.
 
-   ![The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.](../images/follow-house-prices-for-your-home--before.png)
+   ![The Maple Street house's card on Things you own at $372,000.00, Your value · Jun 1, 2025, with Follow house prices among its actions.](../images/follow-house-prices-for-your-home--before.png)
 
-2. Select **Follow house prices in your area**.
+2. Select **Follow house prices**.
 
    The **Edit asset** form opens with **Follow house prices in your area** already ticked, and
-   **Area** and **Place** under it. You don't need your address: Budget Owl uses prices for your
-   state or city, and your address is never asked for or sent.
+   **Area** and **Place** under it. The note beside it says what leaves your server: _"Downloads a
+   public price index. Sends nothing about your home."_ Budget Owl uses prices for your state or
+   city, and your address is never asked for.
 
 3. Check **Value** and **Value as of**.
 
@@ -52,15 +53,15 @@ estimate. It's labelled as one everywhere it shows.
 
 6. Under **Place**, choose your state or metro area.
 
-   ![Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.](../images/follow-house-prices-for-your-home--form.png)
+   ![Edit asset with Follow house prices in your area ticked, the note that it downloads a public price index and sends nothing about your home, Area set to State and Place set to Ohio.](../images/follow-house-prices-for-your-home--form.png)
 
 7. Select **Save**.
 
-   Your home's value changes to the estimate, with a line under it like _"Estimated from the FHFA
-   house price index for Ohio, through 2026 Q3"_. **2026 Q3** is the latest three months the
-   figures cover.
+   Your home's card changes to the estimate, with an **Estimate** label and _"Estimate"_ and the
+   day of the figure. Its **Value history** page says which area's figures it follows, and how
+   recent they are.
 
-   ![The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--following.png)
+   ![The Maple Street house's card now at $388,686.18, with the Estimate chip and Estimate · and the day of the figure.](../images/follow-house-prices-for-your-home--following.png)
 
 ## What you'll see
 
@@ -83,16 +84,15 @@ To stop without typing a value, untick the box and select **Save**.
 
 ## On your phone
 
-In **More**, open **Assets** and choose **Property**. Tap **Follow house prices in your area**
-under your home: the form opens with the box ticked, and **Area** and **Place** under it.
+In **More**, open **Things you own**. Tap **Follow house prices** under your home's card: the form opens with the box ticked, and **Area** and **Place** under it.
 
 ![Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.](../images/follow-house-prices-for-your-home--phone-form.png)
 
-![The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.](../images/follow-house-prices-for-your-home--phone-following.png)
+![Things you own in the mobile app: the Maple Street house's card at $388,686.18, with the Estimate label.](../images/follow-house-prices-for-your-home--phone-following.png)
 
 ## Things that can go wrong
 
-**There's no Follow house prices in your area line or box.**
+**There's no Follow house prices button or box.**
 Whoever runs your server hasn't turned on the house price index yet, or your server hasn't
 downloaded it, or hasn't been updated. Ask them. It's only offered for a home you've already added,
 and only to owners and members.

@@ -19,14 +19,14 @@ test('@doc metals over time', async ({ page, doc }) => {
   doc.guide('see-your-metals-over-time');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
-  await expect(page.getByRole('tab', { name: 'Metals' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Precious metals' })).toBeVisible();
 
   const card = page.locator('section[aria-labelledby="metal-history-heading"]');
   await expect(card.getByRole('img', { name: 'Gold value over time' })).toBeVisible();
   await expect(card.locator('app-line-chart polyline')).toHaveCount(2);
   await doc.capture(
     'history',
-    'The Metals over time card on the Assets page: a range switch, one chart each for gold and silver in its own colour with what each is worth now, and a table of the metals and a total.',
+    'The Metals over time card under Precious metals on Things you own: a range switch, one chart each for gold and silver in its own colour with what each is worth now, and a table of the metals and a total.',
     { focus: card },
   );
 
@@ -56,27 +56,15 @@ test('@doc metals over time with live prices off', async ({ page, doc }) => {
   });
 });
 
-test('@doc the Metals tab: each metal folded into one row', async ({ page, doc }) => {
+test('@doc the Precious metals group: a card for each holding', async ({ page, doc }) => {
   doc.guide('see-your-metals-over-time');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
-  await expect(page.getByTestId('tab-total')).toBeVisible();
+  const group = page.locator('section.group', { hasText: 'Precious metals' });
+  await expect(group.getByRole('link', { name: 'Gold sovereigns', exact: true })).toBeVisible();
   await doc.capture(
     'tab',
-    'The Metals tab on the Assets page: the total, Metals over time with a chart for each metal, then one row for gold and one for silver, each with a colour swatch, how many holdings and a total.',
-    { fullPage: true },
+    'The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, then Metals over time.',
+    { focus: group },
   );
-
-  const gold = page.getByRole('button', { name: /^Gold/ });
-  await expect(gold).toHaveAttribute('aria-expanded', 'false');
-  await gold.scrollIntoViewIfNeeded();
-  await doc.capture('folded', 'The Gold row folded: a colour swatch, Gold, the number of holdings and what they come to.', {
-    highlight: gold,
-    step: 1,
-  });
-  await gold.click();
-  await expect(gold).toHaveAttribute('aria-expanded', 'true');
-  await doc.capture('unfolded', 'The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.', {
-    focus: page.locator('section[aria-labelledby="assets-PRECIOUS_METAL"]'),
-  });
 });

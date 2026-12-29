@@ -49,7 +49,10 @@ class DismissedTipsUpgradeIT {
     private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
     private static final UUID SAVINGS = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
     private static final UUID AMEX = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -73,7 +76,7 @@ class DismissedTipsUpgradeIT {
                             + " 24.99)",
                     AMEX,
                     DEMO,
-                    TODAY.getDayOfMonth());
+                    today().getDayOfMonth());
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
@@ -81,10 +84,10 @@ class DismissedTipsUpgradeIT {
                             + " (gen_random_uuid(), ?, ?, ?, -41.20)",
                     DEMO,
                     AMEX,
-                    TODAY.minusDays(40),
+                    today().minusDays(40),
                     DEMO,
                     CHECKING,
-                    TODAY);
+                    today());
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V67 database", e);
@@ -125,7 +128,7 @@ class DismissedTipsUpgradeIT {
     @Test
     @Order(2)
     void the_first_read_after_the_upgrade_offers_the_tip_and_it_can_be_dismissed() {
-        YearMonth month = YearMonth.from(TODAY);
+        YearMonth month = YearMonth.from(today());
 
         MoneyAdvice before = advice.advise(OWNER, month);
 

@@ -4,14 +4,15 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
 import { Said } from '../data/check-in-text';
 import { StatementNamesService } from '../../bills/data/statement-names';
 
 /**
- * Home's check-in card (`dashboard.md`, `weekly-check-in.md`, UI, "Where it is reached"):
- * *"Check-in · Due Sunday. 3 charges waiting on a category. · Start now"*.
+ * Home's check-in line (`dashboard.md`, *Full-width lines*): *"Weekly check-in · due Sunday"*,
+ * then *"3 charges waiting on a category."* and **Start now**.
  *
  * **A convenience, never a gate.** It asks for the week containing the server's today; a refusal
  * of any kind (no household, a network failure) simply shows nothing, and the cards around it are
@@ -21,39 +22,54 @@ import { StatementNamesService } from '../../bills/data/statement-names';
  */
 @Component({
   selector: 'app-check-in-prompt',
-  imports: [RouterLink, TranslatePipe],
+  imports: [IconComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shown(); as week) {
-      <aside class="card prompt" [attr.aria-label]="'checkIn.prompt.label' | t">
-        <div class="prompt-text">
-          <p class="card-title">{{ 'checkIn.prompt.label' | t }}</p>
-          <p class="card-note">
-            @if (week.status !== 'COMPLETED') {
-              {{ 'checkIn.prompt.due' | t }}
-            }
-            {{ waiting().key | t: waiting().params }}
+      <aside class="check-in-line" [attr.aria-label]="'checkIn.prompt.label' | t">
+        <span class="icon"><app-icon name="check-cal" /></span>
+        <div class="text">
+          <p class="title">
+            {{
+              (week.status === 'COMPLETED' ? 'home.checkIn.titleDone' : 'home.checkIn.title') | t
+            }}
           </p>
+          <p class="small">{{ waiting().key | t: waiting().params }}</p>
         </div>
-        <div>
-          <a class="btn btn-primary" routerLink="/check-in">
-            {{ action() | t }}
-          </a>
-        </div>
+        <a class="btn btn-primary btn-small" routerLink="/check-in">{{ action() | t }}</a>
       </aside>
     }
   `,
   styles: `
-    .prompt {
+    .check-in-line {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--brand-softer);
     }
-
-    .prompt-text p {
+    .icon {
+      display: inline-grid;
+      place-items: center;
+      inline-size: var(--avatar-sm);
+      block-size: var(--avatar-sm);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--brand);
+    }
+    .text {
+      flex: 1 1 12rem;
+    }
+    .text p {
       margin: 0;
+    }
+    .title {
+      font-weight: var(--weight-bold);
+    }
+    .small {
+      color: var(--ink-2);
     }
   `,
 })

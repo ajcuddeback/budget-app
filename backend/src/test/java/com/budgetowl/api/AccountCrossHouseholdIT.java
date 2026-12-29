@@ -93,6 +93,27 @@ class AccountCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void readsLastActivityFromItsOwnHouseholdsRowsAlone() {
+        Household household = seedHousehold();
+        UUID theirs = seedASecondHouseholdWithOneAccount();
+        UUID ours = createAccount(household.owner(), "Ours", "4412");
+        createTransaction(household.owner(), ours, "2026-08-09", "-12.5000", null);
+        // A later row in the other household's account, written as their own app would.
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                        + " SELECT ?, household_id, id, DATE '2026-08-20', -1.0000"
+                        + " FROM accounts WHERE id = ?",
+                UUID.randomUUID(),
+                theirs);
+
+        ApiResponse listed = household.owner().get("/api/accounts");
+
+        assertThat(listed.numberField("totalElements")).isEqualTo(1);
+        assertThat(listed.body()).contains("\"lastActivityOn\":\"2026-08-09\"");
+        assertThat(listed.body()).doesNotContain("2026-08-20");
+    }
+
+    @Test
     void doesNotCountAnotherHouseholdsAccountsInTheEmptyState() {
         // Without this, "the household has no accounts" could be answered by somebody else's row
         // and the first-run empty state would never appear.

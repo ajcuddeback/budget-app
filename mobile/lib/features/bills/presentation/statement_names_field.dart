@@ -190,7 +190,7 @@ class _StatementNamesFieldState extends ConsumerState<StatementNamesField> {
             padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s3, top: SpaceTokens.s1),
             child: Semantics(
               liveRegion: true,
-              child: Text(preview, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+              child: Text(preview, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
             ),
           ),
         ExpansionTile(

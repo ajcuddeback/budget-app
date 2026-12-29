@@ -80,7 +80,9 @@ class InvestmentOpeningUpgradeIT {
             UUID.fromString("00000000-0000-0000-0000-0000000000e9");
     private static final UUID VXUS_LATER = UUID.fromString("00000000-0000-0000-0000-0000000000ea");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -96,21 +98,21 @@ class InvestmentOpeningUpgradeIT {
                     BROKERAGE,
                     DEMO);
             position(owner, VTI, "VTI", "FUND", "MANUAL", "43.5", 1);
-            entry(owner, VTI_OPENING, VTI, "BOUGHT", TODAY.minusDays(170), "40", "MANUAL", 1);
-            entry(owner, VTI_BOUGHT, VTI, "BOUGHT", TODAY.minusDays(80), "2.5", "MANUAL", 2);
+            entry(owner, VTI_OPENING, VTI, "BOUGHT", today().minusDays(170), "40", "MANUAL", 1);
+            entry(owner, VTI_BOUGHT, VTI, "BOUGHT", today().minusDays(80), "2.5", "MANUAL", 2);
             // Typed later, dated before the opening: the oldest date, but not the first entry.
-            entry(owner, VTI_BACKDATED, VTI, "BOUGHT", TODAY.minusDays(200), "1", "MANUAL", 7);
+            entry(owner, VTI_BACKDATED, VTI, "BOUGHT", today().minusDays(200), "1", "MANUAL", 7);
             position(owner, BND, "BND", "BOND", "MANUAL", "60", 3);
-            entry(owner, BND_OPENING, BND, "BOUGHT", TODAY.minusDays(170), "70", "MANUAL", 3);
-            entry(owner, BND_SOLD, BND, "SOLD", TODAY.minusDays(20), "10", "MANUAL", 4);
+            entry(owner, BND_OPENING, BND, "BOUGHT", today().minusDays(170), "70", "MANUAL", 3);
+            entry(owner, BND_SOLD, BND, "SOLD", today().minusDays(20), "10", "MANUAL", 4);
             position(owner, AAPL, "AAPL", "STOCK", "BANK", "12", 5);
-            entry(owner, AAPL_FROM_BANK, AAPL, "BOUGHT", TODAY.minusDays(5), "12", "BANK", 5);
+            entry(owner, AAPL_FROM_BANK, AAPL, "BOUGHT", today().minusDays(5), "12", "BANK", 5);
             position(owner, CASH, null, "CASH", "MANUAL", "1250", 6);
             // Its original Bought was deleted by hand: what is left was typed an hour after the
             // position was added, so it is a purchase, not the entry it was created with.
             position(owner, VXUS, "VXUS", "FUND", "MANUAL", "5", 10);
-            entry(owner, VXUS_LATER, VXUS, "BOUGHT", TODAY.minusDays(60), "5", "MANUAL", 11);
-            entry(owner, CASH_OPENING, CASH, "BOUGHT", TODAY.minusDays(170), "1250", "MANUAL", 6);
+            entry(owner, VXUS_LATER, VXUS, "BOUGHT", today().minusDays(60), "5", "MANUAL", 11);
+            entry(owner, CASH_OPENING, CASH, "BOUGHT", today().minusDays(170), "1250", "MANUAL", 6);
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO assets (id, household_id, name, kind, currency, valuation,"
@@ -125,7 +127,7 @@ class InvestmentOpeningUpgradeIT {
                     SCHD_FIRST_SYNC,
                     SCHD,
                     "BOUGHT",
-                    TODAY.minusDays(30),
+                    today().minusDays(30),
                     "25",
                     "BANK",
                     8);
@@ -135,7 +137,7 @@ class InvestmentOpeningUpgradeIT {
                     SCHD_LATER_SYNC,
                     SCHD,
                     "SOLD",
-                    TODAY.minusDays(10),
+                    today().minusDays(10),
                     "5",
                     "BANK",
                     9);
@@ -185,7 +187,7 @@ class InvestmentOpeningUpgradeIT {
 
     /** The {@code order}th save, an hour apart, so first and later are never close. */
     private static OffsetDateTime created(int order) {
-        return OffsetDateTime.of(TODAY.minusDays(170), LocalTime.MIDNIGHT, ZoneOffset.UTC)
+        return OffsetDateTime.of(today().minusDays(170), LocalTime.MIDNIGHT, ZoneOffset.UTC)
                 .plusHours(order);
     }
 
@@ -273,7 +275,7 @@ class InvestmentOpeningUpgradeIT {
                         BANK_BROKERAGE,
                         new BankReport(
                                 null,
-                                TODAY,
+                                today(),
                                 Optional.of(
                                         List.of(
                                                 new BankHolding(
@@ -323,9 +325,9 @@ class InvestmentOpeningUpgradeIT {
         assertThat(vti)
                 .extracting(EntryView::date, entry -> entry.quantity().toPlainString())
                 .containsExactly(
-                        tuple(TODAY.minusDays(80), "2.50000000"),
-                        tuple(TODAY.minusDays(170), "40.00000000"),
-                        tuple(TODAY.minusDays(200), "1.00000000"));
+                        tuple(today().minusDays(80), "2.50000000"),
+                        tuple(today().minusDays(170), "40.00000000"),
+                        tuple(today().minusDays(200), "1.00000000"));
         assertThat(holdings.positions())
                 .extracting(PositionView::symbol, position -> position.quantity().toPlainString())
                 .containsExactlyInAnyOrder(

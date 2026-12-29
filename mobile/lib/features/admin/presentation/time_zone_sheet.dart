@@ -116,7 +116,7 @@ class _TimeZoneSheetState extends ConsumerState<_TimeZoneSheet> {
                 child: Text(
                   row,
                   style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: context.colors.muted),
+                      ?.copyWith(color: context.colors.ink2),
                 ),
               ),
             ),

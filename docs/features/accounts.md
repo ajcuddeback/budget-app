@@ -234,6 +234,14 @@ the request DTOs (see `../memory/gotchas.md`).
 is **not** the same field as `openingBalance`. They are equal only because there are no
 transactions yet.
 
+**`lastActivityOn`** (0.9.x, redesign API gap 3) is the date of the account's newest transaction
+dated today or earlier (the instance's time zone), a balance correction included, or `null` while it
+has none. A post-dated row is left out until its day, so it never reads as activity that has not
+happened. One grouped read for the whole list, filtered by household like the totals
+(`TransactionRepository.lastActivityByAccount`). Additive: a client a release behind ignores it. It
+is the date on the Accounts tab's *"By hand · Aug 9"*. Tested in `AccountLastActivityIT`, and with a
+second household's later row in `AccountCrossHouseholdIT`.
+
 `POST` takes `name`, `lastFour` (optional), `type`, `currency`, `openingBalance`. No `householdId`
 and no user: both come from the authenticated caller's verified membership, and a field for either
 would be a field an attacker could set.
@@ -291,7 +299,8 @@ screen is therefore built from the design system's existing patterns — the hou
 members screens are the closest analogues and should be matched, not improvised against. When the
 canvas gains real accounts artboards, this section is what gets reconciled.
 
-- **List.** Grouped by currency when more than one is present, subtotalled per group, never
+- **List.** *Replaced by the redesign's three groups from 0.9.x; see* Redesign (A), *What was
+  built.* Grouped by currency when more than one is present, subtotalled per group, never
   totalled across. Within a currency, grouped under a heading per type held, in the order
   Current accounts, Savings, Credit cards, Cash, Investments (a type the client does not know
   comes last), each group in name order. A type heading shows that type's total — owed for
@@ -622,3 +631,155 @@ card's *owed* can exceed its *unpaid items*.
 balance. The risk is a correction used to hide a hole, and the answer is that the row is visible,
 labelled and logged (`balance correction recorded`, ids only). Amounts and notes never reach a
 log; request and response records redact `toString`.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x). Mockups:
+`../plans/redesign-a/accounts-*.png`. Tokens from `design/tokens/warm.css`. Accounts becomes the
+first tab of the **Accounts** place (*Accounts · Things you own · Net worth*, phase 1). **No rule
+above changes**: balances are never summed across currencies, archived accounts stay out of the list
+until asked for, and the balance gap reads the existing endpoint.
+
+### Layout
+
+- **Desktop:** header and tabs; then two columns, about 2 : 1. Left: three group cards, **Linked to
+  your bank**, **Kept by hand**, **What you owe**, then *Show 1 archived account*. Right: the
+  **currency card** and one owl note.
+- **Phone:** one column: the currency card first, then the three groups. The owl note is left out.
+
+Header: `h1` *"Accounts"*, *"Where your money sits, and how each one stays up to date."*, **Add an
+account** (primary; not for a `VIEWER`).
+
+### Linked to your bank
+
+Accounts from `GET /api/accounts` that carry `bank`. Card header: the `link` icon on `--bank-soft`,
+*"Linked to your bank"* (`h2`), *"Updated about every 6 hours. Last check today at 6:00 AM."*
+(rule 13 of `bank-connections.md`; the newest `bank.lastSyncedAt`), and **Check now** (`POST
+/api/bank-connections/{id}/sync` for each connection; held with its reason as on Banks).
+
+A row: the type's icon (`bank` checking, `piggy` savings, `card` card, `wallet` cash, `chart`
+investment), the name and `•lastFour`, *"Current account · SimpleFIN"* (the type's label and the
+link's `bankName` from `GET /api/bank-connections`), the `balance` at the right and under it the
+chip **6:00 AM** (`--bank-soft`, link icon, `bank.lastSyncedAt`). Then one line about the gap:
+
+- `bank.difference` zero: *"Matches your bank"* with a check (`--positive`).
+- otherwise a `--surface-sunk` box (the existing balance-note component, a disclosure): *"Your bank
+  says $2,510.15, which is $30.00 more."* (`bank.balance`, `bank.difference`). Opened, it reads `GET
+  /api/accounts/{id}/bank-gap` as today and lists its groups, one fact a line: *"2 charges you have
+  aren't at the bank yet."* (`notAtBank.count`), each entry *"Lantern Cafe · Aug 19 · −$18.50"*, and
+  *"That's the whole difference."* only when `unexplained` is empty. **Use the bank's balance** stays.
+
+Under the rows, *"Next check around 12:00 PM."* once connections send `nextSyncAt` (API gap).
+
+### Kept by hand
+
+Accounts with no `bank`, except those a debt row below already stands for. Header: `pencil` on
+`--by-hand-soft`, *"Kept by hand"*, *"These don't link to a bank. Add spending as you go, or import a
+statement."* A row: icon, name and `•lastFour`, one meta fact — a card: *"Credit card · you owe
+$318.44"* (`−balance`); another currency: *"Savings · in euros, kept apart from dollar totals"*; else
+the type's label — the `balance` (a foreign one with its code), and the chip **By hand** with
+*"Aug 9"* once accounts send `lastActivityOn` (API gap). Actions as small outlined pills: **Pay this
+card** (cards, the existing Pay a card), **Import a statement** (checking and cards), **Update the
+balance** (*Correct balance*; savings and cash). A `VIEWER` sees no actions.
+
+### What you owe
+
+`GET /api/debts`, open debts whose balance does not follow one of these accounts (a card debt that
+tracks its account is shown once, with the account). Header: `trend-down`, *"What you owe"*,
+*"Loans and cards you owe on, from your lender's statement."*, and **Debt plan** (link). A row: the
+debt's type icon, `name`, *"Ally · 6.4% · $342.00 a month"* (`servicer`, `apr`, `payment` or
+*"$185.00 minimum"* from `minimumPayment`), the `balance`, and a source chip: **Bank** when a
+`GET /api/bank-connections` loan link names this debt (ADR-0078), else **By hand · Aug 20**
+(`balanceAsOf`). An `ESTIMATED` balance adds the chip **Estimate** (`--warning-soft`), never dropped
+(the safety-disclosure rule). Tap opens the debt's page.
+
+### The currency card
+
+*"In dollars"* (`h2`, the household's base currency name) and `accounts` from `GET /api/net-worth`
+as the figure (`--font-display`, `--text-title`), then *"Across 3 accounts."* (the open base-currency
+accounts counted) and, when any account is in another currency, *"Berlin Savings is in euros, so
+it's kept apart."* (one name, or *"2 accounts in other currencies are kept apart."*). Then *"Net
+worth, with what you own and owe"* and `netWorth`, opening Net worth. Hidden on error or an older
+server. One currency card per currency would be a client sum, so other currencies are only named.
+
+**The owl note** (desktop only): *"Linked or by hand?"*, *"Linked accounts fill in for you."* and
+*"By hand works for anything, like a mortgage your bank can't share."*
+
+### Sparklines (recommendation 5, owner can veto)
+
+A 56 × 20 px line of the last 90 days' closing balance at the right of each linked and kept-by-hand
+row, before the figure: `--chart-1` stroke, no fill, no axis, `aria-hidden`. It needs
+`GET /api/accounts/balance-history?range=3m` (an API gap). Until then nothing is drawn.
+
+### States
+
+**Empty:** *"No accounts yet"*, *"Add one by hand, or link your bank to fill it in."*, **Add an account**
+and **Link a bank** (where in use). **Loading:** three group shapes. **Error:** per card.
+**VIEWER:** reads everything; no Add, Check now, or row actions.
+
+### Phone and tests
+
+`accounts_screen.dart` takes the same groups and copy. Tests: grouping (bank, by hand, owed; a card
+debt not listed twice); the gap line's three cases; the currency card names other currencies and
+never sums them; `ESTIMATED` keeps its chip; a `VIEWER` sees no actions. Goldens light and dark,
+both widths. User guide: *add-an-account*, *sync-your-bank-and-check-balances*,
+*correct-an-account-balance*, *track-a-loan-from-your-bank* are recaptured.
+
+### What was built (phase 5a)
+
+Web `features/accounts/` and phone `features/accounts/`, both from one grouping rule
+(`data/accounts-overview.ts`, `domain/accounts_overview.dart`, the same test cases). Where it reads
+the sections above differently, and why:
+
+- **Every open account is in exactly one of *Linked* or *Kept by hand*.** A card debt whose balance
+  is its account's ledger (`balanceFromAccount`) is the one left out, from *What you owe*, so it is
+  shown once, with the account. Archived and paid-off debts are not listed.
+- **The currency card's heading is *"Accounts in USD"***, not *"In dollars"*: the client has no
+  plural, lower-case currency names in every language, and the code is exact. The other-currency
+  line is *"Berlin Savings is in another currency, so it's kept apart."* for the same reason, and a
+  foreign row reads *"Savings · in EUR, kept apart from USD totals"*.
+- ***Next check* reads `nextCheckAt`**, which connections already send (#174), the soonest of them;
+  API gap 1's `nextSyncAt` is not needed for this line. Left out when no connection sends one.
+- ***Check now*** syncs each connection with a linked account that is not held, then re-reads the
+  accounts and the connections. When every one is held it is disabled with the first reason, as
+  Banks words it.
+- **The rarer row actions stay in the row's *More actions* menu**: Edit, Correct balance, Archive,
+  Delete, and Import for a type whose row has no *Import a statement* pill. *Pay this card* opens the
+  card's page with Pay from open (`?pay=` with the card's own id, so no source is preselected).
+- **A card's usage bar and the household's cards-with-a-limit line (#64) stay**, under the card's
+  row and under the groups. The per-type and per-currency subtotals are gone: the currency card is
+  the one figure, and it is the server's.
+- **The gap line** is *"Your bank says $2,510.15, which is $30.00 more."* (or *less*) and the list
+  under it starts *"2 charges you have aren't at the bank yet."* On Accounts the note no longer
+  repeats *"Checked with your bank today at…"*, since the row's chip shows the time; a failing
+  check is still said.
+- **The shared components carry the look**: each row's type is an `app-icon` on a
+  `--surface-sunk` tile (`accountIcon` / `debtIcon` in `data/accounts-overview.ts`, the names above
+  plus a debt's: `car`, `bulb` student loan, `house`, `coins`, `heart` medical, `receipt` other); the
+  source chips are `app-chip` (`bank` for the time and **Bank**, `by-hand`, `warning` for
+  **Estimate**), and *Matches your bank* is a `positive` chip. The owl note is `app-owl-note` in the
+  `brand` tone (a pointer, nothing to act on), its second line projected so each fact keeps its line.
+- **Kept by hand stays fully usable by hand** (the owner's emphasis, 2026-12-27). Every
+  kept-by-hand row has **Add spending** first among its pills: the web opens
+  `/transactions?accountId={id}&do=add`, the phone `/transactions?do=add&accountId={id}`, and Record a
+  transaction opens on that account (the phone honours the id only when it names one of the
+  household's open accounts). A debt in *What you owe* that no bank sends has **Update the balance**,
+  opening the debt's page, where its balance is kept from the lender's statement. Neither is offered
+  to a `VIEWER`, and a bank-fed loan has no Update.
+- ***By hand · Aug 9*** reads `lastActivityOn` (gap 3, built in this phase); with none, or from an
+  older server, the chip says *By hand* alone. The date drops the year within this year, as a debt's
+  does (`shortDay` / `_chipDay`).
+- **Room for 0.8.2** (`../plans/redesign-a.md`, *0.8.2 additions*). A linked row's bank facts sit in
+  one slot under the row (`.row-status` on the web, the `below` slot of `_AccountRow` on the phone):
+  the *Matches your bank* chip or the gap note, with **Use the bank's balance** inside the note.
+  0.8.2's `app-bank-status` / `BankStatusLine` takes that slot whole (the last sync, *"N new"*
+  linking to Transactions, *"N charges pending at the bank"*, *"N rows before {date} left out by Sync
+  from"*, the stale-bank notice), the muted *Pending at the bank* rows open under it, the
+  double-count warning with *Correct anyway* goes beside **Use the bank's balance** in the note, and
+  *Why they differ* gains its *Pending at the bank* group in the note's list. The *New* marker and
+  *"Filed under {date}"* are Transactions' (phase 3) and the card page's; nothing on the Accounts
+  row needs to move for them. A kept-by-hand row has no bank slot at all, so none of it can crowd
+  out its pills.
+- **Not yet:** sparklines (gap 7). The plan draws them only *"if the gap lands"*; it is a new
+  server read of daily balances per account, left for its own change.
+

@@ -86,15 +86,20 @@ void main() {
       ('Your name', 'displayName'),
       ('Email address', 'email'),
       ('Password', 'password'),
-      ('Household name', 'householdName'),
     ]) {
       await tester.enterText(find.widgetWithText(TextFormField, label), body[key]! as String);
     }
-    await revealIn(tester, find.widgetWithText(TextFormField, 'Base currency'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Base currency'), 'usd');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Household name'),
+      body['householdName']! as String,
+    );
+    await revealIn(tester, find.widgetWithText(TextFormField, 'Main currency'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Main currency'), 'usd');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
 
     answer();
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
     await settleUntil(
       tester,
       () => phone.store.values.containsKey('budget_owl.bearer_token'),

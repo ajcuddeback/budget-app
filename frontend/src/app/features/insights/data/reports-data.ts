@@ -1,11 +1,17 @@
-import { compareAmounts, sameAmount } from '../../../core/money';
+import { compareAmounts, magnitude, sameAmount, subtractAmounts } from '../../../core/money';
 import { currentPeriod, shiftPeriod } from '../../../core/period';
-import { RangeMonths, ReportName } from './reports.models';
+import {
+  CurrencySpending,
+  MonthFigures,
+  RangeMonths,
+  ReportName,
+  SpendingByCategory,
+} from './reports.models';
 
 /**
- * The small decisions the Insights page makes from the server's figures. **None of them is money
- * arithmetic**: ranges are month labels, and a change's direction is an ordering of two strings
- * through `core/money.ts`, never a parse (docs/features/reporting.md, "The direction of change").
+ * The small decisions the Insights page makes from the server's figures. Ranges are month labels;
+ * the one figure the page derives is a category's difference from the month before, exact, from
+ * two figures the server computed (ADR-0022, as `subtractAmounts` says).
  */
 
 /**
@@ -26,43 +32,80 @@ export function lastMonths(
 }
 
 /**
- * The month "Where {month} went" opens on: the last complete one. A half-finished month set
- * against a whole one makes every category look like it fell (decision 6).
+ * The month "Compared with the month before" is about: the last complete one. A month in progress
+ * set against a whole one says nothing, so the current month is never compared.
  */
 export function lastCompleteMonth(today: Date = new Date()): string {
   return shiftPeriod(currentPeriod(today), -1);
 }
 
-/** How a category's spending moved, said in words as well as in colour. */
-export type Direction = 'up' | 'down' | 'flat' | 'new' | 'none';
+/** The month in the range the server says is not finished, or `null` when every one is. */
+export function unfinishedMonth(months: readonly MonthFigures[]): string | null {
+  return months.find((month) => !month.complete)?.period ?? null;
+}
 
-/**
- * The direction of a server-computed `change`.
- *
- * - exactly zero is **flat**, compared as a string, never parsed;
- * - no change against nothing, with spending now, is **new**;
- * - no change and no spending now (a refund-heavy row against an empty month) says nothing.
- */
-export function directionOf(change: string | null, spending: string): Direction {
-  if (change === null) {
-    return (compareAmounts(spending, '0') ?? 0) > 0 ? 'new' : 'none';
+/** The figure the tallest bar stands for: the largest income or spending in the range. */
+export function largestFigure(months: readonly MonthFigures[]): string {
+  let largest = '0';
+  for (const month of months) {
+    for (const figure of [month.income, month.spending]) {
+      if ((compareAmounts(figure, largest) ?? -1) > 0) {
+        largest = figure;
+      }
+    }
   }
-  if (sameAmount(change, '0')) {
-    return 'flat';
-  }
-  return (compareAmounts(change, '0') ?? 0) > 0 ? 'up' : 'down';
+  return largest;
+}
+
+export type Movement = 'less' | 'more' | 'same';
+
+/** One category against the month before: how much less or more, never a percentage. */
+export interface ComparedRow {
+  readonly id: string;
+  readonly name: string;
+  readonly spending: string;
+  readonly movement: Movement;
+  /** The size of the difference, unsigned; the movement says which way. */
+  readonly difference: string;
 }
 
 /**
- * True when a non-zero change would round to "0%" as a whole percentage, so the page can say
- * "less than 1%" instead of the contradiction "up 0%".
+ * "Compared with the month before", or `null` when it must not be shown. Only a report of exactly
+ * the last complete month, that the server also calls complete, is compared; anything else (the
+ * current month, a month the server still counts as open) is refused here, not trusted.
  */
-export function isUnderOnePercent(change: string): boolean {
-  return (
-    !sameAmount(change, '0') &&
-    (compareAmounts(change, '0.005') ?? 1) < 0 &&
-    (compareAmounts(change, '-0.005') ?? -1) > 0
+export function comparedRows(
+  report: SpendingByCategory | null,
+  currency: string,
+  today: Date = new Date(),
+): readonly ComparedRow[] | null {
+  const month = lastCompleteMonth(today);
+  if (!report?.complete || report.from !== month || report.to !== month) {
+    return null;
+  }
+  const figures: CurrencySpending | undefined = report.currencies.find(
+    (one) => one.currency === currency,
   );
+  if (!figures || figures.categories.length === 0) {
+    return null;
+  }
+  return figures.categories.flatMap((row) => {
+    const difference = subtractAmounts(row.spending, row.comparedSpending);
+    if (difference === null) {
+      return [];
+    }
+    const order = compareAmounts(difference, '0') ?? 0;
+    const movement: Movement = sameAmount(difference, '0') ? 'same' : order < 0 ? 'less' : 'more';
+    return [
+      {
+        id: row.categoryId,
+        name: row.name,
+        spending: row.spending,
+        movement,
+        difference: magnitude(difference),
+      },
+    ];
+  });
 }
 
 /** The file name the server would give, built from the report and the two periods only. */
@@ -70,18 +113,5 @@ export function csvFileName(report: ReportName, from: string, to: string): strin
   return `budget-owl-${report}-${from}-${to}.csv`;
 }
 
-/** How many category rows show before "Show all". The canvas draws four; six fit a phone. */
+/** How many category rows show before "Show all". Six fit a phone. */
 export const VISIBLE_CATEGORIES = 6;
-
-/**
- * The proportion bar's segment tokens, in order (docs/features/reporting.md, "The proportion
- * bar"). The seventh is every row past the sixth. Colour carries nothing the rows do not say in
- * text, so the bar is `aria-hidden`.
- */
-export const SEGMENT_TONES = ['s1', 's2', 's3', 's4', 's5', 's6', 'rest'] as const;
-
-export type SegmentTone = (typeof SEGMENT_TONES)[number];
-
-export function segmentTone(index: number): SegmentTone {
-  return SEGMENT_TONES[Math.min(index, SEGMENT_TONES.length - 1)];
-}

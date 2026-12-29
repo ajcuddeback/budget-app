@@ -1,3 +1,4 @@
+import { openLedger, openRow, panelRow } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -85,15 +86,11 @@ test.describe('the Tesla loan (0.8.2)', () => {
           }),
         }),
     );
-    await page.goto('/transactions');
-    await page
-      .locator('.ledger')
-      .getByRole('listitem')
-      .filter({ hasText: 'Greenfield Market' })
-      .getByRole('button', { name: /Link to a bill/ })
-      .click();
+    await openLedger(page);
+    const details = await openRow(page, 'Greenfield Market, minus $92.15');
+    await panelRow(details, 'Match to a bill or debt').click();
 
-    const panel = page.getByRole('region', { name: 'Is this a bill?' });
+    const panel = details.getByRole('region', { name: 'Is this a bill?' });
     await expect(panel.getByRole('radio')).toHaveCount(1);
     await panel.getByLabel(/Tesla Loan/).check();
     await expect(panel.getByLabel('Also record this against Tesla Loan')).toBeChecked();
@@ -172,15 +169,11 @@ test.describe('a payment that may already be on the loan (0.8.3)', () => {
         });
       },
     );
-    await page.goto('/transactions');
-    await page
-      .locator('.ledger')
-      .getByRole('listitem')
-      .filter({ hasText: 'Greenfield Market' })
-      .getByRole('button', { name: /Link to a bill/ })
-      .click();
+    await openLedger(page);
+    const details = await openRow(page, 'Greenfield Market, minus $92.15');
+    await panelRow(details, 'Match to a bill or debt').click();
 
-    const panel = page.getByRole('region', { name: 'Is this a bill?' });
+    const panel = details.getByRole('region', { name: 'Is this a bill?' });
     await panel.getByLabel(/Tesla Loan/).check();
     await expect(panel).toContainText('This may already be on the loan');
     await expect(panel.getByLabel('Also record this against Tesla Loan')).toBeChecked();

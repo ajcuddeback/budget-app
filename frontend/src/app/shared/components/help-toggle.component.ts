@@ -51,23 +51,23 @@ let nextId = 0;
       border: 0;
       border-radius: var(--radius-sm);
       background: transparent;
-      color: var(--color-accent-text);
+      color: var(--brand);
       font: inherit;
       line-height: 1;
       cursor: pointer;
     }
     .help-button:hover {
-      color: var(--color-accent-text-hover);
+      color: var(--brand-strong);
     }
     .help-button[aria-expanded='true'] {
-      background: var(--color-surface);
+      background: var(--surface);
     }
     .help-region {
       display: block;
       margin-block: var(--space-2);
       padding-inline-start: var(--space-3);
-      border-inline-start: 2px solid var(--color-divider);
-      color: var(--color-muted);
+      border-inline-start: 2px solid var(--line);
+      color: var(--ink-2);
       font-size: 0.875rem;
       max-inline-size: 60ch;
     }

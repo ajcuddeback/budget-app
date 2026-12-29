@@ -78,7 +78,7 @@ class _CardCashBackState extends ConsumerState<CardCashBack> {
     final error = _error;
     final rate = figures.rate;
     final estimate = figures.estimateThisMonth;
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2);
     return PlanCard(
       title: l.card_cashBack_heading,
       children: [
@@ -104,7 +104,7 @@ class _CardCashBackState extends ConsumerState<CardCashBack> {
           const SizedBox(height: SpaceTokens.s2),
           DecoratedBox(
             decoration: BoxDecoration(
-              border: Border.all(color: context.colors.fieldBorder),
+              border: Border.all(color: context.colors.lineStrong),
               borderRadius: BorderRadius.circular(RadiusTokens.sm),
             ),
             child: Padding(

@@ -3,6 +3,7 @@ import 'package:budget_owl/features/assets/domain/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';
 import '../../support/harness.dart';
 import '../../support/vehicle_shape.dart';
@@ -215,9 +216,8 @@ void main() {
         prepare: fake.installOn,
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
-          await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
-          await tapVisible(tester, find.widgetWithText(TextButton, 'Value history').first);
+          await p.tap('Things you own');
+          await openKind(tester, 'Vehicles');
         },
       );
     }
@@ -277,15 +277,16 @@ void main() {
       final p = await open(tester, lookup: true);
 
       await p.press('Edit details');
-      expect(text('Look up sends only the VIN to vpic.nhtsa.dot.gov'), findsOneWidget);
+      // Word for word, as on the web.
+      expect(text("Sends only the VIN, to the US government's free decoder."), findsOneWidget);
       // Not a VIN: nothing is sent.
       await tester.enterText(find.widgetWithText(TextFormField, 'VIN'), '19XFC1F35ME00000O');
-      await p.press('Look up');
+      await p.press('Fill in from the VIN');
       expect(fake.lookups, 0);
       expect(text('A VIN is 17 letters and digits, without I, O or Q.'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextFormField, 'VIN'), '4s4bsanc5k3000000');
-      await p.press('Look up');
+      await p.press('Fill in from the VIN');
 
       expect(fake.sent.single, {'vin': '4S4BSANC5K3000000'});
       expect(find.widgetWithText(TextFormField, '2019'), findsOneWidget);
@@ -298,8 +299,8 @@ void main() {
 
       await p.press('Edit details');
 
-      expect(find.widgetWithText(OutlinedButton, 'Look up'), findsNothing);
-      expect(text('Look up sends only the VIN'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Fill in from the VIN'), findsNothing);
+      expect(text("Sends only the VIN, to the US government's free decoder."), findsNothing);
     });
 
     testWidgets('shows a viewer the details and no way to change them', (tester) async {

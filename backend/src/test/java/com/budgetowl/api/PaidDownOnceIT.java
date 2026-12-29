@@ -39,9 +39,14 @@ import tools.jackson.databind.json.JsonMapper;
 class PaidDownOnceIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final LocalDate DUE =
-            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
 
     private record Loan(ApiClient owner, UUID checking, UUID bill, UUID debt) {}
 
@@ -57,7 +62,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                         {"name":"Car loan","expectedAmount":"300.00",
                                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                         """
-                                                .formatted(DUE.getDayOfMonth()))
+                                                .formatted(due().getDayOfMonth()))
                                 .stringField("id"));
         UUID debt =
                 UUID.fromString(
@@ -68,7 +73,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                          "balance":"10000.00","balanceDate":"%s","apr":"6",
                                          "minimumPayment":"300.00","billId":"%s"}
                                         """
-                                                .formatted(DUE.withDayOfMonth(1), bill))
+                                                .formatted(due().withDayOfMonth(1), bill))
                                 .stringField("id"));
         if (named) {
             ApiResponse names =
@@ -86,7 +91,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\","
-                                                .formatted(loan.checking(), DUE)
+                                                .formatted(loan.checking(), due())
                                         + "\"payeeName\":\""
                                         + payee
                                         + "\"}");
@@ -98,7 +103,7 @@ class PaidDownOnceIT extends ApiTestBase {
         return loan.owner()
                 .post(
                         "/api/debts/" + loan.debt() + "/payments",
-                        "{\"paidDate\":\"%s\",\"amount\":\"300.00\"%s}".formatted(DUE, extra));
+                        "{\"paidDate\":\"%s\",\"amount\":\"300.00\"%s}".formatted(due(), extra));
     }
 
     private long payments(Loan loan) {
@@ -112,7 +117,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         "SELECT status FROM bill_occurrences WHERE bill_id = ? AND due_date = ?",
                         String.class,
                         loan.bill(),
-                        DUE)
+                        due())
                 .stream()
                 .findFirst()
                 .orElse("DUE");
@@ -134,16 +139,16 @@ class PaidDownOnceIT extends ApiTestBase {
                 loan.owner()
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments/preview",
-                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(DUE));
+                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(due()));
         assertThat(preview.status()).as(preview.body()).isEqualTo(200);
         JsonNode paid = JSON.readTree(preview.body()).get("paidByItsBill");
         assertThat(new BigDecimal(paid.get("amount").asString())).isEqualByComparingTo("300");
-        assertThat(paid.get("paidDate").asString()).isEqualTo(DUE.toString());
+        assertThat(paid.get("paidDate").asString()).isEqualTo(due().toString());
 
         ApiResponse alone = logByHand(loan, "");
         assertThat(alone.status()).as(alone.body()).isEqualTo(409);
         assertThat(alone.stringField("code")).isEqualTo("debt-already-paid-this-month");
-        assertThat(alone.body()).contains("\"paidDate\":\"" + DUE + "\"");
+        assertThat(alone.body()).contains("\"paidDate\":\"" + due() + "\"");
 
         ApiResponse takenOut =
                 logByHand(
@@ -169,7 +174,7 @@ class PaidDownOnceIT extends ApiTestBase {
                 loan.owner()
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments/preview",
-                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(DUE));
+                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(due()));
         assertThat(JSON.readTree(preview.body()).get("paidByItsBill").isNull()).isTrue();
         assertThat(logByHand(loan, "").status()).isEqualTo(201);
     }
@@ -177,11 +182,13 @@ class PaidDownOnceIT extends ApiTestBase {
     // ------------------------------------------------------------------------------- F1
 
     /** The 1st of this month: a mortgage due then, which the lender pulls a few days before. */
-    private static final LocalDate FIRST = TODAY.withDayOfMonth(1);
+    private static LocalDate first() {
+        return today().withDayOfMonth(1);
+    }
 
     /** The same loan, due on the 1st, its bill and debt starting two months back. */
     private Loan dueOnTheFirst() {
-        return dueOnTheFirst(FIRST);
+        return dueOnTheFirst(first());
     }
 
     /** A loan due on the 1st, its bill and debt starting two months before {@code first}. */
@@ -244,8 +251,8 @@ class PaidDownOnceIT extends ApiTestBase {
     void the_lenders_pull_last_month_for_the_1st_still_stops_this_months_hand_payment() {
         Loan loan = dueOnTheFirst();
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
-        pulled(loan, FIRST.minusDays(3));
-        assertThat(statusOn(loan, FIRST)).as("the pull answers the 1st").isEqualTo("PAID");
+        pulled(loan, first().minusDays(3));
+        assertThat(statusOn(loan, first())).as("the pull answers the 1st").isEqualTo("PAID");
         assertThat(payments(loan)).as("and pays the loan down").isEqualTo(1);
         BigDecimal paidDown = balance(loan);
 
@@ -254,7 +261,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
-                                        .formatted(FIRST, loan.checking()));
+                                        .formatted(first(), loan.checking()));
 
         assertThat(again.status()).as(again.body()).isEqualTo(409);
         assertThat(again.stringField("code")).isEqualTo("debt-already-paid-this-month");
@@ -274,13 +281,13 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}"
-                                        .formatted(FIRST.minusDays(4)));
+                                        .formatted(first().minusDays(4)));
         assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
 
-        pulled(loan, FIRST.minusDays(3));
+        pulled(loan, first().minusDays(3));
 
-        assertThat(statusOn(loan, FIRST)).as("the bill is still marked").isEqualTo("PAID");
+        assertThat(statusOn(loan, first())).as("the bill is still marked").isEqualTo("PAID");
         assertThat(payments(loan)).as("but the loan is not paid down twice").isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
         assertThat(accountBalance(loan.owner(), loan.checking()))
@@ -300,13 +307,13 @@ class PaidDownOnceIT extends ApiTestBase {
     void a_hand_payment_the_day_before_the_1st_stops_a_pull_the_day_after_paying_it_down_again() {
         Loan loan = dueOnTheFirst();
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
-        ApiResponse logged = byHand(loan, FIRST.minusDays(1), "");
+        ApiResponse logged = byHand(loan, first().minusDays(1), "");
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
 
-        pulled(loan, FIRST.plusDays(1));
+        pulled(loan, first().plusDays(1));
 
-        assertThat(statusOn(loan, FIRST)).as("the pull answers the 1st").isEqualTo("PAID");
+        assertThat(statusOn(loan, first())).as("the pull answers the 1st").isEqualTo("PAID");
         assertThat(payments(loan)).as("the hand payment already paid the 1st").isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
         assertThat(accountBalance(loan.owner(), loan.checking()))
@@ -315,7 +322,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
     @Test
     void across_a_year_the_pull_in_december_for_january_the_1st_is_paid_down_once() {
-        LocalDate newYear = LocalDate.of(TODAY.getYear(), 1, 1);
+        LocalDate newYear = LocalDate.of(today().getYear(), 1, 1);
         Loan loan = dueOnTheFirst(newYear);
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
         pulled(loan, newYear.minusDays(3));
@@ -342,19 +349,20 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/debt-plan/planned-extras",
                                 "{\"debtId\":\"%s\",\"month\":\"%s\",\"amount\":\"300.00\"}"
-                                        .formatted(loan.debt(), FIRST.toString().substring(0, 7)));
+                                        .formatted(
+                                                loan.debt(), first().toString().substring(0, 7)));
         assertThat(planned.status()).as(planned.body()).isEqualTo(201);
         ApiResponse extra =
                 byHand(
                         loan,
-                        FIRST,
+                        first(),
                         ",\"plannedExtraId\":\"%s\"".formatted(planned.stringField("id")));
         assertThat(extra.status()).as(extra.body()).isEqualTo(201);
         BigDecimal afterTheExtra = balance(loan);
 
-        pulled(loan, FIRST.plusDays(1));
+        pulled(loan, first().plusDays(1));
 
-        assertThat(statusOn(loan, FIRST)).isEqualTo("PAID");
+        assertThat(statusOn(loan, first())).isEqualTo("PAID");
         assertThat(payments(loan))
                 .as("the regular payment is paid down as well as the extra")
                 .isEqualTo(2);
@@ -367,13 +375,13 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void a_hand_payment_before_the_1st_is_said_on_the_1sts_bill_and_the_box_starts_unticked() {
         Loan loan = dueOnTheFirst();
-        assertThat(byHand(loan, FIRST.minusDays(2), "").status()).isEqualTo(201);
+        assertThat(byHand(loan, first().minusDays(2), "").status()).isEqualTo(201);
         ApiResponse typed =
                 loan.owner()
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\",\"payeeName\":\"ONLINE TRANSFER\"}"
-                                        .formatted(loan.checking(), FIRST.minusDays(1)));
+                                        .formatted(loan.checking(), first().minusDays(1)));
         assertThat(typed.status()).as(typed.body()).isEqualTo(201);
 
         JsonNode offered =
@@ -386,14 +394,14 @@ class PaidDownOnceIT extends ApiTestBase {
                                 .body());
         JsonNode first = null;
         for (JsonNode each : offered.get("bills")) {
-            if (FIRST.toString().equals(each.get("dueDate").asString())) {
+            if (first().toString().equals(each.get("dueDate").asString())) {
                 first = each;
             }
         }
         assertThat(first).as(offered.toString()).isNotNull();
         assertThat(first.at("/existingPayment/date").asString())
                 .as("the payment two days before pays the 1st, though it is dated last month")
-                .isEqualTo(FIRST.minusDays(2).toString());
+                .isEqualTo(first().minusDays(2).toString());
         JsonNode picker =
                 JSON.readTree(
                         loan.owner()
@@ -401,11 +409,11 @@ class PaidDownOnceIT extends ApiTestBase {
                                         "/api/bills/"
                                                 + loan.bill()
                                                 + "/occurrences/"
-                                                + FIRST
+                                                + first()
                                                 + "/transaction-candidates")
                                 .body());
         assertThat(picker.at("/existingPayment/date").asString())
-                .isEqualTo(FIRST.minusDays(2).toString());
+                .isEqualTo(first().minusDays(2).toString());
         JsonNode bill =
                 JSON.readTree(
                         loan.owner()
@@ -413,20 +421,21 @@ class PaidDownOnceIT extends ApiTestBase {
                                         "/api/bills/"
                                                 + loan.bill()
                                                 + "?period="
-                                                + FIRST.toString().substring(0, 7))
+                                                + first().toString().substring(0, 7))
                                 .body());
         assertThat(bill.at("/existingPayment/date").asString())
-                .isEqualTo(FIRST.minusDays(2).toString());
+                .isEqualTo(first().minusDays(2).toString());
     }
 
     // ------------------------------------------------------ the possible-claim tier (early
     // payment)
 
     /** The 19th of this month once it has passed, else last month's. */
-    private static final LocalDate NINETEENTH =
-            TODAY.getDayOfMonth() >= 19
-                    ? TODAY.withDayOfMonth(19)
-                    : TODAY.minusMonths(1).withDayOfMonth(19);
+    private static LocalDate nineteenth() {
+        return today().getDayOfMonth() >= 19
+                ? today().withDayOfMonth(19)
+                : today().minusMonths(1).withDayOfMonth(19);
+    }
 
     private Household home;
 
@@ -448,7 +457,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                          "startDate":"%s",
                                          "schedule":{"kind":"MONTHLY","dayOfMonth":19}}
                                         """
-                                                .formatted(name, NINETEENTH.minusMonths(2)))
+                                                .formatted(name, nineteenth().minusMonths(2)))
                                 .stringField("id"));
         UUID debt =
                 UUID.fromString(
@@ -459,7 +468,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                          "balance":"10000.00","balanceDate":"%s","apr":"6",
                                          "minimumPayment":"300.00","billId":"%s"}
                                         """
-                                                .formatted(name, NINETEENTH.minusMonths(2), bill))
+                                                .formatted(name, nineteenth().minusMonths(2), bill))
                                 .stringField("id"));
         ApiResponse names =
                 owner.put(
@@ -477,19 +486,21 @@ class PaidDownOnceIT extends ApiTestBase {
     void paid_on_the_3rd_then_the_bank_on_the_19th_asks_and_yes_pays_the_loan_down_once() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
-        assertThat(byHand(loan, NINETEENTH.withDayOfMonth(3), "").status()).isEqualTo(201);
+        assertThat(byHand(loan, nineteenth().withDayOfMonth(3), "").status()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
 
-        pulled(loan, NINETEENTH);
+        pulled(loan, nineteenth());
 
-        assertThat(statusOn(loan, NINETEENTH)).as("the bill is marked").isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).as("the bill is marked").isEqualTo("PAID");
         assertThat(payments(loan)).as("but the loan is not paid down a second time").isEqualTo(1);
         JsonNode asks = claimAsks(loan);
         assertThat(asks).hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(loan.owner()).get("claimAsks").asLong())
+                .isEqualTo(1);
         JsonNode ask = asks.get(0);
-        assertThat(ask.get("dueDate").asString()).isEqualTo(NINETEENTH.toString());
+        assertThat(ask.get("dueDate").asString()).isEqualTo(nineteenth().toString());
         assertThat(ask.get("paymentDate").asString())
-                .isEqualTo(NINETEENTH.withDayOfMonth(3).toString());
+                .isEqualTo(nineteenth().withDayOfMonth(3).toString());
 
         String yes = "/api/bill-matches/claims/" + ask.get("occurrenceId").asString() + "/yes";
         String body = "{\"paymentId\":\"%s\"}".formatted(ask.get("paymentId").asString());
@@ -522,9 +533,9 @@ class PaidDownOnceIT extends ApiTestBase {
     void paid_on_the_3rd_then_the_bank_on_the_19th_and_no_logs_the_banks_payment_too() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
-        assertThat(byHand(loan, NINETEENTH.withDayOfMonth(3), "").status()).isEqualTo(201);
+        assertThat(byHand(loan, nineteenth().withDayOfMonth(3), "").status()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
-        pulled(loan, NINETEENTH);
+        pulled(loan, nineteenth());
         JsonNode ask = claimAsks(loan).get(0);
         String no = "/api/bill-matches/claims/" + ask.get("occurrenceId").asString() + "/no";
 
@@ -553,7 +564,7 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
         assertThat(payments(loan)).isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
-        assertThat(statusOn(loan, NINETEENTH))
+        assertThat(statusOn(loan, nineteenth()))
                 .as("the bank's row still paid the bill")
                 .isEqualTo("PAID");
     }
@@ -561,7 +572,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void an_early_payment_is_said_on_mark_paid_and_a_late_one_is_asked_about_by_m1() {
         Loan loan = dueOnTheNineteenth();
-        assertThat(byHand(loan, NINETEENTH.withDayOfMonth(3), "").status()).isEqualTo(201);
+        assertThat(byHand(loan, nineteenth().withDayOfMonth(3), "").status()).isEqualTo(201);
         JsonNode bill =
                 JSON.readTree(
                         loan.owner()
@@ -569,11 +580,11 @@ class PaidDownOnceIT extends ApiTestBase {
                                         "/api/bills/"
                                                 + loan.bill()
                                                 + "?period="
-                                                + NINETEENTH.toString().substring(0, 7))
+                                                + nineteenth().toString().substring(0, 7))
                                 .body());
         assertThat(bill.at("/existingPayment/date").asString())
                 .as("Mark paid says so, and the box starts unticked")
-                .isEqualTo(NINETEENTH.withDayOfMonth(3).toString());
+                .isEqualTo(nineteenth().withDayOfMonth(3).toString());
 
         Loan other = loanOnThe19th(loan.owner(), loan.checking(), "Car loan", "FORD CREDIT");
         ApiResponse ford =
@@ -581,12 +592,12 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\",\"payeeName\":\"FORD CREDIT PMT\"}"
-                                        .formatted(other.checking(), NINETEENTH));
+                                        .formatted(other.checking(), nineteenth()));
         assertThat(ford.status()).as(ford.body()).isEqualTo(201);
         assertThat(payments(other)).as("nothing by hand: the bank pays it down").isEqualTo(1);
-        ApiResponse late = byHand(other, NINETEENTH.withDayOfMonth(3), "");
+        ApiResponse late = byHand(other, nineteenth().withDayOfMonth(3), "");
         assertThat(late.status()).as(late.body()).isEqualTo(409);
-        assertThat(late.body()).contains("\"dueDate\":\"" + NINETEENTH + "\"");
+        assertThat(late.body()).contains("\"dueDate\":\"" + nineteenth() + "\"");
     }
 
     @Test
@@ -598,21 +609,21 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments/preview",
                                 "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}"
-                                        .formatted(NINETEENTH.withDayOfMonth(3)));
+                                        .formatted(nineteenth().withDayOfMonth(3)));
         assertThat(JSON.readTree(preview.body()).get("possibleDueDate").asString())
                 .as("Is this the 19th's payment?")
-                .isEqualTo(NINETEENTH.toString());
+                .isEqualTo(nineteenth().toString());
         ApiResponse logged =
                 byHand(
                         loan,
-                        NINETEENTH.withDayOfMonth(3),
-                        ",\"billDueDate\":\"%s\"".formatted(NINETEENTH));
+                        nineteenth().withDayOfMonth(3),
+                        ",\"billDueDate\":\"%s\"".formatted(nineteenth()));
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
 
-        pulled(loan, NINETEENTH);
+        pulled(loan, nineteenth());
 
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
         assertThat(payments(loan)).isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
         assertThat(claimAsks(loan)).as("the person already said").isEmpty();
@@ -648,7 +659,7 @@ class PaidDownOnceIT extends ApiTestBase {
                 logged.setObject(1, UUID.randomUUID());
                 logged.setObject(2, household);
                 logged.setObject(3, loan.debt());
-                logged.setObject(4, DUE);
+                logged.setObject(4, due());
                 logged.executeUpdate();
             }
             gate.commit();
@@ -664,7 +675,8 @@ class PaidDownOnceIT extends ApiTestBase {
     // ------------------------------------------------------------------------------- M3, L3
 
     private UUID bankRow(Loan loan) {
-        UUID id = createTransaction(loan.owner(), loan.checking(), DUE.toString(), "-300.00", null);
+        UUID id =
+                createTransaction(loan.owner(), loan.checking(), due().toString(), "-300.00", null);
         jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + id, id);
         return id;
     }
@@ -675,7 +687,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/bank-candidates",
                                 "{\"legs\":[{\"accountId\":\"%s\",\"amount\":\"-300.00\",\"date\":\"%s\"}]}"
-                                        .formatted(loan.checking(), DUE));
+                                        .formatted(loan.checking(), due()));
         assertThat(asked.status()).as(asked.body()).isEqualTo(200);
         return JSON.readTree(asked.body())
                 .get("legs")
@@ -691,14 +703,14 @@ class PaidDownOnceIT extends ApiTestBase {
                 .post(
                         "/api/debts/" + loan.debt() + "/payments",
                         "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"bankMatchToken\":\"%s\"}"
-                                .formatted(DUE, loan.checking(), token(loan)));
+                                .formatted(due(), loan.checking(), token(loan)));
     }
 
     private static void unpay(Loan loan) {
         ApiResponse unpaid =
                 loan.owner()
                         .put(
-                                "/api/bills/" + loan.bill() + "/occurrences/" + DUE,
+                                "/api/bills/" + loan.bill() + "/occurrences/" + due(),
                                 "{\"status\":\"DUE\"}");
         assertThat(unpaid.status()).as(unpaid.body()).isEqualTo(200);
     }
@@ -771,7 +783,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void a_bill_date_that_is_not_due_is_a_400_and_one_in_another_month_is_let_go() {
         Loan loan = loan(false);
-        LocalDate notADueDate = DUE.withDayOfMonth(DUE.getDayOfMonth() == 1 ? 2 : 1);
+        LocalDate notADueDate = due().withDayOfMonth(due().getDayOfMonth() == 1 ? 2 : 1);
 
         ApiResponse refused =
                 logByHand(
@@ -781,13 +793,13 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(refused.status()).as(refused.body()).isEqualTo(400);
         assertThat(refused.body()).contains("\"field\":\"billDueDate\"");
 
-        LocalDate lastMonth = DUE.minusMonths(1);
+        LocalDate lastMonth = due().minusMonths(1);
         ApiResponse moved =
                 loan.owner()
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true,\"billDueDate\":\"%s\"}"
-                                        .formatted(lastMonth, loan.checking(), DUE));
+                                        .formatted(lastMonth, loan.checking(), due()));
         assertThat(moved.status())
                 .as("the chosen date is in another month than the payment: ignored")
                 .isEqualTo(201);
@@ -811,7 +823,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .patch(
                                 "/api/transactions/" + row,
                                 "{\"date\":\"%s\",\"version\":%d}"
-                                        .formatted(TODAY.plusYears(1), version));
+                                        .formatted(today().plusYears(1), version));
 
         assertThat(moved.status()).as(moved.body()).isEqualTo(400);
         assertThat(moved.body()).contains("\"reason\":\"plan-row-future\"");
@@ -823,7 +835,7 @@ class PaidDownOnceIT extends ApiTestBase {
         ApiResponse paid =
                 loan.owner()
                         .put(
-                                "/api/bills/" + loan.bill() + "/occurrences/" + DUE,
+                                "/api/bills/" + loan.bill() + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"300.00\",\"paidFromAccountId\":\"%s\"}"
                                         .formatted(loan.checking()));
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
@@ -839,7 +851,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .patch(
                                 "/api/transactions/" + row,
                                 "{\"date\":\"%s\",\"version\":%d}"
-                                        .formatted(TODAY.plusYears(1), version));
+                                        .formatted(today().plusYears(1), version));
 
         assertThat(moved.status()).as(moved.body()).isEqualTo(400);
         assertThat(moved.body()).contains("\"reason\":\"plan-row-future\"");
@@ -862,7 +874,9 @@ class PaidDownOnceIT extends ApiTestBase {
     // ------------------------------------------------------- the review of 84ae9df9
 
     /** Last month's 19th: a payment eight days after it is never in the future. */
-    private static final LocalDate LAST_19TH = NINETEENTH.minusMonths(1);
+    private static LocalDate last19Th() {
+        return nineteenth().minusMonths(1);
+    }
 
     private static ApiResponse pull(Loan loan, LocalDate on) {
         return loan.owner()
@@ -876,7 +890,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void h1_a_hand_payment_eight_days_late_then_the_bank_row_that_day_pays_down_once() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
-        LocalDate late = LAST_19TH.plusDays(8);
+        LocalDate late = last19Th().plusDays(8);
         ApiResponse preview =
                 loan.owner()
                         .post(
@@ -890,7 +904,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
         assertThat(pull(loan, late).status()).isEqualTo(201);
 
-        assertThat(statusOn(loan, LAST_19TH))
+        assertThat(statusOn(loan, last19Th()))
                 .as("the row marks the date it pays")
                 .isEqualTo("PAID");
         assertThat(payments(loan)).as("the hand payment was that date's").isEqualTo(1);
@@ -903,14 +917,14 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void h1_the_bank_row_ten_days_late_first_then_a_hand_payment_that_day_is_a_409() {
         Loan loan = dueOnTheNineteenth();
-        LocalDate late = LAST_19TH.plusDays(10);
+        LocalDate late = last19Th().plusDays(10);
         assertThat(pull(loan, late).status()).isEqualTo(201);
         assertThat(payments(loan)).as("the bank's row paid the loan down").isEqualTo(1);
         BigDecimal paidDown = balance(loan);
 
         ApiResponse again = byHand(loan, late, "");
         assertThat(again.status()).as(again.body()).isEqualTo(409);
-        assertThat(again.body()).contains("\"dueDate\":\"" + LAST_19TH + "\"");
+        assertThat(again.body()).contains("\"dueDate\":\"" + last19Th() + "\"");
         assertThat(payments(loan)).isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
 
@@ -924,7 +938,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void h1_a_hand_payment_six_days_late_after_the_bank_row_that_day_is_a_409() {
         Loan loan = dueOnTheNineteenth();
-        LocalDate late = LAST_19TH.plusDays(6);
+        LocalDate late = last19Th().plusDays(6);
         assertThat(pull(loan, late).status()).isEqualTo(201);
         assertThat(payments(loan)).isEqualTo(1);
         ApiResponse again = byHand(loan, late, "");
@@ -935,11 +949,11 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void h1_a_hand_payment_ten_days_late_then_the_bank_row_that_day_pays_down_once() {
         Loan loan = dueOnTheNineteenth();
-        LocalDate late = LAST_19TH.plusDays(10);
+        LocalDate late = last19Th().plusDays(10);
         assertThat(byHand(loan, late, "").status()).isEqualTo(201);
         BigDecimal paidDown = balance(loan);
         assertThat(pull(loan, late).status()).isEqualTo(201);
-        assertThat(statusOn(loan, LAST_19TH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, last19Th())).isEqualTo("PAID");
         assertThat(payments(loan)).isEqualTo(1);
         assertThat(balance(loan)).isEqualByComparingTo(paidDown);
         assertThat(claimAsks(loan)).isEmpty();
@@ -949,7 +963,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void h2_a_planned_extra_that_takes_the_money_out_marks_no_bill_and_the_pull_pays_down_too() {
         // A planned extra is for this month or a later one; the pull on the 2nd is in the past
         // whenever the existing planned-extra test's is.
-        LocalDate first = FIRST;
+        LocalDate first = first();
         Loan loan = dueOnTheFirst(first);
         BigDecimal opening = accountBalance(loan.owner(), loan.checking());
         ApiResponse planned =
@@ -983,7 +997,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void m1_a_weekly_bills_first_date_in_the_payments_month_is_accepted() {
         ApiClient owner = seedHousehold().owner();
-        LocalDate lastMonth = TODAY.minusMonths(1);
+        LocalDate lastMonth = today().minusMonths(1);
         LocalDate firstMonday =
                 lastMonth
                         .withDayOfMonth(1)
@@ -1056,7 +1070,7 @@ class PaidDownOnceIT extends ApiTestBase {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
         BigDecimal checking = accountBalance(loan.owner(), loan.checking());
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         String yes = "/api/bill-matches/claims/" + ask.get("occurrenceId").asString() + "/yes";
         assertThat(
                         loan.owner()
@@ -1076,7 +1090,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                         + ask.get("paymentId").asString());
         assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
 
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
         assertThat(payments(loan)).as("the bank's row is the payment now").isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
@@ -1097,7 +1111,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void m2_deleting_the_hand_payment_before_answering_records_the_banks_payment() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         ApiResponse deleted =
                 loan.owner()
                         .delete(
@@ -1121,12 +1135,12 @@ class PaidDownOnceIT extends ApiTestBase {
                 .isEqualTo(204);
         assertThat(payments(loan)).isZero();
         assertThat(balance(loan)).isEqualByComparingTo(opening);
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
     }
 
     @Test
     void m3_a_question_months_old_is_still_asked() {
-        LocalDate due = NINETEENTH.minusMonths(3);
+        LocalDate due = nineteenth().minusMonths(3);
         home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID bill =
@@ -1168,7 +1182,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void l1_a_yes_that_waits_behind_a_no_is_a_409_and_claims_nothing() throws Exception {
         Loan loan = dueOnTheNineteenth();
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
         UUID household =
                 jdbc.queryForObject(
@@ -1203,7 +1217,7 @@ class PaidDownOnceIT extends ApiTestBase {
                 logged.setObject(1, UUID.randomUUID());
                 logged.setObject(2, household);
                 logged.setObject(3, loan.debt());
-                logged.setObject(4, NINETEENTH);
+                logged.setObject(4, nineteenth());
                 logged.setObject(5, occurrence);
                 logged.executeUpdate();
             }
@@ -1228,13 +1242,13 @@ class PaidDownOnceIT extends ApiTestBase {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
         BigDecimal checking = accountBalance(loan.owner(), loan.checking());
-        LocalDate third = NINETEENTH.withDayOfMonth(3);
+        LocalDate third = nineteenth().withDayOfMonth(3);
         assertThat(
                         byHand(
                                         loan,
                                         third,
                                         ",\"extraPayment\":true,\"billDueDate\":\"%s\""
-                                                .formatted(NINETEENTH))
+                                                .formatted(nineteenth()))
                                 .status())
                 .as("an extra pays no bill date")
                 .isEqualTo(400);
@@ -1243,9 +1257,9 @@ class PaidDownOnceIT extends ApiTestBase {
         BigDecimal afterTheExtra = balance(loan);
         assertThat(afterTheExtra).isLessThan(opening);
 
-        assertThat(pull(loan, NINETEENTH).status()).isEqualTo(201);
+        assertThat(pull(loan, nineteenth()).status()).isEqualTo(201);
 
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
         assertThat(payments(loan))
                 .as("the extra, and the regular payment the bank made")
                 .isEqualTo(2);
@@ -1295,7 +1309,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void n1_a_bank_payment_deleted_once_never_comes_back() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
 
         assertThat(deletePayment(loan, ask.get("paymentId").asString()).status()).isEqualTo(204);
@@ -1313,12 +1327,12 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(heldAsks(loan)).as("the person took it off; nothing to ask").isEmpty();
 
         // Months later, an unrelated extra payment logged and deleted records nothing.
-        ApiResponse extra = byHand(loan, NINETEENTH, ",\"extraPayment\":true");
+        ApiResponse extra = byHand(loan, nineteenth(), ",\"extraPayment\":true");
         assertThat(extra.status()).as(extra.body()).isEqualTo(201);
         assertThat(deletePayment(loan, extra.stringField("id")).status()).isEqualTo(204);
         assertThat(payments(loan)).as("the deleted payment never comes back").isZero();
         assertThat(balance(loan)).isEqualByComparingTo(opening);
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
     }
 
     @Test
@@ -1326,7 +1340,7 @@ class PaidDownOnceIT extends ApiTestBase {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
         BigDecimal checking = accountBalance(loan.owner(), loan.checking());
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
         BigDecimal afterTheHandPayment = balance(loan);
 
@@ -1335,7 +1349,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         loan,
                         ask.get("paymentId").asString(),
                         "\"paidDate\":\"%s\""
-                                .formatted(NINETEENTH.withDayOfMonth(3).minusMonths(1)));
+                                .formatted(nineteenth().withDayOfMonth(3).minusMonths(1)));
         assertThat(moved.status()).as(moved.body()).isEqualTo(200);
 
         assertThat(paymentsFor(occurrence))
@@ -1354,7 +1368,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void n2_counting_the_hand_payment_toward_a_planned_extra_records_the_banks_payment() {
         Loan loan = dueOnTheNineteenth();
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
         BigDecimal afterTheHandPayment = balance(loan);
         ApiResponse planned =
@@ -1364,7 +1378,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                 "{\"debtId\":\"%s\",\"month\":\"%s\",\"amount\":\"300.00\"}"
                                         .formatted(
                                                 loan.debt(),
-                                                NINETEENTH.toString().substring(0, 7)));
+                                                nineteenth().toString().substring(0, 7)));
         assertThat(planned.status()).as(planned.body()).isEqualTo(201);
 
         ApiResponse edited =
@@ -1386,7 +1400,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void n3_mark_paid_on_an_out_of_range_row_holds_and_deleting_the_hand_payment_records_it() {
         Loan loan = dueOnTheNineteenth();
         BigDecimal opening = balance(loan);
-        ApiResponse hand = byHand(loan, NINETEENTH.withDayOfMonth(3), "");
+        ApiResponse hand = byHand(loan, nineteenth().withDayOfMonth(3), "");
         assertThat(hand.status()).isEqualTo(201);
         // The escrow changed: the bank's row is above the bill's range, so Needs you asks.
         ApiResponse row =
@@ -1394,7 +1408,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-450.00\",\"payeeName\":\"ALLY AUTO PMT\"}"
-                                        .formatted(loan.checking(), NINETEENTH));
+                                        .formatted(loan.checking(), nineteenth()));
         assertThat(row.status()).isEqualTo(201);
         JsonNode asks = JSON.readTree(loan.owner().get("/api/bill-matches").body()).get("asks");
         assertThat(asks).hasSize(1);
@@ -1407,9 +1421,9 @@ class PaidDownOnceIT extends ApiTestBase {
                                         + asks.get(0).get("id").asString()
                                         + "/mark-paid",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\"}"
-                                        .formatted(loan.bill(), NINETEENTH));
+                                        .formatted(loan.bill(), nineteenth()));
         assertThat(marked.status()).as(marked.body()).isEqualTo(204);
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
         assertThat(payments(loan)).as("the hand payment may be the 19th's").isEqualTo(1);
         JsonNode claim = claimAsks(loan);
         assertThat(claim).as("so the date is held and asked about").hasSize(1);
@@ -1437,13 +1451,15 @@ class PaidDownOnceIT extends ApiTestBase {
      * the question.
      */
     private JsonNode heldWithNothingToClaimIt(Loan loan) {
-        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        JsonNode ask = heldOnTheNineteenth(loan, nineteenth());
         jdbc.update(
                 "DELETE FROM debt_payments WHERE id = ?::uuid", ask.get("paymentId").asString());
         assertThat(payments(loan)).isZero();
         assertThat(claimAsks(loan)).isEmpty();
         JsonNode asks = heldAsks(loan);
         assertThat(asks).as("never silent").hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(loan.owner()).get("heldAsks").asLong())
+                .isEqualTo(1);
         return asks.get(0);
     }
 
@@ -1455,7 +1471,7 @@ class PaidDownOnceIT extends ApiTestBase {
         JsonNode ask = heldWithNothingToClaimIt(loan);
         assertThat(ask.get("debtName").asString()).isEqualTo("Mortgage");
         assertThat(new BigDecimal(ask.get("rowAmount").asString())).isEqualByComparingTo("300.00");
-        assertThat(ask.get("rowDate").asString()).isEqualTo(NINETEENTH.toString());
+        assertThat(ask.get("rowDate").asString()).isEqualTo(nineteenth().toString());
         assertThat(balance(loan)).isEqualByComparingTo(opening);
         String record = "/api/bill-matches/held/" + ask.get("occurrenceId").asString() + "/record";
 
@@ -1476,7 +1492,7 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(deletePayment(loan, yes.stringField("paymentId")).status()).isEqualTo(204);
         assertThat(payments(loan)).isZero();
         assertThat(balance(loan)).isEqualByComparingTo(opening);
-        assertThat(statusOn(loan, NINETEENTH))
+        assertThat(statusOn(loan, nineteenth()))
                 .as("the bank's row still paid the bill")
                 .isEqualTo("PAID");
         assertThat(heldAsks(loan)).as("the hold was spent: deleting it was the answer").isEmpty();
@@ -1501,7 +1517,7 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(payments(loan)).isZero();
         assertThat(balance(loan)).isEqualByComparingTo(opening);
         assertThat(heldAsks(loan)).isEmpty();
-        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(statusOn(loan, nineteenth())).isEqualTo("PAID");
         assertThat(
                         loan.owner()
                                 .post("/api/bill-matches/held/" + occurrence + "/record", "{}")
@@ -1525,7 +1541,7 @@ class PaidDownOnceIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + car.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"billOccurrenceId\":\"%s\"}"
-                                        .formatted(NINETEENTH, occurrence));
+                                        .formatted(nineteenth(), occurrence));
 
         assertThat(crossed.status()).as(crossed.body()).isEqualTo(400);
         assertThat(crossed.stringField("code")).isEqualTo("validation-failed");
@@ -1541,21 +1557,21 @@ class PaidDownOnceIT extends ApiTestBase {
         Loan loan = dueOnTheNineteenth();
         // Paid by hand in last month's window, so it claims last month's date; then the bank's row
         // pays this month's 19th down by itself.
-        LocalDate lastMonth = LAST_19TH.plusDays(3);
+        LocalDate lastMonth = last19Th().plusDays(3);
         ApiResponse hand = byHand(loan, lastMonth, "");
         assertThat(hand.status()).as(hand.body()).isEqualTo(201);
-        assertThat(pull(loan, NINETEENTH).status()).isEqualTo(201);
+        assertThat(pull(loan, nineteenth()).status()).isEqualTo(201);
         assertThat(payments(loan)).as("the bank's row paid the 19th down").isEqualTo(2);
         BigDecimal before = balance(loan);
         BigDecimal checking = accountBalance(loan.owner(), loan.checking());
         String id = hand.stringField("id");
-        LocalDate eighteenth = NINETEENTH.minusDays(1);
+        LocalDate eighteenth = nineteenth().minusDays(1);
 
         ApiResponse moved = correct(loan, id, "\"paidDate\":\"%s\"".formatted(eighteenth));
 
         assertThat(moved.status()).as(moved.body()).isEqualTo(409);
         assertThat(moved.stringField("code")).isEqualTo("debt-already-paid-this-month");
-        assertThat(moved.body()).contains("\"dueDate\":\"" + NINETEENTH + "\"");
+        assertThat(moved.body()).contains("\"dueDate\":\"" + nineteenth() + "\"");
         assertThat(balance(loan)).as("nothing moved").isEqualByComparingTo(before);
         assertThat(paidDateOf(id)).isEqualTo(lastMonth);
 
@@ -1596,7 +1612,7 @@ class PaidDownOnceIT extends ApiTestBase {
     void n4_a_mark_committed_while_a_delete_waits_for_the_debt_is_a_409_and_the_retry_records_it()
             throws Exception {
         Loan loan = dueOnTheNineteenth();
-        ApiResponse hand = byHand(loan, NINETEENTH, "");
+        ApiResponse hand = byHand(loan, nineteenth(), "");
         assertThat(hand.status()).isEqualTo(201);
         UUID household =
                 jdbc.queryForObject(
@@ -1613,11 +1629,11 @@ class PaidDownOnceIT extends ApiTestBase {
                 occurrence,
                 household,
                 loan.bill(),
-                NINETEENTH.withDayOfMonth(1),
-                NINETEENTH);
+                nineteenth().withDayOfMonth(1),
+                nineteenth());
         UUID row =
                 createTransaction(
-                        loan.owner(), loan.checking(), NINETEENTH.toString(), "-300.00", null);
+                        loan.owner(), loan.checking(), nineteenth().toString(), "-300.00", null);
         ExecutorService pool = Executors.newSingleThreadExecutor();
         ApiResponse deleted;
         try (Connection gate = jdbc.getDataSource().getConnection()) {
@@ -1637,7 +1653,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                    debt_payment_held = true
                              WHERE id = ?
                             """)) {
-                marked.setObject(1, NINETEENTH);
+                marked.setObject(1, nineteenth());
                 marked.setObject(2, row);
                 marked.setObject(3, occurrence);
                 marked.executeUpdate();
@@ -1701,7 +1717,7 @@ class PaidDownOnceIT extends ApiTestBase {
                                             .post(
                                                     "/api/debts/" + loan.debt() + "/payments",
                                                     "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}"
-                                                            .formatted(NINETEENTH)));
+                                                            .formatted(nineteenth())));
             awaitBackendsBlockedBy(gate, 2);
             gate.commit();
             recorded = recording.get(30, TimeUnit.SECONDS);

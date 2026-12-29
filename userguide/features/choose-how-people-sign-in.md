@@ -2,7 +2,7 @@
 
 Decide whether anyone who can reach your server may create an account, whether people sign in
 with an email address and a password, and whether they can sign in through a sign-in provider you
-already run. It is all in the **Signing in** block on the **Admin** screen.
+already run. It is all in the **Sign-ups and sign-in** card in **Settings → Admin**.
 
 None of this changes what anybody can see once they are signed in. Who sees your household's
 money is decided by [who is in your household](manage-members.md), not here.
@@ -10,13 +10,13 @@ money is decided by [who is in your household](manage-members.md), not here.
 ## Before you start
 
 You need to be the person who looks after this server — the one who created the very first
-account on it. If you have no **Admin** link, see
+account on it. If you have no **Admin** tab in **Settings**, see
 [See who can sign in to your server](see-who-can-sign-in.md).
 
-Everything below starts the same way: select **More**, then **Admin**, then scroll to
-**Signing in**.
+Everything below starts the same way: go to **Settings**, select the **Admin** tab, then find
+**Sign-ups and sign-in**.
 
-![The Signing in block: a Registration group, an Email and password group, a Single sign-on group, and a Save button.](../images/choose-how-people-sign-in--signing-in.png)
+![The Sign-ups and sign-in card: New sign-ups, Email and password, Single sign-on, and a Save button.](../images/choose-how-people-sign-in--signing-in.png)
 
 Each group is a set of choices. Nothing takes effect until you select **Save**, and **Save**
 sends all three groups at once.
@@ -27,29 +27,29 @@ Normally a new person gets into Budget Owl because you invited them. Opening reg
 that requirement: anybody who can reach your server can make themselves an account without asking
 you.
 
-**Read the warning on the screen before you do this.** In its words: _While registration is open,
-anybody who can reach this server over the network can create themselves an account. If it is
-reachable from the internet, that means anybody at all._ A new account sees none of your money
-until somebody invites it into a household — but it is an account on your server, it is there
-until you deal with it, and the **Accounts** list has no button for dealing with it.
+**Read the warning on the screen before you do this.** In its words: _Anyone who can reach this
+server can make an account. Keep it closed and invite._ If your server is reachable from the
+internet, that means anybody at all. A new account sees none of your money until somebody invites
+it into a household, but it is an account on your server, it is there until you deal with it, and
+**People on this server** has no button for dealing with it.
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-2. Under **Registration**, tick **Let anyone create an account**.
+2. Under **New sign-ups**, select **Anyone**. It is set to **Invite only** until you change it.
 
-   ![The Signing in block with the Registration box unticked, circled and numbered 2, above a note explaining what opening registration means.](../images/choose-how-people-sign-in--registration-off.png)
+   ![New sign-ups set to Invite only, with Anyone circled and numbered 2, above a note explaining what opening sign-ups means.](../images/choose-how-people-sign-in--registration-off.png)
 
    A line appears under the warning: **Saving now will open registration.**
 
-   ![The Registration group with the box ticked and the line "Saving now will open registration." added under the warning.](../images/choose-how-people-sign-in--registration-opening.png)
+   ![New sign-ups set to Anyone, with the line "Saving now will open registration." added under the warning.](../images/choose-how-people-sign-in--registration-opening.png)
 
 3. Select **Save**.
 
-   **Saved.** appears at the top of the **Signing in** block.
+   **Saved.** appears at the top of **Sign-ups and sign-in**.
 
-   ![The Signing in block with a green Saved. message at the top and the Registration box ticked.](../images/choose-how-people-sign-in--saved.png)
+   ![Sign-ups and sign-in with a green Saved. message at the top and New sign-ups set to Anyone.](../images/choose-how-people-sign-in--saved.png)
 
-To close registration again, clear the tick and select **Save**. Accounts that were created while
+To close sign-ups again, select **Invite only** and select **Save**. Accounts that were created while
 it was open stay.
 
 ## Email and password sign-in
@@ -76,7 +76,7 @@ your household sign in through it once.
 
 ### Stop offering email and password sign-in
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Email and password**, clear **Offer sign-in with an email address and a password**.
 
@@ -101,11 +101,11 @@ in. You will need three things from that provider before you start: the address 
 configuration at, the identifier it issued for Budget Owl, and the secret that goes with that
 identifier.
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Single sign-on**, tick **Offer sign-in through my provider**.
 
-   ![The Signing in block with the Single sign-on box unticked, circled and numbered 2.](../images/choose-how-people-sign-in--sso-off.png)
+   ![Sign-ups and sign-in with the Single sign-on box unticked, circled and numbered 2.](../images/choose-how-people-sign-in--sso-off.png)
 
    Four more settings appear.
 
@@ -176,7 +176,7 @@ This is the one thing on this screen most likely to look like a fault. It is not
    under the single sign-on tick box goes back to **No owner has signed in via your provider
    yet.**
 
-   ![The Signing in block after replacing the client secret: email and password sign-in is on and cannot be turned off, and no owner has signed in through the provider yet.](../images/choose-how-people-sign-in--secret-rotated.png)
+   ![Sign-ups and sign-in after replacing the client secret: email and password sign-in is on and cannot be turned off, and no owner has signed in through the provider yet.](../images/choose-how-people-sign-in--secret-rotated.png)
 
 Why: the secret is half of what proves Budget Owl is allowed to talk to your provider. The moment
 you change it, nobody has yet come in using the new one, so Budget Owl treats the provider as
@@ -191,7 +191,7 @@ the screen without changing any of the three leaves everything alone.
 
 ## Turn single sign-on off
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Single sign-on**, clear **Offer sign-in through my provider**.
 
@@ -224,7 +224,7 @@ Two people had this screen open and the other one saved while you were typing. N
 has been saved and nothing of yours has been lost — what you entered is still in the boxes, and
 the notice lists which settings the other person changed.
 
-![The Signing in block with a panel headed "Somebody else saved first", listing Registration as what changed, with Take the latest and Save my changes anyway buttons.](../images/choose-how-people-sign-in--conflict.png)
+![Sign-ups and sign-in with a panel headed "Somebody else saved first", listing New sign-ups as what changed, with Take the latest and Save my changes anyway buttons.](../images/choose-how-people-sign-in--conflict.png)
 
 Select **Take the latest** to throw your changes away and start from what is now saved, or **Save
 my changes anyway** to send yours on top. Read the list first: if the other person changed the
@@ -234,7 +234,7 @@ same setting you did, **Save my changes anyway** undoes their change.
 Exactly what it says — every setting matched what was already stored, so nothing was sent.
 Leaving the **Client secret** box empty is not a change.
 
-![The Signing in block with the message "Nothing had changed, so nothing was saved." at the top.](../images/choose-how-people-sign-in--nothing-changed.png)
+![Sign-ups and sign-in with the message "Nothing had changed, so nothing was saved." at the top.](../images/choose-how-people-sign-in--nothing-changed.png)
 
 **Nobody can sign in.**
 If you hid email and password sign-in and your provider has since stopped working, no screen can

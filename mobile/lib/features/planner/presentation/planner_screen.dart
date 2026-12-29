@@ -6,12 +6,15 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/household/data/household_repository.dart';
+import 'package:budget_owl/features/household/domain/household.dart';
 import 'package:budget_owl/features/planner/data/planner_repository.dart';
 import 'package:budget_owl/features/planner/domain/planner.dart';
 import 'package:budget_owl/features/planner/presentation/scenario_name_dialog.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,10 +48,14 @@ Future<bool> askScenarioName(
   return made ?? false;
 }
 
-/// Planner — the household's scenarios: *"Try changes without touching your real budget."*
+/// What if… — the household's scenarios: *"Try changes to your plan without touching your real
+/// budget."* (planner.md, Redesign (A)).
 ///
-/// - **A scenario is shared with the household.** Every member reads every scenario.
-/// - **A `VIEWER` sees the list and no New, Duplicate, Rename or Delete.** The API refuses anyway.
+/// - **A scenario is shared with the household.** Every member reads every scenario; each row says
+///   who made it (from `GET /api/households/current/members`) and how many changes it holds, with
+///   a *needs a look* chip when the real plan moved under one. Without the members, the count alone.
+/// - **A `VIEWER` sees the list and no New scenario.** Rename, Duplicate and Delete live on the open
+///   scenario (its app bar), where a `VIEWER` sees none of them. The API refuses anyway.
 /// - **Online only for writes**, as every phone write is: they say *"Needs a connection"* rather
 ///   than queueing. The list itself reads from the cache and is labelled when stale.
 class PlannerScreen extends ConsumerStatefulWidget {
@@ -59,13 +66,7 @@ class PlannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
-  String? _notice;
   AppError? _actionError;
-
-  void _begin() => setState(() {
-    _notice = null;
-    _actionError = null;
-  });
 
   bool _checkOnline() {
     if (ref.read(reachabilityProvider).canWrite) return true;
@@ -75,7 +76,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   Future<void> _create() async {
     if (!_checkOnline()) return;
-    _begin();
+    setState(() => _actionError = null);
     final l = context.l10n;
     final router = GoRouter.of(context);
     String? id;
@@ -90,68 +91,27 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     if (made && created != null && mounted) router.go(scenarioPath(created));
   }
 
-  Future<void> _duplicate(Scenario scenario) async {
-    if (!_checkOnline()) return;
-    _begin();
-    final l = context.l10n;
-    final made = await askScenarioName(
-      context,
-      title: l.planner_duplicate_title,
-      initial: l.planner_duplicate_name(scenario.name),
-      confirm: l.planner_row_duplicate,
-      write: (name) => ref.read(plannerWriterProvider).create(name, copyOf: scenario.id),
-    );
-    if (made && mounted) setState(() => _notice = l.planner_duplicate_done);
-  }
-
-  Future<void> _rename(Scenario scenario) async {
-    if (!_checkOnline()) return;
-    _begin();
-    final l = context.l10n;
-    final done = await askScenarioName(
-      context,
-      title: l.planner_rename_title,
-      initial: scenario.name,
-      confirm: l.planner_row_rename,
-      write: (name) => ref.read(plannerWriterProvider).rename(scenario, name),
-    );
-    if (done && mounted) setState(() => _notice = l.planner_rename_done);
-  }
-
-  Future<void> _delete(Scenario scenario) async {
-    if (!_checkOnline()) return;
-    _begin();
-    final l = context.l10n;
-    final confirmed = await confirmAction(
-      context,
-      heading: l.planner_delete_heading(scenario.name),
-      message: l.planner_delete_message,
-      action: l.common_delete,
-      destructive: true,
-    );
-    if (!confirmed || !mounted) return;
-    try {
-      await ref.read(plannerWriterProvider).delete(scenario);
-      if (mounted) setState(() => _notice = l.planner_delete_done);
-    } on AppError catch (error) {
-      if (mounted) setState(() => _actionError = error);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final scenarios = ref.watch(scenariosProvider);
+    // Names only: a failed read leaves the rows with their counts (planner.md, Redesign (A)).
+    final members = {
+      for (final member in ref.watch(membersProvider).data ?? const <Member>[])
+        member.userId: member.displayName,
+    };
     final error = _actionError;
     return Screen(
       title: l.planner_title,
-      onRefresh: () => ref.read(scenariosProvider.notifier).refresh(),
+      onRefresh: () => Future.wait([
+        ref.read(scenariosProvider.notifier).refresh(),
+        ref.read(membersProvider.notifier).refresh(),
+      ]),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Lede(l.planner_lede),
-          if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
           if (error != null)
             Gutter(
               child: NoticeBanner(
@@ -164,6 +124,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             onRetry: () => unawaited(ref.read(scenariosProvider.notifier).refresh()),
             builder: (context, page, stale) {
               final full = page.content.length >= maxScenarios;
+              final newButton = FilledButton(
+                onPressed: full ? null : _create,
+                child: Text(l.planner_new),
+              );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -175,38 +139,38 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         child: Sentence(
                           l.planner_viewer,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.colors.muted),
+                              ?.copyWith(color: context.colors.ink2),
                         ),
                       ),
                     ),
-                  if (canWrite)
-                    Gutter(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FilledButton(
-                          onPressed: full ? null : _create,
-                          child: Text(l.planner_new),
-                        ),
-                      ),
-                    ),
-                  if (canWrite && full)
-                    Gutter(child: CardNote(l.planner_limit(page.content.length.toString()))),
                   if (page.content.isEmpty)
-                    PlanCard(title: l.planner_heading, children: [Sentence(l.planner_empty)])
-                  else
+                    PlanCard(
+                      title: l.planner_empty_heading,
+                      children: [
+                        Sentence(l.planner_empty_body),
+                        if (canWrite) ...[
+                          const SizedBox(height: SpaceTokens.s3),
+                          Align(alignment: AlignmentDirectional.centerStart, child: newButton),
+                        ],
+                      ],
+                    )
+                  else ...[
+                    if (canWrite)
+                      Gutter(
+                        child: Align(alignment: AlignmentDirectional.centerStart, child: newButton),
+                      ),
+                    if (canWrite && full)
+                      Gutter(child: CardNote(l.planner_limit(page.content.length.toString()))),
                     PlanCard(
                       title: l.planner_heading,
                       children: [
                         for (final scenario in page.content)
-                          _ScenarioRow(
-                            scenario: scenario,
-                            canWrite: canWrite,
-                            onDuplicate: () => _duplicate(scenario),
-                            onRename: () => _rename(scenario),
-                            onDelete: () => _delete(scenario),
-                          ),
+                          ScenarioRow(scenario: scenario, maker: members[scenario.createdBy]),
+                        const SizedBox(height: SpaceTokens.s3),
+                        const _ListNote(),
                       ],
                     ),
+                  ],
                   const OfflineNote(),
                 ],
               );
@@ -218,104 +182,102 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   }
 }
 
-enum _RowAction { duplicate, rename, delete }
-
-class _ScenarioRow extends StatelessWidget {
-  const _ScenarioRow({
-    required this.scenario,
-    required this.canWrite,
-    required this.onDuplicate,
-    required this.onRename,
-    required this.onDelete,
-  });
+/// One scenario in the list: its name, who made it and how many changes, and a chip when some need
+/// a look. The whole row opens it.
+class ScenarioRow extends StatelessWidget {
+  const ScenarioRow({required this.scenario, required this.maker, super.key});
 
   final Scenario scenario;
-  final bool canWrite;
-  final VoidCallback onDuplicate;
-  final VoidCallback onRename;
-  final VoidCallback onDelete;
+
+  /// The maker's display name, when the members read reached the server.
+  final String? maker;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
+    final count = scenario.changeCount;
+    final who = maker;
+    final meta = switch ((who, count == 1)) {
+      (final String name, true) => l.planner_row_byOne(name),
+      (final String name, false) => l.planner_row_by(name, count.toString()),
+      (null, true) => l.planner_row_changesOne,
+      (null, false) => l.planner_row_changesMany(count.toString()),
+    };
+    final looks = scenario.needsLookCount;
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => context.go(scenarioPath(scenario.id)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
+      child: InkWell(
+        onTap: () => context.go(scenarioPath(scenario.id)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
+            child: Row(
+              children: [
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(scenario.name, style: text.titleSmall),
                       const SizedBox(height: SpaceTokens.s1),
-                      Wrap(
-                        spacing: SpaceTokens.s2,
-                        runSpacing: SpaceTokens.s1,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            l.planner_row_changes(scenario.changeCount.toString()),
-                            style: text.bodySmall?.copyWith(color: context.colors.muted),
-                          ),
-                          if (scenario.needsLookCount > 0)
-                            Tag(
-                              l.planner_row_needsLook(scenario.needsLookCount.toString()),
-                              strong: true,
-                            ),
-                        ],
-                      ),
+                      Text(meta, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
+                      if (looks > 0) ...[
+                        const SizedBox(height: SpaceTokens.s1),
+                        StatusChip(
+                          tone: ChipTone.warning,
+                          label: looks == 1
+                              ? l.planner_row_needsLookChipOne
+                              : l.planner_row_needsLookChip(looks.toString()),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-          if (canWrite)
-            PopupMenuButton<_RowAction>(
-              tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-              icon: const Icon(Icons.more_vert),
-              onSelected: (action) => switch (action) {
-                _RowAction.duplicate => onDuplicate(),
-                _RowAction.rename => onRename(),
-                _RowAction.delete => onDelete(),
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: _RowAction.duplicate,
-                  child: Semantics(
-                    label: l.planner_row_duplicateNamed(scenario.name),
-                    excludeSemantics: true,
-                    child: Text(l.planner_row_duplicate),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: _RowAction.rename,
-                  child: Semantics(
-                    label: l.planner_row_renameNamed(scenario.name),
-                    excludeSemantics: true,
-                    child: Text(l.planner_row_rename),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: _RowAction.delete,
-                  child: Semantics(
-                    label: l.planner_row_deleteNamed(scenario.name),
-                    excludeSemantics: true,
-                    child: Text(l.common_delete),
-                  ),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
+                  color: context.colors.ink2,
                 ),
               ],
             ),
-        ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// *"Scenarios never change your real budget."* on the info ground.
+class _ListNote extends StatelessWidget {
+  const _ListNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(SpaceTokens.s3),
+        decoration: BoxDecoration(
+          color: c.infoSoft,
+          borderRadius: BorderRadius.circular(RadiusTokens.md),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, color: c.info, size: 20),
+            const SizedBox(width: SpaceTokens.s2),
+            Expanded(
+              child: Text(
+                context.l10n.planner_listNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -18,6 +18,9 @@ Money _money(JsonMap json, String key, String currency) {
   }
 }
 
+Money? _moneyOrNull(JsonMap json, String key, String currency) =>
+    json.stringOrNull(key) == null ? null : _money(json, key, currency);
+
 Decimal? _ratioOrNull(JsonMap json, String key) {
   final text = json.stringOrNull(key);
   if (text == null) return null;
@@ -83,6 +86,8 @@ final class CurrencyIncome {
     required this.uncategorisedCount,
     required this.transactionCount,
     this.averageKept,
+    this.averageSpending,
+    this.averageIncome,
     this.bestPeriod,
     this.bestKept,
   });
@@ -96,9 +101,9 @@ final class CurrencyIncome {
       months: [for (final m in json.objects('months')) MonthFigures.fromJson(m, currency)],
       uncategorisedIn: _money(totals, 'uncategorisedIn', currency),
       uncategorisedOut: _money(totals, 'uncategorisedOut', currency),
-      averageKept: json.stringOrNull('averageKept') == null
-          ? null
-          : _money(json, 'averageKept', currency),
+      averageKept: _moneyOrNull(json, 'averageKept', currency),
+      averageSpending: _moneyOrNull(json, 'averageSpending', currency),
+      averageIncome: _moneyOrNull(json, 'averageIncome', currency),
       bestPeriod: best == null ? null : _periodOf(best, 'period'),
       bestKept: best == null ? null : _money(best, 'kept', currency),
       completeMonths: json.integer('completeMonths'),
@@ -118,6 +123,11 @@ final class CurrencyIncome {
 
   /// Null when no month in the range is complete — never shown as zero.
   final Money? averageKept;
+
+  /// The mean spending and income over the complete months (API gap 9). Null from a server that
+  /// does not send them yet: the screen then shows no such tile, and never averages.
+  final Money? averageSpending;
+  final Money? averageIncome;
   final String? bestPeriod;
   final Money? bestKept;
   final int completeMonths;
@@ -163,6 +173,7 @@ final class CategorySpending {
     required this.name,
     required this.archived,
     required this.spending,
+    required this.comparedSpending,
     required this.children,
     this.change,
     this.share,
@@ -173,6 +184,7 @@ final class CategorySpending {
     name: json.string('name'),
     archived: json.boolean('archived'),
     spending: _money(json, 'spending', currency),
+    comparedSpending: _money(json, 'comparedSpending', currency),
     change: _ratioOrNull(json, 'change'),
     share: _ratioOrNull(json, 'share'),
     children: [for (final c in json.objects('children')) CategorySpending.fromJson(c, currency)],
@@ -182,6 +194,9 @@ final class CategorySpending {
   final String name;
   final bool archived;
   final Money spending;
+
+  /// The same category's spending in the range before.
+  final Money comparedSpending;
 
   /// `(spending − compared) ÷ |compared|`, by the server. Null against nothing.
   final Decimal? change;
@@ -263,11 +278,10 @@ final class SpendingByCategory {
 
 // ----------------------------------------------------------------------- the phone's decisions
 
-/// The three ranges the designs offer. The server accepts up to 24.
+/// The two ranges the screen offers, shorter first. The server accepts up to 24.
 enum RangeMonths {
-  twelve(12),
   six(6),
-  three(3);
+  twelve(12);
 
   RangeMonths(this.months);
   final int months;
@@ -292,24 +306,58 @@ String shiftPeriod(String period, int months) {
   return (from: shiftPeriod(to, -(range.months - 1)), to: to);
 }
 
-/// "Where {month} went" opens on the last complete month: a half-finished month set against a
-/// whole one makes every category look like it fell (decision 6).
+/// The month "Compared with the month before" is about: the last complete one. A month in
+/// progress set against a whole one says nothing, so the current month is never compared.
 String lastCompleteMonth(DateTime today) => shiftPeriod(periodOf(today), -1);
 
-/// How a category's spending moved, said in words as well as in colour.
-enum Direction { up, down, flat, fresh, none }
-
-/// The direction of a server-computed change: compared, never computed.
-Direction directionOf(Decimal? change, Money spending) {
-  if (change == null) return spending.amount.sign > 0 ? Direction.fresh : Direction.none;
-  if (change == Decimal.zero) return Direction.flat;
-  return change.sign > 0 ? Direction.up : Direction.down;
+/// The month in the range the server says is not finished, or null when every one is.
+String? unfinishedMonth(List<MonthFigures> months) {
+  for (final month in months) {
+    if (!month.complete) return month.period;
+  }
+  return null;
 }
 
-final Decimal _halfPercent = Decimal.parse('0.005');
+enum Movement { less, more, same }
 
-/// A non-zero change that would round to "0%", so the screen says "less than 1%" instead.
-bool isUnderOnePercent(Decimal change) => change != Decimal.zero && change.abs() < _halfPercent;
+/// One category against the month before: how much less or more, never a percentage.
+typedef ComparedRow = ({
+  String id,
+  String name,
+  Money spending,
+  Movement movement,
+
+  /// The size of the difference, unsigned; [movement] says which way.
+  Money difference,
+});
+
+/// "Compared with the month before", or null when it must not be shown. Only a report of exactly
+/// the last complete month, that the server also calls complete, is compared; anything else (the
+/// current month, a month the server still counts as open) is refused here, not trusted. The
+/// difference is exact, from two figures the server computed.
+List<ComparedRow>? comparedRows(SpendingByCategory? report, String currency, DateTime today) {
+  final month = lastCompleteMonth(today);
+  if (report == null || !report.complete || report.from != month) return null;
+  final figures = report.of(currency);
+  if (figures == null || figures.categories.isEmpty) return null;
+  return [
+    for (final row in figures.categories)
+      () {
+        final difference = row.spending.amount - row.comparedSpending.amount;
+        return (
+          id: row.categoryId,
+          name: row.name,
+          spending: row.spending,
+          movement: difference == Decimal.zero
+              ? Movement.same
+              : difference.sign < 0
+              ? Movement.less
+              : Movement.more,
+          difference: Money(difference.abs(), currency),
+        );
+      }(),
+  ];
+}
 
 /// Which report a CSV is of: the two resource names, which are also the file's name.
 enum ReportName {
@@ -329,5 +377,5 @@ String csvFileName(ReportName report, String from, String to) {
   return 'budget-owl-${report.path}-$from-$to.csv';
 }
 
-/// How many category rows show before "Show all". The canvas draws four; six fit a phone.
+/// How many category rows show before "Show all". Six fit a phone.
 const int visibleCategories = 6;

@@ -17,7 +17,10 @@ import tools.jackson.databind.json.JsonMapper;
 class HandPairingCardIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private UUID account(ApiClient client, String name, String type, String opening) {
         return account(client, name, type, "GBP", opening);
@@ -44,7 +47,7 @@ class HandPairingCardIT extends ApiTestBase {
                         {"name":"Amex","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
                          "apr":"20.000","minimumPayment":"25.00","accountId":"%s","billId":null}
                         """
-                                .formatted(TODAY.minusDays(20), card));
+                                .formatted(today().minusDays(20), card));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
     }
@@ -68,10 +71,10 @@ class HandPairingCardIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
         UUID debt = manualDebt(owner, amex);
-        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
-        createTransaction(owner, amex, TODAY.minusDays(4).toString(), "-80.00", null);
-        UUID credit = createTransaction(owner, amex, TODAY.toString(), "200.00", null);
-        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-200.00", null);
+        createTransaction(owner, amex, today().minusDays(5).toString(), "-120.00", null);
+        createTransaction(owner, amex, today().minusDays(4).toString(), "-80.00", null);
+        UUID credit = createTransaction(owner, amex, today().toString(), "200.00", null);
+        UUID outflow = createTransaction(owner, checking, today().toString(), "-200.00", null);
         assertThat(card(owner, amex).get("unpaidCount").asLong()).isEqualTo(2);
 
         ApiResponse paired =
@@ -116,8 +119,8 @@ class HandPairingCardIT extends ApiTestBase {
         ApiClient owner = home.owner();
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID savings = account(owner, "Savings", "SAVINGS", "0.00");
-        UUID in = createTransaction(owner, savings, TODAY.toString(), "50.00", null);
-        UUID out = createTransaction(owner, checking, TODAY.toString(), "-50.00", null);
+        UUID in = createTransaction(owner, savings, today().toString(), "50.00", null);
+        UUID out = createTransaction(owner, checking, today().toString(), "-50.00", null);
 
         ApiResponse paired =
                 owner.post(
@@ -153,9 +156,9 @@ class HandPairingCardIT extends ApiTestBase {
         ApiClient owner = home.owner();
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
-        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
-        UUID credit = createTransaction(owner, amex, TODAY.toString(), "120.00", null);
-        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-120.00", null);
+        createTransaction(owner, amex, today().minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, today().toString(), "120.00", null);
+        UUID outflow = createTransaction(owner, checking, today().toString(), "-120.00", null);
         // Paired the way 0.7 did: the two rows joined, nothing settled, nothing recorded.
         UUID group = UUID.randomUUID();
         jdbc.update(
@@ -185,19 +188,19 @@ class HandPairingCardIT extends ApiTestBase {
         ApiClient owner = home.owner();
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
-        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
-        UUID credit = createTransaction(owner, amex, TODAY.toString(), "120.00", null);
-        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-120.00", null);
+        createTransaction(owner, amex, today().minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, today().toString(), "120.00", null);
+        UUID outflow = createTransaction(owner, checking, today().toString(), "-120.00", null);
         String group = pair(owner, credit, outflow).stringField("id");
         // A later purchase, paid by a payment of its own.
-        createTransaction(owner, amex, TODAY.toString(), "-30.00", null);
+        createTransaction(owner, amex, today().toString(), "-30.00", null);
         ApiResponse paid =
                 owner.post(
                         "/api/accounts/" + amex + "/card-payments",
                         "{\"fromAccountId\":\""
                                 + checking
                                 + "\",\"amount\":\"30.00\",\"date\":\""
-                                + TODAY
+                                + today()
                                 + "\",\"itemIds\":[]}");
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(card(owner, amex).get("unpaidCount").asLong()).isZero();
@@ -216,13 +219,13 @@ class HandPairingCardIT extends ApiTestBase {
         ApiClient owner = home.owner();
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
-        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
-        UUID credit = createTransaction(owner, amex, TODAY.toString(), "200.00", null);
-        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-200.00", null);
+        createTransaction(owner, amex, today().minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, today().toString(), "200.00", null);
+        UUID outflow = createTransaction(owner, checking, today().toString(), "-200.00", null);
         String group = pair(owner, credit, outflow).stringField("id");
         // The same payment later pays a new purchase as well: an allocation the pairing did not
         // make.
-        UUID later = createTransaction(owner, amex, TODAY.toString(), "-30.00", null);
+        UUID later = createTransaction(owner, amex, today().toString(), "-30.00", null);
         jdbc.update(
                 "INSERT INTO card_item_payments (id, household_id, item_id, payment_id, amount)"
                         + " SELECT gen_random_uuid(), household_id, ?, ?, 30 FROM accounts WHERE id = ?",
@@ -244,9 +247,9 @@ class HandPairingCardIT extends ApiTestBase {
         ApiClient owner = home.owner();
         UUID checking = account(owner, "Checking", "CHECKING", "500.00");
         UUID euros = account(owner, "Euro card", "CREDIT_CARD", "EUR", "0.00");
-        createTransaction(owner, euros, TODAY.minusDays(5).toString(), "-200.00", null);
-        UUID credit = createTransaction(owner, euros, TODAY.toString(), "200.00", null);
-        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-180.00", null);
+        createTransaction(owner, euros, today().minusDays(5).toString(), "-200.00", null);
+        UUID credit = createTransaction(owner, euros, today().toString(), "200.00", null);
+        UUID outflow = createTransaction(owner, checking, today().toString(), "-180.00", null);
 
         ApiResponse paired = pair(owner, credit, outflow);
 

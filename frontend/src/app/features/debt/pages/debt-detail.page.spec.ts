@@ -2115,6 +2115,33 @@ describe('DebtDetailPage', () => {
       );
     });
 
+    it("counts toward the row whose I've paid it opened it, not the month's first (#186)", async () => {
+      const second = extra({
+        id: 'pe-second',
+        currency: 'GBP',
+        month: NOW,
+        amount: '80.0000',
+        paid: '0.0000',
+        remaining: '80.0000',
+      });
+      const fixture = await render({
+        extras: [past, thisMonth, second, upcoming],
+        query: { payExtra: 'pe-second' },
+      });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.logPayment.mockReturnValue(of({ ...LOGGED, amount: '80.0000' }));
+
+      // What is left of the picked row, not of the first.
+      expect(root.querySelector<HTMLInputElement>('#payment-amount')!.value).toBe('80');
+      buttonNamed(root, 'Record it').click();
+      await settle(fixture);
+
+      expect(debtsService.logPayment).toHaveBeenCalledWith(
+        'deb-0001',
+        expect.objectContaining({ plannedExtraId: 'pe-second', plannedExtraPart: '80' }),
+      );
+    });
+
     it('offers Pay extra to nobody who cannot pay', async () => {
       const viewer = await render({ role: 'VIEWER', query: { payExtra: '1' } });
       expect((viewer.nativeElement as HTMLElement).querySelector('dialog')).toBeNull();

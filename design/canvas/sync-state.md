@@ -1,3 +1,8 @@
+> **History.** This canvas is 0.8.0's design ("Organic"). Since 0.9.0 the app follows direction A,
+> the warm redesign: `design/README.md`, `design/tokens/warm.css` and each feature doc's
+> *Redesign (A)* section. Nothing below is current; it records what the 0.8.0 screens were built
+> from.
+
 repo: ajcuddeback/budget-app
 branch: main
 

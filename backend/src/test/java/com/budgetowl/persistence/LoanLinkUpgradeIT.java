@@ -37,7 +37,9 @@ class LoanLinkUpgradeIT {
     private static final UUID LOAN = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
     private static final UUID CARD = UUID.fromString("00000000-0000-0000-0000-0000000000d2");
 
-    private static final LocalDate STATED = LocalDate.now(ZoneOffset.UTC).minusDays(20);
+    private static LocalDate stated() {
+        return LocalDate.now(ZoneOffset.UTC).minusDays(20);
+    }
 
     static {
         POSTGRES.start();
@@ -70,7 +72,7 @@ class LoanLinkUpgradeIT {
                 kind,
                 type,
                 balance,
-                STATED);
+                stated());
         // Every debt carries its terms since V49, as the app writes them.
         UpgradeDatabase.update(
                 owner,
@@ -91,7 +93,7 @@ class LoanLinkUpgradeIT {
                         + " ?)",
                 DEMO,
                 LOAN,
-                STATED.plusDays(1),
+                stated().plusDays(1),
                 amount,
                 amount,
                 provenance);

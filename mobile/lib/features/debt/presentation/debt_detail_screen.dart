@@ -486,7 +486,7 @@ class _DetailBody extends ConsumerWidget {
           Gutter(
             child: Text(
               l.terms_debt_changesFrom(f.month(debt.nextTermsChange)),
-              style: text.bodySmall?.copyWith(color: c.muted),
+              style: text.bodySmall?.copyWith(color: c.ink2),
             ),
           ),
         _DebtTabBar(
@@ -507,7 +507,7 @@ class _DetailBody extends ConsumerWidget {
                 Text(
                   context.message(balanceLabelKey(debt)),
                   style: text.bodyMedium?.copyWith(
-                    color: debt.estimated ? c.accentText : c.muted,
+                    color: debt.estimated ? c.warning : c.ink2,
                     fontStyle: debt.estimated ? FontStyle.italic : null,
                   ),
                 ),
@@ -726,17 +726,17 @@ class _DebtTabBarState extends State<_DebtTabBar> with SingleTickerProviderState
       label: context.l10n.debt_detail_tabs_label,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.divider)),
+          border: Border(bottom: BorderSide(color: c.line)),
         ),
         child: TabBar(
           controller: _controller,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          labelColor: c.text,
-          unselectedLabelColor: c.muted,
-          indicatorColor: c.accentText,
+          labelColor: c.ink,
+          unselectedLabelColor: c.ink2,
+          indicatorColor: c.brand,
           indicatorWeight: 3,
-          dividerColor: c.divider,
+          dividerColor: c.line,
           labelStyle: Theme.of(context).textTheme.titleSmall,
           unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
           onTap: (index) => widget.onSelect(widget.tabs[index]),
@@ -794,12 +794,12 @@ class _TermsCard extends StatelessWidget {
                         children: [
                           Text(
                             context.message(cell.labelKey),
-                            style: text.labelSmall?.copyWith(color: c.muted),
+                            style: text.labelSmall?.copyWith(color: c.ink2),
                           ),
                           if (cell.missingKey != null)
                             Text(
                               context.message(cell.missingKey!),
-                              style: text.bodyMedium?.copyWith(color: c.muted),
+                              style: text.bodyMedium?.copyWith(color: c.ink2),
                             )
                           else
                             Text(
@@ -1016,7 +1016,7 @@ class _ScheduleBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshot = ref.watch(debtScheduleProvider(debt.id));
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     return SnapshotView<DebtSchedule>(
       snapshot: snapshot,
       onRetry: () => unawaited(ref.read(debtScheduleProvider(debt.id).notifier).refresh()),
@@ -1259,7 +1259,7 @@ class _PlannedExtrasCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final failure = errorText;
     final locale = context.localeName;
     return PlanCard(
@@ -1301,7 +1301,7 @@ class _PlannedExtrasCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.divider)),
+        border: Border(bottom: BorderSide(color: c.line)),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -1368,7 +1368,7 @@ class _KeptBalancesCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final failure = errorText;
     return PlanCard(
       title: l.debt_balances_heading,
@@ -1396,7 +1396,7 @@ class _KeptBalancesCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
                     decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: c.divider)),
+                      border: Border(bottom: BorderSide(color: c.line)),
                     ),
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
@@ -1479,7 +1479,7 @@ class _HistoryCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final names = {for (final a in accounts) a.id: a.name};
     final rows = payments.content;
     return PlanCard(
@@ -1496,7 +1496,7 @@ class _HistoryCard extends StatelessWidget {
             Container(
               padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.divider)),
+                border: Border(bottom: BorderSide(color: c.line)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

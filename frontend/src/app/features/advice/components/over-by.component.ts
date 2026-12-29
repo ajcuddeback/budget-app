@@ -94,7 +94,7 @@ import { OverBy, OverByLine } from '../data/advice.models';
     .over-by {
       margin-block-start: var(--space-4);
       padding-block-start: var(--space-3);
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
     }
 
     .over-by-title {
@@ -112,13 +112,13 @@ import { OverBy, OverByLine } from '../data/advice.models';
     .over-by-detail,
     .over-by-flag {
       display: block;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     /* The flag is the one thing here that asks for attention: the danger text colour, as the
        short headline uses, and bold so it does not rely on colour alone. */
     .over-by-flag {
-      color: var(--color-accent-text);
+      color: var(--negative);
       font-weight: 600;
     }
   `,

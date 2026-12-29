@@ -97,8 +97,8 @@ class _Bullet extends StatelessWidget {
             Sentence(
               under,
               style: flag
-                  ? theme.bodyMedium?.copyWith(color: c.accentText, fontWeight: FontWeight.w600)
-                  : theme.bodySmall?.copyWith(color: c.muted),
+                  ? theme.bodyMedium?.copyWith(color: c.negative, fontWeight: FontWeight.w600)
+                  : theme.bodySmall?.copyWith(color: c.ink2),
             ),
         ],
       ),
@@ -210,7 +210,7 @@ class _TipTile extends StatelessWidget {
           l.advice_tips_cardSpendingShare(share.accountName, context.money(share.amount)),
       ],
     };
-    final muted = theme.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = theme.bodySmall?.copyWith(color: context.colors.ink2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

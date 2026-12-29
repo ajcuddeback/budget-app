@@ -302,9 +302,12 @@ final class AssetPage {
 }
 
 final class KindTotal {
-  const KindTotal(this.kind, this.total);
+  const KindTotal(this.kind, this.total, [this.count = 0]);
   final String kind;
   final String total;
+
+  /// How many assets of the kind are counted.
+  final int count;
 }
 
 final class NotInTotal {
@@ -350,7 +353,8 @@ final class NetWorth {
     accounts: json.amount('accounts'),
     debts: json.amount('debts'),
     byKind: [
-      for (final k in json.objects('assetsByKind')) KindTotal(k.string('kind'), k.amount('total')),
+      for (final k in json.objects('assetsByKind'))
+        KindTotal(k.string('kind'), k.amount('total'), k.integerOr('count', fallback: 0)),
     ],
     notInTotal: [
       for (final n in json.objects('notInTotal'))

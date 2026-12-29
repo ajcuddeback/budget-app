@@ -33,9 +33,9 @@ first, or download it again without a password.
 
 ## Steps
 
-1. Select **Import a statement** at the top of **Transactions**, beside **Move money**.
+1. Select **Import a file** at the top of **Transactions**.
 
-   ![The Transactions screen with the Import a statement button, beside Move money, circled.](../images/import-a-bank-statement--ledger-button.png)
+   ![The Transactions screen with the Import a file button, between Pay a card and Add spending, circled.](../images/import-a-bank-statement--ledger-button.png)
 
    You can also select **More actions**, then **Import**, on an account's row on the **Accounts** screen, which starts the
    import with that account already chosen.

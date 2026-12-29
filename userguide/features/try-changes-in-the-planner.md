@@ -1,10 +1,11 @@
 # Try changes in the Planner
 
 Ask "what if?" without touching your real budget. What if the rent goes up, you take a new job, or
-you put more towards a debt? The Planner shows what your month would look like, side by side with
+you put more towards a debt? The Planner, called **What if…** on screen, shows what your month would look like, side by side with
 what it looks like now. When you like one change, you can apply just that one to your real budget.
 
-These steps are for the web app. On the phone, go to **More**, then **Planner**.
+These steps are for the web app. On the phone, go to **More**, then **What if…**. The phone shows
+the list first, then opens a scenario on a page of its own.
 
 ## Before you start
 
@@ -29,12 +30,15 @@ You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
 ## Make a scenario
 
-1. Select **More** in the menu across the top, then **Planner**.
+1. Select **Plans** in the menu on the left, then **What if…**.
 
-   You'll see your scenarios, each with how many changes it has. If a scenario has changes that
-   need your attention, the list says so, like _"Changes: 6 · Needs a look: 2"_.
+   You'll see your scenarios, each with who made it and how many changes it has, like
+   _"Sam Rivera · 6 changes"_. If some of its changes need your attention, a label says so, like
+   _"2 need a look"_. Under the list: _"Scenarios never change your real budget."_ On a wide
+   screen the first scenario opens beside the list. If you have none yet, the page says
+   _"Nothing to compare yet"_.
 
-   ![The Planner page, with Planner highlighted in the menu, listing two scenarios and how many changes each has.](../images/try-changes-in-the-planner--list.png)
+   ![The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has, and the What if… tab highlighted.](../images/try-changes-in-the-planner--list.png)
 
 2. Select **New scenario**.
 
@@ -46,25 +50,31 @@ You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
 4. Select **Save**.
 
-   The scenario opens. It says _"No changes yet. This matches your real plan."_ The **Real** and
-   **Scenario** columns show the same figures, because you haven't changed anything.
+   The scenario opens. It says _"No changes yet. This matches your real plan."_ **Real budget** and
+   **This scenario** show the same figure, because you haven't changed anything.
 
    ![The new scenario, with no changes yet.](../images/try-changes-in-the-planner--opened.png)
 
-You can also select **Duplicate** beside a scenario to copy it, **Rename** to change its name, or
-**Delete** to remove it. Deleting asks you first, and says _"Your real budget isn't affected."_
+Beside an open scenario's name you can select **Rename** to change its name, **Duplicate** to copy
+it (the copy opens), or **Delete** to remove it. Deleting asks you first, and says _"Your real
+budget isn't affected."_ On the phone, the pencil at the top renames it, and the menu beside it has
+**Duplicate** and **Delete**.
 
 ## Compare a month
 
 The scenario page shows one month at a time. It opens on next month.
 
-1. Open a scenario from the Planner list, and find **Month**.
+1. Open a scenario from the list, and find **Month**.
 
    Choose any month from this one to 24 months ahead.
 
+   Under it, three boxes show what's still free that month: **Real budget**, **This scenario**,
+   and the **Difference**, like _"+$525.00 more still free"_ or _"−$45.00 less still free"_.
+
    ![The Month box above the figures, showing September 2026.](../images/try-changes-in-the-planner--month.png)
 
-2. Read the table under **One month**.
+2. For the full figures, select **Every figure for** and the month, like **Every figure for
+   September 2026**. Read the table.
 
    ![The table of Income, Committed and What's left, with Real, Scenario and Difference columns.](../images/try-changes-in-the-planner--figures.png)
 
@@ -87,7 +97,8 @@ The scenario page shows one month at a time. It opens on next month.
    bill."_ It appears from the month after your debt plan clears a debt, real or scenario. That
    debt's payment goes to your next debt, as on **Debt plan**.
 
-3. Look at the lists below the table: **Bills**, **Income**, **Envelopes** and **Debt plan**.
+3. Look at the lists below the table: **Bills**, **Income**, **Envelopes**, **Goals** and **Debt
+   plan**.
 
    Each shows the real amount and the scenario's amount. A small label says what the scenario
    did to it:
@@ -101,15 +112,18 @@ The scenario page shows one month at a time. It opens on next month.
      **Changes** list says the same, and why. See below.
 
 For the whole page on one screen, here is a scenario with every kind of change. The month comes
-first, then the next 12 months, then the **Changes** list:
+first, then the next 12 months, then the **Changes** list. In **Changes**, each change shows its
+item, a label (**Added**, **Changed** or **Removed**) and one line, like _"$1,450.00 →
+$1,500.00"_ or _"Left out of this scenario"_:
 
 ![A scenario with changes: the month's figures and its Bills, Income, Envelopes, Goals and Debt plan lists, then the next 12 months, then the Changes list.](../images/try-changes-in-the-planner--comparison.png)
 
 ## See the next 12 months
 
 Under the month, **Next 12 months** shows **What's left** for each month from next month, with
-and without the scenario's changes. The chart draws both: the solid line is the scenario, the
-dashed line is your real plan. The table under it has a row a month, with the difference in words.
+and without the scenario's changes. The chart draws both: the solid line is **This scenario**, the
+dashed line is your **Real budget**. Select **Show as a table** for a row a month, with the
+difference in words.
 
 ![The Next 12 months card, with its chart and a row for each month.](../images/try-changes-in-the-planner--run.png)
 
@@ -117,11 +131,10 @@ If you have debts, a line above the table says when you'd be debt-free, like _"D
 2027. Without these changes, December 2027."_ Like the rest of the Planner, none of this moves any
 money.
 
-On the phone, **Next 12 months** is under the **Changes** list.
-
 ## Add a change
 
-1. Open a scenario, then select **Add a bill** in the **Bills** list.
+1. Open a scenario, then select **Add a change** under the **Changes** list. This opens **Every
+   figure for** the month. Select **Add a bill** in the **Bills** list.
 
    The same list has **Add income**, **Add an envelope** and, under **Debt plan**, an **Edit**
    button for **Extra each month**.
@@ -140,8 +153,8 @@ On the phone, **Next 12 months** is under the **Changes** list.
 
 3. Select **Save**.
 
-   The window closes. The bill joins the **Bills** list marked **Added**, and a line like
-   _"Add bill Streaming"_ joins the **Changes** list. The table updates straight away.
+   The window closes. The bill joins the **Bills** list marked **Added**, and **Streaming** joins
+   the **Changes** list marked **Added**, with its amount. The figures update straight away.
 
    ![The scenario after saving: Streaming is marked Added, and What's left has gone down.](../images/try-changes-in-the-planner--added.png)
 
@@ -159,8 +172,8 @@ Select **Edit** beside a bill. The **Change a bill** window has two dates:
 
 ![The Change a bill window for Phone in a scenario: Amount 140, Ends on 06/30/2027, and Amount applies from 03/01/2027.](../images/try-changes-in-the-planner--bill-dated.png)
 
-Select **Save**. The **Changes** list says _"From"_ and the date the amount starts, and _"Ends"_ and
-the last day. Choose a month after either under **Month** to see the difference. Applying the
+Select **Save**. The **Changes** list shows the change with the date the amount starts, like
+_"$120.00 → $140.00 from Mar 1, 2027"_, and _"Ends"_ and the last day. Choose a month after either under **Month** to see the difference. Applying the
 change does the same to your real bill: the new amount from that date, and the same end date. See
 [Stop a bill on a date](stop-a-bill-on-a-date.md).
 
@@ -197,7 +210,7 @@ beside scenario. It says _"A plan only. No money moves into or out of a goal."_
 
    The goal is marked **Changed**. From that month on, the goal sets aside the new amount in the
    scenario, so **Goals** and **What's left** in the table change. A paused goal says
-   _"Paused from"_ and the month. Months before the one you chose don't change.
+   _"Paused from"_ and the month, and in **Changes**, _"Nothing set aside from"_ the month. Months before the one you chose don't change.
 
    ![The Goals list for November 2026, where Roof shows $0.00 in the scenario and says Paused from November 2026.](../images/try-changes-in-the-planner--goal-paused.png)
 
@@ -212,6 +225,7 @@ goal's monthly plan from that month on, the same as changing it on the **Goals**
 move any money. It can't start in a month that has already passed.
 
 To drop a change you made, select **Undo** beside it, or **Undo change** in the **Changes** list.
+**Edit** is there too.
 
 ## Apply a change to your real budget
 
@@ -229,7 +243,7 @@ When you decide a change is right, you can make it real. You apply one change at
    ![The Apply to my budget window showing Amount going from $1,450.00 to $1,500.00, with Apply highlighted.](../images/try-changes-in-the-planner--apply-confirm.png)
 
    You'll see _"Applied. Rent is now $1,500.00 in your budget."_ The change leaves the **Changes**
-   list, because it's real now. Your **Real** column moves to match.
+   list, because it's real now. **Real budget** moves to match.
 
    ![The message Applied. Rent is now $1,500.00 in your budget.](../images/try-changes-in-the-planner--applied.png)
 

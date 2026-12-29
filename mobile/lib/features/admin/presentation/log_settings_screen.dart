@@ -170,7 +170,7 @@ class _LevelRowState extends ConsumerState<_LevelRow> {
         Text(area, style: text.titleSmall),
         Text(
           levelNowText(l, setting, now: now, locale: context.localeName),
-          style: text.bodySmall?.copyWith(color: c.muted),
+          style: text.bodySmall?.copyWith(color: c.ink2),
         ),
         const SizedBox(height: SpaceTokens.s3),
         ChoiceField(
@@ -432,7 +432,7 @@ class _Changes extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
             child: Text(
               l.logs_changes_empty,
-              style: text.bodyMedium?.copyWith(color: context.colors.muted),
+              style: text.bodyMedium?.copyWith(color: context.colors.ink2),
             ),
           ),
         for (final change in changes) ...[
@@ -440,7 +440,7 @@ class _Changes extends StatelessWidget {
           Text(logChangeText(l, change), style: text.bodyLarge),
           Text(
             l.logs_changes_by(logChangeWho(l, change), when.format(change.occurredAt.toLocal())),
-            style: text.bodySmall?.copyWith(color: context.colors.muted),
+            style: text.bodySmall?.copyWith(color: context.colors.ink2),
           ),
         ],
       ],
@@ -462,7 +462,7 @@ class _Fact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.labelMedium?.copyWith(color: context.colors.muted)),
+          Text(label, style: text.labelMedium?.copyWith(color: context.colors.ink2)),
           Text(value, style: text.bodyLarge),
         ],
       ),

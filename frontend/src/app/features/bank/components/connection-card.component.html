@@ -1,18 +1,22 @@
 <section class="card" [attr.aria-labelledby]="'bank-connection-' + connection().id">
-  <div class="cluster section-head">
-    <h2 class="card-title" [id]="'bank-connection-' + connection().id">
-      {{ banks() || ('bank.unnamed' | t) }}
-    </h2>
-    <span class="tag" [class.tag-neutral]="!failing()">
-      {{ statusKey[connection().status] | t }}
-    </span>
+  <div class="head">
+    <app-avatar [name]="'bank.provider' | t" icon="bank" size="lg" />
+    <div class="head-text">
+      <h2 class="card-title" [id]="'bank-connection-' + connection().id">
+        {{ 'bank.provider' | t }}
+      </h2>
+      <p class="small muted">{{ 'bank.providerNote' | t }}</p>
+    </div>
+    <app-chip [tone]="chipTone()" [attr.data-chip]="chip()" data-testid="bank-status">{{
+      chipKey() | t
+    }}</app-chip>
   </div>
 
   <div class="stack">
     <app-error-alert [error]="error()" />
 
     @if (detail(); as said) {
-      <p class="alert">{{ said | t }}</p>
+      <p class="small" data-testid="bank-detail">{{ said | t }}</p>
     }
 
     @if (lastFailure(); as failed) {
@@ -21,18 +25,25 @@
       </p>
     }
 
-    <div class="stack-tight checks">
-      <p class="small muted">
-        @if (checked(); as said) {
-          {{ said.key | t: said.params }}
-        } @else {
-          {{ 'bank.neverSynced' | t }}
-        }
-      </p>
+    <dl class="facts">
+      <div class="fact">
+        <dt>{{ 'bank.fact.lastChecked' | t }}</dt>
+        <dd>{{ lastChecked().key | t: lastChecked().params }}</dd>
+      </div>
       @if (nextCheck(); as said) {
-        <p class="small muted" data-testid="bank-next-check">{{ said.key | t: said.params }}</p>
+        <div class="fact" data-testid="bank-next-check">
+          <dt>{{ 'bank.fact.nextCheck' | t }}</dt>
+          <dd>{{ said.key | t: said.params }}</dd>
+        </div>
       }
-    </div>
+      @if (dataDay(); as day) {
+        <div class="fact">
+          <dt>{{ 'bank.fact.bankData' | t }}</dt>
+          <dd>{{ 'bank.fact.asOf' | t: { date: (day | dateOnly) } }}</dd>
+          <dd class="fact-note">{{ 'bank.fact.lag' | t }}</dd>
+        </div>
+      }
+    </dl>
 
     @if (connection().messages.length > 0) {
       <div>
@@ -45,167 +56,16 @@
       </div>
     }
 
-    @if (connection().openQuestions > 0) {
-      <p>
-        <a class="link" routerLink="/bank-connections/questions">
-          {{
-            (connection().openQuestions === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
-              | t: { count: connection().openQuestions }
-          }}
-        </a>
-      </p>
-    }
-
-    @if (connection().links.length === 0 && investments().length === 0 && loans().length === 0) {
-      <p class="card-note">{{ 'bank.noLinks' | t }}</p>
-    } @else if (connection().links.length > 0) {
-      <ul class="rows" [attr.aria-label]="'bank.linkedAccounts' | t">
-        @for (link of connection().links; track link.id) {
-          <li class="row">
-            <div class="row-main">
-              <span class="row-title" dir="auto">{{ link.accountName }}</span>
-              <span class="row-sub">
-                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
-              </span>
-              <span class="row-sub">
-                {{ 'bank.syncsFrom' | t: { date: (link.syncFrom | dateOnly) } }}
-              </span>
-              @if (link.flag; as flag) {
-                <span class="row-sub flag">{{ flagKey[flag] | t }}</span>
-              }
-              @if (quiet().get(link.id); as lines) {
-                <!-- Rule 33f: SimpleFIN is reached, but has nothing newer from this bank. -->
-                <span class="row-sub" data-testid="bank-quiet">
-                  @for (line of lines; track line.key) {
-                    {{ line.key | t: line.params }}
-                  }
-                </span>
-              }
-              @if (link.unreadableRows > 0) {
-                <span class="row-sub flag">
-                  {{
-                    (link.unreadableRows === 1 ? 'bank.unreadableOne' : 'bank.unreadable')
-                      | t: { count: link.unreadableRows }
-                  }}
-                </span>
-                @if (canWrite() && configured()) {
-                  <span>
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [disabled]="busy()"
-                      (click)="dismissRequested.emit(link)"
-                    >
-                      {{ 'common.dismiss' | t }}
-                      <span class="visually-hidden">{{ link.accountName }}</span>
-                    </button>
-                  </span>
-                }
-              }
-            </div>
-            @if (link.bankBalance !== null && link.currency; as currency) {
-              <p class="balance">
-                <span class="amount">{{ link.bankBalance | money: currency }}</span>
-                @if (link.balanceAsOf) {
-                  <span class="small muted">
-                    {{ 'bank.atBank' | t: { date: (link.balanceAsOf | dateOnly) } }}
-                  </span>
-                }
-              </p>
-            }
-          </li>
-        }
-      </ul>
-    }
-
-    @if (investments().length > 0) {
-      <ul class="rows" [attr.aria-label]="'bank.investments' | t">
-        @for (link of investments(); track link.id) {
-          <li class="row">
-            <div class="row-main">
-              <span class="row-title" dir="auto">{{ link.assetName }}</span>
-              <span class="row-sub">
-                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
-              </span>
-              <span class="row-sub">{{ 'bank.investment.valued' | t }}</span>
-              @if (link.flag; as flag) {
-                <span class="row-sub flag">{{ investFlagKey[flag] | t }}</span>
-              }
-              @if (link.holdingsSkipped > 0) {
-                <span class="row-sub flag">
-                  {{ 'bank.investment.skipped' | t: { count: link.holdingsSkipped } }}
-                </span>
-              }
-              @if (isOwner() && configured()) {
-                <span>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busy()"
-                    (click)="untrackRequested.emit(link)"
-                  >
-                    {{ 'bank.investment.untrack' | t }}
-                    <span class="visually-hidden">{{ link.assetName }}</span>
-                  </button>
-                </span>
-              }
-            </div>
-            @if (link.bankValue !== null) {
-              <p class="balance">
-                <span class="amount">{{ link.bankValue | money: link.currency }}</span>
-                @if (link.valueAsOf) {
-                  <span class="small muted">
-                    {{ 'bank.atBank' | t: { date: (link.valueAsOf | dateOnly) } }}
-                  </span>
-                }
-              </p>
-            }
-          </li>
-        }
-      </ul>
-      <p class="card-note">{{ 'bank.investment.note' | t }}</p>
-    }
-
-    @if (loans().length > 0) {
-      <ul class="rows" [attr.aria-label]="'bank.loans' | t">
-        @for (link of loans(); track link.id) {
-          <li class="row">
-            <div class="row-main">
-              <a class="row-title link" dir="auto" [routerLink]="['/debt-plan', link.debtId]">
-                {{ link.debtName }}
-              </a>
-              <span class="row-sub">
-                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
-              </span>
-              @if (link.flag; as flag) {
-                <span class="row-sub flag">{{ loanFlagKey[flag] | t }}</span>
-              }
-            </div>
-            @if (link.bankBalance !== null) {
-              <p class="balance">
-                <span class="amount">{{ link.bankBalance | money: link.currency }}</span>
-                @if (link.balanceAsOf) {
-                  <span class="small muted">
-                    {{ 'bank.owedAtBank' | t: { date: (link.balanceAsOf | dateOnly) } }}
-                  </span>
-                }
-              </p>
-            }
-          </li>
-        }
-      </ul>
-    }
-
     <div class="cluster">
       @if (configured() && canWrite()) {
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-secondary"
           [disabled]="busy() || blocked() !== null"
           [attr.aria-describedby]="blocked() ? 'bank-blocked-' + connection().id : null"
           (click)="syncRequested.emit()"
         >
-          {{ (syncing() ? 'bank.syncing' : 'bank.syncNow') | t }}
+          {{ (syncing() ? 'bank.checking' : 'bank.checkNow') | t }}
         </button>
       }
       @if (configured() && isOwner()) {
@@ -219,17 +79,9 @@
             {{ 'bank.resume' | t }}
           </button>
         }
-        @if (!suspended()) {
-          <a
-            class="btn btn-secondary"
-            [routerLink]="['/bank-connections', connection().id, 'accounts']"
-          >
-            {{ 'bank.linkAccounts' | t }}
-          </a>
-        }
         <button
           type="button"
-          class="btn btn-secondary"
+          class="btn btn-ghost"
           [disabled]="busy() || !acknowledged()"
           [attr.aria-expanded]="reconnecting()"
           (click)="reconnectRequested.emit()"
@@ -255,5 +107,127 @@
     }
 
     <ng-content />
+
+    <h3 class="section-title" [id]="'bank-accounts-' + connection().id">
+      {{ 'bank.fromThisBank' | t }}
+    </h3>
+    @if (empty()) {
+      <p class="card-note">{{ 'bank.noLinks' | t }}</p>
+    } @else {
+      <ul class="rows" [attr.aria-labelledby]="'bank-accounts-' + connection().id">
+        @for (link of connection().links; track link.id) {
+          <li class="row">
+            <app-avatar [name]="link.accountName" icon="bank" size="sm" />
+            <div class="row-main">
+              <span class="row-title" dir="auto">{{ link.accountName }}</span>
+              &ngsp;
+              @let status = linkStatus().get(link.id) ?? [];
+              @if (status.length > 0) {
+                <!-- Rule 33f, #184: the bank gone quiet, else its pending charges, never counted. -->
+                <span class="row-sub" data-testid="bank-link-status">
+                  @for (line of status; track line.key) {
+                    {{ line.key | t: line.params }}
+                  }
+                </span>
+              } @else {
+                <span class="row-sub">{{ 'bank.linked.transactions' | t }}</span>
+              }
+              @if (link.unreadableRows > 0) {
+                <span class="row-sub">
+                  {{
+                    (link.unreadableRows === 1 ? 'bank.unreadableOne' : 'bank.unreadable')
+                      | t: { count: link.unreadableRows }
+                  }}
+                </span>
+              }
+            </div>
+            &ngsp;
+            <span class="chips">
+              @if (link.flag; as flag) {
+                <app-chip tone="warning">{{ flagKey[flag] | t }}</app-chip>
+                &ngsp;
+              }
+              <app-chip tone="bank">{{ 'bank.linked.chip' | t }}</app-chip>
+            </span>
+            @if (link.unreadableRows > 0 && canWrite() && configured()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-small"
+                [disabled]="busy()"
+                (click)="dismissRequested.emit(link)"
+              >
+                {{ 'common.dismiss' | t }}
+                <span class="visually-hidden">{{ link.accountName }}</span>
+              </button>
+            }
+          </li>
+        }
+        @for (link of investments(); track link.id) {
+          <li class="row">
+            <app-avatar [name]="link.assetName" icon="chart" size="sm" />
+            <div class="row-main">
+              <span class="row-title" dir="auto">{{ link.assetName }}</span>
+              &ngsp;
+              <span class="row-sub">{{ 'bank.linked.value' | t }}</span>
+              @if (link.holdingsSkipped > 0) {
+                <span class="row-sub">
+                  {{ 'bank.investment.skipped' | t: { count: link.holdingsSkipped } }}
+                </span>
+              }
+            </div>
+            &ngsp;
+            <span class="chips">
+              @if (link.flag; as flag) {
+                <app-chip tone="warning">{{ investFlagKey[flag] | t }}</app-chip>
+                &ngsp;
+              }
+              <app-chip tone="bank">{{ 'bank.linked.chip' | t }}</app-chip>
+            </span>
+            @if (isOwner() && configured()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-small"
+                [disabled]="busy()"
+                (click)="untrackRequested.emit(link)"
+              >
+                {{ 'bank.investment.untrack' | t }}
+                <span class="visually-hidden">{{ link.assetName }}</span>
+              </button>
+            }
+          </li>
+        }
+        @for (link of loans(); track link.id) {
+          <li class="row">
+            <app-avatar [name]="link.debtName" icon="receipt" size="sm" />
+            <div class="row-main">
+              <a class="row-title link" dir="auto" [routerLink]="['/debt-plan', link.debtId]">
+                {{ link.debtName }}
+              </a>
+              &ngsp;
+              <span class="row-sub">{{ 'bank.linked.balance' | t }}</span>
+            </div>
+            &ngsp;
+            <span class="chips">
+              @if (link.flag; as flag) {
+                <app-chip tone="warning">{{ loanFlagKey[flag] | t }}</app-chip>
+                &ngsp;
+              }
+              <app-chip tone="bank">{{ 'bank.linked.chip' | t }}</app-chip>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (configured() && isOwner() && !suspended()) {
+      <div>
+        <a
+          class="btn btn-secondary btn-small"
+          [routerLink]="['/bank-connections', connection().id, 'accounts']"
+        >
+          {{ 'bank.linkMore' | t }}
+        </a>
+      </div>
+    }
   </div>
 </section>

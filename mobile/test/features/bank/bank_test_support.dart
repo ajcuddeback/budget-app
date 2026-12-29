@@ -13,6 +13,7 @@ Future<(TestPhone, FixtureServer)> bankPhone(
 }) async {
   final server = FixtureServer.load('demo', state: 'demo')
     ..bank = shape?.call
+    ..transform = shape == null ? null : withBankOnLinked(shape)
     ..intercept = (method, uri, body) => meAs(who, method, uri);
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpApp(tester, phone);
@@ -21,5 +22,5 @@ Future<(TestPhone, FixtureServer)> bankPhone(
 
 Future<void> openBank(WidgetTester tester) async {
   await openTab(tester, 'More');
-  await tapVisible(tester, find.text('Bank connections'));
+  await tapVisible(tester, find.text('Banks'));
 }

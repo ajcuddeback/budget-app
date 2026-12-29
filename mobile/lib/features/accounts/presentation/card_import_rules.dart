@@ -37,7 +37,7 @@ class CardImportRules extends ConsumerWidget {
     if (rules == null) return const SizedBox.shrink();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     return PlanCard(
       title: l.card_rules_heading,
       children: [

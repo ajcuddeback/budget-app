@@ -259,6 +259,17 @@ List<PlannedExtra> openExtrasFor(List<PlannedExtra> rows, String debtId, String 
       row,
 ];
 
+/// The open planned extra a payment of [debtId] in [month] counts toward: the one the person
+/// picked (the row's *I've paid it*, #186) while it is still open there, else the first. As the
+/// web's `chosenExtra`.
+PlannedExtra? chosenExtra(List<PlannedExtra> rows, String debtId, String month, String? picked) {
+  final open = openExtrasFor(rows, debtId, month);
+  for (final row in open) {
+    if (row.id == picked) return row;
+  }
+  return open.isEmpty ? null : open.first;
+}
+
 /// What to pre-fill as the part: what is left of the planned extra, capped at the payment. A
 /// payment that is not yet a figure leaves the whole of what is left. Comparison only.
 String defaultExtraPart(String remaining, String payment) {

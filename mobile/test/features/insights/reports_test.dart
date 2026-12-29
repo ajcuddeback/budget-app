@@ -14,22 +14,83 @@ void main() {
   Money usd(String s) => Money.fromWire(s, 'USD');
 
   test("the ranges end with the phone's own month", () {
+    expect(RangeMonths.values, [RangeMonths.six, RangeMonths.twelve]);
     expect(lastMonths(RangeMonths.twelve, today), (from: '2025-09', to: '2026-08'));
     expect(lastMonths(RangeMonths.six, today), (from: '2026-03', to: '2026-08'));
-    expect(lastMonths(RangeMonths.three, today), (from: '2026-06', to: '2026-08'));
     expect(lastMonths(RangeMonths.twelve, DateTime(2027, 1, 3)), (from: '2026-02', to: '2027-01'));
     expect(lastCompleteMonth(DateTime(2026, 1, 5)), '2025-12');
   });
 
-  test('a change is compared, never computed', () {
-    expect(directionOf(d('0.1602'), usd('612.0000')), Direction.up);
-    expect(directionOf(d('-0.2200'), usd('300.0000')), Direction.down);
-    expect(directionOf(d('0.0000'), usd('300.0000')), Direction.flat);
-    expect(directionOf(null, usd('12.0000')), Direction.fresh);
-    expect(directionOf(null, usd('-12.0000')), Direction.none);
-    expect(isUnderOnePercent(d('0.0049')), isTrue);
-    expect(isUnderOnePercent(d('0.0050')), isFalse);
-    expect(isUnderOnePercent(d('0')), isFalse);
+  MonthFigures month(String period, {bool complete = true}) => MonthFigures(
+    period: period,
+    income: usd('1.0000'),
+    spending: usd('1.0000'),
+    uncategorisedIn: usd('0.0000'),
+    uncategorisedOut: usd('0.0000'),
+    kept: usd('0.0000'),
+    complete: complete,
+  );
+
+  test('the unfinished month is the one the server calls open', () {
+    expect(unfinishedMonth([month('2026-07'), month('2026-08', complete: false)]), '2026-08');
+    expect(unfinishedMonth([month('2026-06'), month('2026-07')]), isNull);
+  });
+
+  SpendingByCategory report(String from, {bool complete = true}) => SpendingByCategory.fromJson({
+    'from': from,
+    'to': from,
+    'comparedFrom': shiftPeriod(from, -1),
+    'comparedTo': shiftPeriod(from, -1),
+    'complete': complete,
+    'currencies': [
+      {
+        'currency': 'USD',
+        'spending': '1000.0000',
+        'comparedSpending': '1000.0000',
+        'uncategorised': {'spending': '0.0000', 'count': 0},
+        'categories': [
+          for (final (name, now, before) in [
+            ('Groceries', '191.1500', '225.7500'),
+            ('Dining', '84.4000', '72.0000'),
+            ('Utilities', '120.0000', '120.0000'),
+          ])
+            {
+              'categoryId': name,
+              'name': name,
+              'archived': false,
+              'spending': now,
+              'comparedSpending': before,
+              'change': null,
+              'share': null,
+              'children': <Object?>[],
+            },
+        ],
+      },
+    ],
+  });
+
+  test('the last complete month is compared with the one before, exactly', () {
+    final rows = comparedRows(report('2026-07'), 'USD', today)!;
+    expect(
+      [for (final r in rows) (r.name, r.movement, r.difference.amount)],
+      [
+        ('Groceries', Movement.less, d('34.6')),
+        ('Dining', Movement.more, d('12.4')),
+        ('Utilities', Movement.same, Decimal.zero),
+      ],
+    );
+  });
+
+  test('the month in progress is never compared', () {
+    // The current month, even one a server wrongly calls complete.
+    expect(comparedRows(report('2026-08'), 'USD', today), isNull);
+    expect(comparedRows(report('2026-08', complete: false), 'USD', today), isNull);
+    // The right month that the server still counts as open.
+    expect(comparedRows(report('2026-07', complete: false), 'USD', today), isNull);
+    // An older month is not "the month before" either.
+    expect(comparedRows(report('2026-06'), 'USD', today), isNull);
+    expect(comparedRows(null, 'USD', today), isNull);
+    expect(comparedRows(report('2026-07'), 'EUR', today), isNull);
   });
 
   test('a percentage is said without its sign, rounded in Decimal', () {

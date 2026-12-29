@@ -23,16 +23,24 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class GoalPeriodSummaryIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth NOW = YearMonth.from(TODAY);
-    private static final LocalDate LAST_MONTH = TODAY.withDayOfMonth(1).minusDays(1);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth now() {
+        return YearMonth.from(today());
+    }
+
+    private static LocalDate lastMonth() {
+        return today().withDayOfMonth(1).minusDays(1);
+    }
 
     @Test
     void a_household_with_no_goals_has_a_fifth_term_of_zero() {
         Household household = seedHousehold();
         createIncome(household.owner(), "2400.00");
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("0.0000");
         assertThat(summary.numberField("goalsCounted")).isZero();
@@ -45,7 +53,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         createIncome(household.owner(), "2400.00");
         japan(household.owner());
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("110.0000");
         assertThat(summary.stringField("left")).isEqualTo("2290.0000");
@@ -55,9 +63,9 @@ class GoalPeriodSummaryIT extends ApiTestBase {
     void recording_less_than_the_plan_does_not_move_the_figure() {
         Household household = seedHousehold();
         UUID goal = japan(household.owner());
-        contribute(household.owner(), goal, "50", TODAY);
+        contribute(household.owner(), goal, "50", today());
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("110.0000");
     }
 
@@ -66,9 +74,9 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         createIncome(household.owner(), "2400.00");
         UUID goal = japan(household.owner());
-        contribute(household.owner(), goal, "200", TODAY);
+        contribute(household.owner(), goal, "200", today());
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("200.0000");
         // left subtracts the greater-of figure, not the recorded one and not the plan: 2,400 − 200.
@@ -79,10 +87,10 @@ class GoalPeriodSummaryIT extends ApiTestBase {
     void a_withdrawal_never_raises_what_is_left() {
         Household household = seedHousehold();
         UUID goal = japan(household.owner());
-        contribute(household.owner(), goal, "890", LAST_MONTH);
-        contribute(household.owner(), goal, "-500", TODAY);
+        contribute(household.owner(), goal, "890", lastMonth());
+        contribute(household.owner(), goal, "-500", today());
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("110.0000");
     }
 
@@ -94,9 +102,9 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"6000\","
                                 + "\"startingAmount\":\"2000\",\"monthlyContribution\":\"0\"}");
-        contribute(household.owner(), goal, "-500", TODAY);
+        contribute(household.owner(), goal, "-500", today());
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("0.0000");
     }
 
@@ -107,10 +115,10 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                 create(
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"100\",\"monthlyContribution\":\"110\"}");
-        contribute(household.owner(), goal, "100", LAST_MONTH);
-        contribute(household.owner(), goal, "25", TODAY);
+        contribute(household.owner(), goal, "100", lastMonth());
+        contribute(household.owner(), goal, "25", today());
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("25.0000");
     }
 
@@ -121,9 +129,9 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                 household.owner(),
                 "{\"name\":\"Fund\",\"targetAmount\":\"6000\",\"startingAmount\":\"2000\"}");
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("0.0000");
-        assertThat(summary(household.owner(), NOW.minusMonths(1)).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now().minusMonths(1)).stringField("goalsSetAside"))
                 .isEqualTo("0.0000");
     }
 
@@ -132,12 +140,12 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         createIncome(household.owner(), "2400.00");
         UUID goal = japan(household.owner());
-        contribute(household.owner(), goal, "200", TODAY);
-        assertThat(summary(household.owner(), NOW).stringField("left")).isEqualTo("2200.0000");
+        contribute(household.owner(), goal, "200", today());
+        assertThat(summary(household.owner(), now()).stringField("left")).isEqualTo("2200.0000");
 
         household.owner().post("/api/goals/" + goal + "/archive", null);
 
-        ApiResponse after = summary(household.owner(), NOW);
+        ApiResponse after = summary(household.owner(), now());
         assertThat(after.stringField("goalsSetAside")).isEqualTo("0.0000");
         assertThat(after.numberField("goalsCounted")).isZero();
         assertThat(after.stringField("left")).isEqualTo("2400.0000");
@@ -151,7 +159,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                 "{\"name\":\"Lisbon\",\"targetAmount\":\"2000\",\"currency\":\"EUR\","
                         + "\"monthlyContribution\":\"150\"}");
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("0.0000");
         assertThat(summary.stringField("currency")).isEqualTo("GBP");
@@ -169,12 +177,12 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         household
                 .owner()
                 .put(
-                        "/api/goals/" + goal + "/contribution-plan/" + NOW.plusMonths(1),
+                        "/api/goals/" + goal + "/contribution-plan/" + now().plusMonths(1),
                         "{\"monthlyAmount\":\"165\",\"version\":%d}".formatted(version));
 
-        assertThat(summary(household.owner(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now()).stringField("goalsSetAside"))
                 .isEqualTo("110.0000");
-        assertThat(summary(household.owner(), NOW.plusMonths(1)).stringField("goalsSetAside"))
+        assertThat(summary(household.owner(), now().plusMonths(1)).stringField("goalsSetAside"))
                 .isEqualTo("165.0000");
     }
 
@@ -186,9 +194,9 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                 create(
                         household.owner(),
                         "{\"name\":\"Fund\",\"targetAmount\":\"6000\",\"monthlyContribution\":\"200\"}");
-        contribute(household.owner(), fund, "250", TODAY);
+        contribute(household.owner(), fund, "250", today());
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("360.0000");
         assertThat(summary.numberField("goalsCounted")).isEqualTo(2L);
@@ -207,7 +215,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                         "{\"monthlyAmount\":\"500.00\",\"version\":%d}".formatted(version));
         japan(household.owner());
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("debtPlanExtra")).isEqualTo("382.0000");
         // 2,400 − 118 (the minimum) − 382 (the plan's extra) − 110 (the goal).
@@ -232,7 +240,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
                         "{\"monthlyAmount\":\"500.00\",\"version\":%d}".formatted(version));
         japan(household.owner());
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         // 400 − 118 − 382 − 110 = −210: short, and the page says so with the figure itself.
         assertThat(summary.stringField("left")).isEqualTo("-210.0000");
@@ -245,7 +253,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         createIncome(household.owner(), "2400.00");
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.stringField("left")).isEqualTo("2282.0000");
         assertThat(summary.stringField("debtPayments")).isEqualTo("118.0000");
@@ -257,7 +265,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
 
-        ApiResponse summary = summary(household.owner(), NOW);
+        ApiResponse summary = summary(household.owner(), now());
 
         assertThat(summary.body())
                 .contains("\"debtPlanExtra\":null", "\"debtPlanExtraExceedsLeft\":false");
@@ -268,7 +276,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         japan(household.owner());
 
-        assertThat(summary(household.viewer(), NOW).stringField("goalsSetAside"))
+        assertThat(summary(household.viewer(), now()).stringField("goalsSetAside"))
                 .isEqualTo("110.0000");
     }
 

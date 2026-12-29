@@ -77,6 +77,10 @@ A bank transaction keeps the amount and date the bank gave it.
 - The bill's paid date, the debt payment's date or the goal's date follows the bank's. A paycheck
   stays on its pay day.
 - If you try to change them, you see **The bank set this amount and date, so they can't change.**
+- When you open a bank transaction on **Transactions** and select **Split, tags or a note**, the
+  **Edit transaction** window shows its amount, date and account locked, under **The amount, date
+  and account come from your bank.** You can still change its category, tags and note. Select
+  **Change it anyway** only if the bank got one of them wrong.
 
 ## Undo keeps the bank's row
 
@@ -99,7 +103,8 @@ Budget Owl offers a bank transaction only when all of these are true:
 - it isn't already part of a transfer, or counted for a bill, debt, goal, paycheck, envelope or
   card payment
 
-Check **Transactions** for it before you record a new one.
+Check **Transactions** for it before you record a new one. A transaction from your bank says
+**From your bank.** when you select it.
 
 **You are in the weekly check-in.**
 **Mark paid** there doesn't offer the bank's row. If the bank has already brought the payment in,

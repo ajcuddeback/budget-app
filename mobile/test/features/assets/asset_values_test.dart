@@ -9,6 +9,7 @@ import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -68,9 +69,8 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
-          await tapVisible(tester, find.widgetWithText(Tab, tab));
-          await tapVisible(tester, find.widgetWithText(TextButton, 'Value history').first);
+          await p.tap('Things you own');
+          await openKind(tester, tab);
         },
       );
     }
@@ -302,7 +302,7 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
         },
       );
 

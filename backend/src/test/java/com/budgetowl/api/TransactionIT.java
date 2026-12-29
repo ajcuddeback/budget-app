@@ -285,6 +285,32 @@ class TransactionIT extends ApiTestBase {
     }
 
     @Test
+    void payee_choices_carry_each_payees_id_and_name_and_open_the_ledger_by_id() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        household
+                .owner()
+                .post(
+                        "/api/transactions",
+                        """
+                        {"accountId":"%s","date":"2026-11-10","amount":"-21.0000",
+                         "payeeName":"Waitrose"}
+                        """
+                                .formatted(account));
+        UUID payee =
+                jdbc.queryForObject("SELECT id FROM payees WHERE name = 'Waitrose'", UUID.class);
+
+        ApiResponse chosen = household.viewer().get("/api/transactions/payee-choices?typed=wait");
+        assertThat(chosen.status()).isEqualTo(200);
+        assertThat(chosen.body()).isEqualTo("[{\"id\":\"" + payee + "\",\"name\":\"Waitrose\"}]");
+        // The ledger opens on that payee by id, as the jump bar sends it.
+        assertThat(household.owner().get("/api/transactions?payeeId=" + payee).body())
+                .contains("Waitrose");
+        assertThat(household.owner().get("/api/transactions/payee-choices?typed=").body())
+                .isEqualTo("[]");
+    }
+
+    @Test
     void an_empty_search_suggests_nothing_rather_than_the_whole_payee_list() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);

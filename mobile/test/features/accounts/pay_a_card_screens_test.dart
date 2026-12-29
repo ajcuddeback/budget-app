@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../../support/pay_a_card_shape.dart';
 
 /// **Pay a card** (docs/features/money-flow.md, "Pay a card", #66) through the widget tree: the
@@ -68,7 +69,7 @@ void main() {
             : null,
       );
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       // The card that owes most is first; what it owes is said, and the quick choices are offered.
       expect(find.text(r'Owes $412.80'), findsOneWidget);
       expect(find.text('Amex •1005'), findsWidgets);
@@ -110,7 +111,7 @@ void main() {
             : null,
       );
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       await tap(tester, 'Other amount');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount to pay'), '35.50');
       await chooseFrom(tester, 'Everyday Checking •4417');
@@ -127,7 +128,7 @@ void main() {
     testWidgets('Minimum is offered only when the card’s page reports one', (tester) async {
       await open(tester, transform: both);
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       // Amex has no minimum on its page (it is not even a recorded page): no Minimum yet.
       expect(find.text('Minimum'), findsNothing);
     });
@@ -150,7 +151,7 @@ void main() {
             : null,
       );
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       expect(find.text(r'Total: $412.80'), findsNothing);
       await tap(tester, 'Add another card');
       expect(find.text('Card 1'), findsOneWidget);
@@ -181,7 +182,7 @@ void main() {
     testWidgets('an amount left empty is asked for, and nothing is sent', (tester) async {
       final server = await open(tester, transform: both);
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       await tap(tester, 'Other amount');
       await chooseFrom(tester, 'Everyday Checking •4417');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
@@ -207,7 +208,7 @@ void main() {
             : null,
       );
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       await chooseFrom(tester, 'Everyday Checking •4417');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
 
@@ -225,7 +226,7 @@ void main() {
       await open(tester, transform: both, textScale: 2);
       expect(tester.takeException(), isNull, reason: 'the top bar with the new action');
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -237,6 +238,8 @@ void main() {
     testWidgets('a viewer reads the ledger and is offered no Pay a card', (tester) async {
       await open(tester, state: 'card-viewer', who: 'viewer');
 
+      // No ⋯ menu at all: everything in it writes.
+      expect(find.byTooltip('More actions'), findsNothing);
       expect(find.text('Pay a card'), findsNothing);
       expect(find.text('Move money'), findsNothing);
     });
@@ -252,15 +255,17 @@ void main() {
             : null,
       );
 
-      await tap(tester, 'Pay a card');
+      await moreAction(tester, 'Pay a card');
       await chooseFrom(tester, 'Everyday Checking •4417');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
       expect(find.text('That could not be found. It may have been removed.'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Cancel'));
       await settle(tester);
+      await openMoreMenu(tester);
       expect(find.text('Pay a card'), findsNothing);
       expect(find.text('Move money'), findsOneWidget);
+      await closeMenu(tester);
     });
 
     testWidgets('with no open card there is nothing to pay, so no action', (tester) async {
@@ -282,7 +287,10 @@ void main() {
         },
       );
 
+      await openMoreMenu(tester);
       expect(find.text('Pay a card'), findsNothing);
+      expect(find.text('Import a file'), findsOneWidget);
+      await closeMenu(tester);
     });
   });
 

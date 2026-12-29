@@ -77,12 +77,9 @@ void main() {
     );
   }
 
-  testWidgets('Admin offers Logs beside System health, and opening Admin does not read it', (
-    tester,
-  ) async {
+  testWidgets('Admin offers Logs, and opening Admin does not read it', (tester) async {
     final (server, _) = await openFromMore(tester, 'Admin');
     final logs = LogsShape()..install(server);
-    expect(find.text('Open System health'), findsOneWidget);
     await revealIn(tester, find.text('Open Logs'));
     expect(find.text('What the server did, kept for a set number of days.'), findsOneWidget);
     expect(logs.listQueries, isEmpty);

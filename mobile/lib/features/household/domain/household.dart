@@ -35,6 +35,8 @@ final class Member {
     required this.displayName,
     required this.role,
     required this.joinedAt,
+    this.displayCurrency,
+    this.locale,
   });
 
   factory Member.fromJson(JsonMap json) => Member(
@@ -44,6 +46,8 @@ final class Member {
     displayName: json.string('displayName'),
     role: Role.parse(json.string('role')),
     joinedAt: DateTime.parse(json.string('joinedAt')),
+    displayCurrency: json.stringOrNull('displayCurrency'),
+    locale: json.stringOrNull('locale'),
   );
 
   final String id;
@@ -52,6 +56,11 @@ final class Member {
   final String displayName;
   final Role role;
   final DateTime joinedAt;
+
+  /// The member's own display currency and locale; null follows the household and the device.
+  /// Sent by `GET …/members` since 0.6; an older server sends neither, read as null.
+  final String? displayCurrency;
+  final String? locale;
 }
 
 /// What the member list offers each row, by the rules the server enforces: an owner changes

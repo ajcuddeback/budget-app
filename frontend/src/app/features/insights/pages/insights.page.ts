@@ -1,4 +1,3 @@
-import { CashBackInsightComponent } from '../components/cash-back-insight.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,21 +7,25 @@ import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts, sameAmount } from '../../../core/money';
-import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { compareAmounts, plotValue } from '../../../core/money';
+import { currentPeriod, periodAsDate, shiftPeriod } from '../../../core/period';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
-import { ChartSeries, LineChartComponent } from '../../../shared/components/line-chart.component';
+import { IconName } from '../../../shared/components/icons.generated';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { Tag } from '../../categories/data/tag.models';
+import { TagsService } from '../../categories/data/tags.service';
+import { CashBackInsightComponent } from '../components/cash-back-insight.component';
+import { IncomeBarsComponent } from '../components/income-bars.component';
 import {
-  Direction,
-  SegmentTone,
+  ComparedRow,
+  Movement,
   VISIBLE_CATEGORIES,
+  comparedRows,
   csvFileName,
-  directionOf,
-  isUnderOnePercent,
   lastCompleteMonth,
   lastMonths,
-  segmentTone,
+  unfinishedMonth,
 } from '../data/reports-data';
 import {
   CategorySpending,
@@ -36,13 +39,19 @@ import {
   SpendingByCategory,
 } from '../data/reports.models';
 import { ReportsService } from '../data/reports.service';
-import { Tag } from '../../categories/data/tag.models';
-import { TagsService } from '../../categories/data/tags.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
 interface Said {
   readonly key: MessageKey;
   readonly params?: MessageParams;
+}
+
+/** One figure a tile shows: its label, the server's amount, and the line under it. */
+interface TileView {
+  readonly id: string;
+  readonly label: Said;
+  readonly amount: string;
+  readonly note: Said | null;
 }
 
 /** One row of "Where {month} went", with everything the template shows already decided. */
@@ -51,15 +60,18 @@ interface CategoryRowView {
   readonly name: string;
   readonly archived: boolean;
   readonly spending: string;
-  readonly change: Said | null;
-  readonly direction: Direction;
-  readonly tone: SegmentTone;
-  /** `null` for a non-positive row: it has no slice of the bar. */
+  /** `null` for a non-positive row: it has no share and no bar. */
   readonly share: string | null;
+  /** The bar's length in percent, from the server's share: geometry, never a figure shown. */
+  readonly bar: number;
   readonly children: readonly CategoryRowView[];
 }
 
-/** One row of the "Show the figures" table — exactly one CSV record. */
+interface ComparedRowView extends ComparedRow {
+  readonly said: Said;
+}
+
+/** One row of the "Show as a table" table — exactly one CSV record. */
 interface MonthRowView {
   readonly period: string;
   readonly label: string;
@@ -67,22 +79,22 @@ interface MonthRowView {
 }
 
 /**
- * Insights: what actually happened in the ledger (docs/features/reporting.md).
+ * Insights: how the household's money moved over time (docs/features/reporting.md).
  *
- * Two cards — income against spending by month, and where one month's spending went — each read
- * from its own report, each computed by the server on request. **This page does no money
- * arithmetic**: every figure, every average, every change and every share is the server's string,
- * formatted with `Intl`. What the page decides is only *which* month to ask about, from the
- * device's own date, and how to say what came back.
+ * Three reads of the two reports: the range by month, this month by category, and the last
+ * complete month by category for the comparison. **Every figure is the server's**, formatted with
+ * `Intl`; the one thing the page works out is a category's difference from the month before,
+ * exactly, from two server figures. Each currency stands alone: nothing is converted or combined.
  *
  * A `VIEWER` sees exactly what an `OWNER` sees. There is no write control on this page to hide.
  */
 @Component({
   selector: 'app-insights-page',
   imports: [
+    AvatarComponent,
     CashBackInsightComponent,
     ErrorAlertComponent,
-    LineChartComponent,
+    IncomeBarsComponent,
     MoneyPipe,
     NoHouseholdComponent,
     RouterLink,
@@ -99,15 +111,20 @@ export class InsightsPage {
   private readonly i18n = inject(I18nService);
 
   protected readonly ranges = RANGES;
+  /** Less, more or the same, as an icon beside the words that say it. */
+  protected readonly movementIcon: Readonly<Record<Movement, IconName>> = {
+    less: 'down-left',
+    more: 'up-right',
+    same: 'check',
+  };
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
-  /** A failure after the page has loaded: a range, a month or a download that did not come back. */
+  /** A failure after the page has loaded: a range, a tag or a download that did not come back. */
   protected readonly actionError = signal<ApiError | null>(null);
 
   protected readonly range = signal<RangeMonths>(12);
-  protected readonly month = signal(lastCompleteMonth());
   protected readonly selectedCurrency = signal<string | null>(null);
   protected readonly showAll = signal(false);
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
@@ -116,14 +133,19 @@ export class InsightsPage {
 
   /** The household's tags; the Tag choice is offered only when there are some (#96). */
   protected readonly tags = signal<readonly Tag[]>([]);
-  /** `''` counts every row; a tag's id counts only the rows that carry it, in both reports. */
+  /** `''` counts every row; a tag's id counts only the rows that carry it, in every report. */
   protected readonly tagId = signal('');
   protected readonly tagName = computed(
     () => this.tags().find((tag) => tag.id === this.tagId())?.name ?? '',
   );
 
+  /** The month in progress, by the device's date, and the last whole one before it. */
+  private readonly thisMonth = currentPeriod();
+  private readonly comparedMonth = lastCompleteMonth();
+
   private readonly income = signal<IncomeAndSpending | null>(null);
   private readonly spending = signal<SpendingByCategory | null>(null);
+  private readonly compared = signal<SpendingByCategory | null>(null);
 
   /** The currencies to choose between: report 1's, base first, in the server's order. */
   protected readonly currencies = computed(
@@ -142,115 +164,87 @@ export class InsightsPage {
     () => this.spending()?.currencies.find((c) => c.currency === this.currency()) ?? null,
   );
 
-  protected readonly rangeLabel = computed(() => {
-    const report = this.income();
-    return report ? this.i18n.formatMonthRange(report.from, report.to) : '';
-  });
-
-  /** Nothing recorded in the range: a sentence, not a flat line and a zero average. */
+  /** Nothing recorded in the range: one sentence, not empty bars and a zero average. */
   protected readonly empty = computed(() => (this.incomeFigures()?.transactionCount ?? 0) === 0);
 
-  protected readonly emptySaid = computed<Said>(() => {
-    const report = this.income();
-    return {
-      key: 'insights.empty',
-      params: {
-        from: this.i18n.formatMonth(report?.from),
-        to: this.i18n.formatMonth(report?.to),
-      },
-    };
-  });
-
-  /** "Avg kept £906/mo" — the phone's short insight. `null` when no month is complete. */
-  protected readonly keptShort = computed<Said | null>(() => {
-    const figures = this.incomeFigures();
-    if (!figures?.averageKept || this.empty()) {
-      return null;
-    }
-    return {
-      key: 'insights.keptShort',
-      params: { amount: this.i18n.formatMoney(figures.averageKept, figures.currency) },
-    };
-  });
+  // ------------------------------------------------------------------------------------ tiles
 
   /**
-   * The desktop's long insight. It says how many months it covers whenever one month in the
-   * range is incomplete, because "an average over 11 months" and "over 12" otherwise look alike.
+   * One figure each, all the server's. The two averages appear only once the server sends them
+   * (API gap 9): the page never averages a figure itself.
    */
-  protected readonly keptLong = computed((): Said | null => {
-    const figures = this.incomeFigures();
-    if (!figures?.averageKept || !figures.bestMonth) {
-      return null;
-    }
-    const money = (amount: string) => this.i18n.formatMoney(amount, figures.currency);
-    const month = this.i18n.formatMonth(figures.bestMonth.period);
-    if (figures.completeMonths === 1) {
-      return {
-        key: 'insights.keptLongPartialOne',
-        params: { amount: money(figures.averageKept), month },
-      };
-    }
-    const partial = figures.completeMonths < figures.months.length;
-    return {
-      key: partial ? 'insights.keptLongPartial' : 'insights.keptLong',
-      params: {
-        amount: money(figures.averageKept),
-        month,
-        best: money(figures.bestMonth.kept),
-        count: figures.completeMonths,
-      },
-    };
-  });
-
-  /** Income and spending as two peer lines: different tones, and different weight and dash. */
-  protected readonly series = computed<readonly ChartSeries[]>(() => {
+  protected readonly tiles = computed<readonly TileView[]>(() => {
     const figures = this.incomeFigures();
     if (!figures) {
       return [];
     }
-    const line = (
-      id: 'income' | 'spending',
-      name: MessageKey,
-      said: MessageKey,
-      role: ChartSeries['role'],
-      tone: ChartSeries['tone'],
-    ): ChartSeries => {
-      const points = figures.months.map((month) => ({
-        month: month.period,
-        label: this.i18n.formatMonthShort(month.period),
-        amount: month[id],
-      }));
-      const first = figures.months[0];
-      const last = figures.months[figures.months.length - 1];
-      return {
-        id,
-        name: this.i18n.t(name),
-        role,
-        tone,
-        points,
-        said: this.i18n.t(said, {
-          first: this.i18n.formatMoney(first[id], figures.currency),
-          firstMonth: this.i18n.formatMonth(first.period),
-          last: this.i18n.formatMoney(last[id], figures.currency),
-          lastMonth: this.i18n.formatMonth(last.period),
-        }),
-      };
-    };
-    return [
-      line('income', 'insights.legend.income', 'insights.said.income', 'selected', 'accent-2'),
-      line('spending', 'insights.legend.spending', 'insights.said.spending', 'compared', 'accent'),
-    ];
+    const over = this.overMonths(figures.completeMonths);
+    const tiles: TileView[] = [];
+    if (figures.averageSpending) {
+      tiles.push({
+        id: 'spent',
+        label: { key: 'insights.tile.spent' },
+        amount: figures.averageSpending,
+        note: over,
+      });
+    }
+    if (figures.averageIncome) {
+      tiles.push({
+        id: 'income',
+        label: { key: 'insights.tile.income' },
+        amount: figures.averageIncome,
+        note: over,
+      });
+    }
+    if (figures.averageKept) {
+      tiles.push({
+        id: 'kept',
+        label: { key: 'insights.tile.kept' },
+        amount: figures.averageKept,
+        note: over,
+      });
+    }
+    const month = this.spendingFigures();
+    const report = this.spending();
+    if (month && report) {
+      tiles.push({
+        id: 'so-far',
+        label: { key: 'insights.tile.soFar', params: { month: this.monthName(report.from) } },
+        amount: month.spending,
+        note: {
+          key: 'insights.tile.soFarBefore',
+          params: {
+            month: this.monthName(report.comparedFrom),
+            amount: this.i18n.formatMoney(month.comparedSpending, month.currency),
+          },
+        },
+      });
+    }
+    return tiles;
   });
 
-  /** True when a month's spending is negative: the chart holds it at zero, so the page says so. */
+  // ------------------------------------------------------------------- coming in, going out
+
+  protected readonly months = computed(() => this.incomeFigures()?.months ?? []);
+
+  /** "Sep": the short month name under each bar pair. */
+  protected readonly barLabel = (period: string): string =>
+    new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short' }).format(periodAsDate(period));
+
+  protected readonly unfinished = computed<Said | null>(() => {
+    const period = unfinishedMonth(this.months());
+    return period
+      ? { key: 'insights.chart.unfinished', params: { month: this.monthName(period) } }
+      : null;
+  });
+
+  /** True when a month's spending is negative: the bars hold it at zero, so the page says so. */
   protected readonly hasNegativeSpending = computed(() =>
-    (this.incomeFigures()?.months ?? []).some(
-      (month) => (compareAmounts(month.spending, '0') ?? 0) < 0,
-    ),
+    this.months().some((month) => (compareAmounts(month.spending, '0') ?? 0) < 0),
   );
 
   protected readonly monthRows = computed<readonly MonthRowView[]>(() =>
-    (this.incomeFigures()?.months ?? []).map((figures) => {
+    this.months().map((figures) => {
       const name = this.i18n.formatMonth(figures.period);
       return {
         period: figures.period,
@@ -260,77 +254,31 @@ export class InsightsPage {
     }),
   );
 
-  protected readonly tableCaption = computed<Said>(() => ({
-    key: 'insights.figures.caption',
-    params: { range: this.rangeLabel(), currency: this.currency() },
-  }));
-
-  /** The "Needs a category" line under the chart, from the server's own totals. */
-  protected readonly uncategorised = computed((): Said | null => {
-    const figures = this.incomeFigures();
-    if (!figures || figures.uncategorisedCount === 0) {
-      return null;
-    }
-    const money = (amount: string) => this.i18n.formatMoney(amount, figures.currency);
-    const out = figures.totals.uncategorisedOut;
-    const into = figures.totals.uncategorisedIn;
-    const plural = figures.uncategorisedCount === 1 ? 'one' : 'many';
-    const hasOut = !sameAmount(out, '0');
-    const hasIn = !sameAmount(into, '0');
-    if (hasOut && hasIn) {
-      return {
-        key: `insights.uncategorised.${plural}.both` as MessageKey,
-        params: { count: figures.uncategorisedCount, out: money(out), in: money(into) },
-      };
-    }
+  protected readonly tableCaption = computed<Said>(() => {
+    const report = this.income();
     return {
-      key: `insights.uncategorised.${plural}.single` as MessageKey,
-      params: { count: figures.uncategorisedCount, amount: money(hasIn ? into : out) },
-    };
-  });
-
-  // --------------------------------------------------------------- where {month} went
-
-  protected readonly whereHeading = computed<Said>(() => ({
-    key:
-      this.spending()?.complete === false
-        ? 'insights.where.headingSoFar'
-        : 'insights.where.heading',
-    params: { month: this.i18n.formatMonth(this.month()) },
-  }));
-
-  /** The next month exists only up to the current one: the future has nothing to show yet. */
-  protected readonly canGoForward = computed(() => this.month() < currentPeriod());
-
-  protected readonly whereTotal = computed<Said | null>(() => {
-    const figures = this.spendingFigures();
-    const report = this.spending();
-    if (!figures || !report || figures.categories.length === 0) {
-      return null;
-    }
-    return {
-      key: 'insights.where.total',
+      key: 'insights.figures.caption',
       params: {
-        amount: this.i18n.formatMoney(figures.spending, figures.currency),
-        compared: this.i18n.formatMoney(figures.comparedSpending, figures.currency),
-        comparedMonth: this.i18n.formatMonth(report.comparedFrom),
+        range: report ? this.i18n.formatMonthRange(report.from, report.to) : '',
+        currency: this.currency(),
       },
     };
   });
 
-  protected readonly whereNothing = computed<Said>(() => ({
-    key: 'insights.where.nothing',
-    params: { month: this.i18n.formatMonth(this.month()) },
+  // -------------------------------------------------------------------- where {month} went
+
+  protected readonly whereHeading = computed<Said>(() => ({
+    key: 'insights.where.heading',
+    params: { month: this.monthName(this.thisMonth) },
   }));
 
-  protected readonly whereListLabel = computed(() =>
-    this.i18n.t('insights.where.list', { month: this.i18n.formatMonth(this.month()) }),
-  );
+  protected readonly whereNothing = computed<Said>(() => ({
+    key: 'insights.where.nothing',
+    params: { month: this.monthName(this.thisMonth) },
+  }));
 
   protected readonly categoryRows = computed<readonly CategoryRowView[]>(() =>
-    (this.spendingFigures()?.categories ?? []).map((row, index) =>
-      this.rowView(row, segmentTone(index)),
-    ),
+    (this.spendingFigures()?.categories ?? []).map((row) => this.rowView(row)),
   );
 
   protected readonly visibleRows = computed(() =>
@@ -341,28 +289,9 @@ export class InsightsPage {
     Math.max(0, this.categoryRows().length - VISIBLE_CATEGORIES),
   );
 
-  /** The proportion bar: every row with a share, in the rows' order. Decorative. */
-  protected readonly segments = computed(() =>
-    this.categoryRows().filter(
-      (row): row is CategoryRowView & { share: string } => row.share !== null,
-    ),
-  );
-
-  protected readonly whereUncategorised = computed<Said | null>(() => {
+  protected readonly whereUncategorised = computed<string | null>(() => {
     const figures = this.spendingFigures();
-    if (!figures || figures.uncategorised.count === 0) {
-      return null;
-    }
-    return {
-      key:
-        figures.uncategorised.count === 1
-          ? 'insights.where.uncategorised.one'
-          : 'insights.where.uncategorised.many',
-      params: {
-        amount: this.i18n.formatMoney(figures.uncategorised.spending, figures.currency),
-        count: figures.uncategorised.count,
-      },
-    };
+    return figures && figures.uncategorised.count > 0 ? figures.uncategorised.spending : null;
   });
 
   protected readonly whereEmpty = computed(() => {
@@ -370,23 +299,28 @@ export class InsightsPage {
     return !figures || (figures.categories.length === 0 && figures.uncategorised.count === 0);
   });
 
-  protected readonly incomeDownloadKey = computed<MessageKey>(() =>
-    this.downloading() === 'income-and-spending' ? 'insights.downloading' : 'insights.download',
-  );
-
-  protected readonly whereDownloadKey = computed<MessageKey>(() =>
-    this.downloading() === 'spending-by-category' ? 'insights.downloading' : 'insights.download',
-  );
-
   protected readonly showAllSaid = computed<Said>(() =>
     this.showAll()
       ? { key: 'insights.where.showFewer' }
       : { key: 'insights.where.showAll', params: { count: this.categoryRows().length } },
   );
 
-  protected readonly downloadWhereLabel = computed(() =>
-    this.i18n.t('insights.downloadWhere', { month: this.i18n.formatMonth(this.month()) }),
-  );
+  // ---------------------------------------------------------- compared with the month before
+
+  /** The last complete month against the one before; never the month in progress. */
+  protected readonly comparedRows = computed<readonly ComparedRowView[] | null>(() => {
+    const rows = comparedRows(this.compared(), this.currency());
+    if (!rows) {
+      return null;
+    }
+    const before = this.monthName(shiftPeriod(this.comparedMonth, -1));
+    return rows.map((row) => ({ ...row, said: this.movementSaid(row, before) }));
+  });
+
+  protected readonly comparedHeading = computed<Said>(() => ({
+    key: 'insights.compared.heading',
+    params: { month: this.monthName(shiftPeriod(this.comparedMonth, -1)) },
+  }));
 
   constructor() {
     void this.load();
@@ -406,9 +340,10 @@ export class InsightsPage {
       void this.loadTags();
     }
     try {
-      const [income, spending] = await this.fetchReports(this.tagId());
+      const [income, spending, compared] = await this.fetchReports(this.tagId());
       this.income.set(income);
       this.spending.set(spending);
+      this.compared.set(compared);
       this.noHousehold.set(false);
     } catch (thrown) {
       const error = asApiError(thrown);
@@ -422,7 +357,7 @@ export class InsightsPage {
     }
   }
 
-  /** A chip saves nothing: it asks report 1 again with a different `from`. */
+  /** A range saves nothing: it asks report 1 again with a different `from`. */
   protected async chooseRange(months: RangeMonths): Promise<void> {
     if (months === this.range()) {
       return;
@@ -434,15 +369,17 @@ export class InsightsPage {
       this.income.set(
         await firstValueFrom(this.reports.incomeAndSpending(from, to, this.tagId() || undefined)),
       );
-      this.announcement.set(this.i18n.t('insights.status.range', { range: this.rangeLabel() }));
+      this.announcement.set(
+        this.i18n.t('insights.status.range', { range: this.i18n.t(this.rangeKey(months)) }),
+      );
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
     }
   }
 
   /**
-   * The Tag choice: both reports are asked again, counting only that tag's rows. It saves nothing,
-   * like a range chip. A failure keeps the figures and the choice that were showing.
+   * The Tag choice: every report is asked again, counting only that tag's rows. It saves nothing,
+   * like a range. A failure keeps the figures and the choice that were showing.
    */
   protected async chooseTag(tagId: string): Promise<void> {
     if (tagId === this.tagId()) {
@@ -450,10 +387,11 @@ export class InsightsPage {
     }
     this.actionError.set(null);
     try {
-      const [income, spending] = await this.fetchReports(tagId);
+      const [income, spending, compared] = await this.fetchReports(tagId);
       this.tagId.set(tagId);
       this.income.set(income);
       this.spending.set(spending);
+      this.compared.set(compared);
       this.showAll.set(false);
       this.expanded.set(new Set());
       this.announcement.set(
@@ -466,17 +404,16 @@ export class InsightsPage {
     }
   }
 
-  /**
-   * Both reports for the range and month showing, counting only `tagId`'s rows — every row when it
-   * is `''`, which the service then leaves out of the query.
-   */
-  private fetchReports(tagId: string): Promise<[IncomeAndSpending, SpendingByCategory]> {
+  /** The range by month, this month by category, and the last complete month by category. */
+  private fetchReports(
+    tagId: string,
+  ): Promise<[IncomeAndSpending, SpendingByCategory, SpendingByCategory]> {
     const { from, to } = lastMonths(this.range());
+    const tag = tagId || undefined;
     return Promise.all([
-      firstValueFrom(this.reports.incomeAndSpending(from, to, tagId || undefined)),
-      firstValueFrom(
-        this.reports.spendingByCategory(this.month(), this.month(), tagId || undefined),
-      ),
+      firstValueFrom(this.reports.incomeAndSpending(from, to, tag)),
+      firstValueFrom(this.reports.spendingByCategory(this.thisMonth, this.thisMonth, tag)),
+      firstValueFrom(this.reports.spendingByCategory(this.comparedMonth, this.comparedMonth, tag)),
     ]);
   }
 
@@ -487,28 +424,6 @@ export class InsightsPage {
 
   protected chooseCurrency(currency: string): void {
     this.selectedCurrency.set(currency);
-  }
-
-  protected async step(by: number): Promise<void> {
-    const month = shiftPeriod(this.month(), by);
-    if (by > 0 && month > currentPeriod()) {
-      return;
-    }
-    this.actionError.set(null);
-    try {
-      const report = await firstValueFrom(
-        this.reports.spendingByCategory(month, month, this.tagId() || undefined),
-      );
-      this.month.set(month);
-      this.spending.set(report);
-      this.showAll.set(false);
-      this.expanded.set(new Set());
-      this.announcement.set(
-        this.i18n.t('insights.status.month', { month: this.i18n.formatMonth(month) }),
-      );
-    } catch (thrown) {
-      this.actionError.set(asApiError(thrown));
-    }
   }
 
   protected toggleShowAll(): void {
@@ -538,12 +453,12 @@ export class InsightsPage {
     );
   }
 
-  protected rangeName(months: RangeMonths): string {
-    return this.i18n.t(`insights.range.${months}.name` as MessageKey);
+  protected rangeKey(months: RangeMonths): MessageKey {
+    return months === 6 ? 'insights.range.6' : 'insights.range.12';
   }
 
-  protected rangeShort(months: RangeMonths): string {
-    return this.i18n.t(`insights.range.${months}` as MessageKey);
+  protected percent(share: string): string {
+    return this.i18n.formatPercent(share);
   }
 
   /**
@@ -554,7 +469,7 @@ export class InsightsPage {
     const period =
       report === 'income-and-spending'
         ? { from: this.income()?.from ?? '', to: this.income()?.to ?? '' }
-        : { from: this.month(), to: this.month() };
+        : { from: this.thisMonth, to: this.thisMonth };
     if (!period.from || !period.to || this.downloading() !== null) {
       return;
     }
@@ -582,41 +497,40 @@ export class InsightsPage {
     }
   }
 
-  private rowView(row: CategorySpending, tone: SegmentTone): CategoryRowView {
-    const direction = directionOf(row.change, row.spending);
+  protected downloadKey(report: ReportName): MessageKey {
+    return this.downloading() === report ? 'insights.downloading' : 'insights.download';
+  }
+
+  private overMonths(count: number): Said {
+    return count === 1
+      ? { key: 'insights.tile.overOne' }
+      : { key: 'insights.tile.over', params: { count } };
+  }
+
+  /** "August": a month of this year or last, named without its year as the page reads. */
+  private monthName(period: string): string {
+    return this.i18n.formatMonthName(Number(period.slice(5, 7)));
+  }
+
+  private movementSaid(row: ComparedRow, before: string): Said {
+    if (row.movement === 'same') {
+      return { key: 'insights.compared.same', params: { month: before } };
+    }
+    return {
+      key: row.movement === 'less' ? 'insights.compared.less' : 'insights.compared.more',
+      params: { amount: this.i18n.formatMoney(row.difference, this.currency()), month: before },
+    };
+  }
+
+  private rowView(row: CategorySpending): CategoryRowView {
     return {
       id: row.categoryId,
       name: row.name,
       archived: row.archived,
       spending: row.spending,
-      direction,
-      change: this.changeSaid(direction, row.change),
-      tone,
       share: row.share,
-      children: row.children.map((child) => this.rowView(child, tone)),
+      bar: row.share ? (plotValue(row.share) ?? 0) * 100 : 0,
+      children: row.children.map((child) => this.rowView(child)),
     };
-  }
-
-  /** "up 16%", "down 22%", "flat", "new" — the direction in words as well as colour. */
-  private changeSaid(direction: Direction, change: string | null): Said | null {
-    switch (direction) {
-      case 'flat':
-        return { key: 'insights.change.flat' };
-      case 'new':
-        return { key: 'insights.change.new' };
-      case 'none':
-        return null;
-      case 'up':
-      case 'down':
-        if (change !== null && isUnderOnePercent(change)) {
-          return {
-            key: direction === 'up' ? 'insights.change.upSmall' : 'insights.change.downSmall',
-          };
-        }
-        return {
-          key: direction === 'up' ? 'insights.change.up' : 'insights.change.down',
-          params: { percent: this.i18n.formatPercent(change) },
-        };
-    }
   }
 }

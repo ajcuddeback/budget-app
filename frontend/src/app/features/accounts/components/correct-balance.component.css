@@ -1,9 +1,9 @@
 .figures {
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--surface);
   display: grid;
   gap: var(--space-1);
 }

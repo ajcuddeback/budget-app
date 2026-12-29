@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openRow } from '../../helpers/ledger.js';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
@@ -51,7 +52,7 @@ async function connectLinkSync(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: 'Save links' }).click();
 
   await expect(page.getByText('Saved.')).toBeVisible();
-  await page.getByRole('button', { name: 'Sync now' }).click();
+  await page.getByRole('button', { name: 'Check now' }).click();
   await expect(page.getByText('Synced.')).toBeVisible();
   await check(ui, `bank-connections-synced-${tag}`);
 
@@ -85,22 +86,24 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-questions-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  // Skip is for good, so it asks once more.
+  await page.getByRole('button', { name: 'Skip for good' }).click();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
 }
 
 async function difference(page: Page, ui: Ui, tag: string) {
   await start(page, {});
   await page.goto('/accounts');
   const line = page.getByRole('button', {
-    name: /Bank says \$2,510\.15 · Budget Owl says \$2,480\.15/,
+    name: /Your bank says \$2,510\.15, which is \$30\.00 more\./,
   });
   await expect(line).toBeVisible();
   await expect(line).toHaveAttribute('aria-expanded', 'false');
   await check(ui, `bank-accounts-difference-${tag}`);
   await line.click();
   await expect(line).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('Not at the bank yet, often still pending')).toBeVisible();
+  await expect(page.getByText("2 charges you have aren't at the bank yet.")).toBeVisible();
   await expect(page.getByRole('link', { name: /Lantern Cafe/ })).toHaveAttribute(
     'href',
     '/transactions?transaction=txn-gap-1',
@@ -114,10 +117,13 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
-  await expect(page.getByText(/Bank says/)).toHaveCount(0);
+  await expect(page.getByText(/Your bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
-  await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
+  // A synced row says where it came from in its detail panel (the row's badge is drawn, not said).
+  const panel = await openRow(page, 'Greenfield Market, minus $92.15');
+  await expect(panel.getByText('From your bank.')).toBeVisible();
+  await expect(panel.getByText(/^Checked /)).toBeVisible();
   await check(ui, `bank-ledger-${tag}`);
 }
 
@@ -136,14 +142,15 @@ async function changedAmount(page: Page, ui: Ui, tag: string) {
 async function suspended(page: Page, ui: Ui, tag: string) {
   await start(page, { connection: 'restored' });
   await page.goto('/bank-connections');
-  await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
-  await expect(page.getByText('Sync now is off while the connection is paused.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
+  await expect(page.getByTestId('bank-status')).toHaveText('Paused');
+  await expect(page.getByText('Check now is off while the connection is paused.')).toBeVisible();
   await check(ui, `bank-suspended-${tag}`);
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.getByRole('dialog')).toContainText('can come back');
   await check(ui, `bank-resume-confirm-${tag}`);
   await page.getByRole('dialog').getByRole('button', { name: 'Resume' }).click();
-  await expect(page.getByRole('button', { name: 'Sync now' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Check now' })).toBeEnabled();
 }
 
 async function checkIn(page: Page, ui: Ui, tag: string) {
@@ -153,12 +160,14 @@ async function checkIn(page: Page, ui: Ui, tag: string) {
   await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
   // The server counts the bank's questions in the step, so the tag and the heading agree.
   const step = page.locator('#step-whats-new');
-  const waiting = (await step.locator('.section-head .tag').innerText()).match(/\d+/)?.[0];
-  await expect(step.locator('.step-heading')).toContainText(waiting ?? 'no count');
+  // The status chip sits beside the step's heading (#180), which now carries the count itself.
+  const status = step.locator('.section-head app-chip');
+  const waiting = (await status.innerText()).match(/\d+/)?.[0];
+  await expect(step.getByRole('heading', { level: 2 })).toContainText(waiting ?? 'no count');
   await check(ui, `bank-check-in-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
-  await expect(step.locator('.section-head .tag')).toContainText(`${Number(waiting) - 1}`);
+  await expect(status).toContainText(`${Number(waiting) - 1}`);
 }
 
 /** Rule 28a: the bank's row is already in the balance, and the same money was then typed. */
@@ -170,7 +179,8 @@ async function afterwards(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: "Keep yours, with the bank's details" }).click();
   await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
   await page.getByRole('button', { name: "Remove the bank's copy" }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
   expect(
     calls
       .filter((call) => call.path.endsWith('/answer'))
@@ -310,7 +320,8 @@ async function trackLoan(page: Page, ui: Ui, tag: string) {
 async function loanListed(page: Page, ui: Ui, tag: string) {
   await start(page, { loanLinked: true });
   await page.goto('/bank-connections');
-  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await expect(page.getByText('Car loan')).toBeVisible();
+  await expect(page.getByText('Linked · balance only')).toBeVisible();
   await check(ui, `bank-loan-listed-${tag}`);
 
   // The debt it keeps says the day of the bank's figure and, apart, the last check (#174).
@@ -346,7 +357,7 @@ async function status184(page: Page, ui: Ui, tag: string) {
   await expect(page.getByText('And 2 more.')).toBeVisible();
   await check(ui, `bank-184-accounts-${tag}`);
 
-  await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+  await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
   await expect(page.getByText('Pending charges explain -$24.75.')).toBeVisible();
   await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
   await check(ui, `bank-184-gap-${tag}`);
@@ -381,11 +392,13 @@ async function card184(page: Page, ui: Ui, tag: string) {
 async function new184(page: Page, ui: Ui, tag: string) {
   const calls = await start(page, { bankStatus184: true });
   await page.goto('/transactions?accountId=acc-0001&newFromBank=1');
-  const chip = page.getByRole('button', { name: /New from your bank/ });
+  const chip = page.getByTestId('new-from-bank-filter');
   await expect(chip).toBeVisible();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // Each new row says New beside its payee, and its name says so to a screen reader.
+  await expect(page.getByTestId('new-from-bank')).toHaveCount(2);
   await expect(
-    page.locator('li.ledger-row').getByText('New from your bank', { exact: true }),
+    page.locator('.ledger').getByRole('button', { name: /, New from your bank$/ }),
   ).toHaveCount(2);
   await expect
     .poll(() => calls.filter((call) => call.path === '/api/bank-rows/seen').length)
@@ -469,8 +482,16 @@ test.describe('bank connections, other people and other servers', () => {
   test('a viewer reads and presses nothing', async ({ page, ui }) => {
     await start(page, { questions: true }, 'viewer');
     await page.goto('/bank-connections');
-    await expect(page.getByText('Harbor Credit Union').first()).toBeVisible();
-    for (const name of ['Sync now', 'Disconnect', 'Reconnect', 'Dismiss', 'Connect']) {
+    await expect(page.getByRole('heading', { name: 'SimpleFIN Bridge' })).toBeVisible();
+    for (const name of [
+      'Check now',
+      'Disconnect',
+      'Reconnect',
+      'Dismiss',
+      'Connect',
+      'Link another bank',
+      'Update the balance',
+    ]) {
       await expect(page.getByRole('button', { name })).toHaveCount(0);
     }
     await check(ui, 'bank-viewer');
@@ -487,7 +508,7 @@ test.describe('bank connections, other people and other servers', () => {
       page.getByRole('link', { name: '2 new transactions from your bank' }),
     ).toBeVisible();
     await expect(page.getByText('Not in your balance until they post.').first()).toBeVisible();
-    await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+    await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
     await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
     await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
     await check(ui, 'bank-184-viewer');
@@ -496,7 +517,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
     await start(page, {}, 'viewer');
     await page.goto('/accounts');
-    await page.getByRole('button', { name: /Bank says \$2,510\.15/ }).click();
+    await page.getByRole('button', { name: /Your bank says \$2,510\.15/ }).click();
     await expect(page.getByRole('link', { name: /Fuel Stop/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
     await check(ui, 'bank-viewer-gap');
@@ -512,7 +533,7 @@ test.describe('bank connections, other people and other servers', () => {
     ).toBeVisible();
     await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await check(ui, 'bank-not-configured');
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await expect(page.getByRole('dialog')).toContainText('disable the token at SimpleFIN');
@@ -529,7 +550,7 @@ test.describe('bank connections, other people and other servers', () => {
       page.getByText('Bank connections are off until you turn them on in Admin.'),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await expect(page.getByLabel('SimpleFIN setup token')).toHaveCount(0);
     await check(ui, 'bank-switched-off');
     expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
@@ -593,10 +614,23 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-sync-from-too-early');
   });
 
-  test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {
+  test('opening Banks never asks the bank for its accounts, and lists those kept by hand', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await start(page, {});
+    await page.goto('/bank-connections');
+    await expect(page.getByRole('heading', { name: 'SimpleFIN Bridge' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kept by hand' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Link more accounts' })).toBeVisible();
+    expect(calls.filter((call) => call.path.endsWith('/provider-accounts'))).toEqual([]);
+    await check(ui, 'bank-kept-by-hand');
+  });
+
+  test('Check now is held, with when, before anything is refused', async ({ page, ui }) => {
     const calls = await start(page, { limited: true });
     await page.goto('/bank-connections');
-    await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
     await expect(page.getByText(/4 times a day, 15 minutes apart. Next: /)).toBeVisible();
     await check(ui, 'bank-limited');
     expect(calls.filter((call) => call.path.endsWith('/sync'))).toEqual([]);

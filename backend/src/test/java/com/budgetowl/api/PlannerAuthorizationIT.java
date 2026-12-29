@@ -250,7 +250,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 UUID.randomUUID(),
                 PAYLOAD);
 
-        var compared = comparison(owner, scenario, NOW.plusMonths(1));
+        var compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("changes").get(0).get("status").asString())
                 .isEqualTo("TARGET_GONE");

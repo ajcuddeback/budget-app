@@ -17,13 +17,16 @@ the same as every other thing you record here.
 
 ## Steps
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
    You'll see **Your transactions**.
 
-2. Select **Move money**, beside **Record a transaction**.
+2. Select **Move money**.
 
-   ![The Transactions screen with the Move money button, beside Record a transaction, circled.](../images/move-money-between-accounts--move-money-button.png)
+   ![The Transactions screen with the Move money button, at the top beside Add spending, circled.](../images/move-money-between-accounts--move-money-button.png)
+
+   On the web it's at the top of the screen, beside **Add spending**. In the mobile app, select
+   **⋯** at the top of **Transactions**, then **Move money**.
 
    A window called **Move money between your accounts** opens, with a line at the top: _Moving
    money between two of your own accounts isn't spending and isn't income, so a transfer has no
@@ -59,8 +62,8 @@ the same as every other thing you record here.
    ![The lower half of the window, reached by scrolling inside it: Date, then Note, circled, with the hint "Optional. Both halves of the transfer get it.", and Counts toward a goal set to No goal beneath it.](../images/move-money-between-accounts--note.png)
 
    It's optional, and both halves of the transfer get what you type. It's the one place to say
-   _why_ — "to cover the car insurance" — and it's also how the list ends up saying where the
-   money went (see below).
+   _why_ — "to cover the car insurance". You'll see it under each half when you narrow the list
+   to one account, and in **Edit**.
 
    If you're saving for a goal, choose it in **Counts toward a goal**. What arrives is set aside
    for that goal too, and the row it arrives in is marked **Goal:** and the goal's name. Only goals
@@ -82,34 +85,33 @@ is undone.
 
 ## What you'll see
 
-Your transfer is in the list **twice** — once as **Transfer out**, once as **Transfer in**.
+Your transfer is one row in the list, named for where the money went: **Moved to Emergency Fund**.
+Under it, **Everyday Checking → Emergency Fund** shows both accounts, and **Between your accounts**
+says it isn't spending or income. The amount has no minus sign, with **moved** under it.
 
-![The list showing one transfer as two rows: Transfer in, $500.00, Aug 16, 2026, Emergency Fund, and Transfer out, -$500.00, Aug 16, 2026, Everyday Checking. Both say Between your accounts and carry a Transfer badge.](../images/move-money-between-accounts--two-rows.png)
+![The list showing one transfer as one row: Moved to Emergency Fund, $500.00 moved, with Everyday Checking → Emergency Fund and Between your accounts under it.](../images/move-money-between-accounts--two-rows.png)
 
-That isn't a double entry and nothing is counted twice. An account's balance is worked out from
-the rows in that account, so money leaving **Everyday Checking** has to show up in Everyday
-Checking, and the same money arriving in **Emergency Fund** has to show up there. Filter the list
-by **Account** and you'll see one of the two rows — whichever half belongs to the account you
-picked.
+Behind that one row are two halves, one in each account. That isn't a double entry and nothing is
+counted twice. An account's balance is worked out from the rows in that account, so money leaving
+**Everyday Checking** has to show up in Everyday Checking, and the same money arriving in
+**Emergency Fund** has to show up there.
 
-![One transfer row close up: Transfer out, -$500.00, Aug 16, 2026, Everyday Checking, Between your accounts, a Transfer badge, the note "Transfer to Emergency Fund", and Edit and Delete buttons.](../images/move-money-between-accounts--one-row.png)
+**Choose one account among the filters, and you see only its half.** The row then reads **Transfer
+out**, with a minus sign, in the account the money left, or **Transfer in** in the account it
+arrived in. It still says **Between your accounts**.
 
-Where another transaction names who you paid, a transfer says **Transfer out** or **Transfer in**.
-Where another transaction shows its category, a transfer says **Between your accounts**, and it
-carries a **Transfer** badge.
+![The list narrowed to Everyday Checking: one row reading Transfer out, -$500.00, with Between your accounts and the note "Transfer to Emergency Fund" under it.](../images/move-money-between-accounts--one-row.png)
 
-**A row names its own account, not the other one.** The row above says **Everyday Checking**,
-which is the account it came out of; the line reading "Transfer to Emergency Fund" is the **Note**
-somebody typed. If you want the list to tell you where money went without opening anything, put
-that in the note when you make the transfer.
+Select the row to see its details. The box in them says **Money moved between your own accounts.**,
+with **Edit**, **Split into two rows** and **Delete**.
 
 ## A transfer never needs a category
 
-A transfer isn't spending, so no category could be right for it. Both rows read **Between your
-accounts** instead of **Needs a category**, and selecting **Needs a category** doesn't bring them
+A transfer isn't spending, so no category could be right for it. It reads **Between your
+accounts** instead of **Needs a category**, and selecting **Needs a category** doesn't bring it
 up — there's nothing to file.
 
-![The list narrowed by the Needs a category button to a single shop transaction. Neither half of the transfer is in it.](../images/move-money-between-accounts--needs-a-category.png)
+![The list narrowed by the Needs a category button to a single shop transaction. The transfer is not in it.](../images/move-money-between-accounts--needs-a-category.png)
 
 It isn't income either. Moving your salary into savings doesn't make it look like you were paid
 twice.
@@ -141,13 +143,19 @@ and one figure is all you're asked for.
 
 ## Change a transfer
 
-11. Select **Edit** on either row. Both rows are the same transfer, so it doesn't matter which.
+11. Select the transfer in the list.
+
+    Its details open.
+
+12. Select **Edit** in the details.
+
+    If you've narrowed the list to one account, either half opens the same transfer.
 
     ![The Edit this transfer window: Accounts reading "Everyday Checking → Emergency Fund" with no lists beside them, then Amount that left holding 500.00 and Date holding 08/16/2026.](../images/move-money-between-accounts--edit.png)
 
-12. Change the amount, the date or the note.
+13. Change the amount, the date or the note.
 
-13. Select **Save**.
+14. Select **Save**.
 
     Both halves of the transfer change together — there's no way to change one on its own.
 
@@ -158,21 +166,21 @@ delete it and make it again._
 
 ## Remove a transfer
 
-14. Select **Delete** on either row.
+15. Select the transfer in the list, then **Delete** in its details.
 
     ![The Delete this transfer? window: "Both halves go, and both account balances go back to what they were. This can't be undone.", with Cancel and Delete buttons.](../images/move-money-between-accounts--delete-confirm.png)
 
-15. Select **Delete** in the **Delete this transfer?** window.
+16. Select **Delete** in the **Delete this transfer?** window.
 
-    Both rows go, not only the one you were looking at, and both balances go back to what they
+    Both halves go, not only the one you were looking at, and both balances go back to what they
     were. You can't undo it, but you can record the transfer again.
 
 ## What a viewer sees
 
-![The Transactions screen as a viewer: both transfer rows with their amounts, no Move money button, and no buttons on any row.](../images/move-money-between-accounts--viewer.png)
+![The Transactions screen as a viewer: the transfer with its amount, and no Move money button.](../images/move-money-between-accounts--viewer.png)
 
-A **viewer** sees both halves of every transfer and every figure, and has no **Move money**
-button and no **Edit** or **Delete** on any row.
+A **viewer** sees every transfer and every figure, and has no **Move money** button. A transfer's
+details have no **Edit**, **Split into two rows** or **Delete**.
 
 ## Things that can go wrong
 
@@ -183,7 +191,8 @@ you move on to the next box.
 ![Out of and Into both set to Everyday Checking (USD), with the message "Choose a different account. Money can't move from an account to itself." underneath.](../images/move-money-between-accounts--same-account.png)
 
 **There's no Move money button.**
-Either you're a **viewer**, or you have fewer than two accounts that can take a transaction. Add
+In the mobile app, it's in the **⋯** menu at the top of **Transactions**. Otherwise, either you're
+a **viewer**, or you have fewer than two accounts that can take a transaction. Add
 the second account, or bring back one you archived — see
 [Archive or delete an account](archive-or-delete-an-account.md).
 
@@ -193,7 +202,7 @@ on the **Accounts** screen and it comes back to both lists. A transfer you made 
 an account stays exactly as it is — it already happened.
 
 **I already recorded the two sides by hand, as an expense and some income.**
-Select **This is a transfer…** on one of them and pick the other — see
+Select one of them, then **This is a transfer…** at the bottom of its details, and pick the other — see
 [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md). The same goes for two rows
 imported from two statements. Left as an expense and income, the same money counts as spending in
 one place and earnings in another, and every total that uses either is wrong.

@@ -5,11 +5,36 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version number
 [Semantic Versioning](https://semver.org/). `deploy/upgrade.sh` prints the sections that are new
 to you after an upgrade.
 
-Admin → This instance shows the version your server runs. A number such as `0.2.0+1a2b3c4` means
+Settings → Admin → This server shows the version your server runs. A number such as `0.2.0+1a2b3c4` means
 a build from between two releases: version 0.2.0 plus the changes made since, up to commit
 `1a2b3c4`.
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-12-29
+
+### What's new
+
+- **A fresh, warmer look** on the web and the phone: softer colours, friendlier lettering, and a clear red for anything over budget or overdue. (#180)
+- **Accounts and Bills & income, rearranged.** Accounts are grouped by linked, kept by hand and what you owe; bills show what's still to pay, what's paid and what's coming in. (#180)
+- **Everything is easier to find.** Home, Transactions, Budget, Accounts and Plans sit in a sidebar or a bar along the bottom, and a badge counts what needs you. (#180)
+- **A new Home and a Needs you page**: Home tells you in one sentence how the month is going, and every question Budget Owl has for you is in one place, answered in one tap. (#180)
+- **Transactions read like a timeline.** Each day is one card, each row says the one thing that matters, and a tap opens everything you can do with it. (#180)
+- **Budget shows what's still free this month,** your envelopes as jars that empty as you spend, and a one-tap fix when one goes over. (#180)
+- **Plans, simpler to read.** Goals, the Debt plan and What if… show your debt-free date, each goal's progress and a scenario's difference at a glance. (#180)
+- **Net worth, the things you own, Insights, the weekly check-in and Banks are redone** in the new look, simpler to read, with each check-in answer saying what money it moves. (#180)
+- **Settings, sign-in and setup are simpler.** Preferences, Household and Admin share one Settings page, setup takes three short steps, and you can change your password. (#180)
+- **Changing someone's role asks first**, and says what the new role can do. (#180)
+- **Admin's optional features are folded away** under one line that says how many are on. (#180)
+
+### Fixed
+
+- **I've paid it on the Debt plan** now counts toward the planned extra you tapped, not the month's first. (#186)
+- **Leave it on Budget, and the account you paid with last, are forgotten when you sign out** or your session ends. (#189)
+- **Confirm buttons are red only when something is deleted or removed**; other questions use the usual button. (#189)
+- **Choosing a payee from search** shows that payee's transactions alone, even when two names look alike. (#189)
+- **The check-in's Remember these shops switch** now says which shops it remembers. (#189)
+- **Searches no longer show up in the server's access log**, so payee names you look for stay private. (#189)
 
 ## [0.8.3] - 2026-12-28
 

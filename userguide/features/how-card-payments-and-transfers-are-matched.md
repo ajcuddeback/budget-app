@@ -32,7 +32,7 @@ linked accounts, the same amount going out of one and into the other, no more th
 
    ![Home, with the line Budget Owl matched 1 thing from your bank.](../images/how-card-payments-and-transfers-are-matched--home.png)
 
-   You see **Needs you**. Under **Matched from your bank**, each match says what it was, for
+   You see **Needs you**. Under **Done for you**, each match says what it was, for
    example **Paired the $500.00 card payment from Everyday Checking (Aug 18, 2026 to Aug 16, 2026)**.
 
 2. If a match is wrong, select **Undo**.

@@ -5,14 +5,19 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import {
+  comparedRows,
   csvFileName,
-  directionOf,
-  isUnderOnePercent,
+  largestFigure,
   lastCompleteMonth,
   lastMonths,
-  segmentTone,
+  unfinishedMonth,
 } from './reports-data';
-import { IncomeAndSpending } from './reports.models';
+import {
+  CategorySpending,
+  IncomeAndSpending,
+  MonthFigures,
+  SpendingByCategory,
+} from './reports.models';
 import { ReportsService } from './reports.service';
 
 describe('report ranges', () => {
@@ -20,54 +25,135 @@ describe('report ranges', () => {
     expect(lastMonths(12, new Date(2026, 7, 20))).toEqual({ from: '2025-09', to: '2026-08' });
   });
 
-  it('builds the shorter ranges the chips offer', () => {
+  it('builds the six months the shorter range offers, across a year end too', () => {
     expect(lastMonths(6, new Date(2026, 7, 20))).toEqual({ from: '2026-03', to: '2026-08' });
-    expect(lastMonths(3, new Date(2026, 7, 20))).toEqual({ from: '2026-06', to: '2026-08' });
-  });
-
-  it('wraps across a year end', () => {
-    expect(lastMonths(3, new Date(2027, 0, 2))).toEqual({ from: '2026-11', to: '2027-01' });
+    expect(lastMonths(6, new Date(2027, 0, 2))).toEqual({ from: '2026-08', to: '2027-01' });
   });
 
   it('uses the device calendar, not UTC: the first of the month is already that month', () => {
     // Local midnight on 1 September. In a zone east of UTC that instant is still 31 August in UTC,
     // and the member's "this month" is the device's, which is the reason there is no server
     // default (decision 10).
-    expect(lastMonths(3, new Date(2026, 8, 1, 0, 5)).to).toBe('2026-09');
+    expect(lastMonths(6, new Date(2026, 8, 1, 0, 5)).to).toBe('2026-09');
   });
 
-  it('opens "where it went" on the last complete month, not this one', () => {
+  it('compares the last complete month, never this one', () => {
     expect(lastCompleteMonth(new Date(2026, 7, 20))).toBe('2026-07');
     expect(lastCompleteMonth(new Date(2027, 0, 3))).toBe('2026-12');
   });
 });
 
-describe('the direction of a change', () => {
-  it('is flat when the change is exactly zero, compared as a string', () => {
-    expect(directionOf('0.0000', '40.0000')).toBe('flat');
-    expect(directionOf('0', '40.0000')).toBe('flat');
+function month(period: string, overrides: Partial<MonthFigures> = {}): MonthFigures {
+  return {
+    period,
+    income: '100.0000',
+    spending: '50.0000',
+    uncategorisedIn: '0.0000',
+    uncategorisedOut: '0.0000',
+    kept: '50.0000',
+    complete: true,
+    ...overrides,
+  };
+}
+
+describe('the bars', () => {
+  it('names the month the server calls unfinished, and none when all are', () => {
+    expect(unfinishedMonth([month('2026-07'), month('2026-08', { complete: false })])).toBe(
+      '2026-08',
+    );
+    expect(unfinishedMonth([month('2026-07')])).toBeNull();
   });
 
-  it('is up or down by the sign of the server’s change', () => {
-    expect(directionOf('0.1600', '612.0000')).toBe('up');
-    expect(directionOf('-0.2200', '30.0000')).toBe('down');
-    expect(directionOf('-1.0000', '0.0000')).toBe('down');
+  it('scales to the largest income or spending, compared exactly, never parsed', () => {
+    expect(
+      largestFigure([
+        month('2026-07', { income: '3159.0900', spending: '2080.4400' }),
+        month('2026-08', { income: '99.0000', spending: '3159.1000' }),
+      ]),
+    ).toBe('3159.1000');
+    expect(largestFigure([month('2026-08', { income: '-5.0000', spending: '-1.0000' })])).toBe('0');
+  });
+});
+
+function category(name: string, spending: string, comparedSpending: string): CategorySpending {
+  return {
+    categoryId: `cat-${name}`,
+    name,
+    archived: false,
+    spending,
+    comparedSpending,
+    change: null,
+    share: null,
+    direct: spending,
+    children: [],
+  };
+}
+
+function report(from: string, complete: boolean): SpendingByCategory {
+  return {
+    from,
+    to: from,
+    comparedFrom: '2026-06',
+    comparedTo: '2026-06',
+    complete,
+    baseCurrency: 'USD',
+    currencies: [
+      {
+        currency: 'USD',
+        spending: '1780.6500',
+        comparedSpending: '1802.8500',
+        categories: [
+          category('Groceries', '191.1500', '225.7500'),
+          category('Eating Out', '41.2000', '28.8000'),
+          category('Bills', '1548.3000', '1548.3000'),
+        ],
+        uncategorised: { spending: '0.0000', count: 0 },
+      },
+    ],
+  };
+}
+
+describe('compared with the month before', () => {
+  const today = new Date(2026, 7, 20);
+
+  it('says each category of the last complete month as less, more or the same, exactly', () => {
+    expect(comparedRows(report('2026-07', true), 'USD', today)).toEqual([
+      {
+        id: 'cat-Groceries',
+        name: 'Groceries',
+        spending: '191.1500',
+        movement: 'less',
+        difference: '34.6000',
+      },
+      {
+        id: 'cat-Eating Out',
+        name: 'Eating Out',
+        spending: '41.2000',
+        movement: 'more',
+        difference: '12.4000',
+      },
+      {
+        id: 'cat-Bills',
+        name: 'Bills',
+        spending: '1548.3000',
+        movement: 'same',
+        difference: '0.0000',
+      },
+    ]);
   });
 
-  it('is new against nothing when there is spending now', () => {
-    expect(directionOf(null, '40.0000')).toBe('new');
+  it('never compares the month in progress, whatever the report says', () => {
+    expect(comparedRows(report('2026-08', true), 'USD', today)).toBeNull();
+    expect(comparedRows(report('2026-08', false), 'USD', today)).toBeNull();
   });
 
-  it('says nothing against nothing when there is no spending now either', () => {
-    expect(directionOf(null, '0.0000')).toBe('none');
-    expect(directionOf(null, '-20.0000')).toBe('none');
+  it('never compares a month the server still counts as open', () => {
+    expect(comparedRows(report('2026-07', false), 'USD', today)).toBeNull();
   });
 
-  it('knows when a real change would round to "0%"', () => {
-    expect(isUnderOnePercent('0.0002')).toBe(true);
-    expect(isUnderOnePercent('-0.0049')).toBe(true);
-    expect(isUnderOnePercent('0.0050')).toBe(false);
-    expect(isUnderOnePercent('0.0000')).toBe(false);
+  it('shows nothing for a currency the month has no rows in, or before the report arrives', () => {
+    expect(comparedRows(report('2026-07', true), 'EUR', today)).toBeNull();
+    expect(comparedRows(null, 'USD', today)).toBeNull();
   });
 });
 
@@ -76,13 +162,6 @@ describe('the rest', () => {
     expect(csvFileName('income-and-spending', '2025-09', '2026-08')).toBe(
       'budget-owl-income-and-spending-2025-09-2026-08.csv',
     );
-  });
-
-  it('gives rows past the sixth the last segment tone', () => {
-    expect(segmentTone(0)).toBe('s1');
-    expect(segmentTone(5)).toBe('s6');
-    expect(segmentTone(6)).toBe('rest');
-    expect(segmentTone(40)).toBe('rest');
   });
 });
 
@@ -194,8 +273,8 @@ describe('ReportsService', () => {
   });
 });
 
-describe('formatting a change', () => {
-  it('formats the server’s ratio with Intl, unsigned, and computes nothing', async () => {
+describe('formatting a share', () => {
+  it('formats the server’s ratio with Intl and computes nothing', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });

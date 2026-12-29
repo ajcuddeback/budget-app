@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/data/statement_file.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
@@ -143,6 +144,45 @@ void main() {
       );
       expect(writes(server), ['POST /api/imports/preview']);
     });
+  });
+
+  testWidgets("Import a statement on an account's row opens Import with that account chosen", (
+    tester,
+  ) async {
+    final server = FixtureServer.load('import', state: 'ready');
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Accounts');
+
+    // Rows keep the server's order: Everyday Checking's pill comes before Travel Card's.
+    await tapVisible(tester, find.text('Import a statement').first);
+
+    expect(find.text('Choose an account'), findsNothing);
+    expect(find.text('Everyday Checking •4417'), findsOneWidget);
+    expect(
+      tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>)).value,
+      'acc-everyday-checking',
+    );
+    expect(server.misses, isEmpty);
+  });
+
+  testWidgets('An ?account= that is not an open account chooses nothing and cannot preview', (
+    tester,
+  ) async {
+    final server = FixtureServer.load('import', state: 'ready');
+    final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    container.read(routerProvider).go('/more/import?account=acc-someone-elses');
+    await settle(tester);
+
+    expect(
+      tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>)).value,
+      isNull,
+    );
+    final preview = find.ancestor(
+      of: find.text('Preview the import'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
+    expect(tester.widget<ButtonStyleButton>(preview).onPressed, isNull);
+    expect(writes(server), isEmpty);
   });
 
   group('an OFX statement', () {

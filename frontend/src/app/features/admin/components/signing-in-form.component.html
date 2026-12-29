@@ -4,15 +4,30 @@
   <fieldset class="group">
     <legend class="group-title">{{ 'admin.registrationLegend' | t }}</legend>
 
-    <label class="checkbox" for="admin-registration">
-      <input
-        id="admin-registration"
-        type="checkbox"
-        formControlName="registrationOpen"
-        aria-describedby="admin-registration-note"
-      />
-      <span>{{ 'admin.registrationSwitch' | t }}</span>
-    </label>
+    <div class="setting">
+      <span class="setting-hint">{{ 'admin.registrationHint' | t }}</span>
+      <div class="segmented">
+        <label>
+          <input
+            type="radio"
+            formControlName="registrationOpen"
+            [value]="false"
+            aria-describedby="admin-registration-note"
+          />
+          {{ 'admin.registrationClosed' | t }}
+        </label>
+        <label>
+          <input
+            id="admin-registration"
+            type="radio"
+            formControlName="registrationOpen"
+            [value]="true"
+            aria-describedby="admin-registration-note"
+          />
+          {{ 'admin.registrationOpen' | t }}
+        </label>
+      </div>
+    </div>
 
     <!-- In the flow and at full size, never a tooltip: this is the one setting here that can let
          a stranger in, and the words are the control. -->

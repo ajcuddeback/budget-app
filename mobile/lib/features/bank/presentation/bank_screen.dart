@@ -9,26 +9,51 @@ import 'package:budget_owl/core/session/current_user.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
+import 'package:budget_owl/features/bank/presentation/kept_by_hand_section.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_marks_section.dart';
 import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/l10n/message_lookup.g.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Bank connections (bank-connections.md, UI).
+/// The chip a connection's card carries: Working, Paused, or Can't reach the bank.
+enum BankChip { working, paused, failing }
+
+BankChip bankChip(BankConnection c) => switch (c.status) {
+  BankState.ok => BankChip.working,
+  BankState.suspended => BankChip.paused,
+  _ => BankChip.failing,
+};
+
+/// The newest day the bank's own figures are from, across every linked account; null for none.
+CalendarDate? bankDataDay(BankConnection c) {
+  final days = [
+    for (final link in c.links) ?link.balanceAsOf,
+    for (final link in c.investments) ?link.valueAsOf,
+    for (final link in c.loans) ?link.balanceAsOf,
+  ];
+  if (days.isEmpty) return null;
+  return CalendarDate.of(days.reduce((a, b) => a.isAfter(b) ? a : b).toLocal());
+}
+
+/// Settings → Banks (bank-connections.md, UI): "Bank links are optional. Everything works by
+/// hand too." One card per connection, then the accounts kept by hand.
 ///
 /// The role decides what is offered, never what is allowed (ADR-0017): an owner connects, links,
 /// reconnects, resumes and disconnects; an owner or member syncs and answers; a viewer reads.
@@ -48,7 +73,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   String? _syncing;
   bool _busy = false;
 
-  /// Redraws when the next connection's Sync now becomes allowed again.
+  /// Redraws when the next connection's Check now becomes allowed again.
   Timer? _allowed;
 
   @override
@@ -69,6 +94,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   }
 
   Future<void> _refresh() => Future.wait([
+    ref.read(accountsProvider.notifier).refresh(),
     ref.read(bankStatusProvider.notifier).refresh(),
     ref.read(bankConnectionsProvider.notifier).refresh(),
     ref.read(bankQuestionsProvider.notifier).refresh(),
@@ -216,6 +242,10 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                     children: [for (final c in list) _card(context, c, status, role, online)],
                   ),
                 ),
+                KeptByHandSection(
+                  canWrite: (role?.canWrite ?? false) && online,
+                  onSaid: (said) => setState(() => _notice = said),
+                ),
                 if (role != Role.viewer) const Gutter(child: OfflineNote()),
               ],
             ),
@@ -258,7 +288,10 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     }
     if (role != Role.owner) {
       return [
-        if (none) ...[Lede(l.bank_empty), Lede(l.bank_noneForYou)],
+        if (none)
+          Gutter(
+            child: NoticeBanner(text: l.bank_noneForYou, icon: Icons.info_outline),
+          ),
       ];
     }
     if (!status.acknowledged) {
@@ -294,14 +327,13 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       ];
     }
     return [
-      if (none) Lede(l.bank_empty),
       Gutter(
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.icon(
             onPressed: online && !_busy ? _connect : null,
             icon: const Icon(Icons.add),
-            label: Text(l.bank_connectHeading),
+            label: Text(none ? l.bank_connectHeading : l.bank_linkAnother),
           ),
         ),
       ),
@@ -311,216 +343,214 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   Widget _card(BuildContext context, BankConnection c, BankStatus status, Role? role, bool online) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     final owner = role == Role.owner;
     final writer = role?.canWrite ?? false;
     final enabled = online && !_busy;
-    final banks = {
-      for (final link in c.links) ?link.bankName,
-      for (final link in c.investments) ?link.bankName,
-      for (final link in c.loans) link.bankName,
-    };
-    final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
-    final blocked = _syncBlocked(context, c);
-    final linkable =
-        status.usable && c.status != BankState.suspended && c.status != BankState.keyUnavailable;
-    final lastSuccess = c.lastSuccessAt;
+    final blocked = checkHeld(l, c, ref.watch(clockProvider)(), context.localeName);
     final now = ref.watch(clockProvider)();
+    final chip = bankChip(c);
+    final next = nextCheckFact(context, sent: c.scheduleSent, at: c.nextScheduledAt, now: now);
+    final dataDay = bankDataDay(c);
+    final empty = c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty;
+
+    Widget fact(String label, String value, {String? note}) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label, style: muted)),
+            const SizedBox(width: SpaceTokens.s3),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(value, style: text.bodyMedium, textAlign: TextAlign.end),
+                  if (note != null) Text(note, style: muted, textAlign: TextAlign.end),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Widget linked({
+      required BoIcons icon,
+      required String name,
+      required String said,
+      String? flag,
+      List<String> notes = const [],
+      Widget? action,
+    }) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PayeeAvatar(name: name, icon: icon, size: AvatarSize.sm),
+          const SizedBox(width: SpaceTokens.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: text.bodyLarge),
+                Text(said, style: muted),
+                for (final note in notes) Text(note, style: muted),
+                const SizedBox(height: SpaceTokens.s1),
+                Wrap(
+                  spacing: SpaceTokens.s2,
+                  runSpacing: SpaceTokens.s1,
+                  children: [
+                    if (flag != null) StatusChip(tone: ChipTone.warning, label: flag),
+                    StatusChip(tone: ChipTone.bank, label: l.bank_linked_chip),
+                  ],
+                ),
+                ?action,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
     return PlanCard(
-      title: title,
-      action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
+      title: l.bank_provider,
+      action: StatusChip(
+        key: ValueKey('bank-status-${chip.name}'),
+        tone: switch (chip) {
+          BankChip.working => ChipTone.positive,
+          BankChip.paused => ChipTone.warning,
+          BankChip.failing => ChipTone.negative,
+        },
+        label: switch (chip) {
+          BankChip.working => l.bank_chip_working,
+          BankChip.paused => l.bank_chip_paused,
+          BankChip.failing => l.bank_chip_failing,
+        },
+      ),
       children: [
-        if (detail != null) Sentence(detail),
+        Sentence(l.bank_providerNote, style: muted),
+        if (detail != null) ...[const SizedBox(height: SpaceTokens.s2), Sentence(detail)],
         if (c.lastFailure case final failure?) CardNote(_lastFailure(context, failure)),
-        CardNote(checkedText(context, lastSuccess, now) ?? l.bank_neverSynced),
-        if (nextCheckText(context, c.nextCheckAt, now) case final next?) CardNote(next),
+        fact(l.bank_fact_lastChecked, lastCheckedFact(context, c.lastSyncAt, now)),
+        if (next != null) fact(l.bank_fact_nextCheck, next),
+        if (dataDay != null)
+          fact(
+            l.bank_fact_bankData,
+            l.bank_fact_asOf(context.date(dataDay)),
+            note: l.bank_fact_lag,
+          ),
         if (c.messages.isNotEmpty) ...[
           const SizedBox(height: SpaceTokens.s3),
           Text(l.bank_messages, style: text.titleSmall),
           // The provider's own words, as plain text.
           for (final message in c.messages) CardNote(message),
         ],
-        if (c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty) CardNote(l.bank_noLinks),
-        for (final link in c.links) ...[
-          const Divider(height: SpaceTokens.s6),
-          Text(link.accountName, style: text.titleSmall),
-          CardNote([?link.bankName, link.bankAccountName].join(' · ')),
-          if (link.bankBalance case final balance?)
-            CardNote(
-              l.bank_note_balance(
-                context.money(balance),
-                context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())),
+        const SizedBox(height: SpaceTokens.s3),
+        Wrap(
+          spacing: SpaceTokens.s2,
+          runSpacing: SpaceTokens.s2,
+          children: [
+            if (status.usable && writer)
+              OutlinedButton(
+                onPressed: enabled && blocked == null ? () => _sync(c) : null,
+                child: Text(_syncing == c.id ? l.bank_checking : l.bank_checkNow),
               ),
-            ),
-          // The bank has gone quiet (rule 33f): the account's own words, per link. Not a failure.
-          if (link.quietSince case final since?) ...[
-            CardNote(
-              l.bank_status_quiet(switch (link.bankName?.trim()) {
-                final String name when name.isNotEmpty => name,
-                _ => l.bank_status_yourBank,
-              }, context.date(CalendarDate.of(since.toLocal()))),
-            ),
-            CardNote(l.bank_status_quietSignIn),
-          ],
-          if (link.flag case final flag?)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-              child: Sentence(
-                context.message('bank.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+            if (owner && status.usable && c.suspendReason == 'RESTORED')
+              OutlinedButton(
+                onPressed: enabled ? () => _resume(c) : null,
+                child: Text(l.bank_resume),
               ),
-            ),
-          if (link.unreadableRows > 0) ...[
-            CardNote(
-              link.unreadableRows == 1
-                  ? l.bank_unreadableOne('1')
-                  : l.bank_unreadable('${link.unreadableRows}'),
-            ),
-            if (writer)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: enabled
-                      ? () => _run(() => ref.read(bankWriterProvider).dismissUnreadable(link.id))
-                      : null,
-                  child: Text(l.common_dismiss),
+            if (owner && status.usable)
+              TextButton(
+                onPressed: enabled && status.acknowledged ? () => _reconnect(c) : null,
+                child: Text(l.bank_reconnect),
+              ),
+            if (owner)
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.colors.negative,
+                  side: BorderSide(color: context.colors.negative),
                 ),
+                onPressed: enabled ? () => _disconnect(c) : null,
+                child: Text(l.bank_disconnect),
               ),
           ],
-        ],
-        // Brokerages tracked as investments (#99): a value each sync, never a row (rule 32a).
-        for (final link in c.investments) ...[
-          const Divider(height: SpaceTokens.s6),
-          Text(link.assetName, style: text.titleSmall),
-          CardNote([?link.bankName, link.bankAccountName].join(' · ')),
-          CardNote(l.bank_investment_valued),
-          if (link.bankValue case final value?)
-            CardNote(
-              l.bank_note_balance(
-                context.money(value),
-                context.date(CalendarDate.of((link.valueAsOf ?? DateTime.now()).toLocal())),
-              ),
-            ),
-          if (link.flag case final flag?)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-              child: Sentence(
-                context.message('bank.investment.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
-              ),
-            ),
-          if (link.holdingsSkipped > 0)
-            CardNote(l.bank_investment_skipped('${link.holdingsSkipped}')),
-          if (owner && status.configured)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: enabled
-                    ? () => _run(() => ref.read(bankWriterProvider).untrackInvestment(link.id))
-                    : null,
-                child: Semantics(
-                  label: '${l.bank_investment_untrack} ${link.assetName}',
-                  excludeSemantics: true,
-                  child: Text(l.bank_investment_untrack),
-                ),
-              ),
-            ),
-        ],
-        if (c.investments.isNotEmpty) CardNote(l.bank_investment_note),
-        // Loans tracked as debts (#165): the debt's balance each sync, never a row (rule 32b).
-        for (final link in c.loans) ...[
-          const Divider(height: SpaceTokens.s6),
-          Text(link.debtName, style: text.titleSmall),
-          CardNote([link.bankName, link.bankAccountName].join(' · ')),
-          if (link.bankBalance case final owed?)
-            CardNote(
-              '${context.money(owed)} '
-              '${l.bank_owedAtBank(context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())))}',
-            ),
-          if (link.flag case final flag?)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-              child: Sentence(
-                context.message('bank.loan.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
-              ),
-            ),
-        ],
-        if (writer) ...[
-          const SizedBox(height: SpaceTokens.s3),
-          Wrap(
-            spacing: SpaceTokens.s2,
-            runSpacing: SpaceTokens.s2,
-            children: [
-              if (status.usable)
-                FilledButton(
-                  onPressed: enabled && blocked == null ? () => _sync(c) : null,
-                  child: Text(_syncing == c.id ? l.bank_syncing : l.bank_syncNow),
-                ),
-              if (owner &&
-                  status.usable &&
-                  c.status == BankState.suspended &&
-                  c.suspendReason == 'RESTORED')
-                FilledButton(
-                  onPressed: enabled ? () => _resume(c) : null,
-                  child: Text(l.bank_resume),
-                ),
-              if (owner && linkable)
-                OutlinedButton(
-                  onPressed: enabled ? () => _link(c.id) : null,
-                  child: Text(l.bank_linkAccounts),
-                ),
-              if (owner && status.usable && status.acknowledged)
-                OutlinedButton(
-                  onPressed: enabled ? () => _reconnect(c) : null,
-                  child: Text(l.bank_reconnect),
-                ),
-              if (owner)
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
-                  onPressed: enabled ? () => _disconnect(c) : null,
-                  child: Text(l.bank_disconnect),
-                ),
+        ),
+        if (status.usable && writer && blocked != null) CardNote(blocked),
+        const SizedBox(height: SpaceTokens.s4),
+        Semantics(header: true, child: Text(l.bank_fromThisBank, style: text.titleSmall)),
+        if (empty) CardNote(l.bank_noLinks),
+        for (final link in c.links)
+          linked(
+            icon: BoIcons.bank,
+            name: link.accountName,
+            // One line per account (rule 33f, #184): the bank gone quiet, else its pending
+            // charges, else what the link brings in.
+            said: _linkStatus(context, link) ?? l.bank_linked_transactions,
+            flag: link.flag == null ? null : context.message('bank.flag.${link.flag}'),
+            notes: [
+              if (link.unreadableRows == 1) l.bank_unreadableOne('1'),
+              if (link.unreadableRows > 1) l.bank_unreadable('${link.unreadableRows}'),
             ],
+            action: link.unreadableRows > 0 && writer && status.usable
+                ? TextButton(
+                    onPressed: enabled
+                        ? () => _run(() => ref.read(bankWriterProvider).dismissUnreadable(link.id))
+                        : null,
+                    child: Semantics(
+                      label: '${l.common_dismiss} ${link.accountName}',
+                      excludeSemantics: true,
+                      child: Text(l.common_dismiss),
+                    ),
+                  )
+                : null,
           ),
-          if (status.usable) CardNote(blocked ?? l.bank_syncNow_limit),
+        // Brokerages tracked as investments (#99): a value each check, never a row (rule 32a).
+        for (final link in c.investments)
+          linked(
+            icon: BoIcons.chart,
+            name: link.assetName,
+            said: l.bank_linked_value,
+            flag: link.flag == null ? null : context.message('bank.investment.flag.${link.flag}'),
+            notes: [
+              if (link.holdingsSkipped > 0) l.bank_investment_skipped('${link.holdingsSkipped}'),
+            ],
+            action: owner && status.usable
+                ? TextButton(
+                    onPressed: enabled
+                        ? () => _run(() => ref.read(bankWriterProvider).untrackInvestment(link.id))
+                        : null,
+                    child: Semantics(
+                      label: '${l.bank_investment_untrack} ${link.assetName}',
+                      excludeSemantics: true,
+                      child: Text(l.bank_investment_untrack),
+                    ),
+                  )
+                : null,
+          ),
+        // Loans tracked as debts (#165): the debt's balance each check, never a row (rule 32b).
+        for (final link in c.loans)
+          linked(
+            icon: BoIcons.receipt,
+            name: link.debtName,
+            said: l.bank_linked_balance,
+            flag: link.flag == null ? null : context.message('bank.loan.flag.${link.flag}'),
+          ),
+        if (owner && status.usable && c.status != BankState.suspended) ...[
+          const SizedBox(height: SpaceTokens.s3),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: enabled ? () => _link(c.id) : null,
+              child: Text(l.bank_linkMore),
+            ),
+          ),
         ],
       ],
     );
-  }
-
-  /// Why Sync now is held, or null. The server's own answer comes first, so nothing is sent to be
-  /// refused; then the connection's state, as the web's.
-  String? _syncBlocked(BuildContext context, BankConnection c) {
-    final l = context.l10n;
-    final until = c.syncNowAllowedAt;
-    switch (c.syncNowBlockedReason) {
-      case 'connections-not-configured':
-        return l.bank_syncBlocked_key;
-      case 'bank-connections-off':
-        return l.bank_syncBlocked_off;
-      case 'connection-suspended':
-        return l.bank_syncBlocked_suspended;
-      case 'sync-in-progress':
-        return l.bank_syncBlocked_inProgress;
-      case 'rate-limited':
-        if (until == null) return l.bank_syncBlocked_limited;
-        // A cached copy whose time has passed holds nothing.
-        if (until.isAfter(ref.watch(clockProvider)())) {
-          final local = until.toLocal();
-          final when = DateFormat.MMMd(context.localeName).add_jm().format(local);
-          return l.bank_syncBlocked_until(when);
-        }
-    }
-    return switch (c.status) {
-      BankState.suspended => l.bank_syncBlocked_suspended,
-      BankState.keyUnavailable => l.bank_syncBlocked_key,
-      BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-      _ =>
-        c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
-            ? l.bank_syncBlocked_noLinks
-            : null,
-    };
   }
 
   /// Why the last call to SimpleFIN failed (rule 33a); a reason this app does not know still
@@ -530,6 +560,24 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         'status': '${failure.httpStatus ?? ''}',
       }) ??
       context.l10n.bank_lastFailure_unknown;
+
+  /// A linked account's line on Banks (rule 33f, #184), as the web's: the stale-bank notice when
+  /// the bank has gone quiet, else its pending charges; null for neither.
+  String? _linkStatus(BuildContext context, BankLink link) {
+    final l = context.l10n;
+    if (link.quietSince case final since?) {
+      final bank = switch (link.bankName?.trim()) {
+        final String name when name.isNotEmpty => name,
+        _ => l.bank_status_yourBank,
+      };
+      return '${l.bank_status_quiet(bank, context.date(CalendarDate.of(since.toLocal())))} '
+          '${l.bank_status_quietSignIn}';
+    }
+    final pending = link.pendingRows;
+    if (pending == 1) return l.bank_status_pendingOne;
+    if (pending > 1) return l.bank_status_pendingMany('$pending');
+    return null;
+  }
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
     BankState.ok || BankState.unknown => null,

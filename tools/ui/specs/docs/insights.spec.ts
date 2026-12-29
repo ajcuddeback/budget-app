@@ -12,7 +12,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
 
-const incomeCard = (page: Page) => page.locator('section[aria-labelledby="insights-income-heading"]');
+const chartCard = (page: Page) => page.locator('section[aria-labelledby="insights-chart-heading"]');
 const whereCard = (page: Page) => page.locator('section[aria-labelledby="insights-where-heading"]');
 
 async function open(page: Page): Promise<void> {
@@ -32,27 +32,26 @@ test('@doc insights, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'page',
-    'The Insights page: the Tag list at the top, then the Income vs spending card on the left and the Where July 2026 went card on the right.',
+    'The Insights page: the 6 months and 12 months buttons, two figures at the top, the Coming in and going out card, then the Where August went and Compared with June cards side by side.',
     { fullPage: true },
   );
 
   await doc.capture(
     'income',
-    'The Income vs spending card: 12 mo, 6 mo and 3 mo buttons, the average kept and best month, a solid income line and a dashed spending line from Sep 2025 to Aug 2026, and the line saying one transaction needs a category.',
-    { focus: incomeCard(page) },
+    'The Coming in and going out card: a pair of bars for each month from Sep 2025 to Aug 2026, money coming in and money going out, with August striped and the line saying August isn’t finished yet.',
+    { focus: chartCard(page) },
   );
 
-  await doc.capture(
-    'range',
-    'The 12 mo, 6 mo and 3 mo buttons, with 12 mo selected.',
-    { highlight: page.getByRole('group', { name: 'Range' }), step: 1 },
-  );
+  await doc.capture('range', 'The 6 months and 12 months buttons, with 12 months selected.', {
+    highlight: page.getByRole('group', { name: 'Range' }),
+    step: 1,
+  });
 
-  await page.getByText('Show the figures').click();
+  await page.getByText('Show as a table').click();
   await doc.capture(
     'figures',
-    'Show the figures opened: a table with one row per month, from September 2025 to August 2026 (so far), giving income, spending, needs a category in and out, and kept.',
-    { focus: incomeCard(page) },
+    'Show as a table opened: a table with one row per month, from September 2025 to August 2026 (so far), giving income, spending, needs a category in and out, and kept.',
+    { focus: chartCard(page) },
   );
 });
 
@@ -62,23 +61,15 @@ test('@doc where a month went', async ({ page, doc }) => {
 
   await doc.capture(
     'where',
-    'The Where July 2026 went card: a bar split by category, $1,943.10 spent against $2,271.20 in June 2026, and a row for each category with its amount and how it moved.',
+    'The Where August went card: a row for each category with its share of the spending, its amount and a bar, and a line saying $92.15 needs a category.',
     { focus: whereCard(page) },
   );
 
   await page.getByRole('button', { name: "Show what's in Bills" }).click();
   await doc.capture(
     'children',
-    'Bills opened to show Rent at $1,450.00, flat, and Utilities at $101.30, up 14%.',
+    'Bills opened to show Rent at $1,450.00 and Utilities at $101.30.',
     { highlight: page.getByRole('button', { name: "Hide what's in Bills" }), step: 2 },
-  );
-
-  await page.getByRole('button', { name: 'Next month' }).click();
-  await expect(page.getByRole('heading', { name: 'Where August 2026 has gone so far' })).toBeVisible();
-  await doc.capture(
-    'so-far',
-    'Where August 2026 has gone so far, with the Next month button greyed out and a line saying $92.15 across 1 transaction needs a category.',
-    { focus: whereCard(page) },
   );
 });
 
@@ -90,8 +81,8 @@ test('@doc insights with nothing recorded', async ({ page, doc }) => {
 
   await doc.capture(
     'empty',
-    'The Income vs spending card saying nothing was recorded between September 2025 and August 2026, that amounts logged straight into an envelope do not appear here, and a Record a transaction link.',
-    { focus: incomeCard(page) },
+    'The Insights page saying Nothing to show yet. Insights fill in after a month.',
+    { focus: page.getByTestId('insights-empty') },
   );
 });
 
@@ -103,7 +94,7 @@ test('@doc insights with two currencies', async ({ page, doc }) => {
 
   await doc.capture(
     'currency',
-    'The Currency buttons, USD and EUR, above the two cards, with the note that each currency is reported on its own.',
+    'The Currency buttons, USD and EUR, above the cards, with the note that each currency is reported on its own.',
     { highlight: page.getByRole('group', { name: 'Currency' }), step: 1 },
   );
 });

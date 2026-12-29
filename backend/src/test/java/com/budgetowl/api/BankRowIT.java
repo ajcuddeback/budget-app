@@ -40,8 +40,14 @@ import tools.jackson.databind.json.JsonMapper;
 class BankRowIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth month() {
+        return YearMonth.from(today());
+    }
 
     @Autowired private BankMatchTokens tokens;
 
@@ -56,14 +62,14 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
 
-        UUID near = bankRow(owner, checking, TODAY.minusDays(1), "-120.00");
-        UUID far = bankRow(owner, checking, TODAY.minusDays(3), "-120.00");
-        bankRow(owner, checking, TODAY.minusDays(4), "-120.00");
-        bankRow(owner, checking, TODAY, "120.00");
-        bankRow(owner, checking, TODAY, "-121.00");
-        bankRow(owner, savings, TODAY, "-120.00");
-        createTransaction(owner, checking, TODAY.toString(), "-120.00", null);
-        UUID taken = bankRow(owner, checking, TODAY, "-120.00");
+        UUID near = bankRow(owner, checking, today().minusDays(1), "-120.00");
+        UUID far = bankRow(owner, checking, today().minusDays(3), "-120.00");
+        bankRow(owner, checking, today().minusDays(4), "-120.00");
+        bankRow(owner, checking, today(), "120.00");
+        bankRow(owner, checking, today(), "-121.00");
+        bankRow(owner, savings, today(), "-120.00");
+        createTransaction(owner, checking, today().toString(), "-120.00", null);
+        UUID taken = bankRow(owner, checking, today(), "-120.00");
         UUID bill = bill(owner, "Taken", "120.00", null);
         assertThat(
                         owner.put(
@@ -72,19 +78,19 @@ class BankRowIT extends ApiTestBase {
                                                 .formatted(taken))
                                 .status())
                 .isEqualTo(200);
-        UUID leg = bankRow(owner, checking, TODAY, "-120.00");
+        UUID leg = bankRow(owner, checking, today(), "-120.00");
         assertThat(
                         owner.post(
                                         "/api/transactions/" + leg + "/pair",
                                         "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
                                                 .formatted(
-                                                        bankRow(owner, savings, TODAY, "120.00"),
+                                                        bankRow(owner, savings, today(), "120.00"),
                                                         0,
                                                         0))
                                 .status())
                 .isEqualTo(200);
 
-        JsonNode found = candidates(owner, checking, "-120.00", TODAY);
+        JsonNode found = candidates(owner, checking, "-120.00", today());
 
         assertThat(ids(found)).containsExactly(near.toString(), far.toString());
         assertThat(found.get(0).get("amount").asString()).isEqualTo("-120.0000");
@@ -96,12 +102,12 @@ class BankRowIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID checking = account(household.owner(), "Checking", "CHECKING");
 
-        assertThat(ask(household.viewer(), checking, "-1.00", TODAY).status()).isEqualTo(403);
-        assertThat(ask(household.member(), UUID.randomUUID(), "-1.00", TODAY).status())
+        assertThat(ask(household.viewer(), checking, "-1.00", today()).status()).isEqualTo(403);
+        assertThat(ask(household.member(), UUID.randomUUID(), "-1.00", today()).status())
                 .isEqualTo(404);
         ApiClient phone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "phone");
-        assertThat(ask(phone, checking, "-1.00", TODAY).status()).isEqualTo(200);
-        assertThat(ask(household.owner().withoutCsrfToken(), checking, "-1.00", TODAY).status())
+        assertThat(ask(phone, checking, "-1.00", today()).status()).isEqualTo(200);
+        assertThat(ask(household.owner().withoutCsrfToken(), checking, "-1.00", today()).status())
                 .isEqualTo(403);
     }
 
@@ -112,7 +118,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
-        UUID row = bankRow(owner, checking, TODAY.minusDays(2), "-120.00");
+        UUID row = bankRow(owner, checking, today().minusDays(2), "-120.00");
         BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
 
@@ -122,7 +128,7 @@ class BankRowIT extends ApiTestBase {
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
         assertThat(paid.body()).contains("\"recordedTransaction\":false");
         assertThat(paid.stringField("transactionId")).isEqualTo(row.toString());
-        assertThat(paid.stringField("paidDate")).isEqualTo(TODAY.minusDays(2).toString());
+        assertThat(paid.stringField("paidDate")).isEqualTo(today().minusDays(2).toString());
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
         assertThat(rows()).isEqualTo(1);
 
@@ -138,7 +144,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
-        UUID row = bankRow(owner, checking, TODAY, "-120.00");
+        UUID row = bankRow(owner, checking, today(), "-120.00");
         String token = token(owner, checking, "-120.00");
 
         ApiResponse otherAmount = payBill(owner, bill, checking, "119.00", token);
@@ -156,7 +162,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
-        UUID row = bankRow(owner, checking, TODAY, "-120.00");
+        UUID row = bankRow(owner, checking, today(), "-120.00");
 
         ApiResponse refused =
                 payBill(owner, bill, checking, "120.00", ForeignTokens.issue(tokens, row));
@@ -173,14 +179,14 @@ class BankRowIT extends ApiTestBase {
         UUID source = paySource(owner, checking);
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
         UUID goal = goal(owner, savings);
-        UUID row = bankRow(owner, checking, TODAY, "-50.00");
+        UUID row = bankRow(owner, checking, today(), "-50.00");
         String foreign = ForeignTokens.issue(tokens, row);
         long before = rows();
 
         List<ApiResponse> refused =
                 List.of(
                         owner.put(
-                                "/api/income/" + source + "/paychecks/" + TODAY,
+                                "/api/income/" + source + "/paychecks/" + today(),
                                 "{\"receivedAmount\":\"900.00\",\"bankMatchToken\":\"%s\"}"
                                         .formatted(foreign)),
                         logPayment(owner, debt, checking, foreign),
@@ -188,7 +194,7 @@ class BankRowIT extends ApiTestBase {
                         owner.post(
                                 "/api/card-payments",
                                 "{\"fromAccountId\":\"%s\",\"date\":\"%s\",\"bankMatchTokens\":[\"%s\"],\"cards\":[{\"accountId\":\"%s\",\"amount\":\"50.00\"}]}"
-                                        .formatted(checking, TODAY, foreign, card)),
+                                        .formatted(checking, today(), foreign, card)),
                         contribute(owner, goal, "50.00", "fromAccountId", checking, foreign));
 
         assertThat(refused)
@@ -216,7 +222,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
         createDebt(owner, "Loan", "1000.00", "5.0", "120.00", bill);
-        bankRow(owner, checking, TODAY, "-120.00");
+        bankRow(owner, checking, today(), "-120.00");
         String token = token(owner, checking, "-120.00");
         assertThat(payBill(owner, bill, checking, "120.00", token).status()).isEqualTo(200);
 
@@ -228,8 +234,8 @@ class BankRowIT extends ApiTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class)).isZero();
 
         UUID source = paySource(owner, checking);
-        bankRow(owner, checking, TODAY, "900.00");
-        String paycheck = "/api/income/" + source + "/paychecks/" + TODAY;
+        bankRow(owner, checking, today(), "900.00");
+        String paycheck = "/api/income/" + source + "/paychecks/" + today();
         String deposit = token(owner, checking, "900.00");
         String body = "{\"receivedAmount\":\"%s\",\"bankMatchToken\":\"%s\"}";
         assertThat(owner.put(paycheck, body.formatted("900.00", deposit)).status()).isEqualTo(200);
@@ -241,7 +247,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
-        bankRow(owner, checking, TODAY, "-50.00");
+        bankRow(owner, checking, today(), "-50.00");
         String token = token(owner, checking, "-50.00");
         assertThat(logPayment(owner, debt, checking, token).status()).isEqualTo(201);
 
@@ -249,7 +255,7 @@ class BankRowIT extends ApiTestBase {
                 owner.post(
                         "/api/debts/" + debt + "/payments",
                         "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"paidFromAccountId\":\"%s\",\"bankMatchToken\":\"%s\",\"note\":\"other\"}"
-                                .formatted(TODAY, checking, token));
+                                .formatted(today(), checking, token));
 
         assertStale(noted);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class))
@@ -261,19 +267,22 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        UUID older = createTransaction(owner, card, TODAY.minusDays(9).toString(), "-150.00", null);
-        UUID newer = createTransaction(owner, card, TODAY.minusDays(8).toString(), "-150.00", null);
-        bankRow(owner, checking, TODAY, "-150.00");
+        UUID older =
+                createTransaction(owner, card, today().minusDays(9).toString(), "-150.00", null);
+        UUID newer =
+                createTransaction(owner, card, today().minusDays(8).toString(), "-150.00", null);
+        bankRow(owner, checking, today(), "-150.00");
         String token = token(owner, checking, "-150.00");
         String body =
                 "{\"fromAccountId\":\"%s\",\"amount\":\"150.00\",\"date\":\"%s\",\"bankMatchTokens\":[\"%s\"],\"itemIds\":[%s]}";
         String path = "/api/accounts/" + card + "/card-payments";
-        String ticked = body.formatted(checking, TODAY, token, "\"" + newer + "\"");
+        String ticked = body.formatted(checking, today(), token, "\"" + newer + "\"");
         assertThat(owner.post(path, ticked).status()).isEqualTo(201);
 
         assertThat(owner.post(path, ticked).status()).isEqualTo(201);
-        assertStale(owner.post(path, body.formatted(checking, TODAY, token, "")));
-        assertStale(owner.post(path, body.formatted(checking, TODAY, token, "\"" + older + "\"")));
+        assertStale(owner.post(path, body.formatted(checking, today(), token, "")));
+        assertStale(
+                owner.post(path, body.formatted(checking, today(), token, "\"" + older + "\"")));
         assertStale(payCard(owner, card, checking, "140.00", token));
         assertThat(rows()).isEqualTo(4);
     }
@@ -284,18 +293,19 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
         // The card's side of the payment was synced before either purchase was entered.
-        bankRow(owner, card, TODAY, "150.00");
-        createTransaction(owner, card, TODAY.minusDays(9).toString(), "-150.00", null);
-        UUID newer = createTransaction(owner, card, TODAY.minusDays(8).toString(), "-150.00", null);
+        bankRow(owner, card, today(), "150.00");
+        createTransaction(owner, card, today().minusDays(9).toString(), "-150.00", null);
+        UUID newer =
+                createTransaction(owner, card, today().minusDays(8).toString(), "-150.00", null);
         String token = token(owner, card, "150.00");
         String body =
                 "{\"fromAccountId\":\"%s\",\"amount\":\"150.00\",\"date\":\"%s\",\"bankMatchTokens\":[\"%s\"],\"itemIds\":[%s]}";
         String path = "/api/accounts/" + card + "/card-payments";
-        String ticked = body.formatted(checking, TODAY, token, "\"" + newer + "\"");
+        String ticked = body.formatted(checking, today(), token, "\"" + newer + "\"");
         assertThat(owner.post(path, ticked).status()).isEqualTo(201);
 
         assertThat(owner.post(path, ticked).status()).isEqualTo(201);
-        assertStale(owner.post(path, body.formatted(checking, TODAY, token, "")));
+        assertStale(owner.post(path, body.formatted(checking, today(), token, "")));
     }
 
     @Test
@@ -305,23 +315,23 @@ class BankRowIT extends ApiTestBase {
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID one = account(owner, "One", "CREDIT_CARD");
         UUID two = account(owner, "Two", "CREDIT_CARD");
-        bankRow(owner, one, TODAY, "40.00");
+        bankRow(owner, one, today(), "40.00");
         String body =
                 "{\"fromAccountId\":\"%s\",\"date\":\"%s\",\"bankMatchTokens\":[\"%s\"],\"note\":%s,\"cards\":[{\"accountId\":\"%s\",\"amount\":\"40.00\"},{\"accountId\":\"%s\",\"amount\":\"%s\"}]}";
         String card = token(owner, one, "40.00");
-        String first = body.formatted(checking, TODAY, card, "null", one, two, "60.00");
+        String first = body.formatted(checking, today(), card, "null", one, two, "60.00");
         assertThat(owner.post("/api/card-payments", first).status()).isEqualTo(201);
         assertStale(
                 owner.post(
                         "/api/card-payments",
-                        body.formatted(checking, TODAY, card, "\"other\"", one, two, "60.00")));
+                        body.formatted(checking, today(), card, "\"other\"", one, two, "60.00")));
         assertStale(
                 owner.post(
                         "/api/card-payments",
-                        body.formatted(checking, TODAY, card, "null", one, two, "61.00")));
+                        body.formatted(checking, today(), card, "null", one, two, "61.00")));
 
         UUID goal = goal(owner, savings);
-        bankRow(owner, checking, TODAY, "-50.00");
+        bankRow(owner, checking, today(), "-50.00");
         String leaving = token(owner, checking, "-50.00");
         assertThat(contribute(owner, goal, "50.00", "fromAccountId", checking, leaving).status())
                 .isEqualTo(201);
@@ -331,7 +341,7 @@ class BankRowIT extends ApiTestBase {
                 owner.post(
                         "/api/goals/" + goal + "/contributions",
                         "{\"amount\":\"50.00\",\"date\":\"%s\",\"fromAccountId\":\"%s\",\"note\":\"other\",\"bankMatchTokens\":[\"%s\"]}"
-                                .formatted(TODAY, checking, leaving)));
+                                .formatted(today(), checking, leaving)));
         assertThat(rows()).isEqualTo(before);
     }
 
@@ -341,7 +351,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID power = bill(owner, "Power", "120.00", checking);
         UUID water = bill(owner, "Water", "120.00", checking);
-        bankRow(owner, checking, TODAY, "-120.00");
+        bankRow(owner, checking, today(), "-120.00");
         String token = token(owner, checking, "-120.00");
         ApiClient second = signIn(MEMBER_EMAIL, MEMBER_SECRET);
 
@@ -361,7 +371,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
-        bankRow(owner, checking, TODAY, "-120.00");
+        bankRow(owner, checking, today(), "-120.00");
 
         ApiResponse paid =
                 owner.put(
@@ -398,10 +408,10 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID source = paySource(owner, checking);
-        UUID row = bankRow(owner, checking, TODAY.minusDays(1), "900.00");
+        UUID row = bankRow(owner, checking, today().minusDays(1), "900.00");
         BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
-        String paycheck = "/api/income/" + source + "/paychecks/" + TODAY;
+        String paycheck = "/api/income/" + source + "/paychecks/" + today();
 
         ApiResponse received =
                 owner.put(
@@ -425,11 +435,11 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID source = paySource(owner, checking);
-        bankRow(owner, checking, TODAY, "900.00");
+        bankRow(owner, checking, today(), "900.00");
 
         ApiResponse received =
                 owner.put(
-                        "/api/income/" + source + "/paychecks/" + TODAY,
+                        "/api/income/" + source + "/paychecks/" + today(),
                         "{\"receivedAmount\":\"900.00\",\"recordDeposit\":true}");
 
         assertThat(received.body()).contains("\"recordedTransaction\":true");
@@ -443,8 +453,8 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        UUID out = filedBankRow(owner, checking, TODAY.minusDays(1), "-150.00");
-        UUID in = filedBankRow(owner, card, TODAY.minusDays(2), "150.00");
+        UUID out = filedBankRow(owner, checking, today().minusDays(1), "-150.00");
+        UUID in = filedBankRow(owner, card, today().minusDays(2), "150.00");
         BigDecimal checkingBefore = accountBalance(owner, checking);
         BigDecimal cardBefore = accountBalance(owner, card);
         Map<String, Object> outAsSent = stored(out);
@@ -484,10 +494,10 @@ class BankRowIT extends ApiTestBase {
                         owner.post(
                                         "/api/accounts/" + card + "/card-charges",
                                         "{\"kind\":\"INTEREST\",\"amount\":\"25.00\",\"date\":\"%s\"}"
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .isEqualTo(201);
-        UUID in = bankRow(owner, card, TODAY, "25.00");
+        UUID in = bankRow(owner, card, today(), "25.00");
         ApiResponse paid = payCard(owner, card, checking, "25.00", token(owner, card, "25.00"));
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(owner.get("/api/accounts/" + card + "/card").numberField("unpaidCount"))
@@ -506,7 +516,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        UUID out = bankRow(owner, checking, TODAY, "-150.00");
+        UUID out = bankRow(owner, checking, today(), "-150.00");
         BigDecimal checkingBefore = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(out);
 
@@ -531,8 +541,8 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID one = account(owner, "One", "CREDIT_CARD");
         UUID two = account(owner, "Two", "CREDIT_CARD");
-        bankRow(owner, one, TODAY, "40.00");
-        bankRow(owner, two, TODAY, "60.00");
+        bankRow(owner, one, today(), "40.00");
+        bankRow(owner, two, today(), "60.00");
         String first = token(owner, one, "40.00");
         String second = token(owner, two, "60.00");
         String body =
@@ -544,13 +554,13 @@ class BankRowIT extends ApiTestBase {
         assertStale(
                 owner.post(
                         "/api/card-payments",
-                        body.formatted(checking, TODAY, first, second, one, two, "61.00")));
+                        body.formatted(checking, today(), first, second, one, two, "61.00")));
         assertThat(rows()).isEqualTo(2);
 
         ApiResponse paid =
                 owner.post(
                         "/api/card-payments",
-                        body.formatted(checking, TODAY, first, second, one, two, "60.00"));
+                        body.formatted(checking, today(), first, second, one, two, "60.00"));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(4);
@@ -563,7 +573,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        bankRow(owner, checking, TODAY, "-150.00");
+        bankRow(owner, checking, today(), "-150.00");
 
         ApiResponse paid = payCard(owner, card, checking, "150.00");
 
@@ -579,7 +589,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
-        UUID out = filedBankRow(owner, checking, TODAY, "-50.00");
+        UUID out = filedBankRow(owner, checking, today(), "-50.00");
         BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(out);
 
@@ -614,8 +624,8 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
-        bankRow(owner, savings, TODAY, "-30.00");
-        bankRow(owner, checking, TODAY, "30.00");
+        bankRow(owner, savings, today(), "-30.00");
+        bankRow(owner, checking, today(), "30.00");
         BigDecimal savingsBefore = accountBalance(owner, savings);
         BigDecimal checkingBefore = accountBalance(owner, checking);
 
@@ -640,7 +650,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID goal = goal(owner, null);
-        UUID row = bankRow(owner, checking, TODAY, "30.00");
+        UUID row = bankRow(owner, checking, today(), "30.00");
         BigDecimal before = accountBalance(owner, checking);
 
         ApiResponse taken =
@@ -671,7 +681,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
-        UUID row = bankRow(owner, checking, TODAY.minusDays(1), "-50.00");
+        UUID row = bankRow(owner, checking, today().minusDays(1), "-50.00");
         BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
 
@@ -679,7 +689,7 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         assertThat(logged.stringField("transactionId")).isEqualTo(row.toString());
-        assertThat(logged.stringField("paidDate")).isEqualTo(TODAY.minusDays(1).toString());
+        assertThat(logged.stringField("paidDate")).isEqualTo(today().minusDays(1).toString());
         assertThat(rows()).isEqualTo(1);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
 
@@ -698,12 +708,12 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
         UUID bill = bill(owner, "Power", "50.00", checking);
-        bankRow(owner, checking, TODAY, "-50.00");
+        bankRow(owner, checking, today(), "-50.00");
         String token = token(owner, checking, "-50.00");
         assertThat(payBill(owner, bill, checking, "50.00", token).status()).isEqualTo(200);
 
         assertStale(logPayment(owner, debt, checking, token));
-        assertThat(candidates(owner, checking, "-50.00", TODAY)).isEmpty();
+        assertThat(candidates(owner, checking, "-50.00", today())).isEmpty();
     }
 
     // ------------------------------------------------------------------------- hand-paired rows
@@ -713,8 +723,8 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
-        UUID out = filedBankRow(owner, checking, TODAY, "-75.00");
-        UUID in = filedBankRow(owner, savings, TODAY, "75.00");
+        UUID out = filedBankRow(owner, checking, today(), "-75.00");
+        UUID in = filedBankRow(owner, savings, today(), "75.00");
         Map<String, Object> outAsSent = stored(out);
         Map<String, Object> inAsSent = stored(in);
 
@@ -750,35 +760,35 @@ class BankRowIT extends ApiTestBase {
                         owner.post(
                                 "/api/envelopes",
                                 "{\"name\":\"Food\",\"period\":\"%s\",\"amount\":\"400.00\"}"
-                                        .formatted(MONTH)));
+                                        .formatted(month())));
         UUID inEnvelope =
                 created(
                         owner.post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"envelopeId\":\"%s\"}"
-                                        .formatted(checking, TODAY, envelope)));
+                                        .formatted(checking, today(), envelope)));
         jdbc.update("UPDATE transactions SET external_id = 'sfin1:env' WHERE id = ?", inEnvelope);
-        assertThat(candidates(owner, checking, "-10.00", TODAY)).isEmpty();
+        assertThat(candidates(owner, checking, "-10.00", today())).isEmpty();
 
-        UUID forGoal = bankRow(owner, checking, TODAY, "-20.00");
-        assertThat(candidates(owner, checking, "-20.00", TODAY)).hasSize(1);
+        UUID forGoal = bankRow(owner, checking, today(), "-20.00");
+        assertThat(candidates(owner, checking, "-20.00", today())).hasSize(1);
         ApiResponse linked =
                 owner.post(
                         "/api/goals/" + goal(owner, null) + "/contributions",
                         "{\"amount\":\"20.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                .formatted(TODAY, forGoal));
+                                .formatted(today(), forGoal));
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
-        assertThat(candidates(owner, checking, "-20.00", TODAY)).isEmpty();
+        assertThat(candidates(owner, checking, "-20.00", today())).isEmpty();
 
-        UUID forPay = bankRow(owner, checking, TODAY, "900.00");
+        UUID forPay = bankRow(owner, checking, today(), "900.00");
         UUID source = paySource(owner, checking);
-        assertThat(candidates(owner, checking, "900.00", TODAY)).hasSize(1);
+        assertThat(candidates(owner, checking, "900.00", today())).hasSize(1);
         ApiResponse received =
                 owner.put(
-                        "/api/income/" + source + "/paychecks/" + TODAY,
+                        "/api/income/" + source + "/paychecks/" + today(),
                         "{\"transactionId\":\"%s\"}".formatted(forPay));
         assertThat(received.status()).as(received.body()).isEqualTo(200);
-        assertThat(candidates(owner, checking, "900.00", TODAY)).isEmpty();
+        assertThat(candidates(owner, checking, "900.00", today())).isEmpty();
     }
 
     // --------------------------------------------------------------- stale and racing, two legs
@@ -790,7 +800,7 @@ class BankRowIT extends ApiTestBase {
         UUID card = account(owner, "Card", "CREDIT_CARD");
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
-        UUID row = bankRow(owner, checking, TODAY, "-50.00");
+        UUID row = bankRow(owner, checking, today(), "-50.00");
         String token = token(owner, checking, "-50.00");
         jdbc.update("UPDATE transactions SET version = version + 1 WHERE id = ?", row);
 
@@ -807,7 +817,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
         UUID other = account(owner, "Other", "CREDIT_CARD");
-        bankRow(owner, checking, TODAY, "-150.00");
+        bankRow(owner, checking, today(), "-150.00");
         String token = token(owner, checking, "-150.00");
         ApiClient second = signIn(MEMBER_EMAIL, MEMBER_SECRET);
 
@@ -830,7 +840,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
-        bankRow(owner, checking, TODAY, "-120.00");
+        bankRow(owner, checking, today(), "-120.00");
         String billToken = token(owner, checking, "-120.00");
         assertThat(payBill(owner, bill, checking, "120.00", billToken).status()).isEqualTo(200);
 
@@ -840,8 +850,8 @@ class BankRowIT extends ApiTestBase {
         assertStale(payBill(owner, bill, checking, "119.00", billToken));
 
         UUID source = paySource(owner, checking);
-        bankRow(owner, checking, TODAY, "900.00");
-        String paycheck = "/api/income/" + source + "/paychecks/" + TODAY;
+        bankRow(owner, checking, today(), "900.00");
+        String paycheck = "/api/income/" + source + "/paychecks/" + today();
         String body =
                 "{\"receivedAmount\":\"900.00\",\"bankMatchToken\":\"%s\"}"
                         .formatted(token(owner, checking, "900.00"));
@@ -858,7 +868,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
-        bankRow(owner, checking, TODAY, "-50.00");
+        bankRow(owner, checking, today(), "-50.00");
         String token = token(owner, checking, "-50.00");
         ApiResponse first = logPayment(owner, debt, checking, token);
         assertThat(first.status()).as(first.body()).isEqualTo(201);
@@ -876,7 +886,7 @@ class BankRowIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
-        bankRow(owner, checking, TODAY, "-150.00");
+        bankRow(owner, checking, today(), "-150.00");
         String token = token(owner, checking, "-150.00");
         ApiResponse first = payCard(owner, card, checking, "150.00", token);
         assertThat(first.status()).as(first.body()).isEqualTo(201);
@@ -895,13 +905,13 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID one = account(owner, "One", "CREDIT_CARD");
         UUID two = account(owner, "Two", "CREDIT_CARD");
-        bankRow(owner, one, TODAY, "40.00");
+        bankRow(owner, one, today(), "40.00");
         String body =
                 """
                 {"fromAccountId":"%s","date":"%s","bankMatchTokens":["%s"],
                  "cards":[{"accountId":"%s","amount":"40.00"},{"accountId":"%s","amount":"60.00"}]}
                 """
-                        .formatted(checking, TODAY, token(owner, one, "40.00"), one, two);
+                        .formatted(checking, today(), token(owner, one, "40.00"), one, two);
         ApiResponse first = owner.post("/api/card-payments", body);
         assertThat(first.status()).as(first.body()).isEqualTo(201);
 
@@ -918,7 +928,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
-        bankRow(owner, checking, TODAY, "-50.00");
+        bankRow(owner, checking, today(), "-50.00");
         String token = token(owner, checking, "-50.00");
         ApiResponse first = contribute(owner, goal, "50.00", "fromAccountId", checking, token);
         assertThat(first.status()).as(first.body()).isEqualTo(201);
@@ -946,17 +956,17 @@ class BankRowIT extends ApiTestBase {
                                  "purity":"0.9999","value":"1000","valueAsOf":"%s",
                                  "currency":"GBP"}
                                 """
-                                        .formatted(TODAY)));
+                                        .formatted(today())));
         created(
                 owner.post(
                         "/api/assets/" + gold + "/metal-entries",
                         "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"2\",\"amount\":\"250.00\",\"fromAccountId\":\"%s\"}"
-                                .formatted(TODAY, checking)));
+                                .formatted(today(), checking)));
         assertThat(
                         owner.post(
                                         "/api/assets/" + gold + "/sale",
                                         "{\"date\":\"%s\",\"quantity\":\"1\",\"amount\":\"130.00\",\"intoAccountId\":\"%s\"}"
-                                                .formatted(TODAY, checking))
+                                                .formatted(today(), checking))
                                 .status())
                 .isEqualTo(200);
         UUID home =
@@ -967,19 +977,19 @@ class BankRowIT extends ApiTestBase {
                                 {"name":"Home","kind":"PROPERTY","valuation":"MANUAL",
                                  "value":"400000.00","valueAsOf":"%s","currency":"GBP"}
                                 """
-                                        .formatted(TODAY)));
+                                        .formatted(today())));
         assertThat(
                         owner.post(
                                         "/api/assets/" + home + "/sale",
                                         "{\"date\":\"%s\",\"amount\":\"5000.00\",\"intoAccountId\":\"%s\"}"
-                                                .formatted(TODAY, checking))
+                                                .formatted(today(), checking))
                                 .status())
                 .isEqualTo(200);
         jdbc.update("UPDATE transactions SET external_id = 'sfin1:' || id");
         assertThat(rows()).isEqualTo(3);
 
         for (String amount : List.of("-250.00", "130.00", "5000.00")) {
-            assertThat(candidates(owner, checking, amount, TODAY)).as(amount).isEmpty();
+            assertThat(candidates(owner, checking, amount, today())).as(amount).isEmpty();
         }
     }
 
@@ -1017,7 +1027,7 @@ class BankRowIT extends ApiTestBase {
                                         theirs);
                             });
 
-            ApiResponse refused = ask(household.owner(), theirs, "-9.00", TODAY);
+            ApiResponse refused = ask(household.owner(), theirs, "-9.00", today());
 
             assertThat(refused.status()).as(refused.body()).isEqualTo(404);
         } finally {
@@ -1118,7 +1128,7 @@ class BankRowIT extends ApiTestBase {
     }
 
     private static String token(ApiClient client, UUID account, String amount) {
-        return candidates(client, account, amount, TODAY).get(0).get("token").asString();
+        return candidates(client, account, amount, today()).get(0).get("token").asString();
     }
 
     private static void assertStale(ApiResponse response) {
@@ -1137,14 +1147,14 @@ class BankRowIT extends ApiTestBase {
                                 .formatted(
                                         name,
                                         amount,
-                                        TODAY.getDayOfMonth(),
+                                        today().getDayOfMonth(),
                                         paidFrom == null
                                                 ? ""
                                                 : ",\"paidFromAccountId\":\"" + paidFrom + "\"")));
     }
 
     private static String occurrence(UUID bill) {
-        return "/api/bills/" + bill + "/occurrences/" + TODAY;
+        return "/api/bills/" + bill + "/occurrences/" + today();
     }
 
     private static ApiResponse payBill(
@@ -1163,7 +1173,7 @@ class BankRowIT extends ApiTestBase {
                         {"name":"Salary","amount":"900.00","accountId":"%s",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                         """
-                                .formatted(account, TODAY.getDayOfMonth())));
+                                .formatted(account, today().getDayOfMonth())));
     }
 
     private static ApiResponse payCard(
@@ -1175,7 +1185,7 @@ class BankRowIT extends ApiTestBase {
         return client.post(
                 "/api/accounts/" + card + "/card-payments",
                 "{\"fromAccountId\":\"%s\",\"amount\":\"%s\",\"date\":\"%s\"%s}"
-                        .formatted(from, amount, TODAY, matches));
+                        .formatted(from, amount, today(), matches));
     }
 
     private UUID goal(ApiClient client, UUID account) {
@@ -1200,13 +1210,13 @@ class BankRowIT extends ApiTestBase {
         return client.post(
                 "/api/goals/" + goal + "/contributions",
                 "{\"amount\":\"%s\",\"date\":\"%s\",\"%s\":\"%s\",\"bankMatchTokens\":[\"%s\"]}"
-                        .formatted(amount, TODAY, field, account, String.join("\",\"", tokens)));
+                        .formatted(amount, today(), field, account, String.join("\",\"", tokens)));
     }
 
     private static ApiResponse logPayment(ApiClient client, UUID debt, UUID account, String token) {
         return client.post(
                 "/api/debts/" + debt + "/payments",
                 "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"paidFromAccountId\":\"%s\",\"bankMatchToken\":\"%s\"}"
-                        .formatted(TODAY, account, token));
+                        .formatted(today(), account, token));
     }
 }

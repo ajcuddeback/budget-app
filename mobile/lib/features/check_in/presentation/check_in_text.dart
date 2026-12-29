@@ -42,11 +42,20 @@ final class CheckInWords {
 
   // ------------------------------------------------------------------------------ the week
 
-  String status(CheckInStatus status) => switch (status) {
-    CheckInStatus.notStarted => l.checkIn_statusChip_NOT_STARTED,
-    CheckInStatus.draft => l.checkIn_statusChip_DRAFT,
-    CheckInStatus.completed => l.checkIn_statusChip_COMPLETED,
-  };
+  /// "Sunday check-in · week 34 · Aug 17, 2026 – Aug 23, 2026".
+  String eyebrow(Week week) => l.checkIn_eyebrow(
+    count(week.number),
+    l.checkIn_range(date(week.weekStart), date(week.weekEnd)),
+  );
+
+  /// The line under the stepper: "Step 2 of 4 · Categorize · 1 done". [current] is the shown
+  /// step's index.
+  String stepper(List<CheckInStep> steps, int current) => l.checkIn_stepper(
+    count(current + 1),
+    count(steps.length),
+    stepName(steps[current].step),
+    count(steps.where((s) => s.answered).length),
+  );
 
   String stepName(StepName step) => switch (step) {
     StepName.whatsNew => l.checkIn_step_WHATS_NEW,
@@ -101,6 +110,13 @@ final class CheckInWords {
     if (surplus.amount.sign > 0) return l.checkIn_next_headingUnder(money(surplus));
     if (surplus.amount.sign < 0) return l.checkIn_next_headingOver(magnitude(surplus));
     return l.checkIn_next_headingOnTarget;
+  }
+
+  /// "You said: Prepaid", once answered. An attach says where it went on its own line.
+  String? youSaid(Item item) {
+    final choice = item.answer?.choice;
+    if (choice == null || choice == AnswerChoice.attach) return null;
+    return l.checkIn_youSaid(choiceName(choice));
   }
 
   String choiceName(AnswerChoice choice) => switch (choice) {
@@ -289,32 +305,44 @@ final class CheckInWords {
       case AnswerChoice.rollOver:
         return [
           l.checkIn_choice_rollOver(figures.rolledOver == null ? '' : money(figures.rolledOver!)),
+          l.checkIn_choice_noMoneyMoves,
         ];
       case _:
         return const [];
     }
   }
 
-  String? targetLine(Figures? figures) {
-    if (figures == null) return null;
-    final target = figures.weekTarget;
-    return target == null
-        ? l.checkIn_next_noTarget
-        : l.checkIn_next_target(money(target), money(figures.weekSpending));
-  }
-
-  /// "Spent $487 so far this week".
+  /// "You spent $487.00 so far this week."
   String spent(Money spending, {required bool soFar}) =>
       soFar ? l.checkIn_spentSoFar(money(spending)) : l.checkIn_spent(money(spending));
 
-  /// "That's after Car payment on Aug 24, …, which it already counts." An explanation only.
+  /// "$63.00 under your weekly figure.", or "over" (drawn in the negative colour), from the
+  /// server's own surplus. Null on a first week, which has no figure to measure against.
+  ({String text, bool over})? surplus(Figures? figures) {
+    final surplus = figures?.surplus;
+    if (surplus == null) return null;
+    if (surplus.amount.sign > 0) {
+      return (text: l.checkIn_surplus_under(money(surplus)), over: false);
+    }
+    if (surplus.amount.sign < 0) {
+      return (text: l.checkIn_surplus_over(magnitude(surplus)), over: true);
+    }
+    return (text: l.checkIn_surplus_onTarget, over: false);
+  }
+
+  /// "2 bills due next week: Cleaner and Council tax." An explanation only.
   String? dueNextWeek(List<DueLine> lines) {
     if (lines.isEmpty) return null;
-    final parts = [
-      for (final line in lines) l.checkIn_next_dueOn(line.billName, date(line.dueDate)),
-    ];
-    return l.checkIn_next_dueNextWeek(parts.join(', '));
+    final bills = _list([for (final line in lines) line.billName]);
+    return lines.length == 1
+        ? l.checkIn_next_dueNextWeekOne(bills)
+        : l.checkIn_next_dueNextWeek(count(lines.length), bills);
   }
+
+  /// A list read as the web's `Intl.ListFormat` reads it: "Car, Cleaner and Council tax".
+  String _list(List<String> parts) => parts.length < 2
+      ? parts.join()
+      : l.checkIn_phone_listAnd(parts.sublist(0, parts.length - 1).join(', '), parts.last);
 
   /// Shown only for a run of two or more; names the months only when both exist and differ.
   String? streak(Streak? streak) {

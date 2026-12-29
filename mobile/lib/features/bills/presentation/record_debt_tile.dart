@@ -59,7 +59,7 @@ class RecordDebtTile extends StatelessWidget {
       title: Text(l.bills_markPaid_recordDebt(debt)),
       subtitle: Text(
         l.bills_markPaid_recordDebtHint(debt),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
       ),
       onChanged: enabled ? (on) => onChanged(on ?? false) : null,
     );

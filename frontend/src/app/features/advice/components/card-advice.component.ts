@@ -64,7 +64,7 @@ import { MoneyTipsComponent } from './money-tips.component';
   styles: `
     .flag {
       display: block;
-      color: var(--color-accent-text);
+      color: var(--negative);
     }
   `,
 })

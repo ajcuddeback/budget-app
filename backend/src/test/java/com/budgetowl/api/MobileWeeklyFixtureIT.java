@@ -726,6 +726,9 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        // The redesigned ledger's month and its Needs a category count (transactions.md).
+        record.send(who, "GET", LEDGER + DemoFixtureIT.LEDGER_MONTH, null);
+        record.send(who, "GET", LEDGER + "&uncategorised=true", null);
         // Home, at whatever moment the scenario's clock stands: its check-in is the week's own.
         for (String path : DemoFixtureIT.HOME_READS) {
             record.send(who, "GET", path, null);

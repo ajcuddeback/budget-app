@@ -5,15 +5,18 @@ Get the latest transactions from your bank, and see whether Budget Owl and your 
 ## Before you start
 
 - At least one bank account is [linked](link-your-bank-accounts.md).
-- To press **Sync now**, you are an **Owner** or a **Member**.
+- To press **Check now**, you are an **Owner** or a **Member**.
 
 ## How often it syncs
 
-Budget Owl syncs on its own every 6 hours, and once right after links are saved. You don't need to
-do anything. **Banks** shows when it last checked, like _"Checked with your bank today at 6:00
-AM"_, and when it will check next, like _"Next check about 12:00 PM"_. Times are your own.
+Budget Owl checks with your bank on its own every 6 hours, and once right after links are saved.
+You don't need to do anything. On **Banks**, the **SimpleFIN Bridge** card shows **Last checked**,
+like _"Today, 6:00 AM"_, and **Next check**, like _"Around 12:00 PM"_. Times are your own.
 
-You can also sync by hand, about once every 15 minutes and 4 times in 24 hours for each
+**Your bank's own data** says which day your bank's figures are from, like _"As of Aug 20"_. Banks
+often lag a day, so this can be yesterday even when Budget Owl checked this morning.
+
+You can also check by hand, about once every 15 minutes and 4 times in 24 hours for each
 connection. Budget Owl limits how often it asks SimpleFIN, so SimpleFIN never switches your access
 off for asking too much. A try that couldn't reach SimpleFIN at all doesn't count, and in the first
 day after you connect there's extra room while you set things up.
@@ -22,27 +25,32 @@ If you reach the limit, you see **"Budget Owl asks SimpleFIN only so often, to k
 safe. Try again at"** and a time. If SimpleFIN itself asks for fewer requests, you see **"SimpleFIN
 asked Budget Owl to slow down."** instead.
 
-## Sync now
+## Check now
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
-2. Select **Sync now**.
+2. Select **Check now** on the **SimpleFIN Bridge** card.
 
-   While it runs, the button reads **Syncing…**. When it finishes you see **Synced.** If something
-   went wrong, the connection shows what.
+   While it runs, the button reads **Checking…**. When it finishes you see **Synced.** If something
+   went wrong, the card shows what.
 
-   ![A connection marked Connected, showing when Budget Owl last checked with the bank and when it checks next, two linked accounts with their bank balances, and Sync now ringed.](../images/sync-your-bank-and-check-balances--card.png)
+   ![The SimpleFIN Bridge card showing Working, when it was last checked, when it is checked next, how old the bank’s own data is, Check now, and the accounts from this bank.](../images/sync-your-bank-and-check-balances--card.png)
 
-## When Sync now is greyed out
+Under **Accounts from this bank**, each linked account says what the link brings:
+**Linked · new transactions come in** for an account whose transactions arrive, **Linked · value
+only** for an investment, and **Linked · balance only** for a loan. To link another of the bank's
+accounts, select **Link more accounts**.
 
-The line under the button says why. For example, **Sync now works up to 4 times a day, 15 minutes
-apart. Next:** with a time means you've reached the limit. Wait until then. The automatic syncs
+## When Check now is greyed out
+
+The line under the button says why. For example, **Check now works up to 4 times a day, 15
+minutes apart. Next:** with a time means you've reached the limit. Wait until then. The automatic syncs
 carry on as usual.
 
-![Sync now greyed out, with a line giving the limit and the next time it can run.](../images/sync-your-bank-and-check-balances--held.png)
+![Check now greyed out, with a line giving the limit and the next time it can run.](../images/sync-your-bank-and-check-balances--held.png)
 
 Other reasons are a connection that is [paused](pause-reconnect-or-disconnect-your-bank.md),
-needs reconnecting, is missing its key, has no linked accounts, or is already syncing.
+needs reconnecting, is missing its key, has no linked accounts, or is already checking.
 
 ## What comes in
 
@@ -54,9 +62,9 @@ needs reconnecting, is missing its key, has no linked accounts, or is already sy
   [Pair them into a transfer](pair-two-rows-into-a-transfer.md).
 - A synced transaction you delete doesn't come back. If you want it again, type it in.
 
-Go to **Transactions** to see them. Each one from the bank is marked **Synced**.
+Go to **Transactions** to see them. Each one from the bank has a small link badge on its picture.
 
-![The Transactions list with Synced beside the rows that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
+![Transactions, with a link badge on the picture of each row that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
 
 **Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
 you don't count it twice. See
@@ -124,16 +132,18 @@ The line about the bank going quiet is also under the account on **Banks**.
 
 1. Go to **Accounts**.
 
-   Each linked account says _"Checked with your bank today at"_ a time. If the bank's balance is
-   from an earlier day, a line above says _"Your bank's latest figure is from"_ that day. When the
-   bank's balance and Budget Owl's agree, that's all. When they differ, a line says **Bank says**
-   and **Budget Owl says**, side by side.
+   Linked accounts are under **Linked to your bank**. Its heading says when Budget Owl last
+   checked, and each account shows that time beside its balance. If the bank's balance is from an
+   earlier day, a line says _"Your bank's latest figure is from"_ that day. When the two balances
+   agree, the account says **Matches your bank**. When they differ, a line says what your bank has,
+   like _"Your bank says $2,510.15, which is $30.00 more."_
 
-   An account that isn't linked says _"Not connected to your bank. Add its transactions
-   yourself."_ Record what happens in it by hand, or with a
-   [statement file](import-a-bank-statement.md).
+   To check now, select **Check now** in that heading. When it can't run yet, the reason is under it.
 
-   ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15 ringed.](../images/sync-your-bank-and-check-balances--difference.png)
+   An account that isn't linked is under **Kept by hand**. Record what happens in it by hand, or
+   with **Import a statement**.
+
+   ![Accounts showing Everyday Checking with the line Your bank says $2,510.15, which is $30.00 more. ringed.](../images/sync-your-bank-and-check-balances--difference.png)
 
 2. Select that line, then **Use the bank's balance** under what it lists.
 
@@ -172,13 +182,13 @@ until a charge posts, it's in your balance but not in the bank's.
 
 1. Go to **Accounts**.
 
-2. Select the line **Bank says … · Budget Owl says …** under the account.
+2. Select the line **Your bank says …** under the account.
 
-   It opens a short list. Under **Not at the bank yet, often still pending** are the entries you
-   made that no transaction from the bank matches yet, each with its amount. Below them you see
+   It opens a short list. Under a line like _"2 charges you have aren't at the bank yet."_ are the
+   entries you made that no transaction from the bank matches yet, each with its amount. Below them you see
    either **That's the whole difference.** or how much of it they don't explain.
 
-   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, the words That's the whole difference, and Use the bank's balance.](../images/sync-your-bank-and-check-balances--gap.png)
+   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under 2 charges you have aren't at the bank yet, the words That's the whole difference, and Use the bank's balance.](../images/sync-your-bank-and-check-balances--gap.png)
 
    If the bank has charges pending, they're listed next, under **Pending at the bank**. A line
    says how much they explain, like **Pending charges explain -$24.75.** Then you see either
@@ -210,15 +220,16 @@ Nothing here changes your balance on its own.
 ### On the phone
 
 The same figures are under each linked account on **Accounts**, and on a card's page. Tap
-**Bank says … · Budget Owl says …** to open the same list, and tap an entry to open it in
-**Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in. **Sync now** is
-under **More**, then **Bank connections**, with its limit written below the buttons.
+**Your bank says …** to open the same list, and tap an entry to open it in
+**Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in.
+**Check now** is under **More**, then **Banks**, with the reason written below the
+buttons when it's greyed out.
 
 **Pending at the bank**, the line from your bank, and the warning before **Use the bank's
 balance** are the same in the app. On **Transactions**, **New from your bank** is among the
 filters at the top.
 
-![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+![The app's Accounts tab with Your bank says $3,650.00, which is $46.60 more. under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
 
 ![The line opened in the app: Corner Diner not at the bank yet, These don't explain $4.00 of it, and one entry under Entered after Aug 20, 2026.](../images/sync-your-bank-and-check-balances--phone-gap.png)
 
@@ -228,15 +239,24 @@ filters at the top.
 
 ## What the connection tells you
 
+The label at the top of the card says how the connection is doing, and a sentence under it says
+why when something is wrong.
+
 | It says | What to do |
 |---|---|
-| **Connected** | Nothing. |
-| **Some problems** | Some accounts or rows didn't come in. The rest did. Read what it says below. |
-| **Bank service down** | SimpleFIN couldn't be reached. It tries again by itself. |
-| **Too many requests** | SimpleFIN asked for fewer requests. Syncing waits a day. |
-| **Needs reconnect** | [Reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect) with a new setup token. |
+| **Working** | Nothing. |
 | **Paused** | See [Pause, reconnect or disconnect](pause-reconnect-or-disconnect-your-bank.md). |
-| **Key missing** | Ask whoever looks after the server to put the old key back. Syncing then resumes. |
+| **Can't reach the bank** | Read the sentence under it. |
+
+The sentence under **Can't reach the bank** is one of these:
+
+| It says | What to do |
+|---|---|
+| **Some accounts or rows could not be synced. The rest came in.** | Read the messages below it. |
+| **SimpleFIN could not be reached or read. It will try again.** | Nothing. It tries again by itself. |
+| **SimpleFIN asked for fewer requests. Syncing waits a day.** | Nothing. It waits a day. |
+| **SimpleFIN refused access. Reconnect with a new setup token.** | [Reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **The server is missing the key this was saved with. Restore that key.** | Ask whoever looks after the server to put the old key back. |
 
 Under **SimpleFIN says:** are messages from SimpleFIN itself. They often ask you to sign in to
 your bank again, which you do on SimpleFIN's website.
@@ -245,35 +265,46 @@ When the last try failed, a line under the state says why, starting **Last attem
 example, **"Last attempt failed: SimpleFIN says your subscription needs attention."** means you
 sign in at SimpleFIN and check your subscription. What each reason means is in
 [Link your bank accounts](link-your-bank-accounts.md#when-simplefin-doesnt-send-your-accounts).
-The line goes away after the next sync that works.
+The line goes away after the next check that works.
 
 ![A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.](../images/sync-your-bank-and-check-balances--last-failure.png)
 
-![A connection marked Some problems, with a message from SimpleFIN asking to sign in again at the bank, and one bank row that couldn't be read.](../images/sync-your-bank-and-check-balances--problems.png)
+![The SimpleFIN Bridge card showing Can't reach the bank, a message from SimpleFIN and a row that could not be read.](../images/sync-your-bank-and-check-balances--problems.png)
+
+## Accounts kept by hand
+
+Under the bank's card, **Kept by hand** lists your accounts that no bank is linked to. Bank links
+are optional: everything works by hand too.
+
+- A checking account or a card offers **Import**, to bring in a
+  [statement file](import-a-bank-statement.md).
+- A savings or cash account offers **Update the balance**, which opens
+  [Correct balance](correct-an-account-balance.md).
 
 ## If you're a Viewer
 
-You can open **Banks** and see each connection, its state, its messages and its balances. There
-are no buttons to sync or change anything. On **Accounts** you can open
-**Bank says … · Budget Owl says …** and read the list, but there's no **Use the bank's balance**.
+You can open **Banks** and see each connection, its label, its messages and its accounts, and the
+accounts kept by hand. There are no buttons to check, link, import or change anything. On
+**Accounts** you can open **Your bank says …** and read the list, but there's no
+**Use the bank's balance**.
 
-![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
+![Banks as a Viewer sees it, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
 
 ## Things that can go wrong
 
 **"Couldn't reach your bank since" a date.**
 Budget Owl hasn't heard from your bank since then. Go to **Banks**: the connection says what went
-wrong, such as needing to reconnect, and you can try **Sync now**. Figures from the bank stay as
+wrong, such as needing to reconnect, and you can try **Check now**. Figures from the bank stay as
 they were until it's reached again.
 
 **"Harbor Credit Union hasn't sent anything new since" a date.**
 Budget Owl still checks, but nothing new has come from your bank through SimpleFIN since then.
 Sign in at SimpleFIN Bridge, where your bank may ask you to sign in again. Then select
-**Sync now**.
+**Check now**.
 
-**No "Next check about" line on Banks.**
-The connection won't sync on its own right now: it has no linked accounts, it's paused, it needs
-reconnecting, or bank connections are switched off. The connection says which.
+**No Next check on Banks.**
+The connection won't be checked on its own right now: it has no linked accounts, it's paused, it
+needs reconnecting, or bank connections are switched off. The card says which.
 
 **"1 bank row couldn't be read. Type it by hand."**
 The bank sent something Budget Owl couldn't understand. Find the transaction on your bank's

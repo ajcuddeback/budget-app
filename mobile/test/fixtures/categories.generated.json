@@ -61,7 +61,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -421,7 +422,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categories",
@@ -712,6 +726,381 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-56-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell-oil-5746",
+        "payeeName" : "SHELL OIL 5746",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-19-everyday-checking-18-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-74.5000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-56-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell-oil-5746",
+        "payeeName" : "SHELL OIL 5746",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-19-everyday-checking-18-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-06-14-everyday-checking-640-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-06-14",
+        "amount" : "-640.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-bloom-and-vine",
+        "payeeName" : "BLOOM AND VINE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-714.5000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 3,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-bloom-and-vine&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-06-14-everyday-checking-640-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-06-14",
+        "amount" : "-640.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-bloom-and-vine",
+        "payeeName" : "BLOOM AND VINE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-640.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-shell-oil-5746&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-56-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell-oil-5746",
+        "payeeName" : "SHELL OIL 5746",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-56.0000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-sq-blue-bottle&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-19-everyday-checking-18-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-18.5000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categories",
@@ -792,7 +1181,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -1152,7 +1542,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1443,6 +1846,219 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-56-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell-oil-5746",
+        "payeeName" : "SHELL OIL 5746",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-19-everyday-checking-18-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-74.5000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-56-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell-oil-5746",
+        "payeeName" : "SHELL OIL 5746",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-08-19-everyday-checking-18-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "txn-2026-06-14-everyday-checking-640-0000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-06-14",
+        "amount" : "-640.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-bloom-and-vine",
+        "payeeName" : "BLOOM AND VINE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-714.5000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 3,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1547,7 +2163,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -1917,7 +2534,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "category-added",
@@ -2277,7 +2907,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -2657,7 +3288,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "subcategory-added",
@@ -3017,7 +3661,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -3397,7 +4042,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "category-edited",
@@ -3754,7 +4412,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -4134,7 +4793,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "category-archived",
@@ -4491,7 +5163,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -4871,7 +5544,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "category-unarchived",
@@ -5218,7 +5904,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -5558,7 +6245,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "category-deleted",
@@ -5985,7 +6685,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       } ],
       "page" : 0,
       "size" : 200,
@@ -6325,7 +7026,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-56.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-19",
+        "total" : "-18.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-14",
+        "total" : "-640.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "rule-removed",

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/debt_history_shape.dart';
@@ -42,8 +43,8 @@ Future<TestPhone> keptPhone(
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
   await tapText(tester, 'Debt plan');
-  await tapText(tester, 'Your debts');
-  await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+  await tapText(tester, 'Your debts, in order');
+  await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
   await tapText(tester, 'Payments');
   return phone;
 }
@@ -57,6 +58,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-history-paid', bothThemes, (tester, v) async {
     final phone = await historyPhone(tester, v);
+    await tapText(tester, 'More about this plan');
     await scrollTo(tester, 'Paid each month');
     return phone;
   }),

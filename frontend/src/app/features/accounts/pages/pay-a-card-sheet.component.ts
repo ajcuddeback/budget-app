@@ -47,6 +47,7 @@ import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
         [paysDebts]="paysDebts()"
         [plannedExtras]="plannedExtras()"
         [countExtra]="countExtra()"
+        [pickedExtraId]="pickedExtraId()"
         [initialCardId]="cardId()"
         [defaultAccountId]="defaultSource()"
         [today]="today"
@@ -71,6 +72,7 @@ export class PayACardSheetComponent {
   readonly cardId = input('');
   /** Opened from *Pay extra* (#172): that card's planned extra starts counted. */
   readonly countExtra = input(false);
+  readonly pickedExtraId = input<string | null>(null);
 
   /** The sentences to tell the person, once the payment is recorded. */
   readonly paid = output<readonly string[]>();

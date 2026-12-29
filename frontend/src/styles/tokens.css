@@ -1,163 +1,400 @@
-/* Budget Owl — design tokens.
+/* Budget Owl — design tokens, direction A "Warm & friendly" (issue #180, ADR-0085).
  *
- * Extracted ONCE from design/canvas/_ds/organic-…/styles.css, which is the source of truth
- * (design/README.md). Do not hand-edit values here — change them in the design project and
- * re-extract, or the two drift and the designs stop describing the app.
+ * DERIVED from design/tokens/warm.css, which is the source of truth (design/README.md). Do not
+ * hand-edit a value here: change warm.css and copy it in again, or the two drift. The phone's
+ * mobile/lib/core/theme/tokens.dart is generated from THIS file by tools/mobile-tokens.sh, which
+ * tools/verify.sh checks.
  *
- * Components consume these as var(--color-*), var(--space-*), var(--radius-*). A hard-coded hex
- * or px in a component is non-negotiable #10.
+ * Components read ROLES (--surface, --ink, --brand, --negative …), never a ramp step and never a
+ * hex: tools/token-roles-check.sh fails the gate on a component that reads a ramp. Until each
+ * screen is rebuilt, the compatibility block at the end keeps the 0.8.0 names working.
+ *
+ * Fonts: src/assets/fonts/fonts.css (Fraunces, Nunito), self-hosted. Never a CDN (non-negotiable 9).
  */
 
 :root {
-  --color-bg: #f5ead8;
-  --color-surface: #ebddc5;
-  --color-text: #201e1d;
-  --color-accent: #c67139;
-  --color-accent-2: #7a8a5e;
-  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  /* ── Ramps (source values; components never read these) ─────────────────────────────── */
+  --olive-50: #f5f7ee;
+  --olive-100: #e7edd8;
+  --olive-200: #d3ddbc;
+  --olive-300: #b9c79c;
+  --olive-400: #aebf92;
+  --olive-500: #7e8f5b;
+  --olive-600: #687748;
+  --olive-700: #56633f;
+  --olive-800: #46522f;
+  --olive-900: #2e3620;
 
-  /* Accent as TEXT, not as a fill. The accent-to-ground pair is tuned to ~3:1 — enough for icons
-     and chrome, NOT for body-size text — so text in the accent uses a deep ramp step on a light
-     ground and a light one on a dark ground. This is a role, not a colour: using --color-accent
-     directly for text is what failed the contrast check in dark mode. */
-  --color-accent-text: var(--color-accent-700);
-  /* Accent text under a hover tint. The tint pulls the ground towards the accent, so the text
-     steps away from it: deeper on a light ground, lighter on a dark one. A fixed ramp step was
-     right in one theme only: accent-800 on the dark theme's hover tint is 1.2:1. */
-  --color-accent-text-hover: var(--color-accent-800);
-  /* The secondary accent as text, by the same rule as --color-accent-text: a deep step on a light
-     ground, a light one on a dark ground. accent-2-700 on the dark card is 2.5:1. */
-  --color-accent-2-text: var(--color-accent-2-700);
-  --color-muted: var(--color-neutral-700);
+  --apricot-100: #fde8d7;
+  --apricot-300: #f9c29c;
+  --apricot-400: #f6a06b;
+  --apricot-600: #c77436;
+  --apricot-800: #8e4318;
 
-  /* Solid-fill action colour and the text on it. The design system's own .btn-primary puts the
-     ground colour on --color-accent, which is ~2.9:1 in light mode and fails AA for text, so the
-     fill steps to a deep ramp stop on a light ground and a light one on a dark ground — the same
-     rule as --color-accent-text, for the same reason. Roles, not new colours. */
-  --color-primary: var(--color-accent-700);
-  --color-primary-hover: var(--color-accent-800);
-  --color-primary-active: var(--color-accent-900);
-  --color-on-primary: var(--color-neutral-100);
+  --cream-50: #fffcf7;
+  --cream-100: #faf5ec;
+  --cream-200: #f3ebdd;
+  --cream-300: #e9dfcd;
+  --cream-400: #d9ccb5;
+  --stone-500: #8f8370;
+  --stone-600: #6e6453;
+  --stone-700: #5f5649;
+  --stone-900: #2b2722;
 
-  /* The track under a progress bar — a goal's, and an envelope's meter. A ROLE composed of existing tokens, not a new colour:
-     the canvas draws it in neutral-300 on a light ground, and no token carries a track on a dark
-     one, so dark mode uses the divider tint, which already steps for that ground. Settle it in the
-     design project and re-extract (design/README.md, Known gaps). */
-  --color-goal-track: var(--color-neutral-300);
-  /* One colour per precious metal, for its line and its swatch: gold is gold, silver is silver.
-     Platinum leans cool and palladium warm so the two greys stay apart. Each holds 3:1 against
-     --color-bg, --color-surface and --color-card (WCAG 1.4.11). Not in the canvas; see
-     design/README.md, Known gaps. */
+  --cocoa-950: #191512;
+  --cocoa-900: #231d18;
+  --cocoa-850: #2c251f;
+  --cocoa-800: #362e26;
+  --cocoa-700: #4a4037;
+
+  /* ── Grounds ─────────────────────────────────────────────────────────────────────────── */
+  --bg: var(--cream-100); /* the page */
+  --surface: var(--cream-50); /* cards, sheets, the sidebar's active row */
+  --surface-sunk: var(--cream-200); /* wells, inputs at rest, a Needs-you card inside a card */
+  --surface-raised: #ffffff; /* a card on a card: popovers, the jump bar */
+  --scrim: rgb(43 39 34 / 0.38); /* behind a sheet or panel */
+
+  /* ── Lines ───────────────────────────────────────────────────────────────────────────── */
+  --line: var(--cream-300); /* decorative dividers only: never the only edge of a control */
+  --line-strong: var(--stone-500); /* input and control edges: 3.6:1 on --surface */
+
+  /* ── Ink (text) ──────────────────────────────────────────────────────────────────────── */
+  --ink: var(--stone-900); /* body text: 14.5:1 on --surface */
+  --ink-2: var(--stone-700); /* secondary text: 7.0:1 */
+  --ink-3: var(--stone-600); /* hints, times: 5.7:1 on --surface, 4.9:1 on --surface-sunk */
+
+  /* ── Brand: olive. Links, primary buttons, the active nav row ────────────────────────── */
+  --brand: var(--olive-700); /* 6.3:1 on --surface */
+  --brand-strong: var(--olive-800); /* hover and pressed */
+  --brand-soft: var(--olive-100); /* tinted fills: the matched line, an on-track chip */
+  --brand-softer: var(--olive-50);
+  --on-brand: var(--cream-50); /* text on a brand fill: 6.3:1 */
+
+  /* ── Accent: apricot, the owl's beak. DECORATION ONLY, never text, never the only cue ── */
+  --accent: var(--apricot-400);
+  --accent-soft: var(--apricot-100); /* the Needs-you count badge, the owl note's ground */
+  --accent-ink: var(--apricot-800); /* text on --accent-soft: 6.0:1 */
+
+  /* ── Meaning. Each is always paired with an icon and words (no meaning by colour alone) ─ */
+  --positive: var(--olive-800); /* Paid, Reached, Matches your bank: 7.0:1 on --positive-soft */
+  --positive-soft: var(--olive-100);
+  --negative: #a23b1f; /* Over by, Overdue, an error: 6.4:1 on --surface, 5.4:1 on its soft */
+  --negative-soft: #fbe3d6;
+  --warning: #7a5200; /* Estimate, Pending, Waiting for the payment: 6.8:1 on --surface */
+  --warning-soft: #fbefcc;
+  --info: #34508a; /* a neutral notice, "Just so you know": 7.7:1 on --surface */
+  --info-soft: #e3e9f6;
+
+  /* ── Where a figure comes from ───────────────────────────────────────────────────────── */
+  --bank: #2f5466; /* "From your bank", "Bank · 6:00 AM": 6.7:1 on --bank-soft */
+  --bank-soft: #dfebf1;
+  --by-hand: #5c4a2e; /* "By hand", "Kept by hand": 6.9:1 on --by-hand-soft */
+  --by-hand-soft: #f1e6d2;
+
+  /* ── Jars, bars and charts (graphics: 3:1 against --surface) ─────────────────────────── */
+  --jar-fill: var(--olive-500); /* what is left: 3.4:1 */
+  --jar-fill-top: var(--olive-300); /* the liquid's lighter top band, decorative */
+  --jar-low: var(--apricot-600); /* under a fifth left: 3.4:1; the figure still says it */
+  --jar-track: var(--cream-200); /* the empty glass */
+  --jar-over: var(--negative); /* the over-budget jar's outline */
+  --bar-track: var(--cream-200); /* any progress bar's track */
+  --chart-1: var(--olive-700); /* 6.3:1 */
+  --chart-2: var(--apricot-600); /* 3.4:1 */
+  --chart-3: #6f8fa3; /* 3.4:1 */
+  --chart-grid: var(--cream-300); /* decorative */
+
+  /* ── Focus: distinct from every fill, 3:1+ on every ground in both themes ────────────── */
+  --focus: #3b5bdb; /* 5.5:1 on --surface */
+  --focus-ring: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus);
+
+  /* ── Type ────────────────────────────────────────────────────────────────────────────── */
+  --font-display: 'Fraunces', 'Noto Serif', Georgia, serif;
+  --font-body: 'Nunito', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display-axes: 'SOFT' 100, 'WONK' 0; /* font-variation-settings for --font-display */
+  --numeric: tabular-nums; /* font-variant-numeric wherever money or a count is set */
+
+  /* rem, so 200 % text scales everything. px in the comments at a 16 px root. */
+  --text-hero: 2.75rem; /* 44: a lone hero figure (Budget's Still free) */
+  --text-hero-sentence: 2.25rem; /* 36: the reassuring sentence on Home; 28 on a phone */
+  --text-display: 2rem; /* 32: page titles */
+  --text-title: 1.5rem; /* 24: a card's figure, a detail panel's amount */
+  --text-heading: 1.1875rem; /* 19: card titles */
+  --text-body-lg: 1.0625rem; /* 17: lead lines, account and payee names */
+  --text-body: 0.9375rem; /* 15: default */
+  --text-small: 0.8125rem; /* 13: meta lines, chips */
+  --text-micro: 0.75rem; /* 12: chart axes only, never a sentence */
+
+  --leading-tight: 1.15; /* display and figures */
+  --leading-snug: 1.3; /* headings, row titles */
+  --leading-body: 1.5; /* sentences */
+
+  --weight-regular: 450;
+  --weight-medium: 600;
+  --weight-bold: 750;
+  --weight-display: 600; /* Fraunces headings and figures */
+  --weight-hero: 560; /* Fraunces at hero size reads heavier, so it steps down */
+
+  /* ── Space (4 px base) ───────────────────────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+
+  /* ── Radii ───────────────────────────────────────────────────────────────────────────── */
+  --radius-xs: 6px; /* the avatar's source badge */
+  --radius-sm: 10px; /* inputs, an avatar */
+  --radius-md: 16px; /* a card inside a card, a jar's glass */
+  --radius-lg: 24px; /* cards */
+  --radius-xl: 32px; /* the hero card, sheets, the side panel */
+  --radius-pill: 999px; /* buttons, chips, tabs, the phone's bottom bar */
+
+  /* ── Elevation: warm, two-layer, never grey ──────────────────────────────────────────── */
+  --shadow-1: 0 1px 2px rgb(74 56 32 / 0.06), 0 1px 1px rgb(74 56 32 / 0.04); /* rows, chips */
+  --shadow-2: 0 2px 4px rgb(74 56 32 / 0.05), 0 8px 24px -6px rgb(74 56 32 / 0.12); /* cards */
+  --shadow-3: 0 4px 8px rgb(74 56 32 / 0.06), 0 24px 48px -12px rgb(74 56 32 / 0.22); /* sheets */
+  --ring-card: inset 0 0 0 1px rgb(74 56 32 / 0.06); /* the hairline every card carries */
+
+  /* ── Motion ──────────────────────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* hover, toggles */
+  --ease-gentle: cubic-bezier(0.34, 1.3, 0.64, 1); /* a small soft overshoot: sheets, jars */
+  --dur-fast: 120ms; /* press */
+  --dur-base: 200ms; /* hover, toggles, tabs */
+  --dur-slow: 420ms; /* a sheet rising, a jar or bar filling */
+
+  /* ── Sizes ───────────────────────────────────────────────────────────────────────────── */
+  --touch: 44px; /* the smallest target */
+  --touch-lg: 48px; /* inputs, the phone's rows */
+  --bottom-bar-h: 56px; /* the phone's bottom bar */
+  --sidebar-w: 248px;
+  --panel-w: 26rem; /* the desktop detail panel */
+  --content-max: 1120px;
+
+  --avatar-sm: 2rem; /* 32: lists inside a card (Coming up, Accounts on Home) */
+  --avatar-md: 2.75rem; /* 44: a transaction row */
+  --avatar-lg: 4.5rem; /* 72: the detail panel's header */
+  --avatar-badge: 1.125rem; /* 18: the bank-link or pencil badge on an avatar's corner */
+
+  --chip-h: 1.75rem; /* 28: a chip's visible height; a tappable chip pads its hit area to --touch */
+  --chip-pad-x: var(--space-3);
+  --chip-icon: 0.875rem; /* 14 */
+
+  --jar-sm-w: 3.5rem; /* 56 × 84: Home's envelope strip */
+  --jar-sm-h: 5.25rem;
+  --jar-lg-w: 5rem; /* 80 × 120: a Budget envelope card */
+  --jar-lg-h: 7.5rem;
+  --jar-edge: 2px; /* the over-budget outline and the empty jar's dashed edge */
+
+  --bar-h: var(--space-2); /* a progress bar */
+  --owl-sm: 2.5rem; /* the owl in a note */
+  --owl-lg: 7.5rem; /* the owl on the Home hero and an empty state */
+}
+
+/* Breakpoints are constants, not tokens: custom properties cannot be used in a media query.
+ *   phone     < 48rem   one column, app bar on top, bottom bar, sheets rise from the bottom
+ *   tablet    48–64rem  two columns, app bar and bottom bar kept
+ *   desktop   ≥ 64rem   sidebar, two columns, the detail panel sits on the right
+ */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-hero-sentence: 1.75rem; /* 28 */
+    --text-display: 1.75rem; /* 28 */
+    --text-hero: 2.25rem; /* 36 */
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--cocoa-950);
+  --surface: var(--cocoa-900);
+  --surface-sunk: var(--cocoa-850);
+  --surface-raised: var(--cocoa-800);
+  --scrim: rgb(0 0 0 / 0.55);
+  --line: #3a322a;
+  --line-strong: #7d705e; /* 3.5:1 on --surface */
+  --ink: #f4ecdf; /* 14.2:1 */
+  --ink-2: #c9bca8; /* 8.9:1 */
+  --ink-3: #a89b87; /* 6.1:1 */
+  --brand: var(--olive-400); /* 8.5:1 */
+  --brand-strong: #c3d1ab;
+  --brand-soft: #333b27;
+  --brand-softer: #2a2e22;
+  --on-brand: #1b1f14; /* 8.5:1 on --brand */
+  --accent: var(--apricot-400);
+  --accent-soft: #3e2a1e;
+  --accent-ink: #f7b58a; /* 7.7:1 */
+  --positive: #c3d1ab; /* 7.3:1 on --positive-soft */
+  --positive-soft: #333b27;
+  --negative: #f4a38c; /* 8.3:1 on --surface, 6.9:1 on its soft */
+  --negative-soft: #43241c;
+  --warning: #ecc66e; /* 10.2:1 */
+  --warning-soft: #3a2f14;
+  --info: #b8c6ef; /* 9.8:1 */
+  --info-soft: #262d42;
+  --bank: #a9cde0; /* 8.3:1 on --bank-soft */
+  --bank-soft: #1f2e36;
+  --by-hand: #e3cfa8; /* 8.4:1 on --by-hand-soft */
+  --by-hand-soft: #3a3024;
+  --jar-fill: #8fa073; /* 5.9:1 */
+  --jar-fill-top: #5f6d47;
+  --jar-low: var(--apricot-400); /* 8.1:1 */
+  --jar-track: var(--cocoa-800);
+  --bar-track: var(--cocoa-800);
+  --chart-1: var(--olive-400);
+  --chart-2: var(--apricot-400);
+  --chart-3: #8fb3c8; /* 7.5:1 */
+  --chart-grid: #3a322a;
+  --focus: #9db4ff; /* 8.3:1 */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 6px 12px rgb(0 0 0 / 0.4), 0 28px 56px -16px rgb(0 0 0 / 0.7);
+  --ring-card: inset 0 0 0 1px rgb(255 240 220 / 0.06);
+}
+
+/* The same dark block for "follow the device". Keep the two in step: tools/mobile-tokens.sh and
+ * the app's sheet read the [data-theme='dark'] block; this one only serves the browser. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: var(--cocoa-950);
+    --surface: var(--cocoa-900);
+    --surface-sunk: var(--cocoa-850);
+    --surface-raised: var(--cocoa-800);
+    --scrim: rgb(0 0 0 / 0.55);
+    --line: #3a322a;
+    --line-strong: #7d705e;
+    --ink: #f4ecdf;
+    --ink-2: #c9bca8;
+    --ink-3: #a89b87;
+    --brand: var(--olive-400);
+    --brand-strong: #c3d1ab;
+    --brand-soft: #333b27;
+    --brand-softer: #2a2e22;
+    --on-brand: #1b1f14;
+    --accent: var(--apricot-400);
+    --accent-soft: #3e2a1e;
+    --accent-ink: #f7b58a;
+    --positive: #c3d1ab;
+    --positive-soft: #333b27;
+    --negative: #f4a38c;
+    --negative-soft: #43241c;
+    --warning: #ecc66e;
+    --warning-soft: #3a2f14;
+    --info: #b8c6ef;
+    --info-soft: #262d42;
+    --bank: #a9cde0;
+    --bank-soft: #1f2e36;
+    --by-hand: #e3cfa8;
+    --by-hand-soft: #3a3024;
+    --jar-fill: #8fa073;
+    --jar-fill-top: #5f6d47;
+    --jar-low: var(--apricot-400);
+    --jar-track: var(--cocoa-800);
+    --bar-track: var(--cocoa-800);
+    --chart-1: var(--olive-400);
+    --chart-2: var(--apricot-400);
+    --chart-3: #8fb3c8;
+    --chart-grid: #3a322a;
+    --focus: #9db4ff;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-3: 0 6px 12px rgb(0 0 0 / 0.4), 0 28px 56px -16px rgb(0 0 0 / 0.7);
+    --ring-card: inset 0 0 0 1px rgb(255 240 220 / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/* ── Payee monograms: generated on the device, never fetched ──────────────────────────────
+ * A row with no category icon shows the payee's initials on one of eight pairs, picked by the
+ * hashing rule in design/README.md ("Monograms"), so a payee gets the same colour on the web and
+ * the phone. No logo service is ever called: it would tell a third party where you shop.
+ * Light ratios 5.9–6.8:1, dark 7.3–8.5:1.
+ */
+:root {
+  --mono-1-bg: #e3ebcf;
+  --mono-1-ink: #46522f; /* olive   6.8 */
+  --mono-2-bg: #fbe0cc;
+  --mono-2-ink: #8a3f14; /* apricot 5.9 */
+  --mono-3-bg: #d9e9f2;
+  --mono-3-ink: #2c5266; /* sky     6.7 */
+  --mono-4-bg: #f1ddea;
+  --mono-4-ink: #6a3a5e; /* plum    6.8 */
+  --mono-5-bg: #efe2c8;
+  --mono-5-ink: #5c4a2e; /* sand    6.6 */
+  --mono-6-bg: #d3ece5;
+  --mono-6-ink: #22594f; /* teal    6.5 */
+  --mono-7-bg: #f8dce1;
+  --mono-7-ink: #8a3346; /* rose    6.2 */
+  --mono-8-bg: #e2e0f3;
+  --mono-8-ink: #4f4a7a; /* iris    6.2 */
+}
+:root[data-theme='dark'] {
+  --mono-1-bg: #3a4529;
+  --mono-1-ink: #d3e0b8; /* 7.3 */
+  --mono-2-bg: #4a2e1e;
+  --mono-2-ink: #f7c3a0; /* 7.8 */
+  --mono-3-bg: #20343f;
+  --mono-3-ink: #b5d6e8; /* 8.5 */
+  --mono-4-bg: #43293c;
+  --mono-4-ink: #e7c4dd; /* 8.2 */
+  --mono-5-bg: #40352a;
+  --mono-5-ink: #ead7b2; /* 8.4 */
+  --mono-6-bg: #1e3b35;
+  --mono-6-ink: #aee0d2; /* 8.3 */
+  --mono-7-bg: #482630;
+  --mono-7-ink: #f3bcc7; /* 8.0 */
+  --mono-8-bg: #2f2c4b;
+  --mono-8-ink: #ccc8f0; /* 8.3 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --mono-1-bg: #3a4529;
+    --mono-1-ink: #d3e0b8;
+    --mono-2-bg: #4a2e1e;
+    --mono-2-ink: #f7c3a0;
+    --mono-3-bg: #20343f;
+    --mono-3-ink: #b5d6e8;
+    --mono-4-bg: #43293c;
+    --mono-4-ink: #e7c4dd;
+    --mono-5-bg: #40352a;
+    --mono-5-ink: #ead7b2;
+    --mono-6-bg: #1e3b35;
+    --mono-6-ink: #aee0d2;
+    --mono-7-bg: #482630;
+    --mono-7-ink: #f3bcc7;
+    --mono-8-bg: #2f2c4b;
+    --mono-8-ink: #ccc8f0;
+  }
+}
+
+/* ── Metal colours: kept from 0.8.0 (design/README.md, Mapping) ──────────────────────────
+ * One colour per precious metal, for its line and its swatch: gold is gold, silver is silver.
+ * Platinum leans cool and palladium warm so the two greys stay apart. Each holds 3:1 against
+ * --bg and --surface in both themes (WCAG 1.4.11). Not in warm.css; see design/README.md.
+ */
+:root {
   --color-metal-gold: #9a6f00;
   --color-metal-silver: #6b7178;
   --color-metal-platinum: #4f6f86;
   --color-metal-palladium: #7f6650;
-
-  /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
-     same step of any role matches the others in visual value. */
-  --color-neutral-100: #f9f4ed;
-  --color-neutral-200: #eee7db;
-  --color-neutral-300: #dcd3c4;
-  --color-neutral-400: #c0b6a5;
-  --color-neutral-500: #a19786;
-  --color-neutral-600: #82796a;
-  --color-neutral-700: #645c50;
-  --color-neutral-800: #474238;
-  --color-neutral-900: #2e2b25;
-
-  --color-accent-100: #fff2eb;
-  --color-accent-200: #ffe1d0;
-  --color-accent-300: #ffc6a5;
-  --color-accent-400: #f6a06b;
-  --color-accent-500: #d67f48;
-  --color-accent-600: #b2622d;
-  --color-accent-700: #8c491a;
-  --color-accent-800: #643312;
-  --color-accent-900: #402310;
-
-  --color-accent-2-100: #f0fae1;
-  --color-accent-2-200: #e1eecc;
-  --color-accent-2-300: #ccdbb2;
-  --color-accent-2-400: #aebf92;
-  --color-accent-2-500: #8fa073;
-  --color-accent-2-600: #728157;
-  --color-accent-2-700: #56633f;
-  --color-accent-2-800: #3d472b;
-  --color-accent-2-900: #272e1b;
-
-  --font-heading: 'Caprasimo', system-ui, sans-serif;
-  --font-heading-weight: 400;
-  --font-body: 'Figtree', system-ui, sans-serif;
-
-  --space-1: 4.4px;
-  --space-2: 8.8px;
-  --space-3: 13.2px;
-  --space-4: 17.6px;
-  --space-6: 26.4px;
-  --space-8: 35.2px;
-
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 28px;
-
-  /* Elevation — derived from the ground: soft ink-tinted shadows on a
-     light theme, a hairline edge + ambient darkness on a dark one. */
-  --shadow-sm: 0 1px 2px color-mix(in srgb, #2e2b25 14%, transparent);
-  --shadow-md: 0 3px 10px color-mix(in srgb, #2e2b25 16%, transparent);
-  --shadow-lg: 0 12px 32px color-mix(in srgb, #2e2b25 22%, transparent);
 }
-
-/* Dark mode.
- *
- * NOT in the design system's stylesheet — the dark palette lives as inline styles inside the
- * canvas's dark-mode artboards, so it is transcribed here (design/README.md, Known gaps). Warm
- * near-black, never grey: the warmth is the brand. Accents step up to their 400 tint so they
- * hold against a dark ground.
- *
- * Three states, deliberately: an explicit choice wins in both directions, and the default
- * follows the operating system.
- */
 :root[data-theme='dark'] {
-  --color-bg: #1a1613;
-  --color-surface: #241e19;
-  --color-card: #2d2620;
-  --color-text: #f2e8da;
-  --color-accent: var(--color-accent-400);
-  --color-accent-2: var(--color-accent-2-400);
-  --color-divider: color-mix(in srgb, #f2e8da 16%, transparent);
-  --color-accent-text: var(--color-accent-300);
-  --color-accent-text-hover: var(--color-accent-200);
-  --color-accent-2-text: var(--color-accent-2-300);
-  --color-muted: var(--color-neutral-400);
-  --color-primary: var(--color-accent-400);
-  --color-primary-hover: var(--color-accent-300);
-  --color-primary-active: var(--color-accent-200);
-  --color-on-primary: var(--color-neutral-900);
-  --color-goal-track: var(--color-divider);
   --color-metal-gold: #e3b23c;
   --color-metal-silver: #c4c9cf;
   --color-metal-platinum: #8fb3cc;
   --color-metal-palladium: #cdb398;
 }
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #1a1613;
-    --color-surface: #241e19;
-    --color-card: #2d2620;
-    --color-text: #f2e8da;
-    --color-accent: var(--color-accent-400);
-    --color-accent-2: var(--color-accent-2-400);
-    --color-divider: color-mix(in srgb, #f2e8da 16%, transparent);
-    --color-accent-text: var(--color-accent-300);
-    --color-accent-text-hover: var(--color-accent-200);
-    --color-accent-2-text: var(--color-accent-2-300);
-    --color-muted: var(--color-neutral-400);
-    --color-primary: var(--color-accent-400);
-    --color-primary-hover: var(--color-accent-300);
-    --color-primary-active: var(--color-accent-200);
-    --color-on-primary: var(--color-neutral-900);
-    --color-goal-track: var(--color-divider);
     --color-metal-gold: #e3b23c;
     --color-metal-silver: #c4c9cf;
     --color-metal-platinum: #8fb3cc;

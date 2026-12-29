@@ -45,6 +45,7 @@ export interface FakeAuth {
   refresh: ReturnType<typeof vi.fn>;
   logout: ReturnType<typeof vi.fn>;
   sessionEnded: ReturnType<typeof vi.fn>;
+  passwordChanged: ReturnType<typeof vi.fn>;
   login: ReturnType<typeof vi.fn>;
 }
 
@@ -61,6 +62,7 @@ export function fakeAuth(user: CurrentUser | null = OWNER): FakeAuth {
     refresh: vi.fn().mockResolvedValue(undefined),
     logout: vi.fn().mockResolvedValue(undefined),
     sessionEnded: vi.fn().mockResolvedValue(undefined),
+    passwordChanged: vi.fn().mockResolvedValue(undefined),
     login: vi.fn().mockResolvedValue(undefined),
   };
 }
@@ -102,4 +104,31 @@ export function type(root: HTMLElement, selector: string, value: string): void {
   input.value = value;
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('blur', { bubbles: true }));
+}
+
+/**
+ * Gives the test DOM's `<dialog>` the methods it lacks (`show`, `showModal`, `close`), keeping only
+ * the `open` state they set, so a page that shows `app-sheet` can be rendered. Returns the undo.
+ */
+export function stubDialogMethods(): () => void {
+  const native = Object.getOwnPropertyDescriptors(HTMLDialogElement.prototype);
+  function open(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  }
+  Object.assign(HTMLDialogElement.prototype, {
+    show: open,
+    showModal: open,
+    close(this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    },
+  });
+  return () => {
+    for (const name of ['show', 'showModal', 'close'] as const) {
+      if (native[name]) {
+        Object.defineProperty(HTMLDialogElement.prototype, name, native[name]);
+      } else {
+        delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>)[name];
+      }
+    }
+  };
 }

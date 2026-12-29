@@ -42,7 +42,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final DateTimeFormatter DAY_FIRST = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
@@ -241,7 +243,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID amex = card(household.owner(), "Amex", "2211", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "500.00");
         UUID item = createTransaction(household.owner(), amex, "2026-08-11", "-40.00", null);
-        assertThat(payCards(household.owner(), checking, TODAY.toString(), amex, "40.00").status())
+        assertThat(
+                        payCards(household.owner(), checking, today().toString(), amex, "40.00")
+                                .status())
                 .isEqualTo(201);
         byte[] file = csv("12/08/2026,SHOP,R1,-40.00");
         JsonNode previewed = previewOf(household.owner(), amex, file);
@@ -635,7 +639,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID newer = createTransaction(household.owner(), amex, "2026-08-03", "-30.00", null);
         UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        byte[] file = csv(TODAY.format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-50.00");
+        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-50.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
 
         ApiResponse committed =
@@ -858,8 +862,10 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID newer = createTransaction(household.owner(), amex, "2026-08-02", "-150.00", null);
         UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
-        byte[] file = csv(TODAY.minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
-        jdbc.update("UPDATE transactions SET date = ? WHERE id = ?", TODAY.minusDays(2), theirRow);
+        byte[] file =
+                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+        jdbc.update(
+                "UPDATE transactions SET date = ? WHERE id = ?", today().minusDays(2), theirRow);
         JsonNode previewed = previewOf(household.owner(), current, file);
         JsonNode choice =
                 previewed.get("cardPayments").get(0).get("cardPayment").get("cards").get(0);
@@ -895,8 +901,8 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(legs).hasSize(2);
         assertThat(legs.get(0).get("date"))
                 .as("each leg keeps its own date")
-                .isEqualTo(TODAY.minusDays(3).toString());
-        assertThat(legs.get(1).get("date")).isEqualTo(TODAY.minusDays(2).toString());
+                .isEqualTo(today().minusDays(3).toString());
+        assertThat(legs.get(1).get("date")).isEqualTo(today().minusDays(2).toString());
         assertThat(legs.get(0).get("external_id")).as("the bank's identity stays").isNotNull();
         assertThat(legs.get(0).get("payee_id")).as("a transfer has no payee").isNull();
         assertThat(stillOwed(older))
@@ -937,10 +943,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         .post(
                                 "/api/accounts/" + amex + "/cash-back",
                                 "{\"amount\":\"300.00\",\"date\":\"%s\"}"
-                                        .formatted(TODAY.minusDays(2)));
+                                        .formatted(today().minusDays(2)));
         assertThat(credit.status()).as(credit.body()).isEqualTo(201);
         UUID creditRow = UUID.fromString(credit.stringField("transactionId"));
-        byte[] file = csv(TODAY.minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+        byte[] file =
+                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
 
         JsonNode previewed = previewOf(household.owner(), current, file);
         JsonNode choice =
@@ -981,12 +988,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         .post(
                                 "/api/accounts/" + amex + "/cash-back",
                                 "{\"amount\":\"300.00\",\"date\":\"%s\"}"
-                                        .formatted(TODAY.minusDays(3)));
+                                        .formatted(today().minusDays(3)));
         assertThat(credit.status()).as(credit.body()).isEqualTo(201);
         UUID theirRow =
                 createTransaction(
-                        household.owner(), amex, TODAY.minusDays(2).toString(), "300.00", null);
-        byte[] file = csv(TODAY.minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+                        household.owner(), amex, today().minusDays(2).toString(), "300.00", null);
+        byte[] file =
+                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
 
         JsonNode previewed = previewOf(household.owner(), current, file);
         JsonNode choice =
@@ -1356,7 +1364,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID item = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
         UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        byte[] file = csv(TODAY.format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-150.00");
+        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-150.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         ApiResponse committed =
                 commit(
@@ -1634,7 +1642,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID one = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
         UUID two = createTransaction(household.owner(), amex, "2026-08-02", "-25.00", null);
         manualDebt(household.owner(), "Amex debt", amex, "500.00", "25.00", null);
-        byte[] file = csv(TODAY.format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-40.00");
+        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-40.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         String digest = previewed.get("previewDigest").asString();
 
@@ -1664,7 +1672,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 return payCards(
                                         household.member(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         amex,
                                         "25.00");
                             });
@@ -1844,7 +1852,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 previewed.get("previewDigest").asString(),
                 "\"answers\":[{\"row\":2,\"sameOne\":\"SAME\"}]");
         assertThat(dateOf(item)).isEqualTo("2026-08-12");
-        assertThat(payCards(household.owner(), checking, TODAY.toString(), amex, "40.00").status())
+        assertThat(
+                        payCards(household.owner(), checking, today().toString(), amex, "40.00")
+                                .status())
                 .isEqualTo(201);
 
         undoTheOnlyBatch(household);
@@ -2308,7 +2318,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 .formatted(
                                         name,
                                         balance,
-                                        TODAY.minusDays(20),
+                                        today().minusDays(20),
                                         minimum,
                                         card,
                                         billId == null ? "null" : "\"" + billId + "\""));

@@ -14,11 +14,11 @@ A paused connection doesn't sync. There are two reasons, and the line under its 
 
 Every connection pauses, so an old one doesn't start fetching again without you knowing.
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select **Resume**.
 
-   ![A connection marked Paused after a restore, with Resume ringed and Sync now greyed out.](../images/pause-reconnect-or-disconnect-your-bank--restored.png)
+   ![A connection marked Paused after a restore, with Resume ringed and Check now greyed out.](../images/pause-reconnect-or-disconnect-your-bank--restored.png)
 
 3. Read the warning.
 
@@ -27,7 +27,7 @@ Every connection pauses, so an old one doesn't start fetching again without you 
 
 4. Select **Resume** again.
 
-   You see **Resumed.** and **Sync now** works again.
+   You see **Resumed.** and **Check now** works again.
 
    ![A window asking Resume syncing?, warning that deleted or skipped rows can come back and removed connections return too.](../images/pause-reconnect-or-disconnect-your-bank--resume.png)
 
@@ -46,7 +46,7 @@ Another owner can reconnect it with their own SimpleFIN account, or disconnect i
 Do this when the connection says **Needs reconnect**, or when you want to take over someone's
 connection.
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select **Reconnect**.
 
@@ -71,7 +71,7 @@ The first time you connect or reconnect, you're asked to read the notice and tic
 
 ## Disconnect
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select **Disconnect**.
 

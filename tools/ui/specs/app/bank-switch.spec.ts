@@ -1,6 +1,7 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { mockBank } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Admin → Bank connections (#158, ADR-0077): the switch, where the key comes from, and what the
@@ -13,6 +14,7 @@ test.describe('bank connections switch', () => {
       adminSettings: { bankConnectionsEnabled: false },
     });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.getByRole('region', { name: 'Bank connections' });
     await expect(section.getByText('Off. This server asks no bank for anything.')).toBeVisible();
@@ -40,6 +42,7 @@ test.describe('bank connections switch', () => {
       adminSettings: { bankConnectionsEnabled: false, bankConnectionsConfigured: false },
     });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.getByRole('region', { name: 'Bank connections' });
     await expect(section.getByText('this server couldn’t make its key')).toBeVisible();
@@ -73,6 +76,7 @@ test.describe('bank connections switch, in the dark theme', () => {
     await mockBank(page, { enabled: false });
 
     await page.goto('/admin');
+    await openOptionalFeatures(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const section = page.getByRole('region', { name: 'Bank connections' });
     await expect(section.getByRole('button', { name: 'Turn on bank connections' })).toBeVisible();

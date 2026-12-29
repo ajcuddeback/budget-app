@@ -596,7 +596,7 @@ class MonthsLineChart extends StatelessWidget {
     final plot = plotOf(series, marker, markers: markers, scale: scale);
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final locale = Localizations.localeOf(context).toString();
     if (plot == null) {
       if (compact) return const SizedBox.shrink();
@@ -607,7 +607,7 @@ class MonthsLineChart extends StatelessWidget {
     }
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final amountRtl = context.amountDirection == TextDirection.rtl;
-    final labelStyle = (text.labelSmall ?? const TextStyle()).copyWith(color: c.muted);
+    final labelStyle = (text.labelSmall ?? const TextStyle()).copyWith(color: c.ink2);
     final scaler = MediaQuery.textScalerOf(context);
     final format = yFormat ?? (String wire) => wire;
     final yLabels = compact
@@ -625,10 +625,10 @@ class MonthsLineChart extends StatelessWidget {
             painter: _ChartPainter(
               plot: plot,
               rtl: rtl,
-              line: c.accentText,
-              compared: c.muted,
-              baseline: c.divider,
-              mark: c.accent2,
+              line: c.brand,
+              compared: c.ink2,
+              baseline: c.line,
+              mark: c.jarFill,
               yLabels: yLabels,
               amountRtl: amountRtl,
             ),
@@ -660,10 +660,10 @@ class MonthsLineChart extends StatelessWidget {
               painter: _ChartPainter(
                 plot: plot,
                 rtl: rtl,
-                line: c.accentText,
-                compared: c.muted,
-                baseline: c.divider,
-                mark: c.accent2,
+                line: c.brand,
+                compared: c.ink2,
+                baseline: c.line,
+                mark: c.jarFill,
                 band: band,
                 labelStyle: labelStyle,
                 textScaler: scaler,
@@ -826,7 +826,7 @@ class _Key extends StatelessWidget {
         CustomPaint(
           size: const Size(SpaceTokens.s6, SpaceTokens.s2),
           painter: _KeyPainter(
-            color: color ?? (compared || baseline ? c.muted : (accent2 ? c.accent2 : c.accentText)),
+            color: color ?? (compared || baseline ? c.ink2 : (accent2 ? c.jarFill : c.brand)),
             dash: baseline ? (1.5, 3) : (compared ? (5, 4) : null),
           ),
         ),

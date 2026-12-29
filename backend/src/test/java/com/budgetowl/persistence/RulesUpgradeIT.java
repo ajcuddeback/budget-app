@@ -60,7 +60,9 @@ class RulesUpgradeIT {
     private static final UUID RULE_METRO = UUID.fromString("00000000-0000-0000-0000-0000000000f3");
     private static final UUID RULE_BAKERY = UUID.fromString("00000000-0000-0000-0000-0000000000f4");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -102,10 +104,10 @@ class RulesUpgradeIT {
             rule(owner, RULE_METRO, METRO, UTILITIES);
             rule(owner, RULE_BAKERY, BAKERY, WEDDING);
             // Today, so the current check-in's Categorize step sees it.
-            row(owner, CHECKING, BLUE, null, "-4.5000", TODAY);
-            row(owner, CHECKING, ZED, FOOD, "-62.0000", TODAY.minusDays(3));
-            row(owner, CARD, METRO, UTILITIES, "-88.4000", TODAY.minusDays(10));
-            row(owner, CARD, null, null, "-12.0000", TODAY.minusDays(1));
+            row(owner, CHECKING, BLUE, null, "-4.5000", today());
+            row(owner, CHECKING, ZED, FOOD, "-62.0000", today().minusDays(3));
+            row(owner, CARD, METRO, UTILITIES, "-88.4000", today().minusDays(10));
+            row(owner, CARD, null, null, "-12.0000", today().minusDays(1));
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V76 database", e);

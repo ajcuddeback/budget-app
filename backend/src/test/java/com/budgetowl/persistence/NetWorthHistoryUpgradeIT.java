@@ -42,7 +42,9 @@ class NetWorthHistoryUpgradeIT {
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -56,21 +58,21 @@ class NetWorthHistoryUpgradeIT {
                             + " created_at) VALUES (?, ?, 'Checking', 'CHECKING', 'USD', 2480.15, ?)",
                     CHECKING,
                     DEMO,
-                    TODAY.minusDays(90).atStartOfDay().atOffset(ZoneOffset.UTC));
+                    today().minusDays(90).atStartOfDay().atOffset(ZoneOffset.UTC));
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (gen_random_uuid(), ?, ?, ?, 1000.00)",
                     DEMO,
                     CHECKING,
-                    TODAY.minusDays(45));
+                    today().minusDays(45));
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (gen_random_uuid(), ?, ?, ?, -250.00)",
                     DEMO,
                     CHECKING,
-                    TODAY.minusDays(10));
+                    today().minusDays(10));
             PayoffPlanExtraUpgradeIT.debt(
                     owner,
                     DEMO,
@@ -80,7 +82,7 @@ class NetWorthHistoryUpgradeIT {
                     "22.900",
                     "185.00",
                     "6180.00",
-                    TODAY.minusDays(60));
+                    today().minusDays(60));
             PayoffPlanExtraUpgradeIT.debt(
                     owner,
                     DEMO,
@@ -90,7 +92,7 @@ class NetWorthHistoryUpgradeIT {
                     "6.400",
                     "342.00",
                     "10650.00",
-                    TODAY.minusDays(30));
+                    today().minusDays(30));
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V23 database", e);
@@ -153,14 +155,14 @@ class NetWorthHistoryUpgradeIT {
 
         // And the endpoint serves it: where history starts is the latest first known day held.
         NetWorthHistoryView line = history.history(OWNER, "3m");
-        assertThat(line.startsOn()).isEqualTo(TODAY.minusDays(30));
+        assertThat(line.startsOn()).isEqualTo(today().minusDays(30));
         assertThat(line.startsWith().name()).isEqualTo("Car loan");
-        assertThat(line.points().getFirst().day()).isEqualTo(TODAY.minusDays(30));
-        assertThat(line.points().getLast().day()).isEqualTo(TODAY);
+        assertThat(line.points().getFirst().day()).isEqualTo(today().minusDays(30));
+        assertThat(line.points().getLast().day()).isEqualTo(today());
         assertThat(line.points()).hasSize(31);
         // 2480.15 + 1000 - 250 in the account, on the day the 250 left it and since.
         assertThat(line.points().getLast().accounts()).isEqualByComparingTo("3230.15");
         assertThat(line.points().getFirst().accounts()).isEqualByComparingTo("3480.15");
-        assertThat(history.history(OWNER, "all").points().getLast().day()).isEqualTo(TODAY);
+        assertThat(history.history(OWNER, "all").points().getLast().day()).isEqualTo(today());
     }
 }

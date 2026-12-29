@@ -17,8 +17,14 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtRollOverIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
-    private static final String PERIOD = YearMonth.from(LocalDate.parse(TODAY)).toString();
+
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
+
+    private static String period() {
+        return YearMonth.from(LocalDate.parse(today())).toString();
+    }
 
     @Test
     void a_debt_in_the_plan_shows_its_own_date_its_plan_date_and_when_the_roll_over_starts()
@@ -83,7 +89,7 @@ class DebtRollOverIT extends ApiTestBase {
         assertThat(
                         household
                                 .owner()
-                                .get("/api/periods/" + PERIOD + "/summary")
+                                .get("/api/periods/" + period() + "/summary")
                                 .stringField("debtPlanExtra"))
                 .as("the card still takes it this month")
                 .isEqualTo("500.0000");
@@ -95,9 +101,9 @@ class DebtRollOverIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + card + "/payments",
-                                "{\"paidDate\":\"" + TODAY + "\",\"amount\":\"3100.00\"}");
+                                "{\"paidDate\":\"" + today() + "\",\"amount\":\"3100.00\"}");
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
-        assertThat(household.owner().get("/api/periods/" + PERIOD + "/summary").body())
+        assertThat(household.owner().get("/api/periods/" + period() + "/summary").body())
                 .contains("\"debtPlanExtra\":null");
 
         // Off again by default for an older client's PATCH, which does not mention it.
@@ -149,7 +155,7 @@ class DebtRollOverIT extends ApiTestBase {
                                                 type,
                                                 extraFields,
                                                 balance,
-                                                TODAY,
+                                                today(),
                                                 apr,
                                                 minimum));
         assertThat(created.status()).as(created.body()).isEqualTo(201);

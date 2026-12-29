@@ -163,6 +163,11 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
      *
      * <p>Category filters read {@code TransactionCategoryLine} (#96), so a split row is found by
      * any of its lines' categories, and is in "Needs a category" when one of its lines has none.
+     *
+     * <p>The source filter (0.9.0) is two typed flags rather than one nullable enum, for the reason
+     * in the class note: a null bind that appears only beside {@code IS NULL} has no type. A row is
+     * the bank's when its {@code external_id} carries the bank scheme, the same test as the view's
+     * {@code synced}.
      */
     String LEDGER_WHERE =
             """
@@ -198,7 +203,15 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                        select p.id from Payee p
                        where p.householdId = :householdId
                          and lower(p.name) like :search escape '\\'))
-            """;
+            """
+                    + " and (:bankOnly = false or t.externalId like '"
+                    + Transaction.BANK_ID_PREFIX
+                    + "%')"
+                    + " and (:handOnly = false or t.externalId is null"
+                    + " or t.externalId not like '"
+                    + Transaction.BANK_ID_PREFIX
+                    + "%')"
+                    + " and (:payeeId is null or t.payeeId = :payeeId) ";
 
     /**
      * The ledger: one household's transactions, newest first, narrowed by whichever filters the
@@ -223,6 +236,10 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
      *     infer a type for a null bind — PostgreSQL then sees {@code lower(bytea)} and the whole
      *     ledger is a 500. Only the COLUMN is lowered here; {@code TransactionService.likePattern}
      *     lowers the pattern to match.
+     * @param bankOnly true for only the rows a bank sync wrote or adopted (0.9.0)
+     * @param handOnly true for only the rows it did not; never true with {@code bankOnly}
+     * @param payeeId null for every payee; otherwise only this payee's rows, which the caller has
+     *     already checked is the household's (0.9.0)
      */
     @Query(
             value =
@@ -239,6 +256,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("search") String search,
+            @Param("bankOnly") boolean bankOnly,
+            @Param("handOnly") boolean handOnly,
+            @Param("payeeId") UUID payeeId,
             @Param("newFromBankOnly") boolean newFromBankOnly,
             @Param("newSince") Instant newSince,
             Pageable pageable);
@@ -262,6 +282,59 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("search") String search,
+            @Param("bankOnly") boolean bankOnly,
+            @Param("handOnly") boolean handOnly,
+            @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince);
+
+    /**
+     * Every row {@link #findLedger} would return dated on one of {@code days}, on any page, summed
+     * per day and currency (0.9.0): each day header's total. The caller passes the days of the page
+     * it is showing, at most a page's worth, so the query is bounded by the page and not by the
+     * ledger. The account carries its own household predicate, as in {@link #ledgerTotals}.
+     */
+    @Query(
+            "select new com.budgetowl.transaction.persistence.DayCurrencyTotal("
+                    + "t.date, a.currency, sum(t.amount))"
+                    + " from Transaction t join Account a on a.id = t.accountId"
+                    + " and a.householdId = :householdId "
+                    + LEDGER_WHERE
+                    + " and t.date in :days"
+                    + " group by t.date, a.currency")
+    List<DayCurrencyTotal> ledgerDayTotals(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("categoryId") UUID categoryId,
+            @Param("uncategorisedOnly") boolean uncategorisedOnly,
+            @Param("tagId") UUID tagId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("search") String search,
+            @Param("bankOnly") boolean bankOnly,
+            @Param("handOnly") boolean handOnly,
+            @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince,
+            @Param("days") Collection<LocalDate> days);
+
+    /**
+     * How many rows {@link #findLedger} would return over every page: its own count query, for a
+     * caller that wants only the number ("Needs you"'s summary, 0.9.0).
+     */
+    @Query("select count(t) from Transaction t " + LEDGER_WHERE)
+    long countLedger(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("categoryId") UUID categoryId,
+            @Param("uncategorisedOnly") boolean uncategorisedOnly,
+            @Param("tagId") UUID tagId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("search") String search,
+            @Param("bankOnly") boolean bankOnly,
+            @Param("handOnly") boolean handOnly,
+            @Param("payeeId") UUID payeeId,
             @Param("newFromBankOnly") boolean newFromBankOnly,
             @Param("newSince") Instant newSince);
 
@@ -386,6 +459,28 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     List<UUID> accountIdsWithHistory(
             @Param("householdId") UUID householdId,
             @Param("accountIds") Collection<UUID> accountIds);
+
+    /**
+     * The newest row's date per account, whatever its status: a balance correction is a row, so it
+     * counts (redesign API gap 3, *"By hand · Aug 9"*). One grouped read for the whole list.
+     *
+     * <p>Rows dated after {@code through} (today) are left out: a post-dated row is not activity
+     * yet, and would otherwise read as *"By hand · Dec 31"* in August.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.AccountLastActivity(
+                       t.accountId, max(t.date))
+            from Transaction t
+            where t.householdId = :householdId
+              and t.accountId in :accountIds
+              and t.date <= :through
+            group by t.accountId
+            """)
+    List<AccountLastActivity> lastActivityByAccount(
+            @Param("householdId") UUID householdId,
+            @Param("accountIds") Collection<UUID> accountIds,
+            @Param("through") LocalDate through);
 
     /**
      * Whether this one account has any transaction. Used by the delete and re-denominate guards.

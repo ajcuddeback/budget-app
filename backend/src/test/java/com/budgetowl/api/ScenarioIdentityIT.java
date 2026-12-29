@@ -28,7 +28,7 @@ class ScenarioIdentityIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Nothing changed");
 
         for (int ahead : MONTHS_AHEAD) {
-            YearMonth month = NOW.plusMonths(ahead);
+            YearMonth month = now().plusMonths(ahead);
             JsonNode live = summary(owner, month);
             JsonNode compared = comparison(owner, scenario, month);
 
@@ -51,7 +51,7 @@ class ScenarioIdentityIT extends PlannerTestBase {
         Household household = seedHousehold();
         seedPlan(household.owner());
 
-        JsonNode live = summary(household.owner(), NOW.plusMonths(1));
+        JsonNode live = summary(household.owner(), now().plusMonths(1));
 
         assertThat(live.get("debtCount").asInt()).isEqualTo(2);
         assertThat(live.get("debtPayments").asString()).isEqualTo("527.0000");
@@ -65,7 +65,7 @@ class ScenarioIdentityIT extends PlannerTestBase {
         seedPlan(household.owner());
         UUID scenario = scenario(household.owner(), "Nothing changed");
 
-        JsonNode compared = comparison(household.owner(), scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(household.owner(), scenario, now().plusMonths(1));
 
         for (String group : new String[] {"bills", "income", "envelopes"}) {
             assertThat(compared.get(group)).as(group).isNotEmpty();
@@ -89,7 +89,7 @@ class ScenarioIdentityIT extends PlannerTestBase {
         assertThat(owner.delete("/api/bills/" + plan.phone()).status()).isEqualTo(204);
 
         for (int ahead : MONTHS_AHEAD) {
-            YearMonth month = NOW.plusMonths(ahead);
+            YearMonth month = now().plusMonths(ahead);
             JsonNode live = summary(owner, month);
             JsonNode compared = comparison(owner, scenario, month);
 
@@ -118,7 +118,7 @@ class ScenarioIdentityIT extends PlannerTestBase {
                         "BILL",
                         plan.rent(),
                         "{\"expectedAmount\":\"1500.00\"}");
-        YearMonth month = NOW.plusMonths(2);
+        YearMonth month = now().plusMonths(2);
         assertThat(comparison(owner, scenario, month).get("difference").get("left").asString())
                 .isEqualTo("-600.0000");
 

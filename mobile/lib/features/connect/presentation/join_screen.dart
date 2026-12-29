@@ -7,6 +7,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/connect/domain/invitation_link.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/features/connect/presentation/back_to_connect.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -100,7 +101,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     final parsed = _parsed;
 
     if (token == null) {
-      return Screen(
+      return AuthCard(
         leading: const BackToConnect(),
         title: l.join_title,
         body: Column(
@@ -146,7 +147,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       l.join_disclosure_nothingHidden,
       l.join_disclosure_trust,
     ];
-    return Screen(
+    return AuthCard(
       leading: const BackToConnect(),
       title: l.join_title,
       body: Form(
@@ -207,9 +208,9 @@ class _Disclosure extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(c.accent.withAlpha(36), c.bg),
+        color: Color.alphaBlend(c.brand.withAlpha(36), c.bg),
         borderRadius: BorderRadius.circular(RadiusTokens.md),
-        border: Border.all(color: c.accentText, width: 2),
+        border: Border.all(color: c.brand, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +240,7 @@ class _Joined extends ConsumerWidget {
     final role = joined['role'] is String ? joined['role']! as String : '';
     final email = joined['email'] is String ? joined['email']! as String : null;
     final created = joined['userCreated'] == true;
-    return Screen(
+    return AuthCard(
       title: l.join_joinedTitle,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

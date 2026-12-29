@@ -34,14 +34,22 @@ import tools.jackson.databind.json.JsonMapper;
 class PlanLinkAtSaveIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth month() {
+        return YearMonth.from(today());
+    }
 
     /**
      * The charges' date and the main bill's due date: today's day of the month, held to the 28th so
      * it exists in every month and is never in the future.
      */
-    private static final LocalDate PAY = MONTH.atDay(Math.min(TODAY.getDayOfMonth(), 28));
+    private static LocalDate pay() {
+        return month().atDay(Math.min(today().getDayOfMonth(), 28));
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -58,19 +66,25 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_transaction_created_with_a_bill_link_is_recorded_and_attached_in_one_save() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         BigDecimal before = accountBalance(household.owner(), checking);
 
         ApiResponse created =
-                create(household.owner(), checking, PAY, "-42.00", "Gym Co", link(gym, PAY, false));
+                create(
+                        household.owner(),
+                        checking,
+                        pay(),
+                        "-42.00",
+                        "Gym Co",
+                        link(gym, pay(), false));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         JsonNode body = JSON.readTree(created.body());
         assertThat(body.at("/planLink/kind").asString()).isEqualTo("BILL");
         assertThat(body.at("/planLink/billId").asString()).isEqualTo(gym.toString());
-        assertThat(body.at("/planLink/dueDate").asString()).isEqualTo(PAY.toString());
+        assertThat(body.at("/planLink/dueDate").asString()).isEqualTo(pay().toString());
         assertThat(body.at("/bill/billId").asString()).isEqualTo(gym.toString());
-        JsonNode paid = occurrence(household.owner(), gym, PAY);
+        JsonNode paid = occurrence(household.owner(), gym, pay());
         assertThat(paid.get("status").asString()).isEqualTo("PAID");
         assertThat(paid.get("transactionId").asString()).isEqualTo(body.get("id").asString());
         assertThat(paid.get("recordedTransaction").asBoolean()).isFalse();
@@ -92,18 +106,18 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 create(
                         household.owner(),
                         checking,
-                        MONTH.atDay(1),
+                        month().atDay(1),
                         "2000.00",
                         "Employer",
                         "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
-                                .formatted(salary, MONTH.atDay(1)));
+                                .formatted(salary, month().atDay(1)));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         assertThat(JSON.readTree(created.body()).at("/planLink/kind").asString())
                 .isEqualTo("INCOME");
         assertThat(JSON.readTree(created.body()).at("/income/incomeSourceId").asString())
                 .isEqualTo(salary.toString());
-        assertThat(paycheck(household.owner(), MONTH.atDay(1)).get("received").asBoolean())
+        assertThat(paycheck(household.owner(), month().atDay(1)).get("received").asBoolean())
                 .isTrue();
         assertThat(accountBalance(household.owner(), checking))
                 .isEqualByComparingTo(before.add(new BigDecimal("2000.00")));
@@ -114,43 +128,49 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_refused_link_rolls_the_new_transaction_back() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         UUID salary = salary(household.owner(), "2000.00", checking);
         UUID first =
                 UUID.fromString(
                         create(
                                         household.owner(),
                                         checking,
-                                        PAY,
+                                        pay(),
                                         "-42.00",
                                         "Gym Co",
-                                        link(gym, PAY, false))
+                                        link(gym, pay(), false))
                                 .stringField("id"));
         long rows = count("transactions");
         BigDecimal balance = accountBalance(household.owner(), checking);
 
         // The occurrence is paid already: the attach is refused, and the save with it.
         ApiResponse paidAlready =
-                create(household.owner(), checking, PAY, "-42.00", "Gym Co", link(gym, PAY, false));
+                create(
+                        household.owner(),
+                        checking,
+                        pay(),
+                        "-42.00",
+                        "Gym Co",
+                        link(gym, pay(), false));
         // Money out cannot be a paycheck.
         ApiResponse wrongWay =
                 create(
                         household.owner(),
                         checking,
-                        MONTH.atDay(1),
+                        month().atDay(1),
                         "-5.00",
                         "Nobody",
                         "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
-                                .formatted(salary, MONTH.atDay(1)));
+                                .formatted(salary, month().atDay(1)));
         // A bill that is not there.
         ApiResponse noBill =
                 create(
                         household.owner(),
                         checking,
-                        PAY,
+                        pay(),
                         "-1.00",
                         "Nobody",
-                        link(UUID.randomUUID(), PAY, false));
+                        link(UUID.randomUUID(), pay(), false));
 
         assertThat(paidAlready.status()).as(paidAlready.body()).isEqualTo(409);
         assertThat(wrongWay.status()).as(wrongWay.body()).isEqualTo(422);
@@ -158,7 +178,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(noBill.status()).isEqualTo(404);
         assertThat(count("transactions")).as("nothing was left behind").isEqualTo(rows);
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
-        assertThat(occurrence(household.owner(), gym, PAY).get("transactionId").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("transactionId").asString())
                 .isEqualTo(first.toString());
         assertThat(count("payees WHERE name = 'Nobody'"))
                 .as("the payee the refused save would have made is gone too")
@@ -169,29 +189,29 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_charge_rule_does_not_claim_the_row_the_same_request_links_elsewhere() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID alpha = bill(household.owner(), "Alpha", "42.00", PAY.getDayOfMonth());
-        UUID beta = bill(household.owner(), "Beta", "42.00", PAY.getDayOfMonth());
-        charge(household.owner(), checking, PAY.minusDays(20), "-1.00", "Gym Co");
+        UUID alpha = bill(household.owner(), "Alpha", "42.00", pay().getDayOfMonth());
+        UUID beta = bill(household.owner(), "Beta", "42.00", pay().getDayOfMonth());
+        charge(household.owner(), checking, pay().minusDays(20), "-1.00", "Gym Co");
         rule(alpha, "Gym Co", checking);
 
         ApiResponse linked =
                 create(
                         household.owner(),
                         checking,
-                        PAY,
+                        pay(),
                         "-42.00",
                         "Gym Co",
-                        link(beta, PAY, false));
+                        link(beta, pay(), false));
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
-        assertThat(occurrence(household.owner(), beta, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), beta, pay()).get("status").asString())
                 .isEqualTo("PAID");
-        assertThat(occurrence(household.owner(), alpha, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), alpha, pay()).get("status").asString())
                 .as("the rule did not also take the row")
                 .isEqualTo("DUE");
         // The rule is live: the same charge without a link is matched by it.
-        charge(household.owner(), checking, PAY, "-42.00", "Gym Co");
-        assertThat(occurrence(household.owner(), alpha, PAY).get("statusSource").asString())
+        charge(household.owner(), checking, pay(), "-42.00", "Gym Co");
+        assertThat(occurrence(household.owner(), alpha, pay()).get("statusSource").asString())
                 .isEqualTo("AUTO_MATCHED");
     }
 
@@ -199,7 +219,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_link_and_an_envelope_together_are_refused_because_a_transaction_has_one_owner() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse both =
                 household
@@ -212,9 +232,9 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                                 """
                                         .formatted(
                                                 checking,
-                                                PAY,
+                                                pay(),
                                                 UUID.randomUUID(),
-                                                link(gym, PAY, false)));
+                                                link(gym, pay(), false)));
 
         assertThat(both.status()).as(both.body()).isEqualTo(400);
         assertThat(count("transactions")).isZero();
@@ -224,26 +244,26 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_malformed_link_is_a_400_and_a_household_cannot_be_named() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse half =
                 create(
                         household.owner(),
                         checking,
-                        PAY,
+                        pay(),
                         "-42.00",
                         "Gym Co",
                         "{\"billId\":\"%s\"}".formatted(gym));
-        ApiResponse empty = create(household.owner(), checking, PAY, "-42.00", "Gym Co", "{}");
+        ApiResponse empty = create(household.owner(), checking, pay(), "-42.00", "Gym Co", "{}");
         ApiResponse smuggled =
                 create(
                         household.owner(),
                         checking,
-                        PAY,
+                        pay(),
                         "-42.00",
                         "Gym Co",
                         "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"householdId\":\"%s\"}"
-                                .formatted(gym, PAY, UUID.randomUUID()));
+                                .formatted(gym, pay(), UUID.randomUUID()));
 
         assertThat(half.status()).isEqualTo(400);
         assertThat(empty.status()).isEqualTo(400);
@@ -255,24 +275,24 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_viewer_cannot_create_with_a_link_and_a_member_can() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse viewer =
                 create(
                         household.viewer(),
                         checking,
-                        PAY,
+                        pay(),
                         "-42.00",
                         "Gym Co",
-                        link(gym, PAY, false));
+                        link(gym, pay(), false));
         ApiResponse member =
                 create(
                         household.member(),
                         checking,
-                        PAY,
+                        pay(),
                         "-42.00",
                         "Gym Co",
-                        link(gym, PAY, false));
+                        link(gym, pay(), false));
 
         assertThat(viewer.status()).isEqualTo(403);
         assertThat(member.status()).as(member.body()).isEqualTo(201);
@@ -283,7 +303,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void the_link_works_under_a_bearer_token_and_a_browser_without_csrf_is_refused() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel");
 
         ApiResponse forged =
@@ -291,14 +311,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         .withoutCsrfToken()
                         .post(
                                 "/api/transactions",
-                                body(checking, PAY, "-42.00", "Gym Co", link(gym, PAY, false)));
+                                body(checking, pay(), "-42.00", "Gym Co", link(gym, pay(), false)));
         ApiResponse bearer =
-                create(phone, checking, PAY, "-42.00", "Gym Co", link(gym, PAY, false));
+                create(phone, checking, pay(), "-42.00", "Gym Co", link(gym, pay(), false));
 
         assertThat(forged.status()).isEqualTo(403);
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(bearer.status()).as(bearer.body()).isEqualTo(201);
-        assertThat(occurrence(household.owner(), gym, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("status").asString())
                 .isEqualTo("PAID");
     }
 
@@ -306,14 +326,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_retry_with_the_same_key_links_once_and_moves_the_balance_once() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         BigDecimal before = accountBalance(household.owner(), checking);
 
         Retry.twice(
                 household.owner(),
                 "POST",
                 "/api/transactions",
-                body(checking, PAY, "-42.00", "Gym Co", link(gym, PAY, false)));
+                body(checking, pay(), "-42.00", "Gym Co", link(gym, pay(), false)));
 
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(accountBalance(household.owner(), checking))
@@ -324,9 +344,9 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void editing_a_transaction_with_a_link_amends_and_attaches_and_a_refusal_undoes_the_edit() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID pool = bill(household.owner(), "Pool", "9.00", PAY.getDayOfMonth());
-        UUID spent = charge(household.owner(), checking, PAY, "-40.00", "Somebody");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID pool = bill(household.owner(), "Pool", "9.00", pay().getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, pay(), "-40.00", "Somebody");
         long version = household.owner().get("/api/transactions/" + spent).numberField("version");
 
         ApiResponse edited =
@@ -335,12 +355,12 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         .patch(
                                 "/api/transactions/" + spent,
                                 "{\"version\":%d,\"amount\":\"-42.00\",\"planLink\":%s}"
-                                        .formatted(version, link(gym, PAY, false)));
+                                        .formatted(version, link(gym, pay(), false)));
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
         assertThat(JSON.readTree(edited.body()).at("/planLink/billId").asString())
                 .isEqualTo(gym.toString());
-        assertThat(occurrence(household.owner(), gym, PAY).get("actualAmount").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("actualAmount").asString())
                 .isEqualTo("42.0000");
         long next = household.owner().get("/api/transactions/" + spent).numberField("version");
 
@@ -351,7 +371,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         .patch(
                                 "/api/transactions/" + spent,
                                 "{\"version\":%d,\"amount\":\"-9.00\",\"planLink\":%s}"
-                                        .formatted(next, link(pool, PAY, false)));
+                                        .formatted(next, link(pool, pay(), false)));
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(household.owner().get("/api/transactions/" + spent).stringField("amount"))
@@ -366,13 +386,13 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void the_form_offers_unpaid_occurrences_within_a_week_nearest_first() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        LocalDate near = PAY.getDayOfMonth() >= 7 ? PAY.minusDays(6) : PAY.plusDays(6);
-        LocalDate far = PAY.getDayOfMonth() >= 10 ? PAY.minusDays(9) : PAY.plusDays(9);
-        UUID atDate = bill(household.owner(), "Water", "30.00", PAY.getDayOfMonth());
+        LocalDate near = pay().getDayOfMonth() >= 7 ? pay().minusDays(6) : pay().plusDays(6);
+        LocalDate far = pay().getDayOfMonth() >= 10 ? pay().minusDays(9) : pay().plusDays(9);
+        UUID atDate = bill(household.owner(), "Water", "30.00", pay().getDayOfMonth());
         UUID nearBill = bill(household.owner(), "Power", "60.00", near.getDayOfMonth());
         UUID farBill = bill(household.owner(), "Phone", "20.00", far.getDayOfMonth());
 
-        JsonNode found = formCandidates(household.owner(), "OUT", PAY, "-30.00", checking, null);
+        JsonNode found = formCandidates(household.owner(), "OUT", pay(), "-30.00", checking, null);
 
         assertThat(found.get("kind").asString()).isEqualTo("BILL");
         assertThat(found.get("transactionId").isNull()).isTrue();
@@ -381,13 +401,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         boolean sawAtDate = false;
         for (JsonNode each : found.get("bills")) {
             LocalDate due = LocalDate.parse(each.get("dueDate").asString());
-            long gap = Math.abs(java.time.temporal.ChronoUnit.DAYS.between(due, PAY));
+            long gap = Math.abs(java.time.temporal.ChronoUnit.DAYS.between(due, pay()));
             assertThat(gap).as("within about a week").isLessThanOrEqualTo(7);
             assertThat(gap).as("nearest first").isGreaterThanOrEqualTo(previous);
             previous = gap;
             sawNear |=
                     each.get("billId").asString().equals(nearBill.toString()) && due.equals(near);
-            sawAtDate |= each.get("billId").asString().equals(atDate.toString()) && due.equals(PAY);
+            sawAtDate |=
+                    each.get("billId").asString().equals(atDate.toString()) && due.equals(pay());
             if (each.get("billId").asString().equals(farBill.toString())) {
                 assertThat(due).isNotEqualTo(far);
             }
@@ -400,31 +421,32 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void the_form_suggests_only_for_a_charge_rule_or_a_matching_name_never_the_amount() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID spotify = bill(household.owner(), "Spotify", "15.00", PAY.getDayOfMonth());
-        UUID netflix = bill(household.owner(), "Netflix", "15.00", PAY.getDayOfMonth());
-        bill(household.owner(), "Electric", "65.00", PAY.getDayOfMonth());
-        charge(household.owner(), checking, PAY.minusDays(20), "-1.00", "MUSIC STREAM");
+        UUID spotify = bill(household.owner(), "Spotify", "15.00", pay().getDayOfMonth());
+        UUID netflix = bill(household.owner(), "Netflix", "15.00", pay().getDayOfMonth());
+        bill(household.owner(), "Electric", "65.00", pay().getDayOfMonth());
+        charge(household.owner(), checking, pay().minusDays(20), "-1.00", "MUSIC STREAM");
         rule(spotify, "MUSIC STREAM", checking);
 
         JsonNode byRule =
-                formCandidates(household.owner(), "OUT", PAY, "-15.00", checking, "MUSIC STREAM");
+                formCandidates(household.owner(), "OUT", pay(), "-15.00", checking, "MUSIC STREAM");
         JsonNode byName =
-                formCandidates(household.owner(), "OUT", PAY, "-15.00", checking, "NETFLIX.COM");
+                formCandidates(household.owner(), "OUT", pay(), "-15.00", checking, "NETFLIX.COM");
         // The owner's case: $65 to "ENT" is the Electric bill's amount and nothing else.
         JsonNode byAmount =
-                formCandidates(household.owner(), "OUT", PAY, "-65.00", checking, "ENT");
-        JsonNode noPayee = formCandidates(household.owner(), "OUT", PAY, "-15.00", checking, null);
+                formCandidates(household.owner(), "OUT", pay(), "-65.00", checking, "ENT");
+        JsonNode noPayee =
+                formCandidates(household.owner(), "OUT", pay(), "-15.00", checking, null);
 
-        assertThat(suggested(byRule, PAY)).isEqualTo(spotify.toString());
+        assertThat(suggested(byRule, pay())).isEqualTo(spotify.toString());
         assertThat(suggestedBy(byRule)).isEqualTo("RULE_MATCH");
-        assertThat(suggested(byName, PAY)).isEqualTo(netflix.toString());
+        assertThat(suggested(byName, pay())).isEqualTo(netflix.toString());
         assertThat(suggestedBy(byName)).isEqualTo("NAME_MATCH");
-        assertThat(suggested(byAmount, PAY)).isNull();
-        assertThat(suggested(noPayee, PAY)).isNull();
+        assertThat(suggested(byAmount, pay())).isNull();
+        assertThat(suggested(noPayee, pay())).isNull();
         // The amount is information: the Electric bill fits, and says so, without being chosen.
         for (JsonNode each : byAmount.get("bills")) {
             if (each.get("billName").asString().equals("Electric")
-                    && each.get("dueDate").asString().equals(PAY.toString())) {
+                    && each.get("dueDate").asString().equals(pay().toString())) {
                 assertThat(each.get("amountMatches").asBoolean()).isTrue();
                 assertThat(each.get("suggested").asBoolean()).isFalse();
             }
@@ -435,13 +457,13 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void two_bills_with_the_payees_name_suggest_nothing() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        bill(household.owner(), "Verizon Phone", "40.00", PAY.getDayOfMonth());
-        bill(household.owner(), "Verizon Internet", "60.00", PAY.getDayOfMonth());
+        bill(household.owner(), "Verizon Phone", "40.00", pay().getDayOfMonth());
+        bill(household.owner(), "Verizon Internet", "60.00", pay().getDayOfMonth());
 
         JsonNode found =
-                formCandidates(household.owner(), "OUT", PAY, "-40.00", checking, "Verizon");
+                formCandidates(household.owner(), "OUT", pay(), "-40.00", checking, "Verizon");
 
-        assertThat(suggested(found, PAY)).isNull();
+        assertThat(suggested(found, pay())).isNull();
     }
 
     /**
@@ -452,13 +474,13 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_bill_named_alike_outside_the_window_still_stops_the_suggestion_everywhere() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID later = bill(household.owner(), "The Gym", "42.00", PAY.getDayOfMonth());
-        jdbc.update("UPDATE bills SET start_date = ? WHERE id = ?", TODAY.plusYears(2), later);
-        assertThat(create(household.owner(), checking, PAY, "-42.00", "Gym", "null").status())
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID later = bill(household.owner(), "The Gym", "42.00", pay().getDayOfMonth());
+        jdbc.update("UPDATE bills SET start_date = ? WHERE id = ?", today().plusYears(2), later);
+        assertThat(create(household.owner(), checking, pay(), "-42.00", "Gym", "null").status())
                 .isEqualTo(201);
 
-        JsonNode form = formCandidates(household.owner(), "OUT", PAY, "-42.00", checking, "Gym");
+        JsonNode form = formCandidates(household.owner(), "OUT", pay(), "-42.00", checking, "Gym");
         ApiResponse picker =
                 household
                         .owner()
@@ -466,13 +488,13 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                                 "/api/bills/"
                                         + gym
                                         + "/occurrences/"
-                                        + PAY
+                                        + pay()
                                         + "/transaction-candidates");
 
         assertThat(form.get("bills").toString())
                 .as("nothing of it near the date")
                 .doesNotContain(later.toString());
-        assertThat(suggested(form, PAY)).isNull();
+        assertThat(suggested(form, pay())).isNull();
         assertThat(picker.status()).as(picker.body()).isEqualTo(200);
         assertThat(picker.body()).contains("\"suggestedBy\":null").doesNotContain("NAME_MATCH");
     }
@@ -482,7 +504,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        LocalDate payDay = MONTH.atDay(1);
+        LocalDate payDay = month().atDay(1);
 
         JsonNode named =
                 formCandidates(household.owner(), "IN", payDay, "2000.00", checking, "Salary");
@@ -502,23 +524,23 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID theirAccount = seedTheirAccount();
         UUID dollars = account(household.owner(), "Dollars", "USD");
-        bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse viewer =
-                household.viewer().get(formPath("OUT", PAY, "-42.00", checking, "Gym Co"));
+                household.viewer().get(formPath("OUT", pay(), "-42.00", checking, "Gym Co"));
         ApiResponse theirs =
-                household.owner().get(formPath("OUT", PAY, "-42.00", theirAccount, "Gym Co"));
+                household.owner().get(formPath("OUT", pay(), "-42.00", theirAccount, "Gym Co"));
         ApiResponse foreign =
-                household.owner().get(formPath("OUT", PAY, "-42.00", dollars, "Gym Co"));
+                household.owner().get(formPath("OUT", pay(), "-42.00", dollars, "Gym Co"));
         ApiResponse badAmount =
-                household.owner().get(formPath("OUT", PAY, "forty", checking, "Gym Co"));
-        ApiResponse noDirection = household.owner().get("/api/plan-candidates?date=" + PAY);
+                household.owner().get(formPath("OUT", pay(), "forty", checking, "Gym Co"));
+        ApiResponse noDirection = household.owner().get("/api/plan-candidates?date=" + pay());
         ApiResponse badDirection =
-                household.owner().get("/api/plan-candidates?date=" + PAY + "&direction=SIDEWAYS");
-        ApiResponse nobody = anonymous().get(formPath("OUT", PAY, "-42.00", checking, "Gym Co"));
+                household.owner().get("/api/plan-candidates?date=" + pay() + "&direction=SIDEWAYS");
+        ApiResponse nobody = anonymous().get(formPath("OUT", pay(), "-42.00", checking, "Gym Co"));
         ApiResponse phone =
                 mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel")
-                        .get(formPath("OUT", PAY, "-42.00", checking, "Gym Co"));
+                        .get(formPath("OUT", pay(), "-42.00", checking, "Gym Co"));
 
         assertThat(viewer.status()).isEqualTo(200);
         assertThat(theirs.status()).isEqualTo(404);
@@ -537,9 +559,9 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void asking_the_form_creates_no_payee_and_no_row() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
-        formCandidates(household.owner(), "OUT", PAY, "-42.00", checking, "Brand New Payee");
+        formCandidates(household.owner(), "OUT", pay(), "-42.00", checking, "Brand New Payee");
 
         assertThat(count("payees WHERE name = 'Brand New Payee'")).isZero();
         assertThat(count("transactions")).isZero();
@@ -551,15 +573,15 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void an_occurrence_paid_with_no_transaction_says_so_and_a_recorded_one_does_not() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID pool = bill(household.owner(), "Pool", "9.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID pool = bill(household.owner(), "Pool", "9.00", pay().getDayOfMonth());
 
-        ApiResponse bare = markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
+        ApiResponse bare = markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
         ApiResponse recorded =
                 markPaid(
                         household.owner(),
                         pool,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(checking));
 
         assertThat(bare.status()).as(bare.body()).isEqualTo(200);
@@ -567,7 +589,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(JSON.readTree(recorded.body()).get("paidWithoutTransaction").asBoolean())
                 .isFalse();
         assertThat(
-                        occurrence(household.owner(), gym, PAY)
+                        occurrence(household.owner(), gym, pay())
                                 .get("paidWithoutTransaction")
                                 .asBoolean())
                 .isTrue();
@@ -575,7 +597,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         occurrence(
                                         household.owner(),
                                         bill(household.owner(), "Other", "1.00", 1),
-                                        MONTH.atDay(1))
+                                        month().atDay(1))
                                 .get("paidWithoutTransaction")
                                 .asBoolean())
                 .as("an unpaid occurrence is not paid without a transaction")
@@ -586,16 +608,22 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_transaction_fills_a_paid_occurrence_keeps_it_paid_and_counts_the_bill_once() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
         BigDecimal committedBefore = committed(household.owner());
         BigDecimal balanceBefore = accountBalance(household.owner(), checking);
 
         ApiResponse created =
-                create(household.owner(), checking, PAY, "-45.00", "Gym Co", link(gym, PAY, false));
+                create(
+                        household.owner(),
+                        checking,
+                        pay(),
+                        "-45.00",
+                        "Gym Co",
+                        link(gym, pay(), false));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
-        JsonNode filled = occurrence(household.owner(), gym, PAY);
+        JsonNode filled = occurrence(household.owner(), gym, pay());
         assertThat(filled.get("status").asString()).isEqualTo("PAID");
         assertThat(filled.get("statusSource").asString()).isEqualTo("MANUAL");
         assertThat(filled.get("transactionId").asString())
@@ -617,9 +645,9 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void the_hand_attach_also_fills_a_paid_occurrence_and_both_offer_it() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
-        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Somebody Else");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
+        UUID spent = charge(household.owner(), checking, pay(), "-42.00", "Somebody Else");
 
         JsonNode offeredToTransaction =
                 JSON.readTree(
@@ -628,23 +656,24 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                                 .get("/api/transactions/" + spent + "/plan-candidates")
                                 .body());
         JsonNode offeredToForm =
-                formCandidates(household.owner(), "OUT", PAY, "-42.00", checking, "Somebody Else");
+                formCandidates(
+                        household.owner(), "OUT", pay(), "-42.00", checking, "Somebody Else");
         ApiResponse attached =
                 household
                         .owner()
                         .post(
                                 "/api/transactions/" + spent + "/plan-link",
-                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(gym, PAY));
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(gym, pay()));
 
         assertThat(
-                        forBill(offeredToTransaction, gym, PAY)
+                        forBill(offeredToTransaction, gym, pay())
                                 .get("paidWithoutTransaction")
                                 .asBoolean())
                 .isTrue();
-        assertThat(forBill(offeredToForm, gym, PAY).get("paidWithoutTransaction").asBoolean())
+        assertThat(forBill(offeredToForm, gym, pay()).get("paidWithoutTransaction").asBoolean())
                 .isTrue();
         assertThat(attached.status()).as(attached.body()).isEqualTo(200);
-        assertThat(occurrence(household.owner(), gym, PAY).get("transactionId").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("transactionId").asString())
                 .isEqualTo(spent.toString());
         assertThat(count("bill_occurrences")).isEqualTo(1);
     }
@@ -653,14 +682,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_charge_rule_fills_a_paid_occurrence_as_the_charge_arrives_and_leaves_the_status_alone() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        charge(household.owner(), checking, PAY.minusDays(20), "-1.00", "Gym Co");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        charge(household.owner(), checking, pay().minusDays(20), "-1.00", "Gym Co");
         rule(gym, "Gym Co", checking);
-        markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
+        markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
 
-        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Gym Co");
+        UUID spent = charge(household.owner(), checking, pay(), "-42.00", "Gym Co");
 
-        JsonNode filled = occurrence(household.owner(), gym, PAY);
+        JsonNode filled = occurrence(household.owner(), gym, pay());
         assertThat(filled.get("transactionId").asString()).isEqualTo(spent.toString());
         assertThat(filled.get("status").asString()).isEqualTo("PAID");
         assertThat(filled.get("statusSource").asString())
@@ -670,7 +699,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
 
         // And deleting the transaction leaves it paid, as it was.
         assertThat(household.owner().delete("/api/transactions/" + spent).status()).isEqualTo(204);
-        JsonNode after = occurrence(household.owner(), gym, PAY);
+        JsonNode after = occurrence(household.owner(), gym, pay());
         assertThat(after.get("status").asString()).isEqualTo("PAID");
         assertThat(after.get("paidWithoutTransaction").asBoolean()).isTrue();
     }
@@ -679,54 +708,55 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_charge_that_does_not_fit_a_paid_occurrence_is_left_alone_by_the_rule() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        charge(household.owner(), checking, PAY.minusDays(20), "-1.00", "Gym Co");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        charge(household.owner(), checking, pay().minusDays(20), "-1.00", "Gym Co");
         rule(gym, "Gym Co", checking);
-        markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
+        markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
 
-        charge(household.owner(), checking, PAY, "-99.00", "Gym Co");
+        charge(household.owner(), checking, pay(), "-99.00", "Gym Co");
 
-        assertThat(occurrence(household.owner(), gym, PAY).get("transactionId").isNull()).isTrue();
+        assertThat(occurrence(household.owner(), gym, pay()).get("transactionId").isNull())
+                .isTrue();
     }
 
     @Test
     void a_paid_occurrence_that_already_has_a_transaction_is_off_limits() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         UUID first =
                 UUID.fromString(
                         create(
                                         household.owner(),
                                         checking,
-                                        PAY,
+                                        pay(),
                                         "-42.00",
                                         "Gym Co",
-                                        link(gym, PAY, false))
+                                        link(gym, pay(), false))
                                 .stringField("id"));
-        UUID second = charge(household.owner(), checking, PAY, "-42.00", "Gym Co");
+        UUID second = charge(household.owner(), checking, pay(), "-42.00", "Gym Co");
 
         JsonNode offered =
-                formCandidates(household.owner(), "OUT", PAY, "-42.00", checking, "Gym Co");
+                formCandidates(household.owner(), "OUT", pay(), "-42.00", checking, "Gym Co");
         ApiResponse again =
                 household
                         .owner()
                         .post(
                                 "/api/transactions/" + second + "/plan-link",
-                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(gym, PAY));
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(gym, pay()));
         ApiResponse viaPut =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(second));
 
         for (JsonNode each : offered.get("bills")) {
-            assertThat(each.get("dueDate").asString()).isNotEqualTo(PAY.toString());
+            assertThat(each.get("dueDate").asString()).isNotEqualTo(pay().toString());
         }
         assertThat(again.status()).isEqualTo(409);
         assertThat(viaPut.status()).isEqualTo(409);
-        assertThat(occurrence(household.owner(), gym, PAY).get("transactionId").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("transactionId").asString())
                 .isEqualTo(first.toString());
     }
 
@@ -734,17 +764,17 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void detaching_a_filled_occurrence_returns_it_to_due_as_every_unlink_does() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        markPaid(household.owner(), gym, PAY, "{\"status\":\"PAID\"}");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        markPaid(household.owner(), gym, pay(), "{\"status\":\"PAID\"}");
         UUID spent =
                 UUID.fromString(
                         create(
                                         household.owner(),
                                         checking,
-                                        PAY,
+                                        pay(),
                                         "-42.00",
                                         "Gym Co",
-                                        link(gym, PAY, false))
+                                        link(gym, pay(), false))
                                 .stringField("id"));
         BigDecimal balance = accountBalance(household.owner(), checking);
 
@@ -752,7 +782,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 household.owner().delete("/api/transactions/" + spent + "/plan-link");
 
         assertThat(detached.status()).isEqualTo(204);
-        assertThat(occurrence(household.owner(), gym, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("status").asString())
                 .isEqualTo("DUE");
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
         assertThat(count("transactions")).isEqualTo(1);
@@ -764,9 +794,9 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
             boolean tickLoggedOne) {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID visaBill = bill(household.owner(), "Visa", "118.00", PAY.getDayOfMonth());
+        UUID visaBill = bill(household.owner(), "Visa", "118.00", pay().getDayOfMonth());
         UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
-        markPaid(household.owner(), visaBill, PAY, "{\"status\":\"PAID\"}");
+        markPaid(household.owner(), visaBill, pay(), "{\"status\":\"PAID\"}");
         if (tickLoggedOne) {
             UUID occurrence = jdbc.queryForObject("SELECT id FROM bill_occurrences", UUID.class);
             assertThat(
@@ -775,7 +805,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                                     .post(
                                             "/api/debts/" + debt + "/payments",
                                             "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
-                                                    .formatted(TODAY, occurrence))
+                                                    .formatted(today(), occurrence))
                                     .status())
                     .isEqualTo(201);
         }
@@ -784,11 +814,11 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 create(
                         household.owner(),
                         checking,
-                        PAY,
+                        pay(),
                         "-118.00",
                         "Visa",
                         "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                .formatted(visaBill, PAY));
+                                .formatted(visaBill, pay()));
 
         assertThat(filled.status()).as(filled.body()).isEqualTo(201);
         assertThat(count("debt_payments")).isEqualTo(1);
@@ -800,19 +830,19 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_client_that_opts_in_cannot_mark_a_bill_paid_with_nothing_behind_it() {
         Household household = seedHousehold();
         createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse refused =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"requireTransaction\":true}");
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(422);
         assertThat(refused.stringField("code")).isEqualTo("bill-paid-needs-transaction");
         assertThat(count("bill_occurrences")).isZero();
-        assertThat(occurrence(household.owner(), gym, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("status").asString())
                 .isEqualTo("DUE");
     }
 
@@ -820,24 +850,24 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_client_from_before_the_rule_keeps_its_bare_tick() {
         Household household = seedHousehold();
         createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
 
         ApiResponse bare =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
-                        "{\"status\":\"PAID\",\"today\":\"%s\"}".formatted(PAY));
+                        pay(),
+                        "{\"status\":\"PAID\",\"today\":\"%s\"}".formatted(pay()));
         ApiResponse explicitFalse =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"requireTransaction\":false}");
 
         assertThat(bare.status()).as(bare.body()).isEqualTo(200);
         assertThat(explicitFalse.status()).isEqualTo(200);
-        assertThat(occurrence(household.owner(), gym, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("status").asString())
                 .isEqualTo("PAID");
     }
 
@@ -845,14 +875,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void marking_paid_from_an_account_records_the_payment_and_moves_the_balance_once() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
         BigDecimal before = accountBalance(household.owner(), checking);
 
         ApiResponse paid =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"requireTransaction\":true,\"paidFromAccountId\":\"%s\"}"
                                 .formatted(checking));
 
@@ -865,7 +895,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"requireTransaction\":true,\"actualAmount\":\"40.00\"}");
         assertThat(restated.status()).as(restated.body()).isEqualTo(200);
         assertThat(accountBalance(household.owner(), checking))
@@ -877,15 +907,15 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void marking_paid_with_a_transaction_links_it_and_moves_no_balance() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID spent = charge(household.owner(), checking, PAY, "-45.00", "Somebody");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, pay(), "-45.00", "Somebody");
         BigDecimal before = accountBalance(household.owner(), checking);
 
         ApiResponse linked =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"requireTransaction\":true,\"transactionId\":\"%s\"}"
                                 .formatted(spent));
 
@@ -905,16 +935,16 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID savings = createAccount(household.owner(), "Savings", "2222");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID pool = bill(household.owner(), "Pool", "9.00", PAY.getDayOfMonth());
-        UUID deposit = charge(household.owner(), checking, PAY, "10.00", "Refund");
-        UUID spent = charge(household.owner(), checking, PAY, "-9.00", "Pool Co");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID pool = bill(household.owner(), "Pool", "9.00", pay().getDayOfMonth());
+        UUID deposit = charge(household.owner(), checking, pay(), "10.00", "Refund");
+        UUID spent = charge(household.owner(), checking, pay(), "-9.00", "Pool Co");
         household
                 .owner()
                 .post(
                         "/api/transfers",
                         "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"5.00\"}"
-                                .formatted(checking, savings, PAY));
+                                .formatted(checking, savings, pay()));
         UUID leg =
                 jdbc.queryForObject(
                         "SELECT id FROM transactions WHERE transfer_group_id IS NOT NULL"
@@ -925,47 +955,47 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(deposit));
         ApiResponse transfer =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(leg));
         ApiResponse unknown =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}"
                                 .formatted(UUID.randomUUID()));
         ApiResponse withAccount =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"paidFromAccountId\":\"%s\"}"
                                 .formatted(spent, checking));
         ApiResponse withAmount =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"actualAmount\":\"1.00\"}"
                                 .formatted(spent));
         ApiResponse notPaid =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"SKIPPED\",\"transactionId\":\"%s\"}".formatted(spent));
         // Owned by another bill, then not linkable to this one.
         assertThat(
                         markPaid(
                                         household.owner(),
                                         pool,
-                                        PAY,
+                                        pay(),
                                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}"
                                                 .formatted(spent))
                                 .status())
@@ -974,7 +1004,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent));
 
         assertThat(moneyIn.status()).isEqualTo(422);
@@ -986,7 +1016,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(notPaid.status()).isEqualTo(400);
         assertThat(owned.status()).isEqualTo(409);
         assertThat(owned.stringField("code")).isEqualTo("transaction-already-planned");
-        assertThat(occurrence(household.owner(), gym, PAY).get("status").asString())
+        assertThat(occurrence(household.owner(), gym, pay()).get("status").asString())
                 .isEqualTo("DUE");
     }
 
@@ -994,27 +1024,27 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_viewer_cannot_link_and_another_households_transaction_is_a_404() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Gym Co");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, pay(), "-42.00", "Gym Co");
         UUID theirs = seedTheirTransaction();
 
         ApiResponse viewer =
                 markPaid(
                         household.viewer(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent));
         ApiResponse foreign =
                 markPaid(
                         household.owner(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(theirs));
         ApiResponse member =
                 markPaid(
                         household.member(),
                         gym,
-                        PAY,
+                        pay(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent));
 
         assertThat(viewer.status()).isEqualTo(403);
@@ -1027,7 +1057,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        LocalDate payDay = MONTH.atDay(1);
+        LocalDate payDay = month().atDay(1);
         BigDecimal before = accountBalance(household.owner(), checking);
 
         ApiResponse refused =
@@ -1056,7 +1086,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        LocalDate payDay = MONTH.atDay(1);
+        LocalDate payDay = month().atDay(1);
         UUID deposit = charge(household.owner(), checking, payDay, "2000.00", "Employer");
         BigDecimal before = accountBalance(household.owner(), checking);
 
@@ -1080,7 +1110,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        LocalDate payDay = MONTH.atDay(1);
+        LocalDate payDay = month().atDay(1);
         // An older app's bare tick: received, with nothing behind it.
         assertThat(receive(household.owner(), salary, payDay, "{}").status()).isEqualTo(200);
         assertThat(paycheck(household.owner(), payDay).get("receivedWithoutDeposit").asBoolean())
@@ -1181,14 +1211,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID savings = createAccount(household.owner(), "Savings", "2222");
-        UUID same = charge(household.owner(), checking, PAY.minusDays(3), "-65.00", "ENT");
-        charge(household.owner(), checking, PAY.minusDays(4), "-65.00", "ENT");
-        charge(household.owner(), checking, PAY, "-65.00", "TECO");
-        charge(household.owner(), checking, PAY, "-64.99", "ENT");
-        charge(household.owner(), checking, PAY, "65.00", "ENT");
-        charge(household.owner(), savings, PAY, "-65.00", "ENT");
+        UUID same = charge(household.owner(), checking, pay().minusDays(3), "-65.00", "ENT");
+        charge(household.owner(), checking, pay().minusDays(4), "-65.00", "ENT");
+        charge(household.owner(), checking, pay(), "-65.00", "TECO");
+        charge(household.owner(), checking, pay(), "-64.99", "ENT");
+        charge(household.owner(), checking, pay(), "65.00", "ENT");
+        charge(household.owner(), savings, pay(), "-65.00", "ENT");
 
-        JsonNode found = duplicates(household.owner(), checking, "-65.00", PAY, "ent", null);
+        JsonNode found = duplicates(household.owner(), checking, "-65.00", pay(), "ent", null);
 
         assertThat(found.get("windowDays").asInt()).isEqualTo(3);
         assertThat(found.get("truncated").asBoolean()).isFalse();
@@ -1208,14 +1238,14 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID bare =
                 createTransaction(
-                        household.owner(), checking, PAY.minusDays(1).toString(), "-12.00", null);
-        charge(household.owner(), checking, PAY, "-12.00", "Cafe");
+                        household.owner(), checking, pay().minusDays(1).toString(), "-12.00", null);
+        charge(household.owner(), checking, pay(), "-12.00", "Cafe");
 
-        JsonNode payeeless = duplicates(household.owner(), checking, "-12.00", PAY, null, null);
-        JsonNode blank = duplicates(household.owner(), checking, "-12.00", PAY, "  ", null);
+        JsonNode payeeless = duplicates(household.owner(), checking, "-12.00", pay(), null, null);
+        JsonNode blank = duplicates(household.owner(), checking, "-12.00", pay(), "  ", null);
         JsonNode stranger =
-                duplicates(household.owner(), checking, "-12.00", PAY, "Never Seen", null);
-        JsonNode edit = duplicates(household.owner(), checking, "-12.00", PAY, null, bare);
+                duplicates(household.owner(), checking, "-12.00", pay(), "Never Seen", null);
+        JsonNode edit = duplicates(household.owner(), checking, "-12.00", pay(), null, bare);
 
         assertThat(payeeless.get("duplicates")).hasSize(1);
         assertThat(payeeless.at("/duplicates/0/id").asString()).isEqualTo(bare.toString());
@@ -1236,12 +1266,12 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
             charge(
                     household.owner(),
                     checking,
-                    PAY.minusDays(index % 4 == 3 ? 3 : index % 3),
+                    pay().minusDays(index % 4 == 3 ? 3 : index % 3),
                     "-5.00",
                     "Cafe");
         }
 
-        JsonNode found = duplicates(household.owner(), checking, "-5.00", PAY, "Cafe", null);
+        JsonNode found = duplicates(household.owner(), checking, "-5.00", pay(), "Cafe", null);
 
         assertThat(found.get("duplicates")).hasSize(10);
         assertThat(found.get("truncated").asBoolean()).isTrue();
@@ -1253,21 +1283,22 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID theirAccount = seedTheirAccount();
-        charge(household.owner(), checking, PAY, "-65.00", "ENT");
+        charge(household.owner(), checking, pay(), "-65.00", "ENT");
 
         ApiResponse viewer =
-                household.viewer().get(duplicatesPath(checking, "-65.00", PAY, "ENT", null));
+                household.viewer().get(duplicatesPath(checking, "-65.00", pay(), "ENT", null));
         ApiResponse theirs =
-                household.owner().get(duplicatesPath(theirAccount, "-42.00", TODAY, null, null));
+                household.owner().get(duplicatesPath(theirAccount, "-42.00", today(), null, null));
         ApiResponse badAmount =
-                household.owner().get(duplicatesPath(checking, "lots", PAY, "ENT", null));
+                household.owner().get(duplicatesPath(checking, "lots", pay(), "ENT", null));
         ApiResponse zero =
-                household.owner().get(duplicatesPath(checking, "0.00", PAY, "ENT", null));
-        ApiResponse missing = household.owner().get("/api/transactions/duplicates?date=" + PAY);
-        ApiResponse nobody = anonymous().get(duplicatesPath(checking, "-65.00", PAY, "ENT", null));
+                household.owner().get(duplicatesPath(checking, "0.00", pay(), "ENT", null));
+        ApiResponse missing = household.owner().get("/api/transactions/duplicates?date=" + pay());
+        ApiResponse nobody =
+                anonymous().get(duplicatesPath(checking, "-65.00", pay(), "ENT", null));
         ApiResponse phone =
                 mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel")
-                        .get(duplicatesPath(checking, "-65.00", PAY, "ENT", null));
+                        .get(duplicatesPath(checking, "-65.00", pay(), "ENT", null));
 
         assertThat(viewer.status()).isEqualTo(200);
         assertThat(theirs.status())
@@ -1290,7 +1321,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         UUID savings = createAccount(household.owner(), "Savings", "2222");
         UUID dollars = account(household.owner(), "Dollars", "USD");
         UUID salary = salary(household.owner(), "2000.00", checking);
-        LocalDate payDay = MONTH.atDay(1);
+        LocalDate payDay = month().atDay(1);
         household
                 .owner()
                 .post(
@@ -1334,12 +1365,12 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         // Twelve at three days after (the newest, so a newest-first page would be all of them) and
         // one on the day itself.
         for (int index = 0; index < 12; index++) {
-            charge(household.owner(), checking, PAY.plusDays(3), "-5.00", "Cafe");
+            charge(household.owner(), checking, pay().plusDays(3), "-5.00", "Cafe");
         }
-        UUID nearest = charge(household.owner(), checking, PAY, "-5.00", "Cafe");
+        UUID nearest = charge(household.owner(), checking, pay(), "-5.00", "Cafe");
 
-        JsonNode found = duplicates(household.owner(), checking, "-5.00", PAY, "Cafe", null);
-        JsonNode without = duplicates(household.owner(), checking, "-5.00", PAY, "Cafe", nearest);
+        JsonNode found = duplicates(household.owner(), checking, "-5.00", pay(), "Cafe", null);
+        JsonNode without = duplicates(household.owner(), checking, "-5.00", pay(), "Cafe", nearest);
 
         assertThat(found.get("duplicates")).hasSize(10);
         assertThat(found.get("truncated").asBoolean()).isTrue();
@@ -1353,13 +1384,13 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void putting_the_transaction_an_occurrence_already_holds_is_a_200_not_a_409() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, pay(), "-42.00", "Somebody");
         String body = "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent);
-        assertThat(markPaid(household.owner(), gym, PAY, body).status()).isEqualTo(200);
+        assertThat(markPaid(household.owner(), gym, pay(), body).status()).isEqualTo(200);
         BigDecimal before = accountBalance(household.owner(), checking);
 
-        ApiResponse again = markPaid(household.owner(), gym, PAY, body);
+        ApiResponse again = markPaid(household.owner(), gym, pay(), body);
 
         assertThat(again.status()).as(again.body()).isEqualTo(200);
         assertThat(JSON.readTree(again.body()).get("transactionId").asString())
@@ -1367,12 +1398,12 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(1);
         // A different transaction for the same occurrence is still a conflict.
-        UUID other = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        UUID other = charge(household.owner(), checking, pay(), "-42.00", "Somebody");
         assertThat(
                         markPaid(
                                         household.owner(),
                                         gym,
-                                        PAY,
+                                        pay(),
                                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}"
                                                 .formatted(other))
                                 .status())
@@ -1383,10 +1414,11 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     void a_viewer_and_a_browser_without_csrf_cannot_patch_with_a_link_or_put_a_transaction() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
-        UUID spent = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
+        UUID gym = bill(household.owner(), "Gym", "42.00", pay().getDayOfMonth());
+        UUID spent = charge(household.owner(), checking, pay(), "-42.00", "Somebody");
         long version = household.owner().get("/api/transactions/" + spent).numberField("version");
-        String patch = "{\"version\":%d,\"planLink\":%s}".formatted(version, link(gym, PAY, false));
+        String patch =
+                "{\"version\":%d,\"planLink\":%s}".formatted(version, link(gym, pay(), false));
         String put = "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(spent);
 
         ApiResponse viewer = household.viewer().patch("/api/transactions/" + spent, patch);
@@ -1397,7 +1429,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         ApiResponse forgedPut =
                 signIn(OWNER_EMAIL, OWNER_SECRET)
                         .withoutCsrfToken()
-                        .put("/api/bills/" + gym + "/occurrences/" + PAY, put);
+                        .put("/api/bills/" + gym + "/occurrences/" + pay(), put);
         ApiResponse viaPhone =
                 mobile(OWNER_EMAIL, OWNER_SECRET, "Pixel")
                         .patch("/api/transactions/" + spent, patch);
@@ -1422,28 +1454,28 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         + " VALUES (?, ?, 'Theirs', 42, 'ONE_TIME', ?)",
                 theirBill,
                 theirHousehold,
-                java.sql.Date.valueOf(PAY));
+                java.sql.Date.valueOf(pay()));
         jdbc.update(
                 "INSERT INTO income_sources (id, household_id, name, amount, schedule, anchor_date)"
                         + " VALUES (?, ?, 'Theirs', 500, 'ONE_TIME', ?)",
                 theirSource,
                 theirHousehold,
-                java.sql.Date.valueOf(PAY));
-        UUID mine = charge(household.owner(), checking, PAY, "-42.00", "Somebody");
-        UUID deposit = charge(household.owner(), checking, PAY, "7.00", "Somebody");
+                java.sql.Date.valueOf(pay()));
+        UUID mine = charge(household.owner(), checking, pay(), "-42.00", "Somebody");
+        UUID deposit = charge(household.owner(), checking, pay(), "7.00", "Somebody");
         long depositVersion =
                 household.owner().get("/api/transactions/" + deposit).numberField("version");
         long rows = count("transactions");
         long payees = count("payees");
         long version = household.owner().get("/api/transactions/" + mine).numberField("version");
-        String theirBillLink = link(theirBill, PAY, false);
+        String theirBillLink = link(theirBill, pay(), false);
         String theirSourceLink =
-                "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}".formatted(theirSource, PAY);
+                "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}".formatted(theirSource, pay());
 
         ApiResponse postBill =
-                create(household.owner(), checking, PAY, "-1.00", "Fresh Payee", theirBillLink);
+                create(household.owner(), checking, pay(), "-1.00", "Fresh Payee", theirBillLink);
         ApiResponse postSource =
-                create(household.owner(), checking, PAY, "1.00", "Fresh Payee", theirSourceLink);
+                create(household.owner(), checking, pay(), "1.00", "Fresh Payee", theirSourceLink);
         ApiResponse patchBill =
                 household
                         .owner()
@@ -1609,7 +1641,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
     }
 
     private BigDecimal summaryField(ApiClient client, String field) {
-        ApiResponse summary = client.get("/api/periods/" + MONTH + "/summary");
+        ApiResponse summary = client.get("/api/periods/" + month() + "/summary");
         assertThat(summary.status()).as(summary.body()).isEqualTo(200);
         return new BigDecimal(summary.stringField(field));
     }
@@ -1731,7 +1763,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                                     transaction,
                                     household,
                                     account,
-                                    TODAY);
+                                    today());
                         });
         return transaction;
     }

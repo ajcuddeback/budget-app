@@ -14,9 +14,9 @@ password. If you do not have an account yet, see
 
 1. Open Budget Owl in your web browser, at the address of your server.
 
-   You'll see the **Sign in** screen.
+   You'll see **Welcome back**, with your server's address under it.
 
-   ![The Sign in screen with Email address and Password boxes and a Sign in button.](../images/sign-in--login-form.png)
+   ![The Sign in screen: Welcome back, Email address and Password boxes, a Sign in button, and "Your data stays on this server." at the bottom.](../images/sign-in--login-form.png)
 
 2. Enter your email address in **Email address**.
 
@@ -24,9 +24,11 @@ password. If you do not have an account yet, see
 
 4. Select **Sign in**.
 
-   You land on **Home**, and a menu appears across the top, starting with **Home**.
+   You land on **Home**. The places you can go are down the side on a computer, and along the
+   bottom on a phone.
 
-To sign out, select **Sign out** at the top right of any screen.
+To sign out, go to **Settings** and select **Sign out** under **Privacy and sign-in**. It signs out
+this device only.
 
 ## Things that can go wrong
 
@@ -49,9 +51,14 @@ out from the **Devices** screen. Sign in again. Nothing you saved is lost.
 
 ![The Sign in screen with a green message: "Your session ended. Sign in again to continue."](../images/sign-in--login-expired.png)
 
+**"Password changed. Sign in again with the new one."**
+You changed your password in **Settings**. That signs you out everywhere, this browser included.
+Sign in with the new password.
+
 **You have forgotten your password.**
 The Sign in screen has no "Forgot password" option, so you cannot reset it from there. Ask the
-person who runs your server for help.
+person who runs your server for help. If you still know it and want a new one, change it in
+**Settings → Preferences**, under **Privacy and sign-in**.
 
 **The server cannot be reached.**
 You'll see a message saying so. Check that you are on the right address and that the server is

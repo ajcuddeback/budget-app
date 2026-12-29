@@ -27,9 +27,7 @@ export const ALLOWLIST = new Set([
   // card account page, assets/metals). They were left alone on purpose to avoid editing the same
   // keys twice; that change should shorten them and delete these lines.
   'admin.metalPrices.whenOff',
-  'assets.empty.body',
   'assets.field.debtHint',
-  'assets.lede',
   'card.addToPlanBody',
   'card.lede',
   'card.undoBody',

@@ -43,7 +43,9 @@ class DebtPlanHistoryUpgradeIT {
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static UUID visa;
     private static UUID car;
@@ -64,7 +66,7 @@ class DebtPlanHistoryUpgradeIT {
                             + " 5852.94, 'USER_LOGGED')",
                     DEMO,
                     visa,
-                    TODAY.minusDays(40));
+                    today().minusDays(40));
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
@@ -73,13 +75,13 @@ class DebtPlanHistoryUpgradeIT {
                             + " 10364.80, 'USER_LOGGED')",
                     DEMO,
                     car,
-                    TODAY.minusDays(10));
+                    today().minusDays(10));
             PayoffPlanExtraUpgradeIT.plan(owner, DEMO, "670.00");
             // The plan was set 45 days ago and changed 20 days ago.
             for (Object[] snapshot :
                     new Object[][] {
-                        {"AVALANCHE", "670.00", TODAY.minusDays(45)},
-                        {"SNOWBALL", "670.00", TODAY.minusDays(20)}
+                        {"AVALANCHE", "670.00", today().minusDays(45)},
+                        {"SNOWBALL", "670.00", today().minusDays(20)}
                     }) {
                 UpgradeDatabase.update(
                         owner,
@@ -126,7 +128,7 @@ class DebtPlanHistoryUpgradeIT {
                 apr,
                 minimum,
                 balance,
-                TODAY.minusDays(anchoredDaysAgo));
+                today().minusDays(anchoredDaysAgo));
         return id;
     }
 
@@ -183,7 +185,7 @@ class DebtPlanHistoryUpgradeIT {
                                 LocalDate.class,
                                 DEMO))
                 .as("the plan began 45 days ago and the debts are older")
-                .isEqualTo(TODAY.minusDays(30));
+                .isEqualTo(today().minusDays(30));
         // The later of the plan (45 days ago) and the car loan (30 days ago) is the car loan.
         assertThat(
                         jdbc.queryForObject(
@@ -203,10 +205,10 @@ class DebtPlanHistoryUpgradeIT {
         // And the endpoint serves it.
         DebtPlanHistoryView line = history.history(OWNER, "all");
         assertThat(line.currency()).isEqualTo("USD");
-        assertThat(line.startsOn()).isEqualTo(TODAY.minusDays(30));
+        assertThat(line.startsOn()).isEqualTo(today().minusDays(30));
         assertThat(line.startsWith().name()).isEqualTo("Car loan");
-        assertThat(line.points().getFirst().day()).isEqualTo(TODAY.minusDays(30));
-        assertThat(line.points().getLast().day()).isEqualTo(TODAY);
+        assertThat(line.points().getFirst().day()).isEqualTo(today().minusDays(30));
+        assertThat(line.points().getLast().day()).isEqualTo(today());
         assertThat(line.points()).hasSize(31);
         assertThat(line.milestones())
                 .singleElement()
@@ -216,7 +218,7 @@ class DebtPlanHistoryUpgradeIT {
                                     .isEqualTo(DebtPlanHistoryView.Kind.PLAN_CHANGED);
                             assertThat(milestone.strategy()).isEqualTo("SNOWBALL");
                             assertThat(milestone.previousStrategy()).isEqualTo("AVALANCHE");
-                            assertThat(milestone.day()).isEqualTo(TODAY.minusDays(20));
+                            assertThat(milestone.day()).isEqualTo(today().minusDays(20));
                         });
         assertThat(line.paidByMonth()).isNotNull();
         // Nothing the previous release held moved: the anchors are still the only ones.

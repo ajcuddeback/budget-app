@@ -1,8 +1,11 @@
 import 'package:budget_owl/features/planner/data/planner_repository.dart';
 import 'package:budget_owl/features/planner/domain/planner.dart';
+import 'package:budget_owl/features/planner/presentation/change_list.dart';
+import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 import 'planner_hand.dart';
@@ -21,6 +24,7 @@ void main() {
     await tester.pump();
   }
 
+  /// The open scenario's app bar menu: Duplicate and Delete.
   Future<void> menu(WidgetTester tester, String item) async {
     await tapVisible(tester, find.byIcon(Icons.more_vert));
     await tapVisible(tester, find.text(item).last);
@@ -55,10 +59,10 @@ void main() {
       expect(find.text('New scenario'), findsWidgets, reason: 'the dialog stays open');
     });
 
-    testWidgets('rename carries the version it read', (tester) async {
-      final p = await openPlanner(tester, state: 'raise-applied');
+    testWidgets('rename, on the open scenario, carries the version it read', (tester) async {
+      final p = await openScenario(tester, state: 'raise-applied');
 
-      await menu(tester, 'Rename');
+      await p.tapTooltip('Rename Raise in October');
       await type(tester, 'Name', 'Raise in November');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Rename'));
 
@@ -66,19 +70,50 @@ void main() {
       expect(find.text('Renamed.'), findsOneWidget);
     });
 
-    testWidgets('duplicate starts from the scenario it copies', (tester) async {
-      final p = await openPlanner(tester, state: 'raise-applied');
+    testWidgets('duplicate starts from the scenario it copies, and opens the copy', (tester) async {
+      // The recording never read the copy back: it is answered with the original's bodies.
+      final p = await openScenario(
+        tester,
+        state: 'raise-applied',
+        prepare: (s) {
+          const copy = '/api/scenarios/scn-raise-in-october-copy';
+          Map<String, Object?> recorded(String path) =>
+              fixtureBody('planner', state: 'raise-applied', path: path)! as Map<String, Object?>;
+          (Hand()
+                ..on('GET $copy', (_, _) {
+                  final body = recorded('/api/scenarios/$scenario');
+                  return (status: 200, body: {...body, 'id': 'scn-raise-in-october-copy'});
+                })
+                ..on(
+                  'GET $copy/comparison',
+                  (_, uri) => (
+                    status: 200,
+                    body: recorded(
+                      '/api/scenarios/$scenario/comparison?month=${uri.queryParameters['month']}',
+                    ),
+                  ),
+                )
+                ..on(
+                  'GET $copy/months',
+                  (_, _) => (status: 200, body: recorded('/api/scenarios/$scenario/months')),
+                ))
+              .attach(s);
+        },
+      );
 
       await menu(tester, 'Duplicate');
       expect(find.widgetWithText(TextFormField, 'Raise in October copy'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Duplicate'));
 
       expect(p.writes, ['POST /api/scenarios']);
-      expect(find.text('Duplicated.'), findsOneWidget);
+      expect(p.server.served, contains('GET /api/scenarios?page=0&size=50'));
+      expect(find.byTooltip('Rename Raise in October'), findsOneWidget, reason: 'the copy is open');
     });
 
-    testWidgets('delete is confirmed, and says the real budget is not affected', (tester) async {
-      final p = await openPlanner(tester, state: 'raise-applied');
+    testWidgets('delete is confirmed, says the real budget is not affected, and goes back', (
+      tester,
+    ) async {
+      final p = await openScenario(tester, state: 'raise-applied');
 
       await menu(tester, 'Delete');
       expect(find.text('Delete Raise in October?'), findsOneWidget);
@@ -86,11 +121,11 @@ void main() {
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete'));
 
       expect(p.writes, ['DELETE /api/scenarios/$scenario']);
-      expect(find.text('Deleted.'), findsOneWidget);
+      expect(find.text('What if…'), findsWidgets, reason: 'back on the list');
     });
 
     testWidgets('cancelling a delete sends nothing', (tester) async {
-      final p = await openPlanner(tester, state: 'raise-applied');
+      final p = await openScenario(tester, state: 'raise-applied');
 
       await menu(tester, 'Delete');
       await tapVisible(tester, find.text('Cancel'));
@@ -129,7 +164,7 @@ void main() {
       // The recorded POST: this exact body, and the server moves to the state it left.
       expect(p.writes, ['POST $changes']);
       expect(p.server.state, 'bill-and-extra-added');
-      expect(find.text('Gym'), findsOneWidget);
+      expect(find.text('Gym'), findsWidgets);
     });
 
     testWidgets('a bill needs a day before it is sent', (tester) async {
@@ -164,7 +199,7 @@ void main() {
     ) async {
       final p = await openScenario(tester, state: 'raise-applied', month: true);
 
-      await tapVisible(tester, named('Edit Gym'));
+      await tapVisible(tester, named('Edit Gym').first);
       expect(find.widgetWithText(TextFormField, '45'), findsOneWidget);
       await type(tester, 'Amount', '50.00');
       await p.press('Save');
@@ -175,7 +210,7 @@ void main() {
     testWidgets('undo takes the change out of the scenario only', (tester) async {
       final p = await openScenario(tester, state: 'raise-applied', month: true);
 
-      await tapVisible(tester, named('Undo change to Gym'));
+      await tapVisible(tester, named('Undo change to Gym').first);
 
       expect(p.writes, ['DELETE $changes/chg-2-add']);
     });
@@ -196,7 +231,7 @@ void main() {
           ..attach(s),
       );
 
-      await tapVisible(tester, named('Edit Salary'));
+      await tapVisible(tester, named('Edit Salary').first);
       expect(find.widgetWithText(TextFormField, '3600'), findsOneWidget, reason: 'the change');
       await type(tester, 'Amount', '3700');
       await p.press('Save');
@@ -224,7 +259,7 @@ void main() {
           ..attach(s),
       );
 
-      await tapVisible(tester, named('Edit Extra each month'));
+      await tapVisible(tester, named('Edit Extra each month').first);
       await p.press('Save');
       expect(find.text('Change something first.'), findsOneWidget);
       expect(hand.sent('POST $changes'), isEmpty);
@@ -256,7 +291,7 @@ void main() {
           ..attach(s),
       );
 
-      await tapVisible(tester, named('Remove Rent from this scenario'));
+      await tapVisible(tester, named('Remove Rent from this scenario').first);
 
       expect(hand.sent('POST $changes'), [
         {
@@ -286,7 +321,7 @@ void main() {
           ..attach(s),
       );
 
-      await tapVisible(tester, named('Remove Salary from this scenario'));
+      await tapVisible(tester, named('Remove Salary from this scenario').first);
       expect(find.text('Retire income'), findsWidgets);
       await p.press('Save');
       expect(find.text('This field is required.'), findsOneWidget);
@@ -359,8 +394,11 @@ void main() {
         },
       );
 
-      await revealIn(tester, find.text('This scenario has 100 changes, the most it keeps.'));
-      expect(find.text('This scenario has 100 changes, the most it keeps.'), findsOneWidget);
+      final full = find.text('This scenario has 100 changes, the most it keeps.');
+      await revealIn(tester, full.first);
+      // Said under the month's items and under the Changes list, which offers no Add a change.
+      expect(full, findsNWidgets(2));
+      expect(find.text('Add a change', skipOffstage: false), findsNothing);
       expect(
         tester.widget<TextButton>(find.widgetWithText(TextButton, 'Add a bill')).onPressed,
         isNull,
@@ -389,7 +427,10 @@ void main() {
       final hand = Hand();
       await openScenario(tester, month: true, prepare: (s) => removeCarPayment(s, hand));
 
-      expect(find.text('Car payment'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(LinesSection), matching: find.text('Car payment')),
+        findsOneWidget,
+      );
       expect(
         find.text("Its debt's minimum goes too, in this scenario only."),
         findsOneWidget,
@@ -402,11 +443,13 @@ void main() {
     testWidgets('sees every change and figure and no control that writes', (tester) async {
       final p = await openScenario(tester, state: 'raise-added', who: 'viewer');
 
-      expect(find.text('Change income Salary'), findsOneWidget);
-      for (final control in ['Edit', 'Undo change', 'Apply to my budget…']) {
+      expect(find.text('Salary', skipOffstage: false), findsWidgets);
+      for (final control in ['Edit', 'Undo change', 'Apply to my budget…', 'Add a change']) {
         expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
-      await p.tap('Month');
+      final all = find.textContaining('Every figure for ');
+      await revealIn(tester, all);
+      await tapVisible(tester, all);
       for (final control in [
         'Add a bill',
         'Add income',
@@ -418,6 +461,7 @@ void main() {
         expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
       expect(find.byIcon(Icons.edit_outlined), findsNothing, reason: 'no rename');
+      expect(find.byIcon(Icons.more_vert), findsNothing, reason: 'no duplicate or delete');
       expect(find.text('You can look, not change.'), findsOneWidget);
       expect(p.writes, isEmpty);
     });
@@ -501,7 +545,11 @@ void main() {
       expect(p.writes, ['POST $changes/chg-1-edit/apply']);
       expect(p.server.state, 'raise-applied');
       expect(find.text(r'Applied. Salary is now $3,600.00 in your budget.'), findsOneWidget);
-      expect(find.text('Change income Salary'), findsNothing, reason: 'the change was consumed');
+      expect(
+        find.descendant(of: find.byType(ChangeList), matching: find.text('Salary')),
+        findsNothing,
+        reason: 'the change was consumed',
+      );
     });
 
     testWidgets('a stale version re-reads the real item and asks again', (tester) async {

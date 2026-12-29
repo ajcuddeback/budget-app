@@ -24,7 +24,13 @@ import {
   ChartSeries,
   LineChartComponent,
 } from '../../../shared/components/line-chart.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { HeroComponent } from '../../../shared/components/hero.component';
+import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { isOpenCard } from '../../accounts/data/card-payment.models';
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Bill } from '../../bills/data/bills.models';
@@ -77,6 +83,7 @@ import {
 } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import {
+  buildCreatePlannedExtra,
   buildUpdatePlannedExtra,
   isPastMonth,
   plannedExtraPatchIsEmpty,
@@ -130,6 +137,44 @@ interface DebtRowView {
   readonly canPayExtra: boolean;
   /** When the plan's money starts rolling onto it, or that it takes none. */
   readonly rollOver?: Said | null;
+  /** *"22.9% · $185.00 + $260.00 extra a month"*. */
+  readonly meta: Said;
+  /** *"42% paid · Gone January 2028"*, or the clears sentence alone. */
+  readonly line: Said;
+  /** Where the balance comes from, as a chip: an estimate, the bank, or by hand with its date. */
+  readonly chip: ChipView;
+}
+
+/** A chip's words and tone. One shape, so the shared chip component can take it over whole. */
+interface ChipView {
+  readonly tone: 'warning' | 'bank' | 'by-hand';
+  readonly said: Said;
+}
+
+/** One of the plan card's four figures. */
+interface FigureView {
+  readonly label: MessageKey;
+  readonly amount: string;
+  readonly currency: string;
+  /** Interest saved is ours, never the lender's: it always carries the Estimate chip. */
+  readonly estimate: boolean;
+}
+
+/** The plan card: the sentence, what is left to go, and the four figures. */
+interface PlanCardView {
+  /** *"Debt-free by April 2029."*; `null` when the plan does not clear, which says so instead. */
+  readonly debtFree: Said | null;
+  readonly toGo: Said;
+  readonly sooner: Said | null;
+  readonly figures: readonly FigureView[];
+  readonly otherCurrencies: Said | null;
+}
+
+/** The Interest card: three figures, each an estimate, or why there are none. */
+interface InterestView {
+  readonly currency: string;
+  readonly rows: readonly { readonly label: MessageKey; readonly amount: string }[];
+  readonly reasons: readonly Said[];
 }
 
 /** Interest saved and the two before-and-after charts. */
@@ -187,6 +232,28 @@ interface UpcomingExtraView {
   readonly note: string | null;
   /** No rung can take it, so the plan does not count it. */
   readonly notNeeded: boolean;
+  /** *"$1,400.00 to Visa"*, or the amount alone when the plan decides and nothing can take it. */
+  readonly title: Said;
+  /** *"Planned for August · waiting for the payment"*. */
+  readonly status: Said;
+  /** *"When a $1,400.00 payment reaches Visa, Budget Owl asks if it's this one."* */
+  readonly asks: Said | null;
+  /**
+   * The debt *I've paid it* opens in its Pay extra form, which links the payment to that debt's
+   * first open planned extra this month (not always this row, when two land on one debt). Only
+   * this month's unpaid rows with a debt to go to.
+   */
+  readonly payDebtId: string | null;
+  /** The debt it goes to, or `''` while the plan decides and nothing can take it. */
+  readonly goesTo: string;
+}
+
+/** One month of *Show as a table*: still owed on the plan, and on minimums only. */
+interface TableRowView {
+  readonly month: string;
+  /** `null` where the line has ended: a month neither line reached is never filled in here. */
+  readonly plan: string | null;
+  readonly baseline: string | null;
 }
 
 /** What *Balance to zero* says about the past: its note, its range switch and what was paid. */
@@ -209,7 +276,6 @@ interface GroupView {
   readonly assumption: string;
   readonly series: readonly ChartSeries[];
   readonly unavailable: string;
-  readonly coincidentLabel: string;
   readonly marker: ChartMarker | null;
   readonly cards: readonly StrategyCardView[];
   /** What the order in force costs, when it is not one of the two cards below. */
@@ -231,8 +297,9 @@ interface GroupView {
   /** From when the plan no longer needs part of its money. */
   readonly returned: Said | null;
   readonly saved: SavedView | null;
-  /** Planned extras for this month and later in this currency, soonest first. */
-  readonly upcomingExtras: readonly UpcomingExtraView[];
+  /** *Show as a table*: the plan's line month by month, with minimums only beside it. */
+  readonly table: readonly TableRowView[];
+  readonly tableBaseline: boolean;
 }
 
 /**
@@ -282,9 +349,14 @@ const WHAT_IF_STEP = '50';
     FieldErrorComponent,
     NoHouseholdComponent,
     LineChartComponent,
+    HelpToggleComponent,
+    ChipComponent,
+    HeroComponent,
     DebtDialogComponent,
     PlannedExtraDialogComponent,
     ConfirmDialogComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-plan.page.html',
@@ -328,8 +400,14 @@ export class DebtPlanPage {
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
 
-  /** The planned extra being changed (Edit on *Upcoming planned extras*), or `null`. */
-  protected readonly extraDialog = signal<{ readonly row: PlannedExtra } | null>(null);
+  /** The planned extra being added (`row: null`, *Plan one*) or changed, or `null`. */
+  protected readonly extraDialog = signal<{ readonly row: PlannedExtra | null } | null>(null);
+  /** **Pay a card** is open: the same sheet Transactions opens (#66). */
+  protected readonly payingCards = signal(false);
+  /** What the last card payment did, in the sheet's own sentences. */
+  protected readonly cardNotice = signal<readonly string[]>([]);
+  /** *Show as a table* under Balance to zero. */
+  protected readonly chartTable = signal(false);
   protected readonly removingExtra = signal<PlannedExtra | null>(null);
   protected readonly thisMonth = currentPeriod();
   protected readonly debtChoices = computed<readonly DebtChoice[]>(() =>
@@ -368,6 +446,106 @@ export class DebtPlanPage {
    * to never having had a debt.
    */
   protected readonly empty = computed(() => (this.debts()?.debts.length ?? 0) === 0);
+
+  /** Pay a card needs an open card to pay. */
+  protected readonly hasOpenCard = computed(() =>
+    this.accounts().some((account) => isOpenCard(account)),
+  );
+
+  /**
+   * The plan card, for the plan currency's group and the selected order. Every figure is the
+   * server's: the sentence's month, what is owed, how much sooner, and the four amounts.
+   */
+  protected readonly planCard = computed<PlanCardView | null>(() => {
+    const plan = this.plan();
+    const group = this.planGroup();
+    if (!plan || !group) {
+      return null;
+    }
+    const month = group.selected.debtFreeMonth;
+    const owed = this.money(group.owed, group.currency);
+    const count = group.selected.rungs.length;
+    const sooner = group.interestSaved?.monthsSooner ?? null;
+    const saved = group.interestSaved?.saved ?? null;
+    const others = plan.currencies.length - 1;
+    const toGo: Said =
+      count === 1
+        ? { key: 'debt.plan.toGoOne', params: { owed } }
+        : { key: 'debt.plan.toGoMany', params: { owed, count } };
+    const figures: Omit<FigureView, 'currency'>[] = [
+      { label: 'debt.plan.eachMonth', amount: plan.monthlyAmount, estimate: false },
+      { label: 'debt.plan.minimums', amount: plan.minimums, estimate: false },
+      { label: 'debt.plan.yourExtra', amount: plan.extraAmount, estimate: false },
+      ...(saved === null
+        ? []
+        : [{ label: 'debt.plan.interestSaved' as const, amount: saved, estimate: true }]),
+    ];
+    return {
+      debtFree:
+        month === null
+          ? null
+          : { key: 'debt.plan.debtFree', params: { month: this.i18n.formatMonth(month) } },
+      toGo,
+      sooner:
+        sooner === null || sooner <= 0
+          ? null
+          : sooner === 1
+            ? { key: 'debt.plan.soonerOne' }
+            : { key: 'debt.plan.soonerMany', params: { count: sooner } },
+      figures: figures.map((figure) => ({ ...figure, currency: plan.currency })),
+      otherCurrencies:
+        !plan.mixedCurrency || others < 1
+          ? null
+          : others === 1
+            ? { key: 'debt.plan.otherCurrencyOne' }
+            : { key: 'debt.plan.otherCurrencyMany', params: { count: others } },
+    };
+  });
+
+  /** The Interest card: minimums only, the plan, and what it saves. Each figure an estimate. */
+  protected readonly interest = computed<InterestView | null>(() => {
+    const group = this.planGroup();
+    const saved = group?.interestSaved ?? null;
+    if (!group || saved === null) {
+      return null;
+    }
+    const excluded = excludedNoRateKey(saved);
+    if (saved.reason !== null || saved.saved === null) {
+      return {
+        currency: group.currency,
+        rows: [],
+        reasons: [{ key: savedReasonKey(saved.reason) }, ...(excluded ? [excluded] : [])],
+      };
+    }
+    return {
+      currency: group.currency,
+      rows: [
+        { label: 'debt.interest.baseline', amount: saved.baselineInterest ?? '0' },
+        { label: 'debt.interest.plan', amount: saved.planInterest ?? '0' },
+        { label: 'debt.interest.saved', amount: saved.saved },
+      ],
+      reasons: excluded ? [excluded] : [],
+    };
+  });
+
+  /** Every planned extra for this month and later, in every currency, soonest first. */
+  protected readonly extras = computed<readonly UpcomingExtraView[]>(() =>
+    (this.plan()?.plannedExtras ?? []).map((extra) => this.upcomingExtraOf(extra)),
+  );
+
+  /** *"$260.00 every month"*, the plan's own extra, or that there is none yet. */
+  protected readonly monthlyExtra = computed<Said | null>(() => {
+    const plan = this.plan();
+    if (!plan) {
+      return null;
+    }
+    return compareAmounts(plan.extraAmount, '0') === 0
+      ? { key: 'debt.extras.noMonthly' }
+      : {
+          key: 'debt.extras.monthly',
+          params: { amount: this.money(plan.extraAmount, plan.currency) },
+        };
+  });
 
   protected readonly strategies = computed(() =>
     (['AVALANCHE', 'SNOWBALL', 'CUSTOM'] as const).map((strategy) => ({
@@ -871,6 +1049,34 @@ export class DebtPlanPage {
     this.dialog.set({ debt });
   }
 
+  /** *Plan one*: the planned-extra sheet with no row, for any debt or for the plan to place. */
+  protected openPlanOne(): void {
+    this.dialogError.set(null);
+    this.actionError.set(null);
+    this.notice.set(null);
+    this.extraDialog.set({ row: null });
+  }
+
+  protected openPayCards(): void {
+    this.cardNotice.set([]);
+    this.payingCards.set(true);
+  }
+
+  protected closePayCards(): void {
+    this.payingCards.set(false);
+  }
+
+  /** The card and its source moved, and so did the plan: read it all again. */
+  protected async cardsPaid(lines: readonly string[]): Promise<void> {
+    this.payingCards.set(false);
+    this.cardNotice.set(lines);
+    await this.reload();
+  }
+
+  protected toggleChartTable(): void {
+    this.chartTable.update((open) => !open);
+  }
+
   protected openEditExtra(row: PlannedExtra): void {
     this.dialogError.set(null);
     this.actionError.set(null);
@@ -891,10 +1097,29 @@ export class DebtPlanPage {
     this.dialogError.set(null);
   }
 
-  /** Saves a change to a planned extra; a refusal is said in the sheet, in the server's reasons. */
+  /**
+   * Adds a planned extra (*Plan one*) or saves a change to one; a refusal is said in the sheet, in
+   * the server's reasons.
+   */
   protected async submitExtra(form: PlannedExtraFormValue): Promise<void> {
-    const row = this.extraDialog()?.row;
-    if (!row || this.dialogBusy()) {
+    const target = this.extraDialog();
+    if (!target || this.dialogBusy()) {
+      return;
+    }
+    const row = target.row;
+    if (row === null) {
+      this.dialogBusy.set(true);
+      this.dialogError.set(null);
+      try {
+        await firstValueFrom(this.plannedExtraService.create(buildCreatePlannedExtra(form)));
+        this.closeExtraDialogs();
+        this.notice.set('plannedExtra.added');
+        await this.reload();
+      } catch (thrown) {
+        this.dialogError.set(asApiError(thrown));
+      } finally {
+        this.dialogBusy.set(false);
+      }
       return;
     }
     const patch = buildUpdatePlannedExtra(row, form);
@@ -1030,10 +1255,6 @@ export class DebtPlanPage {
         : this.i18n.t('debt.chart.noLine', {
             reason: this.i18n.t(projectionReasonKey(group.selected.reason ?? '')),
           }),
-      // Supplied whenever there is more than one order; the chart uses it only if they turn out
-      // to coincide. Under CUSTOM there are three, and choosing your own order from the avalanche
-      // order makes all three the same line. Minimums only is not an order and never folds in.
-      coincidentLabel: this.coincidentOf(projections),
       marker: this.markerOf(group.selected),
       cards: this.cardsOf(plan, group),
       selected: this.selectedSaid(plan, group),
@@ -1064,9 +1285,24 @@ export class DebtPlanPage {
           }
         : null,
       saved: this.savedOf(group.interestSaved ?? null, group.beforeAfter ?? null, group.currency),
-      upcomingExtras: (plan.plannedExtras ?? [])
-        .filter((extra) => extra.currency === group.currency)
-        .map((extra) => this.upcomingExtraOf(extra)),
+      ...this.tableOf(group),
+    };
+  }
+
+  /** The two projections as rows, matched by month. Read from the server's series as they are. */
+  private tableOf(group: CurrencyGroup): Pick<GroupView, 'table' | 'tableBaseline'> {
+    const plan = new Map(group.selected.series.map((point) => [point.month, point.balance]));
+    const baseline = new Map(
+      (group.minimumsOnly?.series ?? []).map((point) => [point.month, point.balance]),
+    );
+    const months = [...new Set([...plan.keys(), ...baseline.keys()])].sort();
+    return {
+      table: months.map((month) => ({
+        month,
+        plan: plan.get(month) ?? null,
+        baseline: baseline.get(month) ?? null,
+      })),
+      tableBaseline: group.minimumsOnly !== null,
     };
   }
 
@@ -1114,6 +1350,42 @@ export class DebtPlanPage {
           : null,
       note: extra.note,
       notNeeded: extra.notNeeded === true,
+      ...this.extraWordsOf(extra, progress),
+    };
+  }
+
+  /** The row's title, its status line, the note about the bank, and where *I've paid it* goes. */
+  private extraWordsOf(
+    extra: PlannedExtra,
+    progress: ReturnType<typeof plannedExtraProgress>,
+  ): Pick<UpcomingExtraView, 'title' | 'status' | 'asks' | 'payDebtId' | 'goesTo'> {
+    const amount = this.money(extra.amount, extra.currency);
+    const month = this.i18n.formatMonth(extra.month);
+    const goesTo = extra.debtId !== null ? extra.debtName : (extra.target?.name ?? null);
+    const debtId = extra.debtId ?? extra.target?.debtId ?? null;
+    const waiting = progress !== 'paid' && extra.notNeeded !== true;
+    return {
+      title: goesTo
+        ? { key: 'debt.extras.to', params: { amount, name: goesTo } }
+        : { key: 'plannedExtra.forDebt', params: { name: amount } },
+      status:
+        progress === 'paid'
+          ? { key: 'debt.extras.paid', params: { month } }
+          : progress === 'unpaid'
+            ? { key: 'debt.extras.waiting', params: { month } }
+            : {
+                key: 'debt.extras.partly',
+                params: { month, paid: this.money(extra.paid, extra.currency), amount },
+              },
+      asks:
+        waiting && goesTo
+          ? {
+              key: 'debt.extras.note',
+              params: { amount: this.money(extra.remaining, extra.currency), name: goesTo },
+            }
+          : null,
+      payDebtId: waiting && debtId !== null && extra.month === currentPeriod() ? debtId : null,
+      goesTo: goesTo ?? '',
     };
   }
 
@@ -1203,7 +1475,7 @@ export class DebtPlanPage {
       });
   }
 
-  /** *"From Dec 2030, when Suncoast clears, $4,279.20 a month goes here…"*. */
+  /** *"$787.00 once Visa is gone"*: what the rung pays from the month the one above clears. */
   private rollOverOf(rung: Rung | null, currency: string): Said | null {
     if (rung?.noRollOver) {
       return { key: 'debt.rollOver.skips' };
@@ -1213,14 +1485,8 @@ export class DebtPlanPage {
       return null;
     }
     return {
-      key: 'debt.rollOver.from',
-      params: {
-        month: this.i18n.formatMonth(roll.fromMonth),
-        after: roll.afterName,
-        amount: this.money(roll.amount, currency),
-        own: this.money(roll.ownPayment, currency),
-        rolled: this.money(roll.rolledIn, currency),
-      },
+      key: 'debt.rollOver.once',
+      params: { amount: this.money(roll.amount, currency), after: roll.afterName },
     };
   }
 
@@ -1391,22 +1657,13 @@ export class DebtPlanPage {
   }
 
   /**
-   * The lines. **Both named strategies, always** — and the household's own order as a third line
-   * when it has one, because a `CUSTOM` plan whose chart showed only the two it did not pick would
-   * be a chart of somebody else's plan.
+   * The lines: the plan in force, and the same order with no extra. The other orders are
+   * compared in words under *More about this plan*, where both are always shown.
    */
   private seriesOf(plan: Plan, group: CurrencyGroup, today: string | null): readonly ChartSeries[] {
-    const lines: ChartSeries[] = [];
-    if (plan.strategy === 'CUSTOM') {
-      lines.push(this.lineOf(group, group.selected, 'selected', 'CUSTOM', today));
-      lines.push(this.lineOf(group, group.avalanche, 'compared', 'AVALANCHE', today));
-      lines.push(this.lineOf(group, group.snowball, 'compared', 'SNOWBALL', today));
-    } else {
-      const chosen = plan.strategy === 'SNOWBALL' ? group.snowball : group.avalanche;
-      const other = plan.strategy === 'SNOWBALL' ? group.avalanche : group.snowball;
-      lines.push(this.lineOf(group, chosen, 'selected', chosen.strategy, today));
-      lines.push(this.lineOf(group, other, 'compared', other.strategy, today));
-    }
+    const lines: ChartSeries[] = [
+      this.lineOf(group, group.selected, 'selected', plan.strategy, today),
+    ];
     // The same order with no extra, which is what the extra is measured against. The server
     // projects it; nothing here works out what minimums alone would do.
     if (group.minimumsOnly) {
@@ -1422,13 +1679,9 @@ export class DebtPlanPage {
     strategy: PayoffStrategy,
     today: string | null,
   ): ChartSeries {
-    const strategyName = this.i18n.t(strategyKey(strategy));
-    const name =
-      role === 'baseline'
-        ? this.i18n.t('debt.chart.minimumsOnly')
-        : role === 'selected' && group.minimumsOnly
-          ? this.i18n.t('debt.chart.withExtra', { name: strategyName })
-          : strategyName;
+    const name = this.i18n.t(
+      role === 'baseline' ? 'debt.chart.legend.minimums' : 'debt.chart.legend.plan',
+    );
     const label = (month: string) => this.i18n.formatMonth(month);
     const points: ChartPoint[] =
       today === null
@@ -1454,15 +1707,6 @@ export class DebtPlanPage {
             reason: this.i18n.t(projectionReasonKey(projection.reason ?? '')),
           });
     return { id: `${group.currency}-${role}-${strategy}`, name, said, points, role };
-  }
-
-  private coincidentOf(series: readonly ChartSeries[]): string {
-    const orders = series.filter((line) => line.role !== 'baseline');
-    return orders.length > 1
-      ? this.i18n.t('debt.chart.coincide', {
-          lines: orders.map((line) => line.name).join(' · '),
-        })
-      : '';
   }
 
   /** What the extra buys against minimums alone — the server's two figures, said. */
@@ -1609,6 +1853,24 @@ export class DebtPlanPage {
     planReason: string | null,
     place: { readonly at: number; readonly of: number } = { at: 0, of: 1 },
   ): DebtRowView {
+    const clears: Pick<DebtRowView, 'clears' | 'clearsCell'> = rung
+      ? // The plan's own answer for this debt, with the plan's reason when there is no date.
+        {
+          clears: this.clearsOf(rung.payoffMonth, planReason ?? debt.projectionReason),
+          clearsCell:
+            rung.payoffMonth === null
+              ? null
+              : { month: this.i18n.formatMonth(rung.payoffMonth), basis: null },
+        }
+      : this.ownClearsOf(debt);
+    const rate = this.rateOf(debt.apr, debt.aprDerivable);
+    const paying: Said = rung
+      ? this.payingOf(rung.minimum, rung.extra, rung.monthlyAmount, debt.currency, rung.rung)
+      : {
+          key: 'debt.paying.none',
+          params: { amount: this.money(debt.minimumPayment, debt.currency) },
+        };
+    const progress = this.progressOf(debt);
     return {
       id: debt.id,
       name: debt.name,
@@ -1628,34 +1890,58 @@ export class DebtPlanPage {
           })
         : null,
       rung: debt.rung,
-      rate: this.rateOf(debt.apr, debt.aprDerivable),
+      rate,
       // Only beside a rate there actually is. "Rate not available — Solved" is a contradiction:
       // the tag means "this figure was worked out", and there is no figure.
       rateSolved: debt.aprSource === 'SOLVED' && debt.apr !== null,
-      ...(rung
-        ? // The plan's own answer for this debt, with the plan's reason when there is no date.
-          {
-            clears: this.clearsOf(rung.payoffMonth, planReason ?? debt.projectionReason),
-            clearsCell:
-              rung.payoffMonth === null
-                ? null
-                : { month: this.i18n.formatMonth(rung.payoffMonth), basis: null },
-          }
-        : this.ownClearsOf(debt)),
+      ...clears,
       clearsOnOwn: rung === null,
-      paying: rung
-        ? this.payingOf(rung.minimum, rung.extra, rung.monthlyAmount, debt.currency, rung.rung)
-        : {
-            key: 'debt.paying.none',
-            params: { amount: this.money(debt.minimumPayment, debt.currency) },
-          },
-      progress: this.progressOf(debt),
+      paying,
+      progress,
+      meta: {
+        key: 'debt.rung.meta',
+        params: {
+          rate: this.i18n.t(rate.key, rate.params),
+          paying: this.i18n.t(paying.key, paying.params),
+        },
+      },
+      line: progress
+        ? {
+            key: 'debt.rung.line',
+            params: {
+              progress: this.i18n.t(progress.key, progress.params),
+              clears: this.i18n.t(clears.clears.key, clears.clears.params),
+            },
+          }
+        : clears.clears,
+      chip: this.chipOf(debt),
       progressFill: this.progressFillOf(debt),
       balanceNote: this.balanceNoteOf(debt),
       balanceEstimated: debt.balanceSource === 'ESTIMATED' || debt.balanceStale,
       debt,
       // A card's Pay extra opens Pay a card on the debt page (#172).
       canPayExtra: true,
+    };
+  }
+
+  /**
+   * Where the balance comes from, in a chip: *Estimate* for a figure rolled forward or past its
+   * cap, *Bank* for one the bank or a card's ledger keeps, else *By hand* with the day it was true.
+   */
+  private chipOf(debt: Debt): ChipView {
+    if (debt.balanceSource === 'ESTIMATED' || debt.balanceStale) {
+      return { tone: 'warning', said: { key: 'debt.chip.estimate' } };
+    }
+    if (
+      debt.balanceSource === 'LINKED_STATEMENT' ||
+      debt.balanceFromAccount === true ||
+      (debt.bankCheck ?? null) !== null
+    ) {
+      return { tone: 'bank', said: { key: 'debt.chip.bank' } };
+    }
+    return {
+      tone: 'by-hand',
+      said: { key: 'debt.chip.byHand', params: { date: this.i18n.formatDate(debt.balanceAsOf) } },
     };
   }
 

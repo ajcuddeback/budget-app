@@ -44,7 +44,13 @@ test('@doc stopping a bill on a date', async ({ page, doc }) => {
   doc.guide('stop-a-bill-on-a-date');
   await setUp(page);
 
-  const council = bills(page).locator('#bill-bil-0004');
+  // Council tax's row this month; its facts and its Edit are under the row's More (Redesign A).
+  const council = bills(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Council tax', { exact: true }) })
+    .first();
+  const more = council.locator('summary').filter({ hasText: 'More for Council tax' });
+  await more.click();
   await council.getByRole('button', { name: 'Edit', exact: true }).click();
   const dialog = page.getByRole('dialog');
   const end = dialog.getByLabel('Ends on (optional)');
@@ -57,11 +63,12 @@ test('@doc stopping a bill on a date', async ({ page, doc }) => {
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-  await expect(council).toContainText('Ends Mar 31, 2027');
+  // The More stays open across the dialog: the end date is one of the bill's facts in it.
+  await expect(council.getByText('Ends Mar 31, 2027')).toBeVisible();
   await council.scrollIntoViewIfNeeded();
   await doc.capture(
     'ends-line',
-    'Council tax in Your bills, saying Ends Mar 31, 2027 under how often it is due.',
+    'Council tax in Your bills with More open, saying Ends Mar 31, 2027 under how often it is due.',
     { highlight: council.getByText('Ends Mar 31, 2027') },
   );
 
@@ -81,6 +88,7 @@ test('@doc planner: change a bill from a date', async ({ page, doc }) => {
   await page.clock.setFixedTime(FROZEN);
   await page.goto('/planner/scn-0001');
 
+  await page.locator('summary').filter({ hasText: /^Every figure for / }).click();
   await page.getByRole('button', { name: 'Edit Phone' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Amount', { exact: true }).fill('140');

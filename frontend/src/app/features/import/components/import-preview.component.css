@@ -17,14 +17,14 @@
 .count,
 .figure {
   padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--surface);
 }
 
 .count dt,
 .figure dt {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .count dd,
@@ -63,7 +63,7 @@
 }
 
 .attention-row + .attention-row {
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
 }
 
 .attention-row p {
@@ -91,7 +91,7 @@
 }
 
 .ledger-row + .ledger-row {
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
 }
 
 .row-main {
@@ -113,7 +113,7 @@
 
 .unnamed {
   font-weight: 400;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .row-amount {
@@ -124,12 +124,12 @@
 
 /* Text roles, not ramp steps: the ledger's fixed -700 steps fail contrast on the dark ground. */
 .incoming {
-  color: var(--color-accent-text);
+  color: var(--brand);
 }
 
 .row-secondary {
   margin-block: var(--space-1) 0;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .row-sep {
@@ -137,12 +137,12 @@
 }
 
 .needs-category {
-  color: var(--color-text);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .row-note {
   margin-block: var(--space-1) 0;
-  color: var(--color-muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }

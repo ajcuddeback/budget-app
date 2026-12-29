@@ -427,15 +427,15 @@ class _Figures extends StatelessWidget {
       key: const ValueKey('planned-extra-figures'),
       padding: const EdgeInsets.all(SpaceTokens.s3),
       decoration: BoxDecoration(
-        border: Border.all(color: c.divider),
+        border: Border.all(color: c.line),
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Sentence(title, style: bold),
-          for (final pair in rows) row(pair, text?.copyWith(color: c.muted), text),
-          Divider(color: c.divider, height: SpaceTokens.s3),
+          for (final pair in rows) row(pair, text?.copyWith(color: c.ink2), text),
+          Divider(color: c.line, height: SpaceTokens.s3),
           row(left, bold, bold),
         ],
       ),

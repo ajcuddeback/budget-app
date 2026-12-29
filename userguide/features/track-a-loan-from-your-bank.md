@@ -13,7 +13,7 @@ owe. Your payoff plan and net worth stay current without you typing anything.
 
 ## Steps
 
-1. Go to **Banks**, then select **Link accounts**.
+1. Go to **Banks**, then select **Link more accounts**.
 
 2. Find the loan's box and, in **Use it as**, choose **A loan**.
 
@@ -33,15 +33,19 @@ owe. Your payoff plan and net worth stay current without you typing anything.
 
 ## What you'll see
 
-On **Banks**, the connection lists the loan with what you owe at the bank, and the date.
+On **Banks**, **Accounts from this bank** lists the loan as **Linked · balance only**: each check
+brings its balance, never transactions. The loan's own page in **Debt plan** shows what you owe.
 
-![The connection lists Car loan as a loan from the bank, with what is owed at the bank.](../images/track-a-loan-from-your-bank--connection.png)
+![Accounts from this bank lists Car loan, Linked · balance only.](../images/track-a-loan-from-your-bank--connection.png)
 
 On the debt's page in **Debt plan**, the balance says when Budget Owl last checked with your bank,
 such as **Checked with your bank today at 9:15 AM**. When the bank's figure is from an earlier day,
 a line above it says which day. If Budget Owl can't reach your bank, it says so instead.
 
 ![Car loan saying Checked with your bank today at 9:15 AM.](../images/track-a-loan-from-your-bank--debt.png)
+
+On **Accounts**, the loan is under **What you owe**, marked **Bank**. A debt you keep yourself is
+marked **By hand** with the date of its balance instead.
 
 No transactions come in from the loan's account. Your payments already come in from the account
 you pay from, so bringing in the loan's side too would count them twice.

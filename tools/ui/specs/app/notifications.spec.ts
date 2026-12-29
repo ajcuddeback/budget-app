@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /** Notifications in Settings and Admin (docs/features/notifications.md, ADR-0074). */
 test.describe('notifications', () => {
@@ -8,9 +9,9 @@ test.describe('notifications', () => {
     ui,
   }) => {
     const calls = await mockApi(page, { session: 'member' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/notifications');
 
-    await expect(page.getByRole('heading', { name: 'Notifications', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
     await expect(page.getByText('The public ntfy.sh can read what is sent to it.')).toBeVisible();
     await ui.shot('notifications-unset');
     expect(await ui.a11y('notifications, unset')).toBe(0);
@@ -37,7 +38,7 @@ test.describe('notifications', () => {
 
   test('a test is sent, and a failing destination says why', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', notifications: 'failing' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/notifications');
 
     await expect(page.getByText('The server said no (HTTP 401).')).toBeVisible();
     await ui.shot('notifications-failing');
@@ -49,7 +50,7 @@ test.describe('notifications', () => {
 
   test('switched off by the administrator, the section says so', async ({ page, ui }) => {
     await mockApi(page, { session: 'viewer', notifications: 'off' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/notifications');
 
     await expect(
       page.getByText('Your administrator has not turned notifications on.'),
@@ -63,6 +64,7 @@ test.describe('notifications', () => {
       adminSettings: { notificationsEnabled: false },
     });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.locator('section[aria-labelledby="admin-notifications-heading"]');
     await expect(section.getByText('Off. This server sends no notifications.')).toBeVisible();
@@ -84,7 +86,7 @@ test.describe('notifications, in the dark theme', () => {
   test('a saved destination and its alerts read in the dark', async ({ page, ui }) => {
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await mockApi(page, { session: 'owner', notifications: 'failing' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/notifications');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByText('The server said no (HTTP 401).')).toBeVisible();

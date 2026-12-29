@@ -19,16 +19,16 @@ describe('I18nService', () => {
 
   it('translates from English and fills placeholders', () => {
     expect(i18n.t('nav.signOut')).toBe('Sign out');
-    expect(i18n.t('members.joined', { date: 'today' })).toBe('Joined today');
+    expect(i18n.t('members.joined', { date: 'today' })).toBe('joined today');
   });
 
   it('leaves a placeholder alone when no value was given, and shows the key for an unknown message', () => {
-    expect(i18n.t('members.joined', {})).toBe('Joined {date}');
+    expect(i18n.t('members.joined', {})).toBe('joined {date}');
     expect(i18n.t('no.such.key')).toBe('no.such.key');
   });
 
   it('never interprets a parameter as markup or as another placeholder', () => {
-    expect(i18n.t('members.joined', { date: '<b>{date}</b>' })).toBe('Joined <b>{date}</b>');
+    expect(i18n.t('members.joined', { date: '<b>{date}</b>' })).toBe('joined <b>{date}</b>');
   });
 
   it('uses English and fetches nothing for an English locale', async () => {

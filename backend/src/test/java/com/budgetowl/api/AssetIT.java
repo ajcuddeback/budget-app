@@ -25,20 +25,23 @@ class AssetIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     /** The routes of the feature doc's API table. */
     static List<Endpoint> everyRoute() {
         return List.of(
                 new Endpoint("GET", "/api/assets", null),
-                new Endpoint("POST", "/api/assets", HOME),
+                new Endpoint("POST", "/api/assets", home()),
                 new Endpoint("GET", "/api/assets/{id}", null),
                 new Endpoint("PATCH", "/api/assets/{id}", "{\"name\":\"Renamed\",\"version\":0}"),
                 new Endpoint("DELETE", "/api/assets/{id}", null),
@@ -65,7 +68,7 @@ class AssetIT extends ApiTestBase {
     @MethodSource("everyWrite")
     void a_viewer_may_write_nothing(Endpoint endpoint) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse refused = endpoint.callWith(household.viewer(), home);
 
@@ -89,7 +92,7 @@ class AssetIT extends ApiTestBase {
     @MethodSource("everyWrite")
     void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse refused =
                 endpoint.callWith(signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken(), home);
@@ -118,11 +121,11 @@ class AssetIT extends ApiTestBase {
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
         ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
 
-        UUID home = create(phone, HOME);
+        UUID home = create(phone, home());
 
         assertThat(viewersPhone.get("/api/assets/" + home).status()).isEqualTo(200);
         assertThat(viewersPhone.get("/api/net-worth").status()).isEqualTo(200);
-        assertThat(viewersPhone.post("/api/assets", HOME).status()).isEqualTo(403);
+        assertThat(viewersPhone.post("/api/assets", home()).status()).isEqualTo(403);
         assertThat(phone.get("/api/assets/" + UUID.randomUUID()).status()).isEqualTo(404);
     }
 
@@ -139,7 +142,7 @@ class AssetIT extends ApiTestBase {
                                 {"name":"Home","kind":"PROPERTY","valuation":"MANUAL",
                                  "value":"lots","valueAsOf":"%s"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("\"value\"");
@@ -193,7 +196,7 @@ class AssetIT extends ApiTestBase {
                                  "value":"2300","valueAsOf":"%s","metal":"GOLD","quantity":"1",
                                  "unit":"TROY_OUNCE"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("purity");
@@ -212,7 +215,7 @@ class AssetIT extends ApiTestBase {
                                 {"name":"Home","kind":"PROPERTY","valuation":"MANUAL",
                                  "value":"1","valueAsOf":"%s","metal":"GOLD"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
     }
@@ -291,8 +294,9 @@ class AssetIT extends ApiTestBase {
         UUID home =
                 create(
                         household.owner(),
-                        HOME.replace(
-                                "}", ",\"currency\":\"GBP\",\"debtId\":\"" + mortgage + "\"}"));
+                        home().replace(
+                                        "}",
+                                        ",\"currency\":\"GBP\",\"debtId\":\"" + mortgage + "\"}"));
 
         JsonNode read = json(household.owner().get("/api/assets/" + home));
         assertThat(read.get("equity").asString()).isEqualTo("142000.0000");
@@ -307,14 +311,14 @@ class AssetIT extends ApiTestBase {
     void a_debt_secures_at_most_one_asset() {
         Household household = seedHousehold();
         UUID mortgage = mortgage(household.owner(), "268000.00");
-        create(household.owner(), HOME.replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
+        create(household.owner(), home().replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
 
         ApiResponse refused =
                 household
                         .owner()
                         .post(
                                 "/api/assets",
-                                HOME.replace("Home", "Cabin")
+                                home().replace("Home", "Cabin")
                                         .replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
 
         assertThat(refused.status()).isEqualTo(409);
@@ -330,7 +334,7 @@ class AssetIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets",
-                                HOME.replace("}", ",\"debtId\":\"" + UUID.randomUUID() + "\"}"));
+                                home().replace("}", ",\"debtId\":\"" + UUID.randomUUID() + "\"}"));
 
         assertThat(refused.status()).isEqualTo(404);
     }
@@ -340,7 +344,7 @@ class AssetIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID mortgage = mortgage(household.owner(), "268000.00");
         UUID home =
-                create(household.owner(), HOME.replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
+                create(household.owner(), home().replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
 
         assertThat(household.owner().delete("/api/debts/" + mortgage).status()).isEqualTo(204);
 
@@ -352,7 +356,7 @@ class AssetIT extends ApiTestBase {
     @Test
     void a_new_value_adds_to_the_history_and_moves_the_version() throws Exception {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME.replace(TODAY, yesterday()));
+        UUID home = create(household.owner(), home().replace(today(), yesterday()));
         long version = household.owner().get("/api/assets/" + home).numberField("version");
 
         ApiResponse updated =
@@ -361,7 +365,7 @@ class AssetIT extends ApiTestBase {
                         .patch(
                                 "/api/assets/" + home,
                                 "{\"value\":\"415000\",\"valueAsOf\":\"%s\",\"version\":%d}"
-                                        .formatted(TODAY, version));
+                                        .formatted(today(), version));
 
         assertThat(updated.status()).isEqualTo(200);
         assertThat(json(updated).get("value").asString()).isEqualTo("415000.0000");
@@ -374,7 +378,7 @@ class AssetIT extends ApiTestBase {
     @Test
     void a_stale_version_is_refused() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse refused =
                 household
@@ -406,7 +410,7 @@ class AssetIT extends ApiTestBase {
                         "{\"minimumPayment\":\"25\",\"apr\":\"20\"}");
         assertThat(added.status()).isEqualTo(201);
         UUID mortgage = mortgage(owner, "268000.00");
-        create(owner, HOME.replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
+        create(owner, home().replace("}", ",\"debtId\":\"" + mortgage + "\"}"));
 
         JsonNode worth = json(owner.get("/api/net-worth"));
 
@@ -421,7 +425,7 @@ class AssetIT extends ApiTestBase {
     @Test
     void net_worth_leaves_another_currency_out_and_lists_it() throws Exception {
         Household household = seedHousehold();
-        create(household.owner(), HOME.replace("}", ",\"currency\":\"EUR\"}"));
+        create(household.owner(), home().replace("}", ",\"currency\":\"EUR\"}"));
 
         JsonNode worth = json(household.owner().get("/api/net-worth"));
 
@@ -436,7 +440,7 @@ class AssetIT extends ApiTestBase {
         Household household = seedHousehold();
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         LocalDate twoMonthsAgo = today.minusMonths(2).withDayOfMonth(1);
-        UUID home = create(household.owner(), HOME.replace(TODAY, twoMonthsAgo.toString()));
+        UUID home = create(household.owner(), home().replace(today(), twoMonthsAgo.toString()));
         long version = household.owner().get("/api/assets/" + home).numberField("version");
         household
                 .owner()
@@ -494,7 +498,7 @@ class AssetIT extends ApiTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         UUID mortgage = mortgage(owner, "268000.00");
-        UUID home = create(owner, HOME);
+        UUID home = create(owner, home());
         String path = "/api/assets/" + home;
 
         ApiResponse linked =
@@ -520,7 +524,7 @@ class AssetIT extends ApiTestBase {
     @Test
     void a_home_is_given_no_metal_facts_by_an_edit_either() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         String path = "/api/assets/" + home;
 
         ApiResponse refused =
@@ -581,7 +585,7 @@ class AssetIT extends ApiTestBase {
                          "currency":"USD","value":"1900","valueAsOf":"%s","metal":"GOLD",
                          "quantity":"1","unit":"TROY_OUNCE","purity":"1"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
         String path = "/api/assets/" + coins;
 
         ApiResponse live =
@@ -596,7 +600,7 @@ class AssetIT extends ApiTestBase {
                 owner.patch(
                         path,
                         "{\"value\":\"1\",\"valueAsOf\":\"%s\",\"version\":%d}"
-                                .formatted(TODAY, owner.get(path).numberField("version")));
+                                .formatted(today(), owner.get(path).numberField("version")));
         assertThat(typed.status()).isEqualTo(400);
 
         // Back to the value typed before: its history is still there.
@@ -637,7 +641,7 @@ class AssetIT extends ApiTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         switchLivePricesOn();
-        UUID home = create(owner, HOME);
+        UUID home = create(owner, home());
         // In the household's pounds.
         UUID coins =
                 create(
@@ -647,7 +651,7 @@ class AssetIT extends ApiTestBase {
                          "value":"1500","valueAsOf":"%s","metal":"GOLD","quantity":"1",
                          "unit":"TROY_OUNCE","purity":"1"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         for (UUID asset : List.of(home, coins)) {
             String path = "/api/assets/" + asset;
@@ -668,14 +672,16 @@ class AssetIT extends ApiTestBase {
         switchLivePricesOn();
 
         ApiResponse unknown =
-                owner.post("/api/assets", HOME.replace("}", ",\"currency\":\"XXZ\"}"));
+                owner.post("/api/assets", home().replace("}", ",\"currency\":\"XXZ\"}"));
         ApiResponse liveInEuros =
                 owner.post("/api/assets", liveGold("1").replace("}", ",\"currency\":\"EUR\"}"));
         ApiResponse liveWithAValue =
                 owner.post(
                         "/api/assets",
                         liveGold("1")
-                                .replace("}", ",\"value\":\"1\",\"valueAsOf\":\"" + TODAY + "\"}"));
+                                .replace(
+                                        "}",
+                                        ",\"value\":\"1\",\"valueAsOf\":\"" + today() + "\"}"));
 
         assertThat(unknown.status()).isEqualTo(400);
         assertThat(unknown.body()).contains("currency");
@@ -689,14 +695,14 @@ class AssetIT extends ApiTestBase {
     void a_second_value_on_the_same_day_replaces_the_first() throws Exception {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
-        UUID home = create(owner, HOME);
+        UUID home = create(owner, home());
         String path = "/api/assets/" + home;
 
         ApiResponse corrected =
                 owner.patch(
                         path,
                         "{\"value\":\"405000\",\"valueAsOf\":\"%s\",\"version\":%d}"
-                                .formatted(TODAY, owner.get(path).numberField("version")));
+                                .formatted(today(), owner.get(path).numberField("version")));
 
         assertThat(corrected.status()).isEqualTo(200);
         JsonNode history = json(owner.get(path + "/values"));
@@ -708,10 +714,10 @@ class AssetIT extends ApiTestBase {
     void a_household_holds_at_most_a_hundred_assets() {
         Household household = seedHousehold();
         for (int i = 0; i < 100; i++) {
-            create(household.owner(), HOME.replace("Home", "Home " + i));
+            create(household.owner(), home().replace("Home", "Home " + i));
         }
 
-        ApiResponse refused = household.owner().post("/api/assets", HOME);
+        ApiResponse refused = household.owner().post("/api/assets", home());
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("asset-limit-reached");
@@ -743,7 +749,7 @@ class AssetIT extends ApiTestBase {
                         {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE",
                          "balance":"%s","balanceDate":"%s","apr":"6.1","minimumPayment":"1800"}
                         """
-                                .formatted(balance, TODAY));
+                                .formatted(balance, today()));
         if (response.status() != 201) {
             throw new AssertionError("could not create a mortgage: " + response.body());
         }

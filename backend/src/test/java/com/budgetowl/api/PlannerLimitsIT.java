@@ -58,12 +58,12 @@ class PlannerLimitsIT extends PlannerTestBase {
 
         assertThat(ok(owner.get("/api/scenarios/" + copy)).get("changeCount").asInt()).isEqualTo(2);
         assertThat(
-                        comparison(owner, copy, NOW.plusMonths(1))
+                        comparison(owner, copy, now().plusMonths(1))
                                 .get("difference")
                                 .get("left")
                                 .asString())
                 .isEqualTo(
-                        comparison(owner, original, NOW.plusMonths(1))
+                        comparison(owner, original, now().plusMonths(1))
                                 .get("difference")
                                 .get("left")
                                 .asString());
@@ -166,7 +166,7 @@ class PlannerLimitsIT extends PlannerTestBase {
                         "{\"payload\":{\"expectedAmount\":\"1600.00\"}}");
         assertThat(replaced.status()).isEqualTo(200);
         assertThat(
-                        comparison(owner, scenario, NOW.plusMonths(1))
+                        comparison(owner, scenario, now().plusMonths(1))
                                 .get("difference")
                                 .get("left")
                                 .asString())
@@ -215,12 +215,12 @@ class PlannerLimitsIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID scenario = scenario(owner, "Horizon");
 
-        assertThat(comparison(owner, scenario, NOW).get("month").asString())
-                .isEqualTo(NOW.toString());
-        assertThat(comparison(owner, scenario, NOW.plusMonths(24)).get("month").asString())
-                .isEqualTo(NOW.plusMonths(24).toString());
+        assertThat(comparison(owner, scenario, now()).get("month").asString())
+                .isEqualTo(now().toString());
+        assertThat(comparison(owner, scenario, now().plusMonths(24)).get("month").asString())
+                .isEqualTo(now().plusMonths(24).toString());
         for (String refused :
-                new String[] {NOW.minusMonths(1).toString(), NOW.plusMonths(25).toString()}) {
+                new String[] {now().minusMonths(1).toString(), now().plusMonths(25).toString()}) {
             ApiResponse response =
                     owner.get("/api/scenarios/" + scenario + "/comparison?month=" + refused);
             assertThat(response.status()).as(refused).isEqualTo(400);
@@ -271,7 +271,7 @@ class PlannerLimitsIT extends PlannerTestBase {
 
         JsonNode other = ok(household.member().get("/api/scenarios/" + scenario + "/comparison"));
 
-        assertThat(other.get("month").asString()).isEqualTo(NOW.plusMonths(1).toString());
+        assertThat(other.get("month").asString()).isEqualTo(now().plusMonths(1).toString());
     }
 
     @Test

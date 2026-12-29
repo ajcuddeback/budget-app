@@ -90,6 +90,13 @@ final class TransactionsWriter {
     return PlanLinked.fromJson(saved?.objectOrNull('planLink'));
   }
 
+  /// One of *What was it?*'s payee chips: the edit form's save with only the category changed, so
+  /// the same `PATCH` the form makes — `{version, categoryId}`, and for a bank's row no amount,
+  /// date or account, as a locked edit sends none.
+  /// Answers whether anything was sent.
+  Future<bool> fileUnder(Transaction row, String categoryId) async =>
+      await update(row, TransactionForm.of(row).withCategory(categoryId)) != null;
+
   /// "Mark cleared": only the status, with the version as read, so an edit elsewhere is a `409`.
   Future<void> markCleared(Transaction row) => _write(
     'PATCH',

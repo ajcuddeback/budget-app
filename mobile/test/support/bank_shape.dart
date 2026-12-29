@@ -525,6 +525,40 @@ Map<String, Object?> gapBody() => {
   'unexplained': '4.0000',
 };
 
+/// `AccountResponse.bank` on every demo account the [shape]'s connections link, as the server
+/// sends it: so Banks' **Kept by hand** lists only the accounts no bank is linked to.
+Object? Function(String path, Object? body) withBankOnLinked(BankShape shape) => (path, body) {
+  if (path != '/api/accounts' || body is! Map) return null;
+  final linked = {
+    for (final connection in shape.connections)
+      for (final link in (connection['links'] as List<Object?>?) ?? const <Object?>[])
+        (link! as Map)['accountId'],
+  };
+  final page = body as JsonMap;
+  return {
+    ...page,
+    'content': [
+      for (final account in page['content']! as List<Object?>)
+        if (linked.contains((account! as Map)['id']))
+          {
+            ...account as JsonMap,
+            'bank': {
+              'balance': null,
+              'asOf': null,
+              'asOfDate': null,
+              'ledgerBalance': null,
+              'difference': null,
+              'openQuestions': 0,
+              'lastSyncedAt': null,
+              'checkFailing': false,
+            },
+          }
+        else
+          account,
+    ],
+  };
+};
+
 /// `AccountResponse.bank`'s #184 fields as a current server sends them with nothing to say: no
 /// pending, no new rows, none left out, not quiet.
 Map<String, Object?> bankStatusFields({
@@ -599,30 +633,27 @@ Map<String, Object?> gapWithPending({
   'unexplainedAfterPending': unexplainedAfterPending,
 };
 
-/// A ledger page whose first two rows are New from the bank (#184): synced, `newFromBank`, and
-/// created at [created] (the second a minute earlier).
+/// A ledger page whose first two rows that are not transfers are New from the bank (#184): synced,
+/// `newFromBank`, and created at [created] (the second a minute earlier). Transfers are left alone:
+/// the timeline draws a pair as one moved row, with no marker of its own.
 Object? withNewRows(String path, Object? body, {String created = '2026-08-20T10:05:00.123456Z'}) {
   if (path != '/api/transactions' || body is! Map) return null;
   final page = body as JsonMap;
-  final rows = page['content']! as List<Object?>;
+  final stamps = [created, '2026-08-20T10:04:00Z'];
   return {
     ...page,
     'content': [
-      {
-        ...rows.first! as JsonMap,
-        'synced': true,
-        'status': 'CLEARED',
-        'newFromBank': true,
-        'createdAt': created,
-      },
-      {
-        ...rows[1]! as JsonMap,
-        'synced': true,
-        'status': 'CLEARED',
-        'newFromBank': true,
-        'createdAt': '2026-08-20T10:04:00Z',
-      },
-      ...rows.skip(2),
+      for (final row in (page['content']! as List<Object?>).cast<JsonMap>())
+        if (row['transfer'] != true && stamps.isNotEmpty)
+          {
+            ...row,
+            'synced': true,
+            'status': 'CLEARED',
+            'newFromBank': true,
+            'createdAt': stamps.removeAt(0),
+          }
+        else
+          row,
     ],
   };
 }

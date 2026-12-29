@@ -116,7 +116,7 @@ class Lede extends StatelessWidget {
   Widget build(BuildContext context) => Gutter(
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }
@@ -139,7 +139,7 @@ class Overline extends StatelessWidget {
       header: true,
       child: Text(
         text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.colors.muted),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.colors.ink2),
       ),
     ),
   );

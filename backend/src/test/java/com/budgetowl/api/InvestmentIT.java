@@ -41,7 +41,9 @@ class InvestmentIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final String BROKERAGE =
             """
@@ -70,13 +72,13 @@ class InvestmentIT extends ApiTestBase {
                 new Endpoint(
                         "POST",
                         "/api/assets/{id}/positions/{position}/entries",
-                        bought("1", TODAY)),
+                        bought("1", today())),
                 new Endpoint(
                         "DELETE", "/api/assets/{id}/positions/{position}/entries/{entry}", null),
                 new Endpoint(
                         "POST",
                         "/api/assets/{id}/positions/{position}/prices",
-                        "{\"date\":\"" + TODAY + "\",\"price\":\"10\"}"));
+                        "{\"date\":\"" + today() + "\",\"price\":\"10\"}"));
     }
 
     static List<Endpoint> everyWrite() {
@@ -215,7 +217,7 @@ class InvestmentIT extends ApiTestBase {
                         {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"1000",
                          "valueAsOf":"%s"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         for (Endpoint endpoint : everyRoute()) {
             assertThat(
@@ -344,7 +346,7 @@ class InvestmentIT extends ApiTestBase {
                         {"name":"Old brokerage","kind":"INVESTMENT","valuation":"MANUAL",
                          "value":"5000","valueAsOf":"%s","currency":"USD"}
                         """
-                                .formatted(TODAY.minusMonths(3)));
+                                .formatted(today().minusMonths(3)));
         assertThat(household.owner().get("/api/assets/" + brokerage).stringField("value"))
                 .isEqualTo("5000.0000");
 
@@ -352,7 +354,7 @@ class InvestmentIT extends ApiTestBase {
                 household.owner(),
                 brokerage,
                 "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\",\"price\":\"700\"}"
-                        .formatted(TODAY.minusMonths(1)));
+                        .formatted(today().minusMonths(1)));
 
         ApiResponse asset = household.owner().get("/api/assets/" + brokerage);
         assertThat(asset.stringField("valuation")).isEqualTo("HOLDINGS");
@@ -395,7 +397,7 @@ class InvestmentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                                bought("300000000", TODAY)),
+                                bought("300000000", today())),
                 400,
                 "investment-value-too-large");
         // And a purchase past the most a position holds is a 400, never the database's refusal.
@@ -404,7 +406,7 @@ class InvestmentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                                bought("600000000", TODAY)),
+                                bought("600000000", today())),
                 400,
                 "validation-failed");
         assertThat(count("investment_entries")).isEqualTo(1);
@@ -420,13 +422,13 @@ class InvestmentIT extends ApiTestBase {
                         brokerage,
                         "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"500000000\","
                                 + "\"date\":\"%s\",\"price\":\"1500\"}"
-                                        .formatted(TODAY.minusDays(10)));
+                                        .formatted(today().minusDays(10)));
         // Past the cap from five days ago, as an older release or the bank could leave it.
         jdbc.update(
                 "INSERT INTO investment_prices (id, household_id, asset_id, position_id, price_date,"
                         + " price, source) SELECT gen_random_uuid(), household_id, asset_id, id, ?,"
                         + " 2500, 'MANUAL' FROM investment_positions WHERE id = ?",
-                TODAY.minusDays(5),
+                today().minusDays(5),
                 vti);
 
         // Buying more raises the peak: refused.
@@ -435,7 +437,7 @@ class InvestmentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                                bought("1", TODAY)),
+                                bought("1", today())),
                 400,
                 "investment-value-too-large");
         // Selling lowers today and leaves the peak where it was: allowed.
@@ -444,7 +446,7 @@ class InvestmentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                                sold("100000000", TODAY));
+                                sold("100000000", today()));
         assertThat(sold.status()).as(sold.body()).isEqualTo(201);
     }
 
@@ -477,7 +479,7 @@ class InvestmentIT extends ApiTestBase {
                                 "/api/assets/" + brokerage,
                                 ("{\"valuation\":\"MANUAL\",\"value\":\"3500\",\"valueAsOf\":\"%s\","
                                                 + "\"version\":%d}")
-                                        .formatted(TODAY, renamed.numberField("version")));
+                                        .formatted(today(), renamed.numberField("version")));
 
         assertThat(typed.status()).isEqualTo(200);
         assertThat(typed.stringField("valuation")).isEqualTo("MANUAL");
@@ -518,7 +520,7 @@ class InvestmentIT extends ApiTestBase {
         jdbc.update(
                 "INSERT INTO security_prices (symbol, price_day, price, currency, taken_at,"
                         + " fetched_at) VALUES ('VTI', ?, 250.5, 'USD', now(), now())",
-                TODAY);
+                today());
 
         JsonNode inDollars = holdings(household.owner(), usd).path("positions").get(0);
         assertThat(inDollars.path("value").asString()).isEqualTo("501.0000");
@@ -540,7 +542,7 @@ class InvestmentIT extends ApiTestBase {
         jdbc.update(
                 "INSERT INTO security_prices (symbol, price_day, price, currency, taken_at,"
                         + " fetched_at) VALUES ('VTI', ?, 250, 'USD', now(), now())",
-                TODAY);
+                today());
 
         price(household.owner(), brokerage, vti, "300");
         ApiResponse replaced = price(household.owner(), brokerage, vti, "310");
@@ -566,17 +568,17 @@ class InvestmentIT extends ApiTestBase {
                         household.owner(),
                         brokerage,
                         "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\"}"
-                                .formatted(TODAY.minusDays(10)));
+                                .formatted(today().minusDays(10)));
         String path = "/api/assets/" + brokerage + "/positions/" + vti + "/entries";
 
-        ApiResponse added = household.owner().post(path, bought("2", TODAY));
+        ApiResponse added = household.owner().post(path, bought("2", today()));
 
         assertThat(json(added).path("entry").path("opening").asBoolean()).isFalse();
         JsonNode content = entries(household.owner(), brokerage, vti).path("content");
         assertThat(content.get(0).path("opening").asBoolean()).isFalse();
         assertThat(content.get(1).path("opening").asBoolean()).isTrue();
         assertThat(content.get(1).path("date").asString())
-                .isEqualTo(TODAY.minusDays(10).toString());
+                .isEqualTo(today().minusDays(10).toString());
     }
 
     @Test
@@ -588,17 +590,17 @@ class InvestmentIT extends ApiTestBase {
                         household.owner(),
                         brokerage,
                         "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\"}"
-                                .formatted(TODAY.minusDays(10)));
+                                .formatted(today().minusDays(10)));
         String entries = "/api/assets/" + brokerage + "/positions/" + vti + "/entries";
 
-        ApiResponse sold = household.owner().post(entries, sold("4", TODAY.minusDays(5)));
+        ApiResponse sold = household.owner().post(entries, sold("4", today().minusDays(5)));
         assertThat(sold.status()).isEqualTo(201);
         assertThat(sold.stringField("positionQuantity")).isEqualTo("6.00000000");
 
-        ApiResponse oversold = household.owner().post(entries, sold("1", TODAY.minusDays(20)));
+        ApiResponse oversold = household.owner().post(entries, sold("1", today().minusDays(20)));
         assertThat(oversold.status()).isEqualTo(400);
         assertThat(oversold.stringField("code")).isEqualTo("investment-quantity-negative");
-        assertThat(oversold.stringField("date")).isEqualTo(TODAY.minusDays(20).toString());
+        assertThat(oversold.stringField("date")).isEqualTo(today().minusDays(20).toString());
         assertThat(oversold.stringField("short")).isEqualTo("1");
 
         UUID opening =
@@ -613,7 +615,7 @@ class InvestmentIT extends ApiTestBase {
         assertThat(needed.stringField("code")).isEqualTo("investment-quantity-negative");
         assertThat(needed.stringField("short")).isEqualTo("4");
 
-        ApiResponse everything = household.owner().post(entries, sold("6.00000000", TODAY));
+        ApiResponse everything = household.owner().post(entries, sold("6.00000000", today()));
         assertThat(everything.status()).isEqualTo(201);
         assertThat(everything.stringField("positionQuantity")).isEqualTo("0.00000000");
     }
@@ -666,7 +668,7 @@ class InvestmentIT extends ApiTestBase {
                         .post(
                                 positions,
                                 "{\"symbol\":\"BND\",\"type\":\"FUND\",\"quantity\":\"1\",\"date\":\"%s\"}"
-                                        .formatted(TODAY.plusDays(3))),
+                                        .formatted(today().plusDays(3))),
                 400,
                 "validation-failed");
         assertRefused(
@@ -792,7 +794,7 @@ class InvestmentIT extends ApiTestBase {
                         household.owner(),
                         "POST",
                         "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
-                        bought("2", TODAY));
+                        bought("2", today()));
 
         assertThat(first.stringField("positionQuantity")).isEqualTo("12.00000000");
         assertThat(count("investment_entries")).isEqualTo(entriesBefore + 1);
@@ -840,7 +842,7 @@ class InvestmentIT extends ApiTestBase {
     private ApiResponse price(ApiClient client, UUID asset, UUID position, String price) {
         return client.post(
                 "/api/assets/" + asset + "/positions/" + position + "/prices",
-                "{\"date\":\"%s\",\"price\":\"%s\"}".formatted(TODAY, price));
+                "{\"date\":\"%s\",\"price\":\"%s\"}".formatted(today(), price));
     }
 
     private UUID create(ApiClient client, String body) {

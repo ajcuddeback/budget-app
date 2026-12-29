@@ -1,3 +1,12 @@
+import {
+  editRow,
+  ledger,
+  ledgerRow,
+  openAddSpending,
+  openLedger,
+  openMoreFields,
+  openMoreFilters,
+} from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -9,7 +18,8 @@ const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
  *
  * The rules worth holding on screen:
  *
- * - **A split row shows Split where its category would be**, then where the lines went.
+ * - **A split row's one chip says Split and where the lines went**, and a split row is never in the
+ *   work queue when every line has a category.
  * - **Left to split is exact and live**, and Save waits for *Adds up*.
  * - **A tag's total is the server's**, across every page, and says when it mixes currencies.
  * - **Tags are managed on the Categories page**, and a `VIEWER` is offered nothing to change.
@@ -24,16 +34,15 @@ test.describe('splits and tags, as an owner', () => {
     page,
     ui,
   }) => {
-    await page.goto('/transactions');
-    const metro = page.locator('.ledger-row').filter({ hasText: 'Metro Power' });
+    await openLedger(page);
+    const metro = ledgerRow(page, 'Metro Power');
 
-    await expect(metro.getByText('Split', { exact: true })).toBeVisible();
-    await expect(metro.getByText('Utilities, Transport')).toBeVisible();
-    // Every line has a category, so it is not in the work queue and has no Categorise.
+    await expect(metro.getByText('Split: Utilities, Transport', { exact: true })).toBeVisible();
+    // Every line has a category, so it is not in the work queue.
+    await expect(metro).not.toHaveAccessibleName(/Needs a category/);
     await expect(metro.getByText('Needs a category')).toHaveCount(0);
-    await expect(metro.getByRole('button', { name: 'Add a category' })).toHaveCount(0);
 
-    const transit = page.locator('.ledger-row').filter({ hasText: 'City Transit' });
+    const transit = ledgerRow(page, 'City Transit');
     await expect(transit.getByText('reimbursable')).toBeVisible();
     await expect(transit.getByText('vacation-2027')).toBeVisible();
 
@@ -44,11 +53,9 @@ test.describe('splits and tags, as an owner', () => {
   });
 
   test('editing a split row opens its lines, adding up', async ({ page, ui }) => {
-    await page.goto('/transactions');
-    const metro = page.locator('.ledger-row').filter({ hasText: 'Metro Power' });
-    await metro.getByRole('button', { name: 'Edit' }).click();
+    await openLedger(page);
+    const dialog = await editRow(page, 'Metro Power');
 
-    const dialog = page.getByRole('dialog');
     await expect(dialog.getByLabel('Amount 1')).toHaveValue('98.3');
     await expect(dialog.getByLabel('Amount 2')).toHaveValue('30');
     await expect(dialog.getByText('Adds up')).toBeVisible();
@@ -61,11 +68,11 @@ test.describe('splits and tags, as an owner', () => {
   });
 
   test('splitting a new one: Left to split moves, and Save waits for it', async ({ page, ui }) => {
-    await page.goto('/transactions');
-    await page.getByRole('button', { name: 'Record a transaction' }).click();
-    const dialog = page.getByRole('dialog');
+    await openLedger(page);
+    const dialog = await openAddSpending(page);
 
-    await dialog.getByLabel('Amount', { exact: true }).fill('42.50');
+    await dialog.getByLabel('How much?').fill('42.50');
+    await openMoreFields(dialog);
     await dialog.getByRole('button', { name: 'Split', exact: true }).click();
     await dialog.getByLabel('Amount 1').fill('30');
     await dialog.getByLabel('Category 1').selectOption({ label: 'Groceries' });
@@ -89,10 +96,12 @@ test.describe('splits and tags, as an owner', () => {
   });
 
   test('filtering by a tag says its total across every page', async ({ page, ui }) => {
-    await page.goto('/transactions');
+    await openLedger(page);
+    // The tag is under More, beside the category and the dates.
+    await openMoreFilters(page);
     await page.getByLabel('Tag', { exact: true }).selectOption({ label: 'vacation-2027' });
 
-    const rows = page.locator('.ledger');
+    const rows = ledger(page);
     await expect(rows.getByRole('listitem')).toHaveCount(2);
     await expect(page.getByText('Tagged vacation-2027, all pages:')).toBeVisible();
     await expect(page.locator('.tag-total').getByText('-$103.20')).toBeVisible();
@@ -164,16 +173,16 @@ test.describe('splits and tags, in the dark theme', () => {
     page,
     ui,
   }) => {
-    await page.goto('/transactions');
+    await openLedger(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    const metro = page.locator('.ledger-row').filter({ hasText: 'Metro Power' });
-    await expect(metro.getByText('Split', { exact: true })).toBeVisible();
+    const metro = ledgerRow(page, 'Metro Power');
+    await expect(metro.getByText('Split: Utilities, Transport', { exact: true })).toBeVisible();
     await ui.shot('splits-ledger-dark');
     expect(await ui.a11y('ledger with a split row and tags, in dark')).toBe(0);
 
-    await page.getByRole('button', { name: 'Record a transaction' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Amount', { exact: true }).fill('42.50');
+    const dialog = await openAddSpending(page);
+    await dialog.getByLabel('How much?').fill('42.50');
+    await openMoreFields(dialog);
     await dialog.getByRole('button', { name: 'Split', exact: true }).click();
     await dialog.getByLabel('Amount 1').fill('30');
     await dialog.getByLabel('Tags', { exact: true }).fill('vacation-2027');

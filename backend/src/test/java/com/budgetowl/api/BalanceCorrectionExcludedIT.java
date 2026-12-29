@@ -30,8 +30,15 @@ import tools.jackson.databind.json.JsonMapper;
 class BalanceCorrectionExcludedIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final String MONTH = YearMonth.from(TODAY).toString();
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static String month() {
+        return YearMonth.from(today()).toString();
+    }
+
     private static final LocalDate FROM = LocalDate.of(2000, 1, 1);
     private static final LocalDate TO = LocalDate.of(2999, 12, 31);
 
@@ -66,10 +73,14 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         createTransaction(
-                household.owner(), account, TODAY.toString(), "-10", seededCategoryId("Groceries"));
-        createTransaction(household.owner(), account, TODAY.toString(), "-5", null);
-        String income = "/api/reports/income-and-spending?from=" + MONTH + "&to=" + MONTH;
-        String spending = "/api/reports/spending-by-category?from=" + MONTH + "&to=" + MONTH;
+                household.owner(),
+                account,
+                today().toString(),
+                "-10",
+                seededCategoryId("Groceries"));
+        createTransaction(household.owner(), account, today().toString(), "-5", null);
+        String income = "/api/reports/income-and-spending?from=" + month() + "&to=" + month();
+        String spending = "/api/reports/spending-by-category?from=" + month() + "&to=" + month();
         JsonNode incomeBefore = read(household.owner().get(income));
         JsonNode spendingBefore = read(household.owner().get(spending));
 
@@ -88,7 +99,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
     void the_ledger_lists_it_but_never_as_needing_a_category() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        createTransaction(household.owner(), account, TODAY.toString(), "-5", null);
+        createTransaction(household.owner(), account, today().toString(), "-5", null);
         correct(household.owner(), account, "-400");
 
         JsonNode needs = read(household.owner().get("/api/transactions?uncategorised=true"));
@@ -112,7 +123,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                         "/api/transactions/duplicates?accountId="
                                                 + account
                                                 + "&amount=-60&date="
-                                                + TODAY));
+                                                + today()));
 
         assertThat(check.get("duplicates")).isEmpty();
     }
@@ -123,8 +134,8 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
     void whats_left_and_the_unplanned_spending_do_not_move() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        createTransaction(household.owner(), account, TODAY.toString(), "-5", null);
-        String path = "/api/periods/" + MONTH + "/summary";
+        createTransaction(household.owner(), account, today().toString(), "-5", null);
+        String path = "/api/periods/" + month() + "/summary";
         JsonNode before = read(household.owner().get(path));
 
         correct(household.owner(), account, "-1000");
@@ -189,7 +200,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                         .post(
                                 "/api/transactions/" + correction + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"rememberRule\":false}"
-                                        .formatted(bill, TODAY));
+                                        .formatted(bill, today()));
 
         assertThat(candidates.get("kind").asString()).isEqualTo("NONE");
         assertThat(candidates.get("reason").asString()).isEqualTo("BALANCE_CORRECTION");
@@ -212,7 +223,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                         "/api/bills/"
                                                 + bill
                                                 + "/occurrences/"
-                                                + TODAY
+                                                + today()
                                                 + "/transaction-candidates"));
 
         assertThat(picks.toString()).doesNotContain(correction.toString());
@@ -229,7 +240,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                         .post(
                                 "/api/envelopes",
                                 "{\"name\":\"Food\",\"period\":\"%s\",\"amount\":\"400.00\"}"
-                                        .formatted(MONTH));
+                                        .formatted(month()));
         assertThat(envelope.status()).as(envelope.body()).isEqualTo(201);
 
         ApiResponse filed =
@@ -251,7 +262,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         UUID from = createAccount(household.owner(), "Current", null);
         UUID to = createAccount(household.owner(), "Savings", null);
         UUID correction = correct(household.owner(), from, "10"); // -90
-        UUID match = createTransaction(household.owner(), to, TODAY.toString(), "90", null);
+        UUID match = createTransaction(household.owner(), to, today().toString(), "90", null);
 
         ApiResponse paired =
                 household
@@ -283,7 +294,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + debt + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"90.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, correction));
+                                        .formatted(today(), correction));
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM debt_payments", Long.class)).isZero();
@@ -306,7 +317,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                         .post(
                                 "/api/goals/" + goal.stringField("id") + "/contributions",
                                 "{\"amount\":\"90.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, correction));
+                                        .formatted(today(), correction));
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM goal_contributions", Long.class))
@@ -337,7 +348,8 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                 "/api/transactions/" + correction + "/plan-link",
                                 "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
                                         .formatted(
-                                                source.stringField("id"), TODAY.withDayOfMonth(1)));
+                                                source.stringField("id"),
+                                                today().withDayOfMonth(1)));
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(422);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM income_receipts", Long.class))
@@ -350,7 +362,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
     void a_statement_line_is_never_matched_to_it_and_it_is_never_a_pairing_candidate() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID typed = createTransaction(household.owner(), account, TODAY.toString(), "-5", null);
+        UUID typed = createTransaction(household.owner(), account, today().toString(), "-5", null);
         UUID correction = correct(household.owner(), account, "-400"); // -495 more, same day
 
         List<UUID> inAccount =
@@ -379,7 +391,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                 "{\"name\":\"Visa\",\"type\":\"CREDIT_CARD\",\"currency\":\"GBP\","
                                         + "\"openingBalance\":\"0\"}");
         UUID card = UUID.fromString(created.stringField("id"));
-        createTransaction(household.owner(), card, TODAY.toString(), "-50", null);
+        createTransaction(household.owner(), card, today().toString(), "-50", null);
 
         correct(household.owner(), card, "-250"); // -200 more
 
@@ -395,7 +407,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID card = cardAccount(household.owner());
         UUID payer = createAccount(household.owner(), "Current", null);
-        createTransaction(household.owner(), card, TODAY.toString(), "-50", null);
+        createTransaction(household.owner(), card, today().toString(), "-50", null);
         UUID correction = correct(household.owner(), card, "-250"); // -200 more
         BigDecimal cardBalance = accountBalance(household.owner(), card);
         BigDecimal payerBalance = accountBalance(household.owner(), payer);
@@ -413,7 +425,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                 """
                                 {"fromAccountId":"%s","amount":"100.00","date":"%s","itemIds":["%s"]}
                                 """
-                                        .formatted(payer, TODAY, correction));
+                                        .formatted(payer, today(), correction));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(400);
         assertThat(paid.body()).contains("not-a-card-item");
@@ -446,7 +458,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                                 """
                                 {"fromAccountId":"%s","amount":"100.00","date":"%s","itemIds":[]}
                                 """
-                                        .formatted(payer, TODAY));
+                                        .formatted(payer, today()));
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         UUID payment =
                 jdbc.queryForObject(

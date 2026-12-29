@@ -18,16 +18,16 @@ These steps are for the web app. The app on your phone has the same screens,
 
 - You need to be an **Owner** or a **Member**. A **Viewer** can see money moved, but can't move
   any.
-- The investment needs to be in Budget Owl, on the **Investments** tab of **Assets**. See
+- The investment needs to be in Budget Owl, under **Investments** on **Things you own**. See
   [Track your investments](track-your-investments.md), or link it from your bank as **An
   investment** in [Link your bank accounts](link-your-bank-accounts.md).
 - The account and the investment need to be in the same currency.
 
 ## File a row as money moved
 
-1. Go to **Transactions** and find the row. Select **Add a category** beside it.
+1. Go to **Transactions**, select the row, then select **What was it?** in its details.
 
-   ![The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.](../images/move-money-to-and-from-an-investment--row.png)
+   ![SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.](../images/move-money-to-and-from-an-investment--row.png)
 
    The edit window opens.
 
@@ -49,9 +49,9 @@ To file every row like it, make a rule and choose the investment in its **File u
 
 ## Add money or take money out on the investment
 
-1. Go to **Assets**, choose the **Investments** tab, and select **Holdings** beside the investment.
+1. Go to **Things you own**, and select the investment's name on its card under **Investments**.
 
-   The page shows the investment's value, a sentence about the money you moved, and an **Add or
+   Its **Holdings** page opens. It shows the investment's value, a sentence about the money you moved, and an **Add or
    take out money** button.
 
    ![The Retirement brokerage page: its value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.](../images/move-money-to-and-from-an-investment--investment.png)
@@ -97,7 +97,7 @@ On the **Budget** page, **Moved to investments** shows under **Committed this mo
 
 ## On your phone
 
-In the app, open **More**, then **Assets**, choose the **Investments** tab, and tap **Holdings**.
+In the app, open **More**, then **Things you own**, and tap the investment's name under **Investments**.
 The sentence and the **Add or take out money** button are in the value card.
 
 ![The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.](../images/move-money-to-and-from-an-investment--phone.png)

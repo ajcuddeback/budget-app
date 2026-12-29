@@ -21,7 +21,10 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtBillCadenceIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     @Test
     void nothing_above_the_minimum_counts_until_the_split_is_confirmed_then_the_extra_is_153_32() {
@@ -205,7 +208,7 @@ class DebtBillCadenceIT extends ApiTestBase {
                                         .formatted(
                                                 name,
                                                 extraFields,
-                                                TODAY,
+                                                today(),
                                                 bill == null ? "null" : "\"" + bill + "\""));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         return UUID.fromString(created.stringField("id"));
@@ -230,7 +233,7 @@ class DebtBillCadenceIT extends ApiTestBase {
                                         .formatted(
                                                 name,
                                                 balance,
-                                                TODAY,
+                                                today(),
                                                 apr,
                                                 minimum,
                                                 bill == null ? "null" : "\"" + bill + "\""));

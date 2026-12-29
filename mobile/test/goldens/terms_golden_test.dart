@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/terms_shape.dart';
@@ -18,9 +19,9 @@ final List<Scenario> scenarios = [
       ..billTerms = ((method, id, termsId) => termsList(demoBillTerms()));
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
-    await tapVisible(tester, find.byTooltip('Actions for Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
     await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
     await settle(tester);
@@ -29,9 +30,9 @@ final List<Scenario> scenarios = [
 
   Scenario('bill-from-when', bothThemes, (tester, v) async {
     final phone = await signedInPhone(tester, v, file: 'bills', state: 'plans');
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
-    await tapVisible(tester, find.byTooltip('Actions for Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
     final amount = find.widgetWithText(TextFormField, 'Amount');
     await tester.enterText(amount, '135');
@@ -48,8 +49,8 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapText(tester, 'Your debts');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapText(tester, 'Your debts, in order');
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Terms');
     await scrollTo(tester, 'Changes over time');
     return phone;

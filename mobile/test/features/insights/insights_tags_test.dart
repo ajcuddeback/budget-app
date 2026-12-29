@@ -52,7 +52,7 @@ void main() {
 
     expect(tagged, containsAll(['$income&tagId=tag-1', '$where&tagId=tag-1']));
     expect(find.text(l.insights_tag_note('vacation-2027')), findsOneWidget);
-    expect(find.text('INCOME VS SPENDING'), findsOneWidget);
+    expect(find.text('Coming in and going out'), findsOneWidget);
   });
 
   testWidgets('All tags goes back to every transaction', (tester) async {

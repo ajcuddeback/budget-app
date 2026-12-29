@@ -1878,6 +1878,13 @@ tints over the warm near-black grounds, like every other screen; no debt artboar
 
 ### `/debt-plan` — the plan
 
+> **Superseded in 0.9.0 by *Redesign (A)* at the end of this doc** (see *As built (web and phone,
+> 0.9.0)*). The layout below — strategy tabs named Avalanche/Snowball/Your own order, comparison
+> cards and By type inline, the table at desktop — is the 0.8 page. Its rules (`aria-pressed`, no
+> 0%, a VIEWER gets no control, the empty state, the shared chart) still hold; the strategies are
+> now named *Highest rate first*, *Smallest first* and *My order*, the page is one list of rows on
+> both widths, and the comparison, By type and the paid history sit under *More about this plan*.
+
 Desktop (*Debt plan absorbs the debt table*), top to bottom:
 
 1. A header strip: **the monthly commitment and how much of it is strategic** — *"$645/mo committed
@@ -2267,7 +2274,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   answer as `billDueDate`; with none, it claims none. Nothing reads it again: the weekly
   installment paid early on the 20th claims the open 24th, never the paid 17th, and paying the
   17th later never moves it. A claim on a date the bill no longer has (its schedule changed, or the
-  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks. A payment from before V100 claims nothing and is never guessed: it
+  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks.
+  When the one owed date near it already shows paid, the next owed date is offered beside it and
+  nothing is claimed alone (round 7): an undecided payment may pay its window's dates and the
+  first one after, so every link it may be asks. A payment from before V100 claims nothing and is never guessed: it
   *may* pay any of the bill's dates in its window, so a link to one holds the pay-down and Needs
   you asks. A payment counted toward a
   planned extra claims none, nor one the person called extra (*"No, it's extra"*, below), so an
@@ -3318,3 +3328,104 @@ this is about it.
 - **`tools/ui-check.sh`** — both screens, both viewports, light and dark, with axe, read as
   screenshots and not merely as a green run (non-negotiable #8). The chart needs an accessible
   text equivalent: a line a screen reader can use carrying the same two dates and two totals.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x), as the second tab of the
+**Plans** place (*Goals · Debt plan · What if…*). Mockups: `../plans/redesign-a/debt-*.png`. Tokens
+from `design/tokens/warm.css`. **No rule above changes**; every figure is the plan's own.
+
+### Layout
+
+Desktop: header (**Pay a card**, **Add a debt**), the **plan card** full width, then the **chart**,
+**Your debts, in order**, **Planned extras** and **Interest**. Phone: the same, one column.
+
+### The plan card
+
+From `GET /api/debt-plan`, the plan currency's group, the selected strategy:
+
+- *"On this plan"* (`--text-small`), then *"Debt-free by April 2029."* (`debtFreeMonth`,
+  `--font-display`, `--text-display`). Below minimums (no `debtFreeMonth`): *"Below the minimums.
+  This plan doesn't clear your debts."* in `--negative`, with **Change the plan**.
+- *"$26,480.00 to go across 3 debts."* (`owed`, `debtCount`) and *"That's 18 months sooner than
+  minimums only."* (`interestSaved.monthsSooner`; left out at zero or null).
+- Four figures: *Each month* `monthlyAmount`, *Minimums* `minimums`, *Your extra* `extraAmount`,
+  *Interest saved* `interestSaved.saved` with the **Estimate** chip (`--warning-soft`) and **How is
+  this worked out?** (the safety-disclosure rule: the page never reads as the lender's figure).
+- `mixedCurrency`: *"and debts in 1 other currency"* under the figures, as today.
+
+### Balance to zero
+
+The existing line chart, restyled: the plan's `series` in `--chart-1` (2 px), minimums only in
+`--chart-3` dashed, each debt cleared as a small `--surface` circle with a `--chart-1` ring. Range
+**1 year** / **All** (`seriesMonthStride` as today). Legend as text: *Your plan · Minimums only · A
+debt cleared*. Axis labels `--text-micro` `--ink-3`; grid `--chart-grid`. The chart is `aria-hidden`
+with the existing table behind **Show as a table**.
+
+### Your debts, in order
+
+Strategy as a segmented control: **Highest rate first** (`AVALANCHE`), **Smallest first**
+(`SNOWBALL`), **My order** (`CUSTOM`), a `PUT /api/debt-plan` as today (not for a `VIEWER`). Under it
+the existing comparison line. A row per `rungs` entry: the rung number in a `--brand-soft` circle,
+`name`, the source chip (*By hand · {balanceAsOf}* or *Bank*; *Estimate* when `ESTIMATED`), one meta
+line *"22.9% · $185.00 + $260.00 extra a month"* (`apr`, `minimum`, `extra`), a second *"42% paid ·
+gone January 2028"* (`progressPercent` from `GET /api/debts`, the rung's `payoffMonth`), the
+`balance`, a thin bar of `progressPercent` (`aria-hidden`), and **Pay extra**. A rung that inherits a
+roll-over adds *"$787.00 once Visa is gone"* (`rollOver.amount`, `afterName`).
+
+### Planned extras
+
+`plannedExtras` (`GET /api/debt-plan/planned-extras`): each *"$1,400.00 to Visa"*, *"Planned for
+August · waiting for the payment"* (`month`, not `paid`), and the note *"When a $1,400.00 payment
+reaches Visa, Budget Owl asks if it's this one."* (#170), with **I've paid it** (logs the payment
+against it) and **Change**. The plan's monthly extra as its own row, *"$260.00 every month"* ·
+*"Goes to the debt at the top of the order."* · **Change**. **Plan one** adds a row. The mockup's
+owl note *"A payment every month since January"* is cut: no field carries a payment streak.
+
+### Interest
+
+*Minimums only* `baselineInterest`, *Your plan* `planInterest`, *You save* `saved`, each with
+**Estimate**, and **How is this worked out?**
+
+### States, phone, tests
+
+No debts: *"No debts. Nothing to plan."* and **Add a debt**. `VIEWER`: no strategy control, Pay,
+Add, Change or Plan one. `debt_plan_screen.dart` matches. Tests: the sentence's three cases, Estimate
+chips never missing, roll-over line, `VIEWER`. Goldens light and dark. User guide:
+*choose-how-to-clear-your-debts*, *plan-an-extra-payment*, *log-a-debt-payment*, *pay-a-card*.
+
+### As built (web and phone, 0.9.0)
+
+Both clients follow the layout above. What differs from the plan, and where the old page went:
+
+- **Header.** **Pay a card** shows only to a member with an open card (`CREDIT_CARD`, not archived),
+  and opens the same Pay a card sheet as Transactions. **Add a debt** opens the existing debt sheet.
+- **The plan card** is the shared `app-hero` / `HeroCard`. The *Estimate* chip on *Interest saved*
+  is the shared `app-chip` / `StatusChip` (`warning`), with `debt.plan.help` behind the ⓘ.
+  *Change the plan* (below minimums only) opens the monthly-extra field.
+- **Balance to zero** draws two projections: the plan in force (*Your plan*) and `minimumsOnly`
+  (*Minimums only*), plus the Actual line and Today (#73). The compared strategy lines are gone
+  from the chart; both named orders live under *More about this plan*. **Show as a table** lists
+  every month either line names. The chart's own colours are the shared chart's, unchanged.
+- **Your debts, in order.** The segmented control is the only strategy control (plan currency
+  only); *My order* keeps **Move up** / **Move down**. Each row: rung number, name (a link to the
+  debt), the source chip, `debt.rung.meta`, `debt.rung.line` (`debt.progressShort` · clears),
+  the roll-over (`debt.rollOver.once`), the progress bar, the balance, **Pay extra** and **Edit
+  terms**. The balance note shows only for an estimate or a stale balance. The type · servicer
+  naming moved to the debt's own page. The counted-once rule is the card's last line. Debts with no
+  rung stay in their own card under it (*Not in the ladder*).
+- **Planned extras** lists every row the plan returns. **I've paid it** shows only on a row for this
+  month, not paid, not *Not needed*, with a debt to pay (`debtId`, else `target.debtId`); it opens
+  that debt's **Pay extra** (web: `/debt-plan/{id}?payExtra={extraId}`; phone: the same Log payment
+  sheet), counting toward **that row** while it is still open, else the month's first (#186: with
+  two extras for one debt in one month, it used to take the first whichever was tapped). The
+  payment is recorded and linked exactly as before (#68, #170). **Change** (not for a past
+  month) and **Delete** are the existing sheet and confirm. **Plan one** opens the planned-extra
+  sheet for this month with *Let the plan decide* (`POST /api/debt-plan/planned-extras`, unchanged).
+  The monthly row's **Change** is the existing `PUT /api/debt-plan` extra amount.
+- **Interest** shows the three figures, each with *Estimate*, or the reason there is no saving.
+- **More about this plan** (closed by default) holds what the old page showed inline: the committed
+  · strategic line, the mixed-currency note, *By type*, *Highest rate first or smallest first* (both
+  cards, the comparison, the what-if, *Use highest rate first*, the extra's saving, what returns),
+  the interest before/after sentences and charts, and *Paid each month*.
+- **No request changed.** Every control calls the endpoint it called before.

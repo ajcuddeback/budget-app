@@ -69,7 +69,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
     .headline-label {
       display: block;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     /* The two quieter answers the designs put beneath the main pair, kept visibly secondary. */

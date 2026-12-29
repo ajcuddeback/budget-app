@@ -40,16 +40,19 @@ class AssetSaleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /** 10 troy ounces, with no price: it was owned before. */
-    private static final String GOLD =
-            """
+    private static String gold() {
+        return """
             {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL","metal":"GOLD",
              "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
              "valueAsOf":"%s","currency":"GBP"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     /** The same, bought for 1,000 from an account. */
     private static String goldPaid(UUID from) {
@@ -58,15 +61,16 @@ class AssetSaleIT extends ApiTestBase {
                 "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
                 "valueAsOf":"%s","currency":"GBP","paid":"1000.00"%s}
                """
-                .formatted(TODAY, from == null ? "" : ",\"paidFromAccountId\":\"" + from + "\"");
+                .formatted(today(), from == null ? "" : ",\"paidFromAccountId\":\"" + from + "\"");
     }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s","currency":"GBP"}
             """
-                    .formatted(TODAY.minusDays(30));
+                .formatted(today().minusDays(30));
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -84,7 +88,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void selling_part_of_a_holding_into_an_account_moves_the_balance_and_keeps_the_rest() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         ApiResponse sold =
@@ -109,7 +113,7 @@ class AssetSaleIT extends ApiTestBase {
                         """,
                         transaction);
         assertThat(row.get("account_id")).isEqualTo(sofi);
-        assertThat(row.get("date").toString()).isEqualTo(TODAY.toString());
+        assertThat(row.get("date").toString()).isEqualTo(today().toString());
         assertThat((BigDecimal) row.get("amount")).isEqualByComparingTo("500.00");
         assertThat(row.get("payee")).isEqualTo("Coins");
         assertThat(row.get("category_id")).as("no category: it is not income").isNull();
@@ -129,7 +133,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void selling_all_defaults_to_everything_and_moves_the_holding_to_sold() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         String assetsBefore = household.owner().get("/api/net-worth").stringField("assets");
 
@@ -143,7 +147,7 @@ class AssetSaleIT extends ApiTestBase {
         JsonNode asset = json(household.owner().get("/api/assets/" + gold));
         assertThat(asset.path("quantity").asString()).isEqualTo("0.000000");
         assertThat(asset.path("sold").asBoolean()).isTrue();
-        assertThat(asset.path("soldOn").asString()).isEqualTo(TODAY.toString());
+        assertThat(asset.path("soldOn").asString()).isEqualTo(today().toString());
         // It counts for nothing from the day it was sold, whatever its typed value was.
         assertThat(new BigDecimal(asset.path("value").asString())).isEqualByComparingTo("0");
         assertThat(new BigDecimal(household.owner().get("/api/net-worth").stringField("assets")))
@@ -165,7 +169,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_sale_with_no_account_writes_no_transaction_and_leaves_the_balance() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         ApiResponse sold =
@@ -196,7 +200,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void undoing_a_sale_removes_what_it_recorded_and_restores_the_holding() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale(null, "980.00", sofi));
@@ -221,7 +225,7 @@ class AssetSaleIT extends ApiTestBase {
     @ValueSource(strings = {"RECONCILED", "EXTERNAL"})
     void undoing_a_sale_the_bank_has_settled_is_refused_and_changes_nothing(String how) {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", sofi));
@@ -243,7 +247,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void deleting_the_sales_transaction_from_the_ledger_leaves_the_sale_on_record() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", sofi));
@@ -275,13 +279,14 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_sale_paired_into_a_transfer_is_not_the_sales_to_delete() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         UUID savings = createAccount(household.owner(), "Savings", null);
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", sofi));
         UUID deposit = UUID.fromString(sold.stringField("transactionId"));
-        UUID out = createTransaction(household.owner(), savings, TODAY.toString(), "-500.00", null);
+        UUID out =
+                createTransaction(household.owner(), savings, today().toString(), "-500.00", null);
         ApiResponse paired =
                 household
                         .owner()
@@ -347,7 +352,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_holding_owned_before_has_no_known_cost_so_no_gain() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", null));
@@ -383,7 +388,7 @@ class AssetSaleIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         JsonNode entry = entries(household.owner(), gold).path("content").get(0);
         assertThat(entry.path("opening").asBoolean()).isTrue();
@@ -396,7 +401,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void add_more_with_from_records_the_payment_and_undoing_it_puts_the_balance_back() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         ApiResponse added =
@@ -431,7 +436,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void add_more_with_a_price_and_no_account_moves_no_money() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         ApiResponse added =
@@ -451,7 +456,7 @@ class AssetSaleIT extends ApiTestBase {
     @ValueSource(strings = {"RECONCILED", "EXTERNAL"})
     void undoing_a_purchase_the_bank_has_settled_is_refused_and_changes_nothing(String how) {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse added =
                 household
@@ -480,7 +485,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_purchase_with_an_account_but_no_amount_or_a_zero_one_is_refused_and_writes_nothing() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         ApiResponse noAmount =
@@ -489,7 +494,7 @@ class AssetSaleIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
                                 "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\",\"fromAccountId\":\"%s\"}"
-                                        .formatted(TODAY, sofi));
+                                        .formatted(today(), sofi));
         ApiResponse zero =
                 household
                         .owner()
@@ -500,7 +505,7 @@ class AssetSaleIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
                                 "{\"kind\":\"SOLD\",\"date\":\"%s\",\"quantity\":\"1\",\"amount\":\"5.00\"}"
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(noAmount.status()).isEqualTo(400);
         assertThat(zero.status()).isEqualTo(400);
@@ -513,7 +518,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void an_older_clients_entry_shape_still_works_and_reads_back_with_the_new_fields_empty() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse added =
                 household
@@ -521,7 +526,7 @@ class AssetSaleIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
                                 "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\"}"
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(added.status()).as(added.body()).isEqualTo(201);
         assertThat(added.stringField("holdingQuantity")).isEqualTo("11.000000");
@@ -547,7 +552,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_home_is_sold_whole_into_an_account_and_leaves_the_active_list_with_its_history() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         assertThat(
                         household
@@ -555,7 +560,7 @@ class AssetSaleIT extends ApiTestBase {
                                 .post(
                                         "/api/assets/" + home + "/value-entries",
                                         "{\"value\":\"395000.00\",\"date\":\"%s\"}"
-                                                .formatted(TODAY.minusDays(200)))
+                                                .formatted(today().minusDays(200)))
                                 .status())
                 .isEqualTo(201);
 
@@ -570,7 +575,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
         JsonNode asset = json(household.owner().get("/api/assets/" + home));
         assertThat(asset.path("sold").asBoolean()).isTrue();
-        assertThat(asset.path("soldOn").asString()).isEqualTo(TODAY.toString());
+        assertThat(asset.path("soldOn").asString()).isEqualTo(today().toString());
         assertThat(asset.path("soldAmount").asString()).isEqualTo("400000.0000");
         assertThat(asset.path("soldAccountId").asString()).isEqualTo(sofi.toString());
         assertThat(new BigDecimal(asset.path("value").asString())).isEqualByComparingTo("0");
@@ -596,7 +601,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_home_cannot_be_sold_in_part_or_twice() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse part =
                 household.owner().post("/api/assets/" + home + "/sale", sale("1", "100.00", null));
@@ -615,7 +620,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void undoing_the_sale_of_a_home_restores_it_and_the_balance() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         household.owner().post("/api/assets/" + home + "/sale", sale(null, "400000.00", sofi));
         assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
@@ -641,7 +646,7 @@ class AssetSaleIT extends ApiTestBase {
     void undoing_the_sale_of_a_home_the_bank_has_settled_is_refused_and_changes_nothing(
             String how) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse sold =
                 household
@@ -661,7 +666,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_metal_sale_is_not_undone_through_the_whole_sale_route() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         household.owner().post("/api/assets/" + gold + "/sale", sale("1", "100.00", null));
 
         ApiResponse refused = household.owner().delete("/api/assets/" + gold + "/sale");
@@ -675,7 +680,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void the_opening_entry_can_be_priced_afterwards_and_then_sales_read_a_gain() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         JsonNode opening = entries(household.owner(), gold).path("content").get(0);
         String path = "/api/assets/" + gold + "/metal-entries/" + opening.path("id").asString();
@@ -707,14 +712,14 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void only_the_opening_entry_takes_a_price_this_way() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         ApiResponse added =
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
                                 "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\"}"
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         String path = "/api/assets/" + gold + "/metal-entries/" + added.stringField("id");
 
         ApiResponse refused = household.owner().patch(path, "{\"amount\":\"5.00\"}");
@@ -774,7 +779,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_purchase_with_an_account_cannot_be_dated_after_today_but_an_unpriced_one_still_may() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         String path = "/api/assets/" + gold + "/metal-entries";
 
@@ -784,7 +789,7 @@ class AssetSaleIT extends ApiTestBase {
                         .post(
                                 path,
                                 "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\",\"amount\":\"5.00\",\"fromAccountId\":\"%s\"}"
-                                        .formatted(TODAY.plusDays(2), sofi));
+                                        .formatted(today().plusDays(2), sofi));
         // Tomorrow on the server: the old unpriced rule allowed it, and still does.
         ApiResponse unpriced =
                 household
@@ -792,7 +797,7 @@ class AssetSaleIT extends ApiTestBase {
                         .post(
                                 path,
                                 "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"1\"}"
-                                        .formatted(TODAY.plusDays(1)));
+                                        .formatted(today().plusDays(1)));
 
         assertThat(paid.status()).isEqualTo(400);
         assertThat(unpriced.status()).isEqualTo(201);
@@ -804,8 +809,8 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_viewer_cannot_sell_undo_or_record_a_purchase_whatever_the_id() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        UUID home = create(household.owner(), HOME);
+        UUID gold = create(household.owner(), gold());
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("1", "100.00", sofi));
@@ -852,7 +857,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_phone_sells_and_undoes_with_the_same_authorization_as_the_browser() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
 
@@ -874,7 +879,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void another_households_asset_or_account_is_not_found_and_nothing_is_written() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         UUID[] theirs = seedTheirs();
         UUID theirGold = theirs[0];
@@ -926,7 +931,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void a_sale_that_is_not_valid_is_refused_with_nothing_written() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         String tomorrowEverywhere = LocalDate.now(ZoneOffset.UTC).plusDays(2).toString();
 
@@ -937,32 +942,32 @@ class AssetSaleIT extends ApiTestBase {
                                 "{\"date\":\"%s\",\"amount\":\"5.00\"}"
                                         .formatted(tomorrowEverywhere)),
                         Map.entry("no date", "{\"amount\":\"5.00\"}"),
-                        Map.entry("no amount", "{\"date\":\"%s\"}".formatted(TODAY)),
+                        Map.entry("no amount", "{\"date\":\"%s\"}".formatted(today())),
                         Map.entry(
                                 "a negative amount",
-                                "{\"date\":\"%s\",\"amount\":\"-5.00\"}".formatted(TODAY)),
+                                "{\"date\":\"%s\",\"amount\":\"-5.00\"}".formatted(today())),
                         Map.entry(
                                 "a number for an amount",
-                                "{\"date\":\"%s\",\"amount\":5.00}".formatted(TODAY)),
+                                "{\"date\":\"%s\",\"amount\":5.00}".formatted(today())),
                         Map.entry(
                                 "too many decimals",
-                                "{\"date\":\"%s\",\"amount\":\"5.00001\"}".formatted(TODAY)),
+                                "{\"date\":\"%s\",\"amount\":\"5.00001\"}".formatted(today())),
                         Map.entry(
                                 "more than is held",
                                 "{\"date\":\"%s\",\"quantity\":\"10.000001\",\"amount\":\"5\"}"
-                                        .formatted(TODAY)),
+                                        .formatted(today())),
                         Map.entry(
                                 "a quantity of nothing",
                                 "{\"date\":\"%s\",\"quantity\":\"0\",\"amount\":\"5\"}"
-                                        .formatted(TODAY)),
+                                        .formatted(today())),
                         Map.entry(
                                 "an account with nothing received",
                                 "{\"date\":\"%s\",\"amount\":\"0\",\"intoAccountId\":\"%s\"}"
-                                        .formatted(TODAY, sofi)),
+                                        .formatted(today(), sofi)),
                         Map.entry(
                                 "a field it does not know",
                                 "{\"date\":\"%s\",\"amount\":\"5\",\"householdId\":\"%s\"}"
-                                        .formatted(TODAY, UUID.randomUUID())));
+                                        .formatted(today(), UUID.randomUUID())));
         for (Map.Entry<String, String> attempt : bad.entrySet()) {
             ApiResponse refused =
                     household.owner().post("/api/assets/" + gold + "/sale", attempt.getValue());
@@ -977,7 +982,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void an_account_in_another_currency_or_archived_is_refused() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID dollars = createAccount(household.owner(), "Dollars", null);
         UUID archived = createAccount(household.owner(), "Old", null);
         jdbc.update("UPDATE accounts SET currency = 'USD' WHERE id = ?", dollars);
@@ -1007,7 +1012,7 @@ class AssetSaleIT extends ApiTestBase {
     void two_sales_that_would_oversell_let_one_win_and_the_quantity_never_goes_below_zero()
             throws Exception {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         CountDownLatch start = new CountDownLatch(1);
@@ -1041,7 +1046,7 @@ class AssetSaleIT extends ApiTestBase {
     @Test
     void two_whole_sales_of_a_home_record_one_sale_and_one_transaction() throws Exception {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         CountDownLatch start = new CountDownLatch(1);
@@ -1074,7 +1079,7 @@ class AssetSaleIT extends ApiTestBase {
     private static String sale(String quantity, String amount, UUID into) {
         return "{\"date\":\"%s\"%s,\"amount\":\"%s\"%s}"
                 .formatted(
-                        TODAY,
+                        today(),
                         quantity == null ? "" : ",\"quantity\":\"" + quantity + "\"",
                         amount,
                         into == null ? "" : ",\"intoAccountId\":\"" + into + "\"");
@@ -1083,7 +1088,7 @@ class AssetSaleIT extends ApiTestBase {
     private static String bought(String quantity, String amount, UUID from) {
         return "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"%s\",\"amount\":\"%s\"%s}"
                 .formatted(
-                        TODAY,
+                        today(),
                         quantity,
                         amount,
                         from == null ? "" : ",\"fromAccountId\":\"" + from + "\"");

@@ -17,7 +17,7 @@ category.
 
 ## Pay one card
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
 2. Select **Pay a card**, next to **Move money**.
 
@@ -222,11 +222,11 @@ page**, with an **Open the card** link.
 
 ## Where you'll see it on a bill
 
-Select **Budget**, then **Your bills**. A bill a card payment paid says **Paid by a card payment**
-with the date, and is tagged **Matched automatically**. If the bill is paid and folded away, select
-the **Paid** line at the end of the list to see it.
+Select **Budget**, then **Bills & income**. Under **Your bills**, **Paid** lists a bill a card
+payment paid with **Paid by a card payment** and the date. **Paid** shows the first three; select
+**Show all** to see the rest.
 
-![The Travel Card payment bill, $200.00 every month on day 18. Its Aug 18, 2026 row is tagged Paid and Matched automatically, and says Paid by a card payment, Aug 18, 2026. It is circled.](../images/pay-a-card--bill-row.png)
+![The Travel Card payment under Paid: Paid by a card payment · Aug 18, 2026, Paid, $200.00. It is circled.](../images/pay-a-card--bill-row.png)
 
 ## The weekly check-in asks about it
 

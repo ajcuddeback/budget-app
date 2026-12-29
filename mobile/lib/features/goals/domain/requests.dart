@@ -140,7 +140,7 @@ Map<String, Object?> planBody({required String monthlyAmount, required int versi
 /// has — or, on a list row that cannot see the steps, may have — a later step.
 enum PlanShape { oneAmount, mayChange }
 
-String _projectedReasonKey(String reason) => switch (reason) {
+String projectedReasonKey(String reason) => switch (reason) {
   'no-contribution' => 'goals.reason.noContribution',
   'beyond-horizon' => 'goals.reason.beyondHorizon',
   'reached' => 'goals.reason.reached',
@@ -221,7 +221,7 @@ List<Said> projectionSaid(
     if (goal.overdue && target != null) {
       said.add(Said('goals.projection.overdue', {'target': month(target)}));
     }
-    said.add(Said(_projectedReasonKey(projection.projectedReason!), {'monthly': monthly}));
+    said.add(Said(projectedReasonKey(projection.projectedReason!), {'monthly': monthly}));
   }
   final required = projection.requiredMonthly;
   final requiredReason = projection.requiredReason;

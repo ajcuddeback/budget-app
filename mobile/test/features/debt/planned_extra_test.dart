@@ -312,6 +312,16 @@ void main() {
       expect([for (final r in openExtrasFor(all, 'deb-0001', '2027-01')) r.id], ['later']);
     });
 
+    test("the picked row while it is open, else the month's first (#186)", () {
+      expect(chosenExtra(all, 'deb-0001', '2026-12', 'plan')?.id, 'plan');
+      expect(chosenExtra(all, 'deb-0001', '2026-12', null)?.id, 'own');
+      // Paid up, another debt's or another month's: the first open one.
+      expect(chosenExtra(all, 'deb-0001', '2026-12', 'done')?.id, 'own');
+      expect(chosenExtra(all, 'deb-0001', '2026-12', 'other')?.id, 'own');
+      expect(chosenExtra(all, 'deb-0001', '2026-12', 'later')?.id, 'own');
+      expect(chosenExtra(all, 'deb-9', '2026-12', 'own'), isNull);
+    });
+
     test('the part is what is left, capped at the payment', () {
       expect(defaultExtraPart('300.0000', '500'), '300');
       expect(defaultExtraPart('300.0000', '120.50'), '120.5');

@@ -1,4 +1,5 @@
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
+import { BankConnection } from './bank.models';
 
 /** A sentence to render: a message key and its parameters. */
 export interface CheckSaid {
@@ -88,4 +89,48 @@ export function nextCheckSaid(
   return localDay(new Date(nextCheckAt)) === localDay(now)
     ? { key: 'bank.next.today', params: { time: f.time(nextCheckAt) } }
     : { key: 'bank.next.on', params: { date: f.date(nextCheckAt), time: f.time(nextCheckAt) } };
+}
+
+/** "Today, 6:00 AM", or "Aug 19, 6:00 AM"; "Not yet" before the first check. */
+export function lastCheckedSaid(at: string | null, f: CheckFormatters, now: Date): CheckSaid {
+  if (at === null) {
+    return { key: 'bank.fact.never' };
+  }
+  return localDay(new Date(at)) === localDay(now)
+    ? { key: 'bank.fact.today', params: { time: f.time(at) } }
+    : { key: 'bank.fact.on', params: { date: f.date(at), time: f.time(at) } };
+}
+
+/**
+ * The next scheduled check: "Around 12:00 PM" from `nextSyncAt` (API gap 1), or else the
+ * `nextCheckAt` the server already sends. A server that sends neither gets the schedule in words,
+ * "About every 6 hours". `null` when the server says no check is scheduled.
+ */
+export function nextCheckFact(
+  connection: Pick<BankConnection, 'nextSyncAt' | 'nextCheckAt'>,
+  f: CheckFormatters,
+  now: Date,
+): CheckSaid | null {
+  const next = connection.nextSyncAt !== undefined ? connection.nextSyncAt : connection.nextCheckAt;
+  if (next === undefined) {
+    return { key: 'bank.fact.every' };
+  }
+  if (next === null) {
+    return null;
+  }
+  return localDay(new Date(next)) === localDay(now)
+    ? { key: 'bank.fact.around', params: { time: f.time(next) } }
+    : { key: 'bank.fact.aroundOn', params: { date: f.date(next), time: f.time(next) } };
+}
+
+/** The newest day the bank's own figures are from, across every linked account; `null` for none. */
+export function bankDataDay(
+  connection: Pick<BankConnection, 'links' | 'investments' | 'loans'>,
+): string | null {
+  const days = [
+    ...connection.links.map((link) => link.balanceAsOf),
+    ...(connection.investments ?? []).map((link) => link.valueAsOf),
+    ...(connection.loans ?? []).map((link) => link.balanceAsOf),
+  ].filter((day): day is string => day !== null);
+  return days.length === 0 ? null : days.reduce((newest, day) => (day > newest ? day : newest));
 }

@@ -23,18 +23,20 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
-  await expect(card(page, 'Debt')).toContainText('Debt-free');
+  const sentence = page.getByRole('heading', { level: 1, name: /covered for August/ });
+  await expect(sentence).toBeVisible();
+  await expect(card(page, 'Goals and debt')).toBeVisible();
 
   await doc.capture(
     'page',
-    'Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Spending by category, Coming up and Envelopes on the left, and Accounts, Goals, Debt and Net worth on the right.',
+    'Home for August 2026: the sentence You’re covered for August, with $25.90 still free, the Weekly check-in line, then Needs you, Coming up, Envelopes and Spending by category on the left, and Goals and debt and Accounts on the right.',
     { fullPage: true },
   );
 
   await doc.capture(
     'whats-left',
-    'The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.',
-    { focus: card(page, "What's left") },
+    'The card at the top of Home: You’re covered for August, with $25.90 still free, then Coming in $3,640.00, Planned out $3,614.10 and Bills still to pay $608.00 of $2,301.10.',
+    { focus: page.locator('app-hero').first() },
   );
 
   await doc.capture(
@@ -51,7 +53,7 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'envelopes',
-    'The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.',
+    'The Envelopes card: four jars, Eating Out over by $11.20, Groceries $116.70 left, Fuel $58.00 left and Adhoc $150.00 left, with All 4.',
     { focus: card(page, 'Envelopes') },
   );
 });

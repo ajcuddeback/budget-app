@@ -2,7 +2,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below, settlePreview;
+import '../../goldens/plans_golden_helpers.dart' show settlePreview;
 import '../../support/debt_history_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -41,7 +41,7 @@ void main() {
         await p.tap('Debt plan');
       },
     );
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await p.tap('Payments');
     return p;
   }
@@ -301,7 +301,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       return p;
     }
 
@@ -463,7 +463,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
 
       // Pay extra opens Pay a card for the card (#172); a card is never logged as a debt payment.
       expect(find.text('Pay extra'), findsOneWidget);
@@ -541,19 +541,25 @@ void main() {
       },
     );
 
-    testWidgets('lists the upcoming planned extras under the chart', (tester) async {
+    testWidgets('lists the planned extras in their own card', (tester) async {
       await plan(tester);
 
-      expect(text('Upcoming planned extras'), findsOneWidget);
+      expect(text('Planned extras'), findsOneWidget);
+      expect(text(r'$500.00 to Visa'), findsOneWidget);
+      expect(text(r'Planned for August 2026 · $200.00 of $500.00 paid'), findsOneWidget);
+      expect(
+        text(r"When a $300.00 payment reaches Visa, Budget Owl asks if it's this one."),
+        findsOneWidget,
+      );
       expect(text('Let the plan decide (Visa in December 2026)'), findsOneWidget);
       expect(text('Let the plan decide'), findsOneWidget);
-      expect(text(r'Paid $200.00 of $500.00'), findsOneWidget);
       expect(text('Not needed'), findsOneWidget);
       expect(text('No debt is left to take it, so the plan does not count it.'), findsOneWidget);
     });
 
     testWidgets("says which part of a month's payments was a planned extra", (tester) async {
       await plan(tester, history: true);
+      await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
 
       expect(find.textContaining(r'of which planned extra $250.00'), findsOneWidget);
     });
@@ -578,32 +584,20 @@ void main() {
     testWidgets('a VIEWER has no Edit or Delete on an upcoming row (#124)', (tester) async {
       final p = await plan(tester, state: 'viewer', who: 'viewer');
 
-      expect(text('Upcoming planned extras'), findsOneWidget);
-      for (final control in ['Edit', 'Delete']) {
-        expect(
-          find.widgetWithText(OutlinedButton, control, skipOffstage: false),
-          findsNothing,
-          reason: control,
-        );
+      expect(text('Planned extras'), findsOneWidget);
+      for (final control in ['Change', 'Delete', "I've paid it", 'Plan one']) {
+        expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
       expect(p.writes, isEmpty);
     });
 
-    testWidgets('every upcoming row has Edit and Delete, named for its debt and month (#124)', (
-      tester,
-    ) async {
+    testWidgets('every row has Change and Delete, named for its month (#124)', (tester) async {
       final handle = tester.ensureSemantics();
       await plan(tester);
 
-      expect(find.bySemanticsLabel('Edit the planned extra for Visa in August 2026'), findsOne);
-      expect(
-        find.bySemanticsLabel('Edit the planned extra for Let the plan decide in December 2026'),
-        findsOne,
-      );
-      expect(
-        find.bySemanticsLabel('Delete the planned extra for Let the plan decide in January 2027'),
-        findsOne,
-      );
+      expect(find.bySemanticsLabel('Change the planned extra for August 2026'), findsOne);
+      expect(find.bySemanticsLabel('Change the planned extra for December 2026'), findsOne);
+      expect(find.bySemanticsLabel('Delete the planned extra for January 2027'), findsOne);
       handle.dispose();
     });
 
@@ -613,7 +607,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await plan(tester);
 
-      await tapLabelled(tester, 'Edit the planned extra for Let the plan decide in December 2026');
+      await tapLabelled(tester, 'Change the planned extra for December 2026');
 
       expect(find.text('Change a planned extra payment'), findsOneWidget);
       expect(fieldText(tester, 'Amount'), '2000');
@@ -628,7 +622,7 @@ void main() {
       final p = await plan(tester);
       final reads = p.server.served.where((s) => s == 'GET /api/debt-plan').length;
 
-      await tapLabelled(tester, 'Edit the planned extra for Visa in August 2026');
+      await tapLabelled(tester, 'Change the planned extra for August 2026');
       expect(fieldText(tester, 'Amount'), '500');
       await type(tester, 'Amount', '600');
       await p.tap('Save');
@@ -645,10 +639,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await plan(tester);
 
-      await tapLabelled(
-        tester,
-        'Delete the planned extra for Let the plan decide in December 2026',
-      );
+      await tapLabelled(tester, 'Delete the planned extra for December 2026');
       expect(find.text('Delete this planned extra?'), findsOneWidget);
       expect(shape.writes, isEmpty);
       await tapVisible(
@@ -673,7 +664,7 @@ void main() {
       await plan(tester);
 
       shape.refuse = (status: 409, code: 'planned-extra-has-payments', params: <String, Object?>{});
-      await tapLabelled(tester, 'Delete the planned extra for Visa in August 2026');
+      await tapLabelled(tester, 'Delete the planned extra for August 2026');
       await tapVisible(
         tester,
         find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
@@ -683,9 +674,61 @@ void main() {
         find.textContaining("Payments are counted toward this planned extra, so it can't"),
         findsOneWidget,
       );
-      expect(text('Upcoming planned extras'), findsOneWidget);
+      expect(text('Planned extras'), findsOneWidget);
       handle.dispose();
     });
+
+    testWidgets("I've paid it on this month's extra opens Pay extra on its debt", (tester) async {
+      final handle = tester.ensureSemantics();
+      final p = await plan(tester);
+
+      await tapLabelled(tester, r"I've paid it: $500.00 to Visa");
+      await settlePreview(tester);
+
+      expect(find.text('Pay extra on Visa'), findsOneWidget);
+      // Only the sheet's preview of the split: nothing is recorded until the form is sent.
+      expect(p.writes.where((write) => !write.endsWith('/preview')), isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets(
+      "I've paid it counts toward the row it was tapped on, not the month's first (#186)",
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final p = await Plans.open(
+          tester,
+          file: 'debt',
+          prepare: (s) {
+            // A second extra for Visa this month, on the plan and in the rows Pay extra reads.
+            final bonus = plannedExtraJson(id: 'pex-6', month: '2026-08', amount: '60.0000');
+            s.transform = (path, body) {
+              final plan = withUpcoming(path, body) as JsonMap?;
+              if (plan == null) return null;
+              return {
+                ...plan,
+                'plannedExtras': [...plan['plannedExtras']! as List<Object?>, bonus],
+              };
+            };
+            withExtras(s, rows: [...demoPlannedExtras(), bonus]);
+            answerPayments(s);
+          },
+          on: (p) async {
+            await p.tap('More');
+            await p.tap('Debt plan');
+          },
+        );
+
+        await tapLabelled(tester, r"I've paid it: $60.00 to Visa");
+        await settlePreview(tester);
+        expect(fieldText(tester, 'Amount paid'), '60');
+        await p.tap('Record it');
+
+        final sent = p.server.handBodies.last! as Map<String, Object?>;
+        expect(sent['plannedExtraId'], 'pex-6');
+        expect(sent['plannedExtraPart'], '60');
+        handle.dispose();
+      },
+    );
   });
 
   group('the schedule', () {
@@ -717,7 +760,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       await p.tap('Schedule');
       await p.tap('Show the schedule');
       await tapVisible(tester, find.textContaining('2026: paid ').first);
@@ -782,7 +825,7 @@ void main() {
           ..transform = transform ?? withRows;
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
       },
     );
 
@@ -858,7 +901,7 @@ void main() {
           ..transform = withRows;
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
         await p.tap('Debt payments');
       },
     );

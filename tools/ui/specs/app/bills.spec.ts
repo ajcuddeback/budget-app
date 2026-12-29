@@ -9,11 +9,12 @@ import { expect, test } from '../../helpers/ui-test.js';
 /**
  * The Bills & Income screen: `docs/features/bills-and-income.md`, UI section.
  *
- * Five of these are the feature's rules rather than UI taste, and are here so a later redesign
+ * Six of these are the feature's rules rather than UI taste, and are here so a later redesign
  * cannot quietly drop them:
  *
- * - **What is LEFT is the headline**, with its three terms beneath it. That one subtraction is the
- *   only reason the page exists.
+ * - **What is LEFT stays on the page**, with its terms beneath it: below the month since the
+ *   redesign (A), until Budget's *Still free* card carries it.
+ * - **The tiles are the server's figures**, never a sum made in the browser.
  * - **A short month shows a negative figure.** Clamping it would hide exactly what somebody needs
  *   to know in the month they most need to know it.
  * - **A weekly bill is one row per payment**, each independently markable. A screen that rendered
@@ -64,28 +65,37 @@ async function beShort(page: import('@playwright/test').Page): Promise<void> {
   );
 }
 
-/** One bill's card, by name — the bills block is a list, and each bill is an item in it. */
-const billNamed = (page: import('@playwright/test').Page, name: string) =>
-  page
-    .getByRole('region', { name: 'Your bills' })
-    .getByRole('listitem')
-    .filter({ hasText: name })
-    .first();
+type Page = import('@playwright/test').Page;
 
-/** One income source's row, by name. */
-const incomeNamed = (page: import('@playwright/test').Page, name: string) =>
+/**
+ * One bill's rows in a section, by the bill's name (Redesign A: a row per occurrence, so a weekly
+ * bill has a row per Friday). Sections are regions: Still to pay (with Paid inside it), Paid, Not
+ * due this month, Coming in. Matched on the row's exact name, never on a class.
+ */
+const rowsOf = (page: Page, section: string, name: string) =>
   page
-    .getByRole('region', { name: 'Income' })
+    .getByRole('region', { name: section, exact: true })
     .getByRole('listitem')
-    .filter({ hasText: name })
-    .first();
+    .filter({ has: page.getByText(name, { exact: true }) });
+
+/** One income source's paycheck rows, under Coming in. */
+const incomeNamed = (page: Page, name: string) => rowsOf(page, 'Coming in', name);
+
+/** Opens a row's More, where every correction and the bill's or source's own controls are. */
+async function openMore(page: Page, name: string): Promise<void> {
+  await page
+    .locator('summary')
+    .filter({ hasText: `More for ${name}` })
+    .first()
+    .click();
+}
 
 test.describe('bills and income, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
   });
 
-  test('leads with what is left, income less what is committed, in four parts', async ({
+  test('keeps what is left below the month, income less what is committed, in four parts', async ({
     page,
     ui,
   }) => {
@@ -224,10 +234,10 @@ test.describe('bills and income, as an owner', () => {
     await expect(whatsLeft).toContainText('No envelopes for July 2026.');
     await expect(
       whatsLeft.getByRole('link', { name: 'Groceries repeats from August 2026' }),
-    ).toHaveAttribute('href', '/envelopes?period=2026-08');
+    ).toHaveAttribute('href', '/budget?period=2026-08');
     await expect(whatsLeft.getByRole('link', { name: 'Add one' })).toHaveAttribute(
       'href',
-      '/envelopes?period=2026-07',
+      '/budget?period=2026-07',
     );
 
     await ui.shot('bills-envelopes-repeat-later');
@@ -250,17 +260,40 @@ test.describe('bills and income, as an owner', () => {
     ui.noErrors();
   });
 
+  test('shows the three figure tiles, each from the two reads', async ({ page, ui }) => {
+    await page.goto('/bills');
+
+    // Coming in is the income total, Bills this month the bills total, Still to pay `outstanding`
+    // with what is overdue beneath it: each the server's own figure, none summed in the browser.
+    // The tiles come first on the page; What's left, further down, repeats some of the figures.
+    await expect(
+      page.getByRole('definition').filter({ hasText: '$3,640.00' }).first(),
+    ).toBeVisible();
+    await expect(page.getByText(/^\s*\d+ of \d+ paychecks? received\s*$/)).toBeVisible();
+    await expect(
+      page.getByRole('definition').filter({ hasText: '$2,301.10' }).first(),
+    ).toBeVisible();
+    await expect(page.getByText(/^\s*\d+ of \d+ paid\s*$/)).toBeVisible();
+    await expect(page.getByRole('definition').filter({ hasText: '$608.00' }).first()).toBeVisible();
+    await expect(page.getByText('$186.00 overdue')).toBeVisible();
+
+    await ui.shot('bills-tiles');
+    ui.noErrors();
+  });
+
   test('gives a weekly bill one row per payment, each markable on its own', async ({
     page,
     ui,
   }) => {
     await page.goto('/bills');
 
-    const cleaner = billNamed(page, 'Cleaner');
-    // Four Fridays in August 2026: the 7th, 14th, 21st and 28th.
-    await expect(cleaner.getByRole('listitem')).toHaveCount(4);
-    // Two paid, two still to pay — and the ones left are the ones that have not happened.
-    await expect(cleaner.getByRole('button', { name: /Mark paid/ })).toHaveCount(2);
+    // Four Fridays: two paid, two still to pay — and only the two left have Mark paid.
+    const due = rowsOf(page, 'Still to pay', 'Cleaner').filter({
+      has: page.getByRole('button', { name: /Mark paid/ }),
+    });
+    await expect(due).toHaveCount(2);
+    await page.getByRole('button', { name: /Show all/ }).click();
+    await expect(rowsOf(page, 'Paid', 'Cleaner')).toHaveCount(2);
 
     await ui.shot('bills-weekly-occurrences');
     expect(await ui.a11y('a weekly bill')).toBe(0);
@@ -271,13 +304,17 @@ test.describe('bills and income, as an owner', () => {
   test('shows both figures when a bill was paid for other than its plan', async ({ page, ui }) => {
     await page.goto('/bills');
 
-    // A fully paid bill is folded into the Paid line until it is opened.
-    await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
-    const phone = billNamed(page, 'Phone');
+    // Paid shows the latest three until Show all.
+    const showAll = page.getByRole('button', { name: /Show all/ });
+    if (await showAll.isVisible()) {
+      await showAll.click();
+    }
+    const phone = rowsOf(page, 'Paid', 'Phone');
     // $163.10 paid against a $120 plan that allows $22 of variation, so the app says so rather
     // than letting it pass as ordinary.
     await expect(phone).toContainText('$163.10');
     await expect(phone).toContainText('$120.00');
+    await expect(phone).toContainText('Paid');
 
     await ui.shot('bills-paid-a-surprise');
     ui.noErrors();
@@ -286,9 +323,10 @@ test.describe('bills and income, as an owner', () => {
   test('says a bill is overdue without anything having swept it', async ({ page, ui }) => {
     await page.goto('/bills');
 
-    const council = billNamed(page, 'Council tax');
-    await expect(council.getByRole('listitem')).toHaveCount(1);
-    await expect(council).toContainText(/Overdue/i);
+    const council = rowsOf(page, 'Still to pay', 'Council tax');
+    await expect(council).toHaveCount(1);
+    await expect(council).toContainText(/Overdue/);
+    await expect(council).toContainText(/days? late/);
 
     await ui.shot('bills-overdue');
     ui.noErrors();
@@ -299,10 +337,30 @@ test.describe('bills and income, as an owner', () => {
 
     // An irregular bill projects nothing by definition, and a yearly one is simply elsewhere.
     // Both are still bills the household has, so hiding them would read as having lost them.
-    await expect(billNamed(page, 'Vet')).toBeVisible();
-    await expect(billNamed(page, 'Car insurance')).toBeVisible();
+    const vet = rowsOf(page, 'Not due this month', 'Vet');
+    await expect(vet).toContainText('No set date. Record it when it happens.');
+    await expect(vet.getByRole('button', { name: /Record a payment/ })).toBeVisible();
+    await expect(rowsOf(page, 'Not due this month', 'Car insurance')).toContainText(
+      'Every year on April 30',
+    );
 
     await ui.shot('bills-nothing-this-month');
+    ui.noErrors();
+  });
+
+  test('keeps the corrections and the bill’s own controls behind More', async ({ page, ui }) => {
+    await page.goto('/bills');
+
+    const council = rowsOf(page, 'Still to pay', 'Council tax');
+    await expect(council.getByRole('button', { name: 'Edit' })).toBeHidden();
+    await openMore(page, 'Council tax');
+    for (const name of [/Paid a different amount/, /Paid from another account/, /Skip/, 'Edit']) {
+      await expect(council.getByRole('button', { name }).first()).toBeVisible();
+    }
+
+    await ui.shot('bills-row-more');
+    expect(await ui.a11y('a bill row with More open')).toBe(0);
+    await ui.noOverflow();
     ui.noErrors();
   });
 
@@ -310,10 +368,12 @@ test.describe('bills and income, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    const cleaner = billNamed(page, 'Cleaner');
-    // The first row that still has a "Mark paid" on it: the first Friday nobody has settled.
-    const row = cleaner.getByRole('listitem').filter({ hasText: 'Mark paid' }).first();
-    const shown = await row.locator('.occurrence-date').innerText();
+    // The first Cleaner row still to pay: the first Friday nobody has settled.
+    const row = rowsOf(page, 'Still to pay', 'Cleaner')
+      .filter({ has: page.getByRole('button', { name: /Mark paid/ }) })
+      .first();
+    // The full date is read out beside the name ("Aug 21, 2026"); the block shows day and month.
+    const shown = await row.innerText();
     await row.getByRole('button', { name: /Mark paid/ }).click();
 
     // Cleaner remembers no account, so Mark paid asks where the money came from (#115): it always
@@ -334,7 +394,7 @@ test.describe('bills and income, as an owner', () => {
     expect(recorded).toHaveLength(1);
     // The date on the row that was tapped — not the bill, and not the month. Read from the DOM
     // rather than hard-coded, so this asserts the mapping rather than a date in a fixture.
-    const day = Number(/\b(\d{1,2})\b,/.exec(shown)?.[1] ?? /(\d{1,2})/.exec(shown)?.[1]);
+    const day = Number(/[A-Z][a-z]{2} (\d{1,2}), \d{4}/.exec(shown)?.[1]);
     expect(recorded[0].path).toMatch(new RegExp(`/occurrences/\\d{4}-\\d{2}-0?${day}$`));
     // "Today" is the browser's own date, read in the page: the server's clock is UTC.
     const today = await page.evaluate(() => {
@@ -358,13 +418,11 @@ test.describe('bills and income, as an owner', () => {
   }) => {
     await page.goto('/bills');
 
-    const weekend = page
-      .getByRole('region', { name: 'Income' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Weekend work' });
-    // $220 twice is $440 in August. A screen that showed $220 would be describing a different
-    // month from the one the household is in.
-    await expect(weekend).toContainText('$440.00');
+    // $220 twice in the month: two rows, each the paycheck it is. A single $220 would be
+    // describing a different month from the one the household is in.
+    const weekend = incomeNamed(page, 'Weekend work');
+    await expect(weekend).toHaveCount(2);
+    await expect(weekend.first()).toContainText('$220.00');
 
     await ui.shot('bills-income');
     expect(await ui.a11y('the income block')).toBe(0);
@@ -375,9 +433,8 @@ test.describe('bills and income, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    const salary = incomeNamed(page, 'Salary');
-    const paycheck = salary.locator('.paycheck').first();
-    await paycheck.getByRole('button', { name: 'Received' }).click();
+    const paycheck = incomeNamed(page, 'Salary').first();
+    await paycheck.getByRole('button', { name: /^Received/ }).click();
 
     // Pre-filled with the plan figure: the number somebody is confirming or correcting.
     const dialog = page.getByRole('dialog');
@@ -386,7 +443,7 @@ test.describe('bills and income, as an owner', () => {
     await amount.fill('3150.00');
     await ui.shot('bills-paycheck-received-dialog');
     expect(await ui.a11y('the received dialog')).toBe(0);
-    await dialog.getByRole('button', { name: 'Received' }).click();
+    await dialog.getByRole('button', { name: 'Received', exact: true }).click();
 
     await expect
       .poll(() => calls.some((call) => call.method === 'PUT' && call.path.includes('/paychecks/')))
@@ -400,9 +457,11 @@ test.describe('bills and income, as an owner', () => {
       requireDeposit: true,
     });
 
-    // What arrived, beside the plan it replaced, with the way back.
+    // What arrived, with the plan it replaced beneath it, and the way back under More.
+    await expect(paycheck).toContainText('Received');
     await expect(paycheck).toContainText('$3,150.00');
     await expect(paycheck).toContainText('$3,200.00');
+    await openMore(page, 'Salary');
     await expect(paycheck.getByRole('button', { name: 'Undo' })).toBeVisible();
     await ui.shot('bills-paycheck-received');
     await ui.noOverflow();
@@ -413,7 +472,7 @@ test.describe('bills and income, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    await page.getByRole('button', { name: 'Add an income source' }).first().click();
+    await page.getByRole('button', { name: 'Add a paycheck' }).first().click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Hourly').check();
     await dialog.getByLabel('Name').fill('Weekend shifts');
@@ -442,7 +501,8 @@ test.describe('bills and income, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    await incomeNamed(page, 'Salary').getByRole('button', { name: 'Edit' }).click();
+    await openMore(page, 'Salary');
+    await incomeNamed(page, 'Salary').first().getByRole('button', { name: 'Edit' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).not.toContainText('From when?');
     await dialog.getByLabel('Amount each time').fill('3400');
@@ -466,7 +526,8 @@ test.describe('bills and income, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    await incomeNamed(page, 'Weekend work').getByRole('button', { name: 'Retire' }).click();
+    await openMore(page, 'Weekend work');
+    await incomeNamed(page, 'Weekend work').first().getByRole('button', { name: 'Retire' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Last day it counts').fill('2026-08-21');
     await ui.shot('bills-income-retire');
@@ -481,12 +542,28 @@ test.describe('bills and income, as an owner', () => {
     ui.noErrors();
   });
 
+  test('says which section failed, and keeps the rest', async ({ page, ui }) => {
+    await page.route('**/api/income?*', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ status: 500, title: 'Internal Server Error' }),
+      }),
+    );
+    await page.goto('/bills');
+
+    await expect(page.getByRole('region', { name: 'Coming in' }).getByRole('alert')).toBeVisible();
+    await expect(rowsOf(page, 'Still to pay', 'Council tax')).toHaveCount(1);
+
+    await ui.shot('bills-income-failed');
+    expect(await ui.a11y('bills, income failed to load')).toBe(0);
+  });
   test('links to the envelopes screen rather than rebuilding it', async ({ page, ui }) => {
     await page.goto('/bills');
 
     const envelopes = page.getByRole('region', { name: /Envelopes/ });
     await expect(envelopes).toContainText('$700.00');
-    await expect(envelopes.getByRole('link')).toHaveAttribute('href', '/envelopes');
+    await expect(envelopes.getByRole('link')).toHaveAttribute('href', '/budget');
 
     await ui.shot('bills-envelopes-block');
     ui.noErrors();
@@ -530,6 +607,7 @@ test.describe('bills and income, as a viewer', () => {
     await expect(page.locator('body')).toContainText('$25.90');
     await expect(page.getByRole('button', { name: /Mark paid/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Add a bill/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Add a paycheck|^Received/ })).toHaveCount(0);
     // Owed is a balance and reads the same for everybody; it is not part of the subtraction.
     await expect(page.getByRole('region', { name: 'Owed' })).toContainText('$26,480.00');
 
@@ -555,7 +633,7 @@ test.describe('bills and income, in the dark theme', () => {
 
     // The two places colour carries meaning. Both are marked by words as well — "Overdue", and
     // the sign — but a colour that contradicted them would still be worse than no colour.
-    await expect(page.getByRole('region', { name: 'Your bills' })).toContainText(/Overdue/i);
+    await expect(page.getByRole('region', { name: 'Still to pay' })).toContainText(/Overdue/);
 
     await ui.shot('bills-overview-dark');
     expect(await ui.a11y('bills and income, dark')).toBe(0);
@@ -566,9 +644,9 @@ test.describe('bills and income, in the dark theme', () => {
   test('shows paychecks and the hourly form in the dark', async ({ page, ui }) => {
     await page.goto('/bills');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(incomeNamed(page, 'Salary').locator('.paycheck')).toHaveCount(1);
+    await expect(incomeNamed(page, 'Salary')).toHaveCount(1);
 
-    await page.getByRole('button', { name: 'Add an income source' }).first().click();
+    await page.getByRole('button', { name: 'Add a paycheck' }).first().click();
     await page.getByRole('dialog').getByLabel('Hourly').check();
     await ui.shot('bills-income-hourly-dialog-dark');
     expect(await ui.a11y('the hourly income dialog, dark')).toBe(0);

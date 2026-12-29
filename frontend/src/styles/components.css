@@ -1,12 +1,12 @@
 /* Shared UI primitives — buttons, fields, cards, alerts, tables, dialogs.
  *
- * Modelled on the component layer of the Organic design system (design/canvas/_ds/…/styles.css)
- * and built only from tokens. Two deliberate departures, both for contrast:
- *   - the primary button fills with --color-primary, not --color-accent (see tokens.css);
- *   - input borders are drawn at ~3:1 against the ground (WCAG 1.4.11), where the design system's
- *     --color-divider hairline is not.
+ * Built only from tokens (styles/tokens.css, derived from design/tokens/warm.css). From phase 0
+ * of the warm redesign (docs/plans/redesign-a.md) buttons are pills set in Nunito, cards carry
+ * --shadow-2 and the --ring-card hairline, and anything that means "negative" (a destructive
+ * button, a field error, an invalid input, an error alert) reads --negative, never the brand.
+ * Input borders are --line-strong, 3:1 or better against the ground (WCAG 1.4.11).
  * Everything uses logical properties so a right-to-left locale mirrors without a second sheet
- * (ADR-0023). Font sizes are rem: the token sheet carries families, not a size scale.
+ * (ADR-0023).
  */
 
 /* ---- layout helpers ---------------------------------------------------------------------- */
@@ -47,18 +47,18 @@
 }
 
 .page-title {
-  font-size: 2rem;
+  font-size: var(--text-display);
   margin-block-end: var(--space-2);
 }
 
 .page-lede {
   margin-block: 0 var(--space-6);
   max-inline-size: 60ch;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .muted {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .small {
@@ -80,14 +80,15 @@
 /* ---- cards ------------------------------------------------------------------------------- */
 
 .card {
-  background: var(--color-surface);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--ring-card), var(--shadow-2);
 }
 
 .card-title {
-  font-size: 1.5rem;
+  font-size: var(--text-heading);
+  line-height: var(--leading-snug);
   margin-block-end: var(--space-3);
 }
 
@@ -97,7 +98,7 @@
 
 .card-note {
   margin: 0 0 var(--space-4);
-  color: var(--color-muted);
+  color: var(--ink-2);
   max-inline-size: 60ch;
 }
 
@@ -108,18 +109,23 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-block-size: 2.75rem; /* a 44px touch target */
+  min-block-size: var(--touch);
   padding: var(--space-2) var(--space-6);
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 1rem;
-  line-height: 1.2;
-  color: var(--color-text);
+  /* Nunito, not the display face: Fraunces is only used from --text-heading up. */
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  color: var(--ink);
   text-decoration: none;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 
 .btn:disabled,
@@ -129,81 +135,74 @@
 }
 
 .btn-primary {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--brand-strong);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--color-primary-active);
+  background: var(--brand-strong);
 }
 
 .btn-secondary {
-  border-color: var(--field-border);
+  border-color: var(--line-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .btn-secondary:active:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .btn-ghost {
-  color: var(--color-accent-text);
+  color: var(--brand);
   padding-inline: var(--space-3);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
 }
 
 .btn-ghost:active:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
 /* A destructive action is outlined, not filled: it should be reachable but never the loudest
-   thing on the screen, and the palette has no red to lean on. */
+   thing on the screen. It reads --negative, never the brand: olive means "done".
+   Hovered, it takes the negative's own soft ground (5.4:1 light, 6.9:1 dark), not a tint mixed
+   from the text colour. A mixed tint once took a destructive button to 4.48:1, which axe caught
+   on a phone-width run where the tap left the button hovered. */
 .btn-danger {
-  color: var(--color-accent-text);
-  border-color: var(--color-accent-text);
+  color: var(--negative);
+  border-color: var(--negative);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  /* The text darkens with the background. Without this the hover tint takes the contrast to
-     4.48:1 — a hair under the 4.5:1 AA needs — which axe caught on a phone-width run where the
-     tap left the button hovered. The same tint is used by every destructive button in the app,
-     so this was wrong everywhere and visible nowhere.
-     A role token, not a ramp step: accent-800 was the light theme's answer, and on the dark
-     theme's tint it measured 1.2:1. CI caught that one, on the same phone-width tap, because its
-     headless shell keeps the hover where the full Chromium used locally did not. */
-  color: var(--color-accent-text-hover);
-  border-color: var(--color-accent-text-hover);
+  background: var(--negative-soft);
+  color: var(--negative);
+  border-color: var(--negative);
 }
 
 .btn-small {
   min-block-size: 2.25rem;
   padding: var(--space-1) var(--space-4);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
 }
 
 a.link {
-  color: var(--color-accent-text);
+  color: var(--brand);
   text-underline-offset: 0.2em;
 }
 
 /* ---- fields ------------------------------------------------------------------------------ */
 
-:root {
-  /* Control borders must reach 3:1 against the ground; --color-divider is a decorative hairline
-     and does not. Derived from the text colour so it holds in both themes. */
-  --field-border: color-mix(in srgb, var(--color-text) 58%, var(--color-bg));
-}
+/* Control borders must reach 3:1 against the ground; --line is a decorative hairline and does
+   not. --field-border is --line-strong (styles/tokens.css, compatibility block). */
 
 .field {
   display: flex;
@@ -220,14 +219,14 @@ a.link {
 .field-hint {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .field-error {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .input {
@@ -235,24 +234,24 @@ a.link {
   min-block-size: 2.75rem;
   padding: var(--space-2) var(--space-4);
   font: inherit;
-  color: var(--color-text);
-  caret-color: var(--color-accent);
-  background: var(--color-bg);
-  border: 1px solid var(--field-border);
-  border-radius: 999px;
+  color: var(--ink);
+  caret-color: var(--brand);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
 }
 
 .input:hover:not(:disabled) {
-  border-color: var(--color-text);
+  border-color: var(--ink);
 }
 
 .input:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--focus);
 }
 
 .input[aria-invalid='true'] {
   border-width: 2px;
-  border-color: var(--color-accent-text);
+  border-color: var(--negative);
 }
 
 .input:disabled,
@@ -278,7 +277,7 @@ select.input {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin: 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 /* A row already in the ledger offered beside "Record a new one": the bank's row (rule 30) and a
@@ -289,7 +288,7 @@ select.input {
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
 
@@ -302,7 +301,7 @@ select.input {
   block-size: 1.25rem;
   margin: 0;
   flex: none;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 .row-offer-text {
@@ -331,31 +330,38 @@ select.input {
   min-block-size: 2.75rem;
   padding-block: var(--space-1);
   padding-inline: var(--space-3);
-  border: 1px solid var(--field-border);
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
 .two-way-option.is-chosen {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
   font-weight: 600;
 }
 
 .two-way-option input {
   margin: 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 /* ---- alerts ------------------------------------------------------------------------------ */
 
+/* A note is --info; an error (role="alert") is --negative; a confirmation is --positive. Each
+   says what it is in words too: the colour is never the only cue. */
 .alert {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--info);
   border-inline-start-width: 6px;
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
-  color: var(--color-text);
+  background: var(--info-soft);
+  color: var(--ink);
+}
+
+.alert[role='alert'] {
+  border-color: var(--negative);
+  background: var(--negative-soft);
 }
 
 .alert-title {
@@ -368,8 +374,8 @@ select.input {
 }
 
 .alert-success {
-  border-color: var(--color-accent-2);
-  background: color-mix(in srgb, var(--color-accent-2) 18%, var(--color-bg));
+  border-color: var(--positive);
+  background: var(--positive-soft);
 }
 
 /* The join-time disclosure (ADR-0026). It is body text in the flow, not small print: full size,
@@ -377,9 +383,9 @@ select.input {
 .disclosure {
   padding: var(--space-4) var(--space-6);
   border-radius: var(--radius-md);
-  border: 2px solid var(--color-accent-text);
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
-  color: var(--color-text);
+  border: 2px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--bg));
+  color: var(--ink);
   font-size: 1rem;
 }
 
@@ -405,14 +411,20 @@ select.input {
   font-size: 0.8125rem;
   font-weight: 600;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent-text);
-  color: var(--color-accent-text);
+  border: 1px solid var(--brand);
+  color: var(--brand);
   white-space: nowrap;
 }
 
 .tag-neutral {
-  border-color: var(--field-border);
-  color: var(--color-muted);
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+/* Overdue, and anything else that is a negative: never the olive that means "done". */
+.tag-negative {
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 /* ---- list rows --------------------------------------------------------------------------- */
@@ -430,7 +442,7 @@ select.input {
   justify-content: space-between;
   gap: var(--space-3) var(--space-6);
   padding-block: var(--space-4);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .row:last-child {
@@ -451,7 +463,7 @@ select.input {
 
 .row-sub {
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }
 
@@ -480,17 +492,17 @@ dialog.dialog {
   padding: var(--space-6);
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--ring-card), var(--shadow-3);
 }
 
 dialog.dialog::backdrop {
-  background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
+  background: var(--scrim);
 }
 
 .dialog-title {
-  font-size: 1.5rem;
+  font-size: var(--text-title);
   margin-block-end: var(--space-3);
 }
 
@@ -512,7 +524,7 @@ dialog.dialog::backdrop {
   margin-inline: calc(var(--space-6) * -1);
   margin-block-start: calc(var(--space-6) * -1);
   padding: var(--space-6) var(--space-6) var(--space-3);
-  background: var(--color-surface);
+  background: var(--surface);
 }
 
 /*
@@ -537,8 +549,8 @@ dialog.dialog::backdrop {
   padding: var(--space-3) var(--space-6);
   /* Full-bleed to the dialog's bottom edge, so nothing shows beneath the bar. */
   margin-block-end: calc(var(--space-6) * -1);
-  background: var(--color-surface);
-  border-block-start: 1px solid var(--color-divider);
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
 }
 
 @media (max-width: 30rem) {
@@ -559,9 +571,9 @@ dialog.dialog::backdrop {
   inset-inline-start: var(--space-2);
   z-index: 10;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: var(--radius-pill);
   transform: translateY(-300%);
 }
 

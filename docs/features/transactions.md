@@ -283,6 +283,7 @@ duplicate rows.
 | `PATCH`  | `/api/transactions/{id}`              | Requires `version`; optional `planLink` |
 | `DELETE` | `/api/transactions/{id}`              | `204`                              |
 | `GET`    | `/api/transactions/payee-suggestions` | Names only, at most ten            |
+| `GET`    | `/api/transactions/payee-choices`     | Id and name, at most ten (0.9.0): the web's jump bar opens `?payeeId=` |
 
 Filters are explicit typed query parameters: `accountId`, `categoryId`, `uncategorised`, `from`,
 `to`, `search`. **`uncategorised` is a separate flag** because an omitted `categoryId` already
@@ -292,6 +293,30 @@ person actually acts on.
 The ledger's envelope adds `pageTotal` and `pageTotalCurrency` to the usual four paging fields.
 **It is `null` when the page mixes currencies**, never a converted figure: conversion is
 display-only (ADR-0022) and a cross-currency total is a number nobody could check.
+
+### Source, payee and day totals (0.9.0, the redesign's API gaps 4 to 6)
+
+All three are optional; a request without them is answered exactly as before, with `dayTotals`
+added. The server has them before any client relies on them (CLAUDE.md #11), and a client on an
+older server simply sees no `dayTotals` and draws no chips.
+
+- **`source=BANK|HAND`.** `BANK` is every row a bank sync wrote or adopted ("Same one"), `HAND`
+  every other row: typed, imported from a file, a transfer leg, a balance correction. It is the
+  line the row's own `synced` field draws (its `external_id` carries the bank's `sfin1:` scheme),
+  so the *From your bank* and *Typed by hand* chips can never disagree with the badges on the rows
+  they leave. Any other value is `400` naming `source`.
+- **`payeeId`.** Only that payee's rows: the payee table's own id, the one each row carries as
+  `payeeId` (a payee is matched case-insensitively when a row is saved, rule 5). A payee that is
+  not the household's is `404`, like a tag; a malformed id is `400` naming `payeeId`.
+- **`dayTotals: [{date, total, currency}]`** in the envelope, one per day on the page, newest
+  first. `total` is **every row the filters match on that day**, on this page or another, so a
+  day split across two pages shows the same whole-day figure on both and the client never adds
+  rows up; `pageTotal` still sums only the page. A string, signed, in the account's currency;
+  `total` and `currency` are both `null` when that day's rows are in more than one currency (never
+  a converted figure). Empty for an empty page. It is one grouped query over the page's own days
+  (at most 200), so a page costs one more statement however many rows, days or payees it holds.
+
+All three compose with every other filter, and with each other.
 
 A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
@@ -480,7 +505,249 @@ These came out of the security review of this slice and are not done:
   and every filter exercised **separately**. That last one matters: an unfiltered ledger passed
   while every filtered one 500'd, so a single "the ledger returns rows" test would have shipped a
   broken screen (`docs/memory/gotchas.md`).
+- `TransactionLedgerIT` — `source`, `payeeId` and `dayTotals` (0.9.0): each filter alone and with
+  another, `BANK` rows always `synced` and `HAND` rows never, another household's payee `404` and
+  its rows in no total, day totals to the cent, a day split across pages, a mixed-currency day,
+  the envelope's fields unchanged without the new parameters, and the statement count of a page
+  the same for 1 row as for 30 rows on 30 days with 30 payees. `DemoFixtureIT` checks the day
+  totals against the demo household's own rows.
 - `transactions-data.spec.ts` — `signedAmount` round-tripping, and the amount comparison that
   treats `-42.5` and `-42.5000` as equal without going through a `Number`.
 - `transactions.page.spec.ts`, `tools/ui/specs/app/transactions.spec.ts` — the screen in both
   viewports, with axe, including the work-queue filter and the entry form.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 3 of `../plans/redesign-a.md`. Mockups:
+`../plans/redesign-a/transactions-*.png`. Tokens from `design/tokens/warm.css`. **No rule above
+changes**: what a row is, how a split adds up, what `planLink` does, "Already recorded?" and every
+endpoint stay as they are. What changes is the shape: a day-grouped timeline with **one chip per
+row**, and **one detail panel** (desktop) or **sheet** (phone) that holds every action, so the eight
+buttons on each row go.
+
+### Layout
+
+- **Desktop (from 64 rem):** header, filter bar, then the timeline (left, flexible) and the detail
+  panel (right, `--panel-w`, sticky, `--radius-xl`, `--shadow-3`) when a row is chosen. With none
+  chosen the timeline takes the width. `?transaction=<id>` opens the panel on that row (unchanged
+  deep link).
+- **Phone:** app bar, search field, a sideways-scrolling row of filter chips, the timeline. A tap
+  opens the **sheet** (drag handle, up to 92 % of the height, `--radius-xl` top corners); its
+  sub-views (*Match*, *Edit*) slide in inside the sheet with a back chevron. The **+** button opens
+  *Add spending*.
+
+### Header
+
+`h1` *"Transactions"* (`--font-display`, `--text-display`) and *"Everything that moved in your
+accounts, newest first."* (`--ink-2`). Actions as pills: **Move money** (the transfer dialog),
+**Pay a card**, **Import a file**, and **Add spending** (primary). On the phone the first three sit
+in a **⋯** menu in the app bar. A `VIEWER` sees none of them.
+
+### Filters
+
+A search field (*"Search payees and notes"*, `search`) and chips: **Needs a category · 3**
+(`uncategorised=true`; the count is that query's `totalElements`), **From your bank** and **Typed by
+hand** (`source=BANK|HAND`, one at a time, pressing the one on turns it off; `?source=BANK|HAND`
+opens on it; **Clear filters** clears it; not drawn on a server that sends no `dayTotals`, which would
+ignore `source`), **All accounts** (`accountId`), the month (`from`/`to`; default the current month), and **More** (category,
+tag). An active chip is `--brand-soft` with `--brand` text and a check. No results: *"Nothing matches
+these filters."* and **Clear filters**.
+
+### The owl note
+
+When `uncategorised` has rows: `owl-calm.svg` (`--owl-sm`) on `--brand-softer`, *"3 transactions need
+a category"*, and *"Pick one. Budget Owl can remember the shop for next time."* Tapping it applies
+the Needs a category filter. Hidden at zero.
+
+### The timeline
+
+`GET /api/transactions` with the filters, newest first, paged as today. Rows are grouped **by `date`**
+under a day header (`--text-small`, `--weight-bold`): *"Today · Thursday, Aug 20"*, *"Yesterday ·
+Wednesday, Aug 19"*, then *"Tuesday, Aug 18"*. Each day's rows sit on one `--surface` card
+(`--radius-lg`, `--shadow-1`), divided by `--line`. The header's right end is the **day total** from the envelope's `dayTotals`,
+matched by date and signed as a row is (*−$92.15*, *+$1,750.00*), read as *"Total for the day"*. A
+mixed-currency day (`null`) or an older server (no `dayTotals`) draws none; the client never adds
+rows up. At the end: *"That's everything since
+August 1."* and **Show July** (adds the month before to what is shown: `from` moves back a month, `to` stays, and the end line keeps offering the month before that), or **Show more** while pages remain.
+
+**A row** (at least `--touch-lg` tall, the whole row one button that opens the panel):
+
+- **Avatar** (`--avatar-md`): the category's icon, else the payee monogram (`design/README.md`,
+  *Monograms* and *Category icons*). Corner badge (`--avatar-badge`): a link on `--bank-soft` when
+  `synced`, a pencil on `--by-hand-soft` when not. A transfer shows `repeat`; a balance correction
+  `pencil` on `--surface-sunk`.
+- **Title**: `payeeName` (its own `dir="auto"` element), `--text-body-lg`, `--weight-medium`.
+- **One chip**, the first that applies:
+  1. a question about this row, from the *Needs you* sources joined by id: *"Is it the Phone bill?"*
+     (a `GET /api/bill-matches` ask with this `transactionId`), *"Already typed this?"* (a
+     `GET /api/bank-matches` question for this row), *"Which account paid this?"* (a
+     `GET /api/bank-pairs` question) — `--accent-soft`, `--accent-ink`, sparkle icon;
+  2. *"Waiting for the payment from your bank"* (a `bank-pairs` `waiting` row) — `--warning-soft`;
+  3. *"Needs a category"* when `categoryId` is null, there are no `splits` and it is not a transfer
+     — `--accent-soft`, tag icon;
+  4. what it fulfils: *"Paid Cleaner bill"* (`bill`), *"Groceries envelope"* (`envelope`), *"Salary
+     received"* (`income`), *"Paid Visa"* (`debt`), *"Set aside for Japan"* (`goal`), *"Split:
+     Utilities, Transport"* (`splits`, at most two names then *"+1"*) — `--positive-soft` with a
+     check for paid and received, `--brand-soft` for the rest;
+  5. otherwise no chip: the category name is the first item of the meta line.
+- **Meta line** (`--text-small`, `--ink-3`), dot-separated, one fact per item: `accountName` (when
+  not filtered to one account), *"Pending"* when `status` is `PENDING`, *"Matched by Budget Owl"*
+  while the row is in `bill-matches` `marked` or `bank-pairs` `paired`, the `note`, then each tag as
+  an outlined chip.
+- **Amount** (right, `--numeric`): money out *−$92.15* in `--ink`, money in *+$3,200.00* in
+  `--weight-bold`. Currency code after it when not the household's.
+
+**A transfer is one row** when both legs (`transfer: true`, same `transferGroupId`) are on the page:
+title *"Moved to Emergency Fund"*, meta *"Everyday Checking → Emergency Fund · Between your
+accounts"*, amount *$500.00* with *"moved"* under it, no sign. A cross-currency transfer shows both
+amounts (`GET /api/transfers/{id}`, `sent`, `received`). Filtered to one account, or with the other
+leg off the page, the leg shows alone with its sign and *"Moved to …"* / *"Moved from …"*.
+
+### The detail panel (desktop) and sheet (phone)
+
+The same content in both. Read from the row and `GET /api/transactions/{id}`.
+
+1. **Header**: `--avatar-lg`, the payee (`--font-display`, `--text-heading`), the amount
+   (`--font-display`, `--text-title`), and *"Today · Everyday Checking •4417"* (`date`,
+   `accountName`, `lastFour` from `GET /api/accounts`).
+2. **Where it came from**, one box:
+   - `synced`: `--bank-soft`, link icon. *"From your bank, still pending."* (`PENDING`) or *"From
+     your bank."*; *"Checked today at 6:00 AM."* from the account's `bank.lastSyncedAt`; and, when
+     pending, *"The amount may change when it clears."*
+   - not `synced`: `--by-hand-soft`, pencil icon, *"Typed by hand."*
+3. **What was it?** Up to two category chips the payee was filed under before, then **Other…** (the
+   category picker). The chips come from `GET /api/transactions?payeeId=<row.payeeId>&size=20`, read when the panel
+   opens on the row: the distinct categories of the payee's other rows, newest first, never the
+   row's current one, named from the category list (an archived one is skipped). Picking one sends
+   the edit form's own write, `PATCH {version, categoryId}`, so a synced row's amount, date and
+   account are never sent. None for a row with no payee, a split row or one moved to an investment,
+   and none for a `VIEWER`. **Always file {payee} here** is a switch; on save it creates a rule
+   (`POST /api/rules`, ADR-0076: new rows only). *Deferred.*
+4. **Put in an envelope** · *"Groceries has $116.70 left"* (that month's envelope for the row's
+   category, from `GET /api/envelopes?period=`, `remaining`), else *"Choose an envelope"*. Opens the
+   existing put-in-envelope list. Hidden for money in and other currencies (unchanged rule).
+5. **Match to a bill or debt** · the server's `suggested` candidate from
+   `GET /api/transactions/{id}/plan-candidates`, *"Looks like Electricity, due Aug 18"*, else
+   *"Nothing due near this date"*. Opens **Match**.
+6. **Split, tags or a note** · *"Optional"*, or what is set (*"2 parts · 2 tags"*). Opens **Edit**.
+
+Rows 3–6 are hidden when the row is a transfer leg or a balance correction; the box says what it is.
+A `VIEWER` sees rows 1–2 and the facts of 3–6 as plain text, with no chips, switches or chevrons.
+
+**Match** (*"What did this pay?"*): the row's payee, date, account and amount, then the candidates
+the panel's read returned. *"Bills due within a week"*: each `billName`, *"Due Aug 14"*, the
+expected amount or *"usually $98–$142"* (`expectedAmount` ± `tolerance` as the server sends it), a
+*Suggested* tag on `suggested`, an *Overdue* chip on `overdue`. A bill tied to a debt says *"Pays the
+Car loan"* (`debtName`). *Remember this for {payee}* (a switch, `rememberRule`). The note under the
+answer says what it does, from the existing words: *"The bill is marked paid by this charge. No new
+money is recorded."* Answers: **Mark {bill} paid** (primary; `POST /api/transactions/{id}/plan-link`)
+and **It's not a bill** (closes Match; nothing is written). *"Or a debt payment"*, for a `synced`
+money-out row only: open debts with no bill paying them (`GET /api/debts`), each *"Owes $6,180.00 ·
+minimum $185.00"* (`balance`, `minimumPayment`); choosing one opens the existing *Log a payment*
+sheet with this row offered as *Use the bank's row* (`bank-connections.md` rule 30), so the payment
+uses the row instead of recording a second one. No endpoint changes. For a typed row the group is
+hidden, as *Use the bank's row* only offers bank rows.
+
+**Edit**: for a `synced` row, a `--bank-soft` note: *"The amount, date and account come from your
+bank."* and those three show as text with a lock icon. Then the existing split editor (*Split
+between categories*, *Undo split*, a row per part with category and amount, *Add a part*, its
+running check *"Adds up: $128.30 of $128.30"* with a check chip when it does), **Tags** (chips and
+*Add tag*), **Note**. A typed row edits amount, account and date too. Footer: a delete icon button
+(confirms first), **Cancel**, **Save** (primary). A `409` keeps every field and shows the error at
+the top. *The lock is a client rule*: the server accepts an amount or date change on a synced row
+today (only an action's amend is refused, `409 bank-row-fixed`). Whether the server should refuse it
+too is an owner decision in the plan.
+
+### Add spending
+
+A sheet from the right (desktop) or the bottom (phone), title *"Add spending"*.
+
+- **Money out / Money in** (the existing two-way control).
+- **How much?** — one large currency field (`--font-body`, `--text-title`, `--numeric`, `--touch-lg`).
+- **Where?** (*"From?"* for money in) — the payee field (datalist from `payee-suggestions`, as today).
+  Under it, up to three payees from the rows already loaded, as chips with their avatar.
+- **Which envelope?** (money out) — a chip per open envelope, *"Groceries · $116.70 left"* (`name`,
+  `remaining`), then **None**. Hidden when the month has none.
+- **Paid with** (*"Into"* for money in) and **When** — the account (preselected as today, with
+  *"Last one you used"*) and the date (*Today*).
+- **Pays a bill** / **Paycheck** — when the server suggests one it is chosen for the person (the
+  rule above) and shows as one line, *"Pays the Phone bill · Suggested · Change"*. Otherwise it sits
+  inside the disclosure.
+- **+ Category, note, tags or split** — a disclosure with the rest of the existing form.
+- **Save** (full-width primary). "Already recorded?" runs first, as today.
+
+### States
+
+- **Loading:** three day groups of `--surface-sunk` rows. **Error:** *"Couldn't load your
+  transactions."* and **Try again**, page level; the panel keeps its own error.
+- **Empty** (no rows at all): *"Nothing here yet"* and *"Add what you spend as it happens, or let
+  your bank fill it in."* with **Add spending**, **Link a bank** (where bank connections are in use)
+  and **Import a file**. A `VIEWER` sees the sentence only.
+- **VIEWER:** the timeline and a read-only panel; no header actions, no +, no Save.
+
+### Accessibility
+
+Each day is a `section` with its header as `h2`; rows are a list. A row's accessible name reads the
+payee, the amount with its sign in words, the chip and the date (*"Greenfield Market, minus $92.15,
+needs a category, today"*). The panel is a `complementary` region that takes focus when it opens;
+Escape closes it and returns focus to the row. The sheet is a modal with a focus trap. Chips carry
+an icon and words; the avatar and its badge are `aria-hidden`.
+
+### Phone
+
+`transactions_screen.dart`, `ledger_row.dart` and `transaction_sheet.dart` take the same shape: the
+row widget draws the avatar, one chip and the meta line; tapping opens a `DraggableScrollableSheet`
+with the panel's content; *Add spending* is the existing entry sheet reordered as above. Same copy
+keys.
+
+### Tests
+
+Web specs and Flutter widget tests: the chip priority (one test per rung); a transfer collapses to
+one row and splits apart under an account filter; the panel's rows read the right endpoints and hide
+for a transfer; a `VIEWER` panel has no controls; the synced lock; *Add spending*'s suggested
+plan-link line. Goldens: list, panel, match, edit, add, empty, light and dark, both widths.
+`tools/ui/specs/app/transactions*.spec.ts`, `splits-and-tags.spec.ts` and `plan-link*.spec.ts` move
+to the panel. User guide: *record-a-transaction*, *give-a-transaction-a-category*,
+*split-a-transaction-across-categories*, *tag-your-transactions*, *link-a-transaction-to-a-bill-or-paycheck*
+are recaptured.
+
+### As built (phase 3)
+
+What shipped, and where it differs from the plan above. Every write calls the endpoint it called
+before the redesign; nothing on the server changed.
+
+- **The default month is the whole month**, `from` the first and `to` the last day, on both
+  clients. **Needs a category** is the whole queue: turning it on drops the dates, turning it off
+  brings the month back. Its count is `GET /api/transactions?uncategorised=true&page=0` alone,
+  whatever else is filtered, so the chip and the owl note agree. An `?accountId`, `?tagId` or
+  `?filter=uncategorised` link opens on every date.
+- **The page total and the pager are gone.** **Show more** reads the next page and keeps the rows
+  above it; the tag total stays.
+- **Where the old row buttons went:**
+
+  | Old button on the row             | Now                                                                  |
+  | --------------------------------- | -------------------------------------------------------------------- |
+  | Add a category                    | panel row *What was it?* → **Other…** (the entry form)               |
+  | Put in envelope                   | panel row *Put in an envelope*                                       |
+  | Link to a bill / paycheck         | panel row *Match to a bill or debt* → Match                          |
+  | Edit                              | panel row *Split, tags or a note* → Edit                             |
+  | Mark cleared                      | the *Typed by hand* box, while pending                               |
+  | This is a transfer…               | the panel's foot                                                     |
+  | Delete                            | Edit's footer (confirms first)                                       |
+  | Transfer leg: Edit, Split, Delete | the panel's transfer box; a correction's Edit and Delete in its box |
+
+  Moved to an investment / *Not a move* stay as panel rows on the phone, as before.
+- **API gaps 4 to 6 are built on the web and the phone** (0.9.0, "Source, payee and day totals"
+  above): the day total on each day header, the *From your bank* / *Typed by hand* chips, and *What
+  was it?*'s two category chips. On the phone a chip's pick goes through the edit form's own
+  `TransactionsWriter.update`, so its patch is the form's; the phone has no `?source=` address to
+  open on. Only **Always file {payee} here** is deferred: Edit keeps its *Create a rule from
+  this row* link, which does the same through `POST /api/rules`.
+- **Match's *Or a debt payment* group is not built yet.** Edit's existing *Match to a bill or debt*
+  (MatchToBill) still records a debt payment against a row.
+- **The synced lock** hides amount, date, account and direction behind *"The amount, date and account
+  come from your bank."* and **Change it anyway**. Left locked, a save sends none of them.
+- **Phone:** Match and Edit open as their own sheets from the detail sheet rather than sliding in
+  inside it. *Add spending*'s suggested bill shows through the plan-link field's own prefill, not a
+  one-line summary. Move money, Pay a card and Import a file sit in the **⋯** menu.
+- **Focus:** closing the panel puts focus back on the row it opened from.

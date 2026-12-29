@@ -7,6 +7,7 @@ import '../../support/bank_row_shape.dart';
 import '../../support/bank_shape.dart' show problem;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../plans_harness.dart';
 
 /// **Use the bank's row** (rule 30), on every sheet that records money the bank may already have
@@ -21,7 +22,7 @@ void main() {
   }) => Plans.open(tester, file: file, state: state, prepare: bank.on, on: on);
 
   Future<Plans> bills(WidgetTester tester, BankRowServer bank, {String state = 'plans'}) =>
-      open(tester, bank, file: 'bills', state: state, on: (p) => p.tap('Budget'));
+      open(tester, bank, file: 'bills', state: state, on: (p) => p.openBills());
 
   Future<void> choose(WidgetTester tester, Finder field, String item) async {
     await tapVisible(tester, field);
@@ -151,7 +152,7 @@ void main() {
           };
           bank.on(server);
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
       await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
 
@@ -187,7 +188,7 @@ void main() {
         await p.tap('Debt plan');
       },
     );
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await p.tap('Log a payment');
     await settlePreview(tester);
     await tapVisible(tester, find.text('Not tracked here'));
@@ -205,7 +206,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.text('Pay a card'));
+    await moreAction(tester, 'Pay a card');
     await tapVisible(tester, find.text('Choose an account'));
     await tapVisible(tester, find.text('Everyday Checking •4417').last);
     await revealIn(tester, find.text('Record a new one').first);
@@ -243,7 +244,7 @@ void main() {
         await p.tap('Debt plan');
       },
     );
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await p.tap('Log a payment');
     await settlePreview(tester);
     await tapVisible(tester, find.text('Not tracked here'));
@@ -273,7 +274,7 @@ void main() {
       tester,
       find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Open Emergency fund'),
     );
-    await p.tap('Take money out');
+    await p.tap('Take some out');
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '50');
     await tester.pump();
     await choose(tester, find.byType(DropdownButtonFormField<String>).last, 'Everyday Checking');
@@ -308,7 +309,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.text('Pay a card'));
+    await moreAction(tester, 'Pay a card');
     await tapVisible(tester, find.text('Choose an account'));
     await tapVisible(tester, find.text('Everyday Checking •4417').last);
     await submit(tester, 'Record payment');

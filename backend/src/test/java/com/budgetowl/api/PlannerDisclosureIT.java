@@ -110,7 +110,7 @@ class PlannerDisclosureIT extends PlannerTestBase {
                                         "{\"expectedAmount\":\"1.00\",\"Wrenbury\":\"6644.19\"}")
                                 .status())
                 .isEqualTo(400);
-        bodies.add(comparison(owner, scenario, NOW.plusMonths(1)).toString());
+        bodies.add(comparison(owner, scenario, now().plusMonths(1)).toString());
         bodies.add(owner.get("/api/scenarios/" + scenario).body());
         assertThat(owner.post("/api/scenarios", "{\"name\":\"Zylophant Sabbatical\"}").status())
                 .isEqualTo(409);

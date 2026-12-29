@@ -1,6 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { mockBank } from '../../helpers/mock-bank.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guides track-your-investments, turn-on-investment-prices and the investment part
@@ -17,16 +18,16 @@ test('@doc an investment and its holdings', async ({ page, doc }) => {
   doc.guide('track-your-investments');
   await mockApi(page, { session: 'owner', investments: true });
 
-  await page.goto('/assets?tab=investments');
+  await page.goto('/assets');
   const row = page.getByRole('heading', { name: 'Retirement brokerage' });
   await expect(row).toBeVisible();
   await doc.capture(
     'tab',
-    'The Investments tab on the Assets page: the total, Value over time, and Retirement brokerage with a Holdings link.',
-    { highlight: page.getByRole('link', { name: /Holdings/ }).first() },
+    'The Investments group on Things you own: Retirement brokerage’s card, whose name opens its holdings.',
+    { highlight: page.getByRole('link', { name: 'Retirement brokerage', exact: true }) },
   );
 
-  await page.getByRole('button', { name: 'Add an asset' }).click();
+  await page.getByRole('button', { name: 'Add something' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('What it is').selectOption('INVESTMENT');
   await dialog.getByLabel('Name').fill('Retirement brokerage');
@@ -107,6 +108,7 @@ test('@doc the administrator turns on investment prices', async ({ page, doc }) 
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-security-prices-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(
@@ -140,11 +142,11 @@ test('@doc a brokerage tracked as an investment', async ({ page, doc }) => {
   );
 
   await page.goto('/bank-connections');
-  const tracked = page.getByRole('list', { name: 'Tracked as investments' });
-  await expect(tracked).toBeVisible();
+  const tracked = page.getByRole('listitem').filter({ hasText: 'Retirement brokerage' });
+  await expect(tracked.getByRole('button', { name: /^Stop tracking/ })).toBeVisible();
   await doc.capture(
     'invested',
-    'The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.',
+    'Retirement brokerage among the connection’s accounts: Linked · value only, a Linked chip, and a Stop tracking button.',
     { highlight: tracked },
   );
 });

@@ -58,11 +58,14 @@ class BillsUpgradeIT {
     private static final YearMonth AUGUST = YearMonth.of(2026, 8);
 
     /** A Thursday three weeks or more ahead: the childcare bill's first payment. */
-    private static final LocalDate FIRST_PAYMENT =
-            LocalDate.now().plusDays(21).with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY));
+    private static LocalDate firstPayment() {
+        return LocalDate.now().plusDays(21).with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY));
+    }
 
     /** Two weeks before it: a date the old projection put the bill on, paid by the household. */
-    private static final LocalDate PAID_EARLY = FIRST_PAYMENT.minusWeeks(2);
+    private static LocalDate paidEarly() {
+        return firstPayment().minusWeeks(2);
+    }
 
     static {
         POSTGRES.start();
@@ -132,7 +135,7 @@ class BillsUpgradeIT {
                                 "SELECT name || ' ' || coalesce(start_date::text, '-') FROM bills"
                                         + " WHERE start_date IS NOT NULL",
                                 String.class))
-                .containsExactly("Childcare " + FIRST_PAYMENT);
+                .containsExactly("Childcare " + firstPayment());
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT start_date FROM bills WHERE id = ?",
@@ -153,20 +156,20 @@ class BillsUpgradeIT {
     @Test
     void the_payment_recorded_before_it_is_kept_and_marked() {
         BillView childcare =
-                bills.list(OWNER, YearMonth.from(PAID_EARLY), false).bills().stream()
+                bills.list(OWNER, YearMonth.from(paidEarly()), false).bills().stream()
                         .filter(bill -> bill.id().equals(CHILDCARE))
                         .findFirst()
                         .orElseThrow();
 
         List<OccurrenceView> early =
                 childcare.occurrences().stream()
-                        .filter(occurrence -> occurrence.dueDate().equals(PAID_EARLY))
+                        .filter(occurrence -> occurrence.dueDate().equals(paidEarly()))
                         .toList();
         assertThat(early).hasSize(1);
         assertThat(early.getFirst().beforeStart()).isTrue();
         assertThat(early.getFirst().actualAmount().amount()).isEqualByComparingTo("90.00");
         assertThat(childcare.occurrences())
-                .filteredOn(occurrence -> occurrence.dueDate().isBefore(FIRST_PAYMENT))
+                .filteredOn(occurrence -> occurrence.dueDate().isBefore(firstPayment()))
                 .as("nothing else before the first payment")
                 .hasSize(1);
     }
@@ -215,7 +218,7 @@ class BillsUpgradeIT {
                     HOUSEHOLD,
                     "Childcare",
                     "90",
-                    "'FORTNIGHTLY', NULL, NULL, 4, DATE '" + FIRST_PAYMENT + "'",
+                    "'FORTNIGHTLY', NULL, NULL, 4, DATE '" + firstPayment() + "'",
                     "false, NULL");
             insertBill(
                     owner,
@@ -225,7 +228,7 @@ class BillsUpgradeIT {
                     "30",
                     "'FORTNIGHTLY', NULL, NULL, 1, DATE '2026-01-05'",
                     "false, NULL");
-            paid(owner, HOUSEHOLD, CHILDCARE, PAID_EARLY, "90", "90");
+            paid(owner, HOUSEHOLD, CHILDCARE, paidEarly(), "90", "90");
             owner.commit();
         } catch (SQLException failed) {
             throw new IllegalStateException("could not seed the V25 database", failed);
