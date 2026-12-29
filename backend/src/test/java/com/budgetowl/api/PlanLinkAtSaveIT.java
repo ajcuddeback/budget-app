@@ -857,7 +857,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         household.owner(),
                         gym,
                         pay(),
-                        "{\"status\":\"PAID\",\"today\":\"%s\"}".formatted(pay()));
+                        "{\"status\":\"PAID\",\"today\":\"%s\"}".formatted(today()));
         ApiResponse explicitFalse =
                 markPaid(
                         household.owner(),
