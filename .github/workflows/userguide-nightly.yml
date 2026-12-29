@@ -151,8 +151,19 @@ jobs:
           while IFS= read -r path; do
             [ -n "$path" ] || continue
             [[ "$path" =~ $ok ]] || { echo "::error::refusing a path outside the user guide's images: $path"; exit 1; }
-            if [ -e "$in/files/$path" ]; then
-              cp "$in/files/$path" "$path"
+            src="$in/files/$path"
+            if [ -e "$src" ] || [ -L "$src" ]; then
+              # A plain file, not a link; at most 5 MB (the largest screenshot is under 1 MB); a PNG
+              # by its first 8 bytes, or the manifest as JSON.
+              [ -f "$src" ] && [ ! -L "$src" ] || { echo "::error::$path is not a plain file"; exit 1; }
+              [ "$(stat -c %s "$src")" -le $((5 * 1024 * 1024)) ] || { echo "::error::$path is over 5 MB"; exit 1; }
+              if [[ "$path" == *.png ]]; then
+                [ "$(head -c 8 "$src" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ] \
+                  || { echo "::error::$path is not a PNG"; exit 1; }
+              else
+                jq -e 'type == "array"' "$src" >/dev/null || { echo "::error::$path is not a JSON list"; exit 1; }
+              fi
+              cp --no-dereference --remove-destination -- "$src" "$path"
             else
               grep -qxF -- "$path" "$in/deleted.txt" || { echo "::error::$path is neither copied nor deleted"; exit 1; }
               git rm -q --ignore-unmatch -- "$path"
