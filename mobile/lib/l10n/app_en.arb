@@ -6203,6 +6203,58 @@
   "@bills_category": {
     "description": "Web en.json \"bills.category\"."
   },
+  "bills_chart_due": "Still to pay: {amount}",
+  "@bills_chart_due": {
+    "description": "Web en.json \"bills.chart.due\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_heading": "Paid so far",
+  "@bills_chart_heading": {
+    "description": "Web en.json \"bills.chart.heading\"."
+  },
+  "bills_chart_label": "{paid} of {count} bills paid in {month}. {amount} still to pay.",
+  "@bills_chart_label": {
+    "description": "Web en.json \"bills.chart.label\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_overdue": "Overdue: {amount}",
+  "@bills_chart_overdue": {
+    "description": "Web en.json \"bills.chart.overdue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_paid": "Paid: {paid} of {count}",
+  "@bills_chart_paid": {
+    "description": "Web en.json \"bills.chart.paid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "bills_choose": "Choose…",
   "@bills_choose": {
     "description": "Web en.json \"bills.choose\"."
@@ -23763,7 +23815,7 @@
   "@preferences_cardRemindersBlocked": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
   },
-  "preferences_cardRemindersHint": "Reminds you once when a card charge is unpaid for 5 days. This phone only.",
+  "preferences_cardRemindersHint": "Reminds you once when a card has charges unpaid for 5 days, one reminder per card. It names the card only if Include names and amounts is on. This phone only.",
   "@preferences_cardRemindersHint": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersHint\")."
   },
@@ -23929,10 +23981,43 @@
   "@privacy_hidden": {
     "description": "Mobile only (l10n/mobile.en.json \"privacy.hidden\")."
   },
-  "reminders_cardBody": "A card charge has been unpaid for {days} days.",
-  "@reminders_cardBody": {
-    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBody\").",
+  "reminders_cardBodyHiddenOne": "1 card charge unpaid for {days} days",
+  "@reminders_cardBodyHiddenOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyHiddenOne\").",
     "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyHiddenOther": "{count} card charges unpaid for {days} days",
+  "@reminders_cardBodyHiddenOther": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyHiddenOther\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyNamedOne": "1 charge unpaid for {days} days",
+  "@reminders_cardBodyNamedOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyNamedOne\").",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyNamedOther": "{count} charges unpaid for {days} days",
+  "@reminders_cardBodyNamedOther": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyNamedOther\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
       "days": {
         "type": "String"
       }
@@ -23942,9 +24027,34 @@
   "@reminders_cardChannel": {
     "description": "Mobile only (l10n/mobile.en.json \"reminders.cardChannel\")."
   },
-  "reminders_cardTitle": "Time to pay your card",
-  "@reminders_cardTitle": {
-    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitle\")."
+  "reminders_cardSummaryBody": "{count} cards have charges unpaid for {days} days",
+  "@reminders_cardSummaryBody": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardSummaryBody\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardSummaryTitle": "Time to pay your cards",
+  "@reminders_cardSummaryTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardSummaryTitle\")."
+  },
+  "reminders_cardTitleHidden": "Time to pay a card",
+  "@reminders_cardTitleHidden": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitleHidden\")."
+  },
+  "reminders_cardTitleNamed": "Time to pay {card}",
+  "@reminders_cardTitleNamed": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitleNamed\").",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
   },
   "role_MEMBER": "Member",
   "@role_MEMBER": {

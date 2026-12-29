@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **No more empty gaps on a wide screen.** Bills & income shows how much is paid, Home compares this month's spending with last month's, and other pages close their gaps.
+- **Card reminders on your phone are tidier.** You get one reminder per card instead of one per purchase, they stack together, and they name the card if you've chosen to include names in notifications.
 
 ## [0.9.0] - 2026-12-29
 

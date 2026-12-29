@@ -86,11 +86,17 @@ You can also pay a card, or several at once, from **Transactions**. See [Pay a c
 
 ## Get a reminder on your phone
 
-In the mobile app, when a purchase on a card has been unpaid for 5 days, your phone shows one
-notification at 9 in the morning: **Time to pay your card**. It doesn't show the amount or the
-shop, so nobody glancing at your lock screen learns anything. Tap it to open the card's page.
+In the mobile app, when purchases on a card have been unpaid for 5 days, your phone shows one
+notification for that card at 9 in the morning, such as **Time to pay a card** with **3 card charges
+unpaid for 5 days**. It doesn't show amounts or shops, so nobody glancing at your lock screen learns
+anything. Tap it to open the card's page. If several cards are due on the same day, Android stacks
+their reminders together.
 
-You get one reminder for each purchase, and none for a purchase that's already paid. The first time
+If you've turned on **Include names and amounts** in your notification settings (see
+[Get reminders on your phone](get-reminders-on-your-phone.md)), the reminder names the card
+instead, such as **Time to pay Travel Card**. Turn it off and the next reminder names no card.
+
+You get one reminder per card for each day's purchases, and none once they're paid. The first time
 there's something to remind you about, your phone asks whether Budget Owl may send notifications.
 
 To turn reminders off, or back on:

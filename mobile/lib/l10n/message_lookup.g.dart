@@ -1280,6 +1280,11 @@ String? _group7(AppLocalizations l, String key, Map<String, String> args) {
     'bills.byAccount.label' => l.bills_byAccount_label,
     'bills.byAccount.summary' => l.bills_byAccount_summary(a('account'), a('bills'), a('amount')),
     'bills.category' => l.bills_category,
+    'bills.chart.due' => l.bills_chart_due(a('amount')),
+    'bills.chart.heading' => l.bills_chart_heading,
+    'bills.chart.label' => l.bills_chart_label(a('paid'), a('count'), a('month'), a('amount')),
+    'bills.chart.overdue' => l.bills_chart_overdue(a('amount')),
+    'bills.chart.paid' => l.bills_chart_paid(a('paid'), a('count')),
     'bills.choose' => l.bills_choose,
     'bills.committed' => l.bills_committed,
     'bills.committed.addEnvelope' => l.bills_committed_addEnvelope,
@@ -4669,9 +4674,15 @@ String? _group51(AppLocalizations l, String key, Map<String, String> args) {
 String? _group52(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
-    'reminders.cardBody' => l.reminders_cardBody(a('days')),
+    'reminders.cardBodyHiddenOne' => l.reminders_cardBodyHiddenOne(a('days')),
+    'reminders.cardBodyHiddenOther' => l.reminders_cardBodyHiddenOther(a('count'), a('days')),
+    'reminders.cardBodyNamedOne' => l.reminders_cardBodyNamedOne(a('days')),
+    'reminders.cardBodyNamedOther' => l.reminders_cardBodyNamedOther(a('count'), a('days')),
     'reminders.cardChannel' => l.reminders_cardChannel,
-    'reminders.cardTitle' => l.reminders_cardTitle,
+    'reminders.cardSummaryBody' => l.reminders_cardSummaryBody(a('count'), a('days')),
+    'reminders.cardSummaryTitle' => l.reminders_cardSummaryTitle,
+    'reminders.cardTitleHidden' => l.reminders_cardTitleHidden,
+    'reminders.cardTitleNamed' => l.reminders_cardTitleNamed(a('card')),
     _ => null,
   };
 }

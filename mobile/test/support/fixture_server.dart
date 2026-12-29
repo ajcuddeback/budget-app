@@ -401,6 +401,18 @@ final class FixtureServer implements HttpClientAdapter {
         },
       );
     }
+    // The card reminders' sync reads the member's notification settings for "Include names and
+    // amounts" whenever it books one, and most recordings predate that. Unrecorded, it answers 404,
+    // which the sync takes as off, and is not counted as a miss; a test sets it with [intercept].
+    if (match == null && options.method == 'GET' && uri.path == '/api/notification-settings') {
+      return ResponseBody.fromString(
+        '{"code":"not-found"}',
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+    }
     if (match == null) {
       misses.add(described);
       return _miss();

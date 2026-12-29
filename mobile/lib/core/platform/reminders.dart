@@ -16,6 +16,8 @@ abstract interface class ReminderPlatform {
   Future<Set<int>> booked();
 
   /// Books one to show at [at]. Booking an id again replaces it. [payload] comes back on a tap.
+  /// Every reminder shares one group, so several stack together. A [summary] heads that group on
+  /// Android, and is not booked where the platform stacks a group without one (iOS).
   Future<void> book({
     required int id,
     required DateTime at,
@@ -23,6 +25,7 @@ abstract interface class ReminderPlatform {
     required String body,
     required String channel,
     required String payload,
+    bool summary = false,
   });
 
   Future<void> cancel(int id);
@@ -43,6 +46,9 @@ final class PhoneReminders implements ReminderPlatform {
   void Function(String payload)? _onTap;
 
   static const String _channelId = 'card_reminders';
+
+  /// The Android group key and the iOS thread every card reminder shares.
+  static const String _groupKey = 'budget_owl.card_reminders';
 
   /// Starting asks for nothing: permission is asked for only when a reminder is first booked.
   Future<void> _start() => _started ??= _plugin
@@ -98,16 +104,23 @@ final class PhoneReminders implements ReminderPlatform {
     required String body,
     required String channel,
     required String payload,
+    bool summary = false,
   }) async {
     await _start();
+    if (summary && _android == null) return;
     await _plugin.zonedSchedule(
       id: id,
       // The instant, in UTC: DateTime already placed 9 am in the phone's zone, so no zone data is
       // read here.
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
       notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(_channelId, channel),
-        iOS: const DarwinNotificationDetails(),
+        android: AndroidNotificationDetails(
+          _channelId,
+          channel,
+          groupKey: _groupKey,
+          setAsGroupSummary: summary,
+        ),
+        iOS: const DarwinNotificationDetails(threadIdentifier: _groupKey),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       title: title,

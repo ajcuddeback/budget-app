@@ -116,7 +116,8 @@ final class MemoryClipboard implements ClipboardPlatform {
 /// The phone's notifications, as the platform keeps them: what is booked, and whether the person
 /// allows them. Allowed and unasked by default, as a fresh Android phone below 13 is.
 final class MemoryReminders implements ReminderPlatform {
-  final Map<int, ({DateTime at, String title, String body, String payload})> bookedReminders = {};
+  final Map<int, ({DateTime at, String title, String body, String payload, bool summary})>
+  bookedReminders = {};
 
   bool notificationsAllowed = true;
 
@@ -158,7 +159,9 @@ final class MemoryReminders implements ReminderPlatform {
     required String body,
     required String channel,
     required String payload,
-  }) async => bookedReminders[id] = (at: at, title: title, body: body, payload: payload);
+    bool summary = false,
+  }) async =>
+      bookedReminders[id] = (at: at, title: title, body: body, payload: payload, summary: summary);
 
   @override
   Future<void> cancel(int id) async => bookedReminders.remove(id);

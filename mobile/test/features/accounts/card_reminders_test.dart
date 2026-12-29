@@ -5,10 +5,12 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
 import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,9 +24,9 @@ import '../../support/harness.dart';
 /// In `card-interest` the Travel Card has one unpaid item from the last week: the interest logged
 /// on 20 August, the demo's today. Its reminder is due at 9 am on 25 August.
 void main() {
-  group('which reminders an unpaid item calls for', () {
-    UnpaidCardItem item(String date, {String id = 'txn-1'}) =>
-        UnpaidCardItem(transactionId: id, accountId: 'acc-1', date: CalendarDate.parse(date));
+  group('which reminders unpaid items call for', () {
+    UnpaidCardItem item(String date, {String id = 'txn-1', String card = 'acc-1'}) =>
+        UnpaidCardItem(transactionId: id, accountId: card, date: CalendarDate.parse(date));
 
     test('one, at 9 am five days after its date, on the card it opens', () {
       final due = remindersFor([item('2026-08-20')], DateTime(2026, 8, 20, 12));
@@ -32,7 +34,57 @@ void main() {
       expect(due, hasLength(1));
       expect(due.single.at, DateTime(2026, 8, 25, 9));
       expect(due.single.accountId, 'acc-1');
-      expect(due.single.id, reminderId('txn-1'));
+      expect(due.single.charges, 1);
+      expect(due.single.id, reminderId('card|acc-1|2026-08-25'));
+    });
+
+    test('several charges on one card on one day are one reminder that counts them', () {
+      final due = remindersFor([
+        item('2026-08-20', id: 'a'),
+        item('2026-08-20', id: 'b'),
+        item('2026-08-20', id: 'c'),
+      ], DateTime(2026, 8, 20, 12));
+
+      expect(due, hasLength(1));
+      expect(due.single.charges, 3);
+      expect(summariesFor(due), isEmpty, reason: 'one card alone needs no summary');
+    });
+
+    test('two cards on one day are two reminders under one summary', () {
+      final due = remindersFor([
+        item('2026-08-20', id: 'a'),
+        item('2026-08-20', id: 'b'),
+        item('2026-08-20', id: 'c', card: 'acc-2'),
+      ], DateTime(2026, 8, 20, 12));
+
+      expect({for (final r in due) r.accountId: r.charges}, {'acc-1': 2, 'acc-2': 1});
+      expect(due.map((r) => r.id).toSet(), hasLength(2));
+      final summary = summariesFor(due).single;
+      expect(summary.cards, 2);
+      expect(summary.at, DateTime(2026, 8, 25, 9));
+      expect(summary.id, isNot(anyOf(due.map((r) => r.id))));
+    });
+
+    test('a charge paid since lowers the count and keeps the id', () {
+      final now = DateTime(2026, 8, 21);
+      final before = remindersFor([item('2026-08-20', id: 'a'), item('2026-08-20', id: 'b')], now);
+      final after = remindersFor([item('2026-08-20', id: 'b')], now);
+
+      expect(after.single.id, before.single.id);
+      expect(before.single.charges, 2);
+      expect(after.single.charges, 1);
+    });
+
+    test('charges on either side of midnight are reminded of on their own days', () {
+      final due = remindersFor([
+        item('2026-08-20', id: 'a'),
+        item('2026-08-21', id: 'b'),
+      ], DateTime(2026, 8, 20, 12));
+
+      expect(due.map((r) => r.at), [DateTime(2026, 8, 25, 9), DateTime(2026, 8, 26, 9)]);
+      expect(due.map((r) => r.charges), [1, 1]);
+      expect(due.first.id, isNot(due.last.id));
+      expect(summariesFor(due), isEmpty, reason: 'they show on different days');
     });
 
     test('across a month end and onto a leap day', () {
@@ -45,8 +97,8 @@ void main() {
       );
     });
 
-    test('none once its time has come: an item is reminded of once at most', () {
-      final items = [item('2026-08-20')];
+    test('none once its time has come: a card and day is reminded of once at most', () {
+      final items = [item('2026-08-20'), item('2026-08-20', id: 'txn-2')];
 
       expect(remindersFor(items, DateTime(2026, 8, 25, 8, 59)), hasLength(1));
       expect(remindersFor(items, DateTime(2026, 8, 25, 9)), isEmpty);
@@ -54,12 +106,43 @@ void main() {
       expect(remindersFor(const [], DateTime(2026, 8, 20)), isEmpty);
     });
 
-    test('an item keeps its id on every sync, and two items do not share one', () {
-      final id = reminderId('9b2d4c1e-0f6a-4e8b-9a51-3c2f7d8e1a40');
+    test('a card and day keep their id on every sync, and no other pair shares it', () {
+      final now = DateTime(2026, 8, 20);
+      final id = remindersFor([item('2026-08-20', id: 'x')], now).single.id;
 
-      expect(reminderId('9b2d4c1e-0f6a-4e8b-9a51-3c2f7d8e1a40'), id);
-      expect(reminderId('9b2d4c1e-0f6a-4e8b-9a51-3c2f7d8e1a41'), isNot(id));
+      expect(remindersFor([item('2026-08-20', id: 'y')], now).single.id, id);
+      expect(remindersFor([item('2026-08-20', card: 'acc-2')], now).single.id, isNot(id));
+      expect(remindersFor([item('2026-08-21')], now).single.id, isNot(id));
       expect(id, inInclusiveRange(0, 0x7fffffff));
+      expect(reminderId('card|acc-1|2026-08-25'), reminderId('card|acc-1|2026-08-25'));
+    });
+  });
+
+  group('what a reminder says', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    CardReminder of(int charges) =>
+        CardReminder(id: 1, at: DateTime(2026, 8, 25, 9), accountId: 'acc-1', charges: charges);
+
+    test('with names and amounts on, it names the card and counts its charges', () {
+      expect(reminderText(l, of(3), cardName: 'Travel Card'), (
+        title: 'Time to pay Travel Card',
+        body: '3 charges unpaid for 5 days',
+      ));
+      expect(reminderText(l, of(1), cardName: 'Travel Card'), (
+        title: 'Time to pay Travel Card',
+        body: '1 charge unpaid for 5 days',
+      ));
+    });
+
+    test('with them off, it names no card', () {
+      expect(reminderText(l, of(3)), (
+        title: 'Time to pay a card',
+        body: '3 card charges unpaid for 5 days',
+      ));
+      expect(reminderText(l, of(1)), (
+        title: 'Time to pay a card',
+        body: '1 card charge unpaid for 5 days',
+      ));
     });
   });
 
@@ -162,19 +245,75 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('books one reminder per recent unpaid item, saying nothing about it', (
-      tester,
-    ) async {
+    testWidgets('books one reminder per card and day, saying nothing about it', (tester) async {
       final (server, phone, _) = await start(tester);
 
       expect(reads(server), greaterThanOrEqualTo(1));
       final booked = phone.reminders.bookedReminders.values.single;
       expect(booked.at, DateTime(2026, 8, 25, 9));
       expect(booked.payload, 'acc-travel-card');
-      expect(booked.title, 'Time to pay your card');
-      expect(booked.body, 'A card charge has been unpaid for 5 days.');
+      // "Include names and amounts" is off (the recording has no settings): no card named.
+      expect(booked.title, 'Time to pay a card');
+      expect(booked.body, '1 card charge unpaid for 5 days');
+      expect(booked.summary, isFalse);
       // No asking: notifications were already allowed.
       expect(phone.reminders.asked, 0);
+    });
+
+    testWidgets('names the card only while Include names and amounts is on', (tester) async {
+      final (server, phone, container) = await start(tester);
+      var details = true;
+      server.intercept = (method, uri, body) => uri.path == '/api/notification-settings'
+          ? (status: 200, body: _settings(includeDetails: details))
+          : null;
+      // The name comes from the phone's own copy of the accounts, as the Accounts tab leaves it.
+      final accounts = container.listen(accountsProvider, (_, _) {});
+      await settle(tester);
+      accounts.close();
+
+      await resync(tester, container);
+      final named = phone.reminders.bookedReminders.values.single;
+      expect(named.title, 'Time to pay Travel Card');
+      expect(named.body, '1 charge unpaid for 5 days');
+      expect(named.payload, 'acc-travel-card');
+
+      // Turned off anywhere, the next sync takes the name back off the lock screen.
+      details = false;
+      await resync(tester, container);
+      final hidden = phone.reminders.bookedReminders.values.single;
+      expect(hidden.title, 'Time to pay a card');
+      expect(hidden.body, '1 card charge unpaid for 5 days');
+    });
+
+    testWidgets('stacks two cards under one summary, and drops it once one card is paid', (
+      tester,
+    ) async {
+      final (server, phone, container) = await start(tester);
+      var items = [
+        {'transactionId': 't-1', 'accountId': 'acc-travel-card', 'date': '2026-08-20'},
+        {'transactionId': 't-2', 'accountId': 'acc-travel-card', 'date': '2026-08-20'},
+        {'transactionId': 't-3', 'accountId': 'acc-other-card', 'date': '2026-08-20'},
+      ];
+      server.intercept = (method, uri, body) =>
+          uri.path == '/api/card-reminders' ? (status: 200, body: {'items': items}) : null;
+
+      await resync(tester, container);
+      final booked = phone.reminders.bookedReminders.values;
+      expect(booked, hasLength(3));
+      final summary = booked.singleWhere((r) => r.summary);
+      expect(summary.title, 'Time to pay your cards');
+      expect(summary.body, '2 cards have charges unpaid for 5 days');
+      expect(summary.payload, isEmpty, reason: 'a summary opens no card');
+      final travel = booked.singleWhere((r) => r.payload == 'acc-travel-card');
+      expect(travel.body, '2 card charges unpaid for 5 days');
+
+      // The other card's charge and one travel charge are paid: one reminder, no summary.
+      items = [items.first];
+      await resync(tester, container);
+      final left = phone.reminders.bookedReminders.values.single;
+      expect(left.payload, 'acc-travel-card');
+      expect(left.body, '1 card charge unpaid for 5 days');
+      expect(left.summary, isFalse);
     });
 
     testWidgets('books nothing twice, and keeps what it booked when the server cannot be read', (
@@ -409,3 +548,25 @@ void main() {
     });
   });
 }
+
+/// `GET /api/notification-settings`, as the server answers a member who has set nothing else.
+Map<String, Object?> _settings({required bool includeDetails}) => {
+  'available': true,
+  'instanceEnabled': true,
+  'keyConfigured': true,
+  'lanHosts': <String>[],
+  'destination': null,
+  'billsDue': false,
+  'debtPaymentsDue': false,
+  'bankSync': false,
+  'systemHealth': false,
+  'systemHealthOffered': false,
+  'leadDays': 1,
+  'includeDetails': includeDetails,
+  'lastSuccessAt': null,
+  'lastFailureAt': null,
+  'lastFailure': null,
+  'lastFailureStatus': null,
+  'retryAfter': null,
+  'version': 0,
+};

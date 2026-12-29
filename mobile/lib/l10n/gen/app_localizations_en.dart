@@ -4105,6 +4105,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_category => 'Category';
 
   @override
+  String bills_chart_due(String amount) {
+    return 'Still to pay: $amount';
+  }
+
+  @override
+  String get bills_chart_heading => 'Paid so far';
+
+  @override
+  String bills_chart_label(String paid, String count, String month, String amount) {
+    return '$paid of $count bills paid in $month. $amount still to pay.';
+  }
+
+  @override
+  String bills_chart_overdue(String amount) {
+    return 'Overdue: $amount';
+  }
+
+  @override
+  String bills_chart_paid(String paid, String count) {
+    return 'Paid: $paid of $count';
+  }
+
+  @override
   String get bills_choose => 'Choose…';
 
   @override
@@ -15398,7 +15421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferences_cardRemindersHint =>
-      'Reminds you once when a card charge is unpaid for 5 days. This phone only.';
+      'Reminds you once when a card has charges unpaid for 5 days, one reminder per card. It names the card only if Include names and amounts is on. This phone only.';
 
   @override
   String get preferences_currency => 'Show amounts in';
@@ -15513,15 +15536,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacy_hidden => 'Budget Owl is hidden while the app is in the background.';
 
   @override
-  String reminders_cardBody(String days) {
-    return 'A card charge has been unpaid for $days days.';
+  String reminders_cardBodyHiddenOne(String days) {
+    return '1 card charge unpaid for $days days';
+  }
+
+  @override
+  String reminders_cardBodyHiddenOther(String count, String days) {
+    return '$count card charges unpaid for $days days';
+  }
+
+  @override
+  String reminders_cardBodyNamedOne(String days) {
+    return '1 charge unpaid for $days days';
+  }
+
+  @override
+  String reminders_cardBodyNamedOther(String count, String days) {
+    return '$count charges unpaid for $days days';
   }
 
   @override
   String get reminders_cardChannel => 'Card reminders';
 
   @override
-  String get reminders_cardTitle => 'Time to pay your card';
+  String reminders_cardSummaryBody(String count, String days) {
+    return '$count cards have charges unpaid for $days days';
+  }
+
+  @override
+  String get reminders_cardSummaryTitle => 'Time to pay your cards';
+
+  @override
+  String get reminders_cardTitleHidden => 'Time to pay a card';
+
+  @override
+  String reminders_cardTitleNamed(String card) {
+    return 'Time to pay $card';
+  }
 
   @override
   String get role_MEMBER => 'Member';
