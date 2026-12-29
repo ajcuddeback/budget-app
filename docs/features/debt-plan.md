@@ -2257,15 +2257,17 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   matcher answers a due date from ten days before the row to five after, so the lender's pull on 2
   January pays the 1 January date. One rule (`BillClaims`) says which date a payment pays: a
   payment the bill logged names its occurrence; a payment logged by hand **claims** the
-  `billDueDate` sent with it, or else the one bill date still **open** (not paid, not skipped,
-  answered by no payment on the loan) from ten days before it to five days after: **the matcher's
+  `billDueDate` sent with it, or else the one bill date the loan still **owes** (not skipped,
+  answered by no payment on the loan, whether still due or paid by a row or a tick that left the
+  loan as it was) from ten days before it to five days after: **the matcher's
   own window, not its mirror** (`StatementMatch.LATE_DAYS` and `EARLY_DAYS`, never copies; the
   review of 84ae9df9, H1). **Decided once, as it is written, and stored** (0.8.3, V100
-  `claim_decided`, ADR-0086 decision 14): with two open there, the preview's `billDatesNear`
+  `claim_decided`, ADR-0086 decision 14): with two owed there, the preview's `billDatesNear`
   lists them nearest first and both clients ask *"Which bill date is this for?"*, sending the
   answer as `billDueDate`; with none, it claims none. Nothing reads it again: the weekly
   installment paid early on the 20th claims the open 24th, never the paid 17th, and paying the
-  17th later never moves it. A payment from before V100 claims nothing and is never guessed: it
+  17th later never moves it. A claim on a date the bill no longer has (its schedule changed, or the
+  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks. A payment from before V100 claims nothing and is never guessed: it
   *may* pay any of the bill's dates in its window, so a link to one holds the pay-down and Needs
   you asks. A payment counted toward a
   planned extra claims none, nor one the person called extra (*"No, it's extra"*, below), so an

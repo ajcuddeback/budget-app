@@ -113,7 +113,7 @@ class LogsUpgradeIT {
                                 "SELECT version FROM flyway_schema_history WHERE success"
                                         + " AND version::int >= 98 ORDER BY installed_rank",
                                 String.class))
-                .startsWith("98", "99")
+                .startsWith("98", "99", "100")
                 .containsExactlyElementsOf(UpgradeDatabase.migrationVersionsFrom(98));
         assertThat(
                         jdbc.queryForObject(

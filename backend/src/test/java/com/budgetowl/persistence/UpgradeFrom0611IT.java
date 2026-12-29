@@ -134,7 +134,7 @@ class UpgradeFrom0611IT {
         assertThat(expected)
                 .as("every migration after 0.6.11's V67, read from the classpath")
                 .startsWith("68", "69", "71")
-                .contains("91", "99")
+                .contains("91", "99", "100")
                 .as("the numbers never used stay unused")
                 .doesNotContain("70", "86");
         assertThat(applied).containsExactlyElementsOf(expected);
