@@ -235,7 +235,7 @@ signed release cannot install over it. **Once**, on each Android phone:
 2. Uninstall Budget Owl. Android erases what the app kept on the phone: its cached copy of the
    household and its saved sign-in. Nothing on the server changes.
 3. Install it with Obtainium, as the user guide's
-   [phone page](../../userguide/features/use-budget-owl-on-your-phone.md#on-android) says.
+   [phone page](../../userguide/features/use-nightjar-on-your-phone.md#on-android) says.
 4. Connect to the server and sign in again.
 
 If a phone was uninstalled without signing out first, sign its old entry out from **Devices** on the

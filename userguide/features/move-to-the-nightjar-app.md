@@ -43,7 +43,7 @@ and nothing on it changes.
    You'll see **Connect to your server**.
 
 7. Connect to your server and sign in, as in
-   [Connect to your server](use-budget-owl-on-your-phone.md#connect-to-your-server).
+   [Connect to your server](use-nightjar-on-your-phone.md#connect-to-your-server).
 
    You'll see your household, as it is on the web.
 
@@ -108,5 +108,5 @@ step 6 on Android, or step 2 on iPhone.
 
 ## Related
 
-- [Use Budget Owl on your phone](use-budget-owl-on-your-phone.md)
+- [Use the app on your phone](use-nightjar-on-your-phone.md)
 - [See where you are signed in, and sign a device out](your-devices.md)
