@@ -673,6 +673,37 @@ describe('SpendingCardComponent', () => {
     expect(element.querySelector('.bar-name')?.getAttribute('dir')).toBe('auto');
   });
 
+  it('draws this month against last on one scale, hidden from assistive tech', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(spendingGroup('GBP', '750.0000', [categoryRow('c1', 'Food', '750.0000')])),
+      ),
+    );
+
+    const versus = element(fixture).querySelector<HTMLElement>('[data-testid="spending-versus"]');
+    expect(versus?.getAttribute('aria-hidden')).toBe('true');
+    const fills = Array.from(versus?.querySelectorAll<HTMLElement>('.versus-fill') ?? []);
+    // November's £750.00 against October's £1,000.00: the larger is the full bar.
+    expect(fills.map((fill) => fill.style.width)).toEqual(['75%', '100%']);
+    expect(said(versus!)).toBe('November 2026 October 2026');
+  });
+
+  it('draws no comparison when last month had no spending', async () => {
+    const fixture = await render(
+      SpendingCardComponent,
+      inputs(
+        spendingReport(
+          spendingGroup('GBP', '50.0000', [categoryRow('c1', 'Food', '50.0000')], {
+            comparedSpending: '0.0000',
+          }),
+        ),
+      ),
+    );
+
+    expect(element(fixture).querySelector('[data-testid="spending-versus"]')).toBeNull();
+  });
+
   it('shows at most six rows and links to Insights for the rest', async () => {
     const categories = Array.from({ length: 8 }, (_, index) =>
       categoryRow(`c${index}`, `Category ${index}`, `${800 - index * 10}.0000`),

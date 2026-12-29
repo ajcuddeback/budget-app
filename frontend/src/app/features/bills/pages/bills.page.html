@@ -352,199 +352,56 @@
                 </section>
               }
             </section>
-
-            @if (
-              notDueList().length > 0 ||
-              skippedList().length > 0 ||
-              endedBills().length > 0 ||
-              retiredBills().length > 0
-            ) {
-              <section class="card" aria-labelledby="not-due-heading">
-                <h2 class="card-title" id="not-due-heading">
-                  {{ 'bills.tab.notDueHeading' | t }}
-                </h2>
-                @if (notDueList().length > 0 || skippedList().length > 0) {
-                  <ul class="rows bill-rows">
-                    @for (row of skippedList(); track row.key) {
-                      <!-- Skipped: it did not apply this month, so it is not paid and not due. -->
-                      <li class="occurrence bill-row" [class.is-busy]="busyId() === row.key">
-                        <span class="date-block" aria-hidden="true">
-                          <span class="date-day">{{ row.day }}</span>
-                          <span class="date-month">{{ row.month }}</span>
-                        </span>
-                        <span class="row-main">
-                          <span class="row-title" dir="auto">{{ row.bill.name }}</span>
-                          <span class="visually-hidden">{{
-                            row.occurrence.dueDate | dateOnly
-                          }}</span>
-                          <span class="row-sub">{{ row.meta }}</span>
-                        </span>
-                        <span class="row-end">
-                          @if (skippedBeforeStart(row.occurrence)) {
-                            <!-- One plain chip (0.8.3): "Skipped", "Recorded before it starts ·
-                                 kept", "You recorded this" and "not counted this month" said the
-                                 same thing four ways. -->
-                            <app-chip tone="info">{{ 'bills.beforeStartSkipped' | t }}</app-chip>
-                          } @else {
-                            <app-chip tone="info">{{ 'bills.status.SKIPPED' | t }}</app-chip>
-                          }
-                          <!-- Struck through AND labelled: the line alone is invisible to a
-                             screen reader, so the words carry the meaning. -->
-                          <span class="row-figures">
-                            <span class="row-amount is-discounted">{{
-                              row.occurrence.expectedAmount | money: row.bill.currency
-                            }}</span>
-                            @if (!skippedBeforeStart(row.occurrence)) {
-                              <span class="row-sub">{{ 'bills.notCounted' | t }}</span>
-                            }
-                          </span>
-                          <span class="row-actions occurrence-actions"></span>
-                        </span>
-                        <ng-container
-                          *ngTemplateOutlet="
-                            billMore;
-                            context: { $implicit: row.bill, occurrence: row.occurrence }
-                          "
-                        />
-                      </li>
-                    }
-                    @for (item of notDueList(); track item.bill.id) {
-                      <li
-                        class="bill-row"
-                        [id]="'bill-' + item.bill.id"
-                        [class.is-busy]="busyId() === item.bill.id"
-                      >
-                        <span class="row-main">
-                          <span class="row-title" dir="auto">{{ item.bill.name }}</span>
-                          <span class="row-sub">{{ item.meta }}</span>
-                        </span>
-                        <span class="row-end">
-                          <span class="row-amount">{{
-                            item.bill.expectedAmount | money: item.bill.currency
-                          }}</span>
-                          @if (canWrite() && item.noSetDate) {
-                            <!-- No date to fall on, so recording against a date is what brings
-                               the occurrence into being (ADR-0032). -->
-                            <button
-                              type="button"
-                              class="btn btn-primary btn-small"
-                              [disabled]="busyId() === item.bill.id"
-                              (click)="openPayment(item.bill, null)"
-                            >
-                              {{ 'bills.recordPayment' | t }}
-                              <span class="visually-hidden" dir="auto">{{ item.bill.name }}</span>
-                            </button>
-                          }
-                        </span>
-                        <ng-container
-                          *ngTemplateOutlet="
-                            billMore;
-                            context: { $implicit: item.bill, occurrence: null }
-                          "
-                        />
-                      </li>
-                    }
-                  </ul>
-                }
-                @if (endedBills().length > 0) {
-                  <h3 class="subheading">{{ 'bills.endedHeading' | t }}</h3>
-                  <p class="card-note">{{ 'bills.endedNote' | t }}</p>
-                  <ul class="rows">
-                    @for (bill of endedBills(); track bill.id) {
-                      <li
-                        class="row retired"
-                        [id]="'bill-' + bill.id"
-                        [class.is-busy]="busyId() === bill.id"
-                      >
-                        <span class="row-main">
-                          <span class="row-title" dir="auto">{{ bill.name }}</span>
-                          <span class="row-sub">{{ said(bill.schedule) }}</span>
-                          @if (bill.endDate) {
-                            <span class="row-sub">{{
-                              'bills.endedLine' | t: { date: (bill.endDate | dateOnly) }
-                            }}</span>
-                          }
-                        </span>
-                        <span class="row-amount">{{
-                          bill.expectedAmount | money: bill.currency
-                        }}</span>
-                        @if (canWrite()) {
-                          <span class="row-actions">
-                            <!-- Edit moves or removes the end date: the bill comes back from the day after. -->
-                            <button
-                              type="button"
-                              class="btn btn-secondary btn-small"
-                              [disabled]="busyId() === bill.id"
-                              (click)="openEditBill(bill)"
-                            >
-                              {{ 'common.edit' | t }}
-                              <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
-                            </button>
-                            <button
-                              type="button"
-                              class="btn btn-danger btn-small"
-                              [disabled]="busyId() === bill.id"
-                              (click)="askToDeleteBill(bill)"
-                            >
-                              {{ 'common.delete' | t }}
-                              <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
-                            </button>
-                          </span>
-                        }
-                      </li>
-                    }
-                  </ul>
-                }
-                @if (retiredBills().length > 0) {
-                  <h3 class="subheading">{{ 'bills.retiredHeading' | t }}</h3>
-                  <p class="card-note">{{ 'bills.retiredNote' | t }}</p>
-                  <ul class="rows">
-                    @for (bill of retiredBills(); track bill.id) {
-                      <li
-                        class="row retired"
-                        [id]="'bill-' + bill.id"
-                        [class.is-busy]="busyId() === bill.id"
-                      >
-                        <span class="row-main">
-                          <span class="row-title" dir="auto">{{ bill.name }}</span>
-                          <span class="row-sub">{{ said(bill.schedule) }}</span>
-                        </span>
-                        <span class="row-amount">{{
-                          bill.expectedAmount | money: bill.currency
-                        }}</span>
-                        @if (canWrite()) {
-                          <span class="row-actions">
-                            <button
-                              type="button"
-                              class="btn btn-secondary btn-small"
-                              [disabled]="busyId() === bill.id"
-                              (click)="restoreBill(bill)"
-                            >
-                              {{ 'bills.restore' | t }}
-                              <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
-                            </button>
-                            <button
-                              type="button"
-                              class="btn btn-danger btn-small"
-                              [disabled]="busyId() === bill.id"
-                              (click)="askToDeleteBill(bill)"
-                            >
-                              {{ 'common.delete' | t }}
-                              <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
-                            </button>
-                          </span>
-                        }
-                      </li>
-                    }
-                  </ul>
-                }
-              </section>
-            }
           }
         </section>
 
-        <!-- Right: what is coming in, then the charges that look like bills. -->
+        <!-- Right: this month's paid against still to pay, what is coming in, the charges that look
+             like bills, then the bills not due this month (moved here to even the columns). -->
         <div class="column">
+          @if (paidChart(); as chart) {
+            <section
+              class="card"
+              aria-labelledby="paid-chart-heading"
+              data-testid="bills-paid-chart"
+            >
+              <h2 class="card-title" id="paid-chart-heading">{{ 'bills.chart.heading' | t }}</h2>
+              <div
+                class="paid-bar"
+                role="img"
+                [attr.aria-label]="
+                  'bills.chart.label'
+                    | t
+                      : {
+                          paid: billCount().paid,
+                          count: billCount().count,
+                          month: periodName(),
+                          amount: chart.outstanding | money: currency(),
+                        }
+                "
+              >
+                <span class="paid-part paid" [style.width.%]="chart.paid"></span>
+                <span class="paid-part overdue" [style.width.%]="chart.overdue"></span>
+                <span class="paid-part due" [style.width.%]="chart.due"></span>
+              </div>
+              <ul class="paid-legend" aria-hidden="true">
+                <li>
+                  <span class="key paid"></span>
+                  {{ 'bills.chart.paid' | t: { paid: billCount().paid, count: billCount().count } }}
+                </li>
+                @if (chart.overdueAmount; as overdue) {
+                  <li>
+                    <span class="key overdue"></span>
+                    <span aria-hidden="true">⚠︎</span>
+                    {{ 'bills.chart.overdue' | t: { amount: (overdue | money: currency()) } }}
+                  </li>
+                }
+                <li>
+                  <span class="key due"></span>
+                  {{ 'bills.chart.due' | t: { amount: (chart.outstanding | money: currency()) } }}
+                </li>
+              </ul>
+            </section>
+          }
           <section class="card" aria-labelledby="income-heading">
             <div class="cluster section-head">
               <h2 class="card-title" id="income-heading">
@@ -795,6 +652,193 @@
                   </li>
                 }
               </ul>
+            </section>
+          }
+
+          @if (
+            !billsError() &&
+            (notDueList().length > 0 ||
+              skippedList().length > 0 ||
+              endedBills().length > 0 ||
+              retiredBills().length > 0)
+          ) {
+            <section class="card" aria-labelledby="not-due-heading">
+              <h2 class="card-title" id="not-due-heading">
+                {{ 'bills.tab.notDueHeading' | t }}
+              </h2>
+              @if (notDueList().length > 0 || skippedList().length > 0) {
+                <ul class="rows bill-rows">
+                  @for (row of skippedList(); track row.key) {
+                    <!-- Skipped: it did not apply this month, so it is not paid and not due. -->
+                    <li class="occurrence bill-row" [class.is-busy]="busyId() === row.key">
+                      <span class="date-block" aria-hidden="true">
+                        <span class="date-day">{{ row.day }}</span>
+                        <span class="date-month">{{ row.month }}</span>
+                      </span>
+                      <span class="row-main">
+                        <span class="row-title" dir="auto">{{ row.bill.name }}</span>
+                        <span class="visually-hidden">{{ row.occurrence.dueDate | dateOnly }}</span>
+                        <span class="row-sub">{{ row.meta }}</span>
+                      </span>
+                      <span class="row-end">
+                        @if (skippedBeforeStart(row.occurrence)) {
+                          <!-- One plain chip (0.8.3): "Skipped", "Recorded before it starts ·
+                                 kept", "You recorded this" and "not counted this month" said the
+                                 same thing four ways. -->
+                          <app-chip tone="info">{{ 'bills.beforeStartSkipped' | t }}</app-chip>
+                        } @else {
+                          <app-chip tone="info">{{ 'bills.status.SKIPPED' | t }}</app-chip>
+                        }
+                        <!-- Struck through AND labelled: the line alone is invisible to a
+                             screen reader, so the words carry the meaning. -->
+                        <span class="row-figures">
+                          <span class="row-amount is-discounted">{{
+                            row.occurrence.expectedAmount | money: row.bill.currency
+                          }}</span>
+                          @if (!skippedBeforeStart(row.occurrence)) {
+                            <span class="row-sub">{{ 'bills.notCounted' | t }}</span>
+                          }
+                        </span>
+                        <span class="row-actions occurrence-actions"></span>
+                      </span>
+                      <ng-container
+                        *ngTemplateOutlet="
+                          billMore;
+                          context: { $implicit: row.bill, occurrence: row.occurrence }
+                        "
+                      />
+                    </li>
+                  }
+                  @for (item of notDueList(); track item.bill.id) {
+                    <li
+                      class="bill-row"
+                      [id]="'bill-' + item.bill.id"
+                      [class.is-busy]="busyId() === item.bill.id"
+                    >
+                      <span class="row-main">
+                        <span class="row-title" dir="auto">{{ item.bill.name }}</span>
+                        <span class="row-sub">{{ item.meta }}</span>
+                      </span>
+                      <span class="row-end">
+                        <span class="row-amount">{{
+                          item.bill.expectedAmount | money: item.bill.currency
+                        }}</span>
+                        @if (canWrite() && item.noSetDate) {
+                          <!-- No date to fall on, so recording against a date is what brings
+                               the occurrence into being (ADR-0032). -->
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-small"
+                            [disabled]="busyId() === item.bill.id"
+                            (click)="openPayment(item.bill, null)"
+                          >
+                            {{ 'bills.recordPayment' | t }}
+                            <span class="visually-hidden" dir="auto">{{ item.bill.name }}</span>
+                          </button>
+                        }
+                      </span>
+                      <ng-container
+                        *ngTemplateOutlet="
+                          billMore;
+                          context: { $implicit: item.bill, occurrence: null }
+                        "
+                      />
+                    </li>
+                  }
+                </ul>
+              }
+              @if (endedBills().length > 0) {
+                <h3 class="subheading">{{ 'bills.endedHeading' | t }}</h3>
+                <p class="card-note">{{ 'bills.endedNote' | t }}</p>
+                <ul class="rows">
+                  @for (bill of endedBills(); track bill.id) {
+                    <li
+                      class="row retired"
+                      [id]="'bill-' + bill.id"
+                      [class.is-busy]="busyId() === bill.id"
+                    >
+                      <span class="row-main">
+                        <span class="row-title" dir="auto">{{ bill.name }}</span>
+                        <span class="row-sub">{{ said(bill.schedule) }}</span>
+                        @if (bill.endDate) {
+                          <span class="row-sub">{{
+                            'bills.endedLine' | t: { date: (bill.endDate | dateOnly) }
+                          }}</span>
+                        }
+                      </span>
+                      <span class="row-amount">{{
+                        bill.expectedAmount | money: bill.currency
+                      }}</span>
+                      @if (canWrite()) {
+                        <span class="row-actions">
+                          <!-- Edit moves or removes the end date: the bill comes back from the day after. -->
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="busyId() === bill.id"
+                            (click)="openEditBill(bill)"
+                          >
+                            {{ 'common.edit' | t }}
+                            <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-danger btn-small"
+                            [disabled]="busyId() === bill.id"
+                            (click)="askToDeleteBill(bill)"
+                          >
+                            {{ 'common.delete' | t }}
+                            <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                          </button>
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+              @if (retiredBills().length > 0) {
+                <h3 class="subheading">{{ 'bills.retiredHeading' | t }}</h3>
+                <p class="card-note">{{ 'bills.retiredNote' | t }}</p>
+                <ul class="rows">
+                  @for (bill of retiredBills(); track bill.id) {
+                    <li
+                      class="row retired"
+                      [id]="'bill-' + bill.id"
+                      [class.is-busy]="busyId() === bill.id"
+                    >
+                      <span class="row-main">
+                        <span class="row-title" dir="auto">{{ bill.name }}</span>
+                        <span class="row-sub">{{ said(bill.schedule) }}</span>
+                      </span>
+                      <span class="row-amount">{{
+                        bill.expectedAmount | money: bill.currency
+                      }}</span>
+                      @if (canWrite()) {
+                        <span class="row-actions">
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="busyId() === bill.id"
+                            (click)="restoreBill(bill)"
+                          >
+                            {{ 'bills.restore' | t }}
+                            <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-danger btn-small"
+                            [disabled]="busyId() === bill.id"
+                            (click)="askToDeleteBill(bill)"
+                          >
+                            {{ 'common.delete' | t }}
+                            <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                          </button>
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             </section>
           }
         </div>
