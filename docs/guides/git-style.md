@@ -42,6 +42,36 @@ A PR includes:
    "None" is a valid answer when it's genuinely none.
 4. Evidence: the CI run, or the specific tests that prove the behavior.
 
+## PR gates
+
+`.github/workflows/pr-gates.yml` posts two statuses on every pull request (issue #195). Neither can
+be argued around, and the owner is the only way past either.
+
+- **`size-cap`.** A pull request that fixes a bug may change at most **20 files or 1,000 lines**.
+  Tests, goldens and other images, generated files (`mobile/lib/l10n/`, `*.g.dart`,
+  `icons.generated.ts`, `tokens.dart`, lockfiles), docs and `userguide/` don't count. It counts as a
+  bug fix when it is labelled `bug`, its title or branch says fix, or it closes an issue labelled
+  `bug`. A release pull request into `main` is not counted again. Over the cap, split the fix, or
+  stop and ask the owner: only his own `size-ok` label lets it through.
+- **`owner-call`.** Red after **two failed CI rounds** (two different pushes whose CI failed; a
+  cancelled run doesn't count) or **two "don't ship" security reviews**, counted since the owner's
+  last `go-ahead` label. It @-mentions the owner once. Stop and wait for him: don't push again.
+  A security review is counted from a comment with a line
+  `Security-auditor verdict: don't ship` (the `security-auditor` agent ends every report with one).
+
+**Owner-only labels.** Agents act on GitHub as the owner's account, through the Claude app, so a
+`size-ok` or `go-ahead` counts only when the owner applied it himself, in his browser or with his own
+`gh`. The gate rejects a label whose event shows `performed_via_github_app`. An agent never applies
+either label.
+
+The workflow runs on `pull_request_target`, `workflow_run` and `issue_comment`, so the copy that
+judges a pull request is the base branch's, never the pull request's. It never checks out or runs
+code, and `tools/workflow-check.sh` refuses a privileged trigger that does, and any other workflow
+that could post a status. Two limits remain, and closing them is the owner's ruleset work (#195): a
+pull request into a `claude/release-*` branch is judged by that branch's copy of the workflow, and
+a workflow edited on a pushed branch could post the same status names. So the rulesets should
+require both statuses, and pin this workflow to `main` where they can.
+
 ## Definition of done
 
 - [ ] `tools/verify.sh changed` run locally, and CI's full gate green on the pushed head — read, not assumed

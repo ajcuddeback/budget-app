@@ -40,6 +40,12 @@
 #      with `shard:`) is in some aggregate's `needs: [...]`, and each aggregate runs its
 #      completeness check (`tools/verify.sh <stage> --merge`, `node tools/ci/shards.mjs check`)
 #      unconditionally. No pub or npm cache restores from `restore-keys`: only the exact lockfile.
+#  10. No workflow interpolates event text a pull request's author controls (a title, body, branch
+#      name, label, comment or commit message) into `${{ }}`: that text would become part of a
+#      script. A workflow on a privileged trigger (pull_request_target, workflow_run) starts from
+#      `permissions: {}`, never uses actions/checkout and runs no repository script, so a pull
+#      request's code never runs with its write token. Only pr-gates.yml may hold `statuses: write`,
+#      the permission its size-cap and owner-call statuses are made with (issue #195).
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -50,7 +56,7 @@ RELEASE_WORKFLOW=release-apk.yml
 TAG_WORKFLOW=release.yml
 
 check() { # check <dir>; prints one line per problem, exits 1 if any
-  local dir="$1" problems=0 f line report
+  local dir="$1" problems=0 f line report code
   say() { printf '%s\n' "$1"; problems=1; }
 
   shopt -s nullglob
@@ -72,6 +78,23 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     # 3a. signing secrets outside the release workflow
     if [ "$(basename "$f")" != "$RELEASE_WORKFLOW" ] && grep -q 'secrets\.ANDROID_' "$f"; then
       say "$(basename "$f"): references a release-signing secret; only $RELEASE_WORKFLOW may"
+    fi
+    # 10. event text never interpolated; privileged triggers run nothing of the repository's
+    while IFS= read -r line; do
+      say "$(basename "$f"): interpolates text a pull request's author controls: ${line#*:}"
+    done < <(grep -nE '[$][{][{][^}]*(github[.]head_ref|[.]title|[.]body|head[.]ref|head_branch|display_title|[.]label[.]name|[.]message)' "$f" \
+               | grep -vE '^[0-9]+:[[:space:]]*#')
+    if grep -qE '^  (pull_request_target|workflow_run):' "$f"; then
+      grep -qE '^permissions:[[:space:]]*[{][}][[:space:]]*$' "$f" \
+        || say "$(basename "$f"): runs on a privileged trigger but workflow-level permissions are not {}"
+      code=$(grep -vE '^[[:space:]]*#' "$f")
+      grep -qE 'uses:[[:space:]]*actions/checkout@' <<< "$code" \
+        && say "$(basename "$f"): runs on a privileged trigger and checks out code"
+      grep -qE '(^|[[:space:];&|(])([.]/|tools/)[A-Za-z0-9_./-]+[.](sh|mjs|js|py)' <<< "$code" \
+        && say "$(basename "$f"): runs on a privileged trigger and runs a repository script"
+    fi
+    if [ "$(basename "$f")" != pr-gates.yml ] && grep -qE '^[[:space:]]+statuses:[[:space:]]*write' "$f"; then
+      say "$(basename "$f"): grants statuses: write; only pr-gates.yml may"
     fi
   done
 
@@ -356,6 +379,12 @@ selfcheck() {
     "an aggregate that never checks completeness|ci.yml|never checks every test ran|{ sub(/^        run: tools\/verify.sh backend --merge/, \"        run: true\"); print }"
     "an aggregate whose completeness check is conditional|ci.yml|completeness check only on a condition|{ print } /^        run: node tools\/ci\/shards.mjs check ui/ { print \"        if: github.event_name == 'push'\" }"
     "a pub cache from restore-keys|ci.yml|restores a dependency cache from restore-keys|{ print } !d && /^          key: pub-/ { print \"          restore-keys: pub-\"; d = 1 }"
+    "a pull request title in a script|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          TITLE: \${{ github.event.pull_request.title }}\"; d = 1 }"
+    "a branch name in a script|ci.yml|interpolates text a pull request's author controls|{ print } !d && /^          SHARD: / { print \"          BRANCH: \${{ github.head_ref }}\"; d = 1 }"
+    "a checkout on pull_request_target|pr-gates.yml|privileged trigger and checks out code|{ print } !d && /^    steps:/ { print \"      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\"; print \"        with:\"; print \"          persist-credentials: false\"; d = 1 }"
+    "a repository script on pull_request_target|pr-gates.yml|privileged trigger and runs a repository script|{ print } !d && /^          set -euo pipefail/ { print \"          tools/verify.sh changed\"; d = 1 }"
+    "pr-gates with workflow permissions|pr-gates.yml|workflow-level permissions are not {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
+    "statuses write in ci.yml|ci.yml|only pr-gates.yml may|{ print } !d && /^      contents: read/ { print \"      statuses: write\"; d = 1 }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

@@ -135,7 +135,9 @@ than digging through git history.
   the owner, not more code. Say what the problem is in plain words, what has been tried, the options,
   and your recommendation, then wait for their call. Looping (fix, review finds more, fix again) burns
   hours and tokens on a design the owner could settle in minutes (#190 took about 21 hours that way).
-  This binds every agent, and the session directing them, without exception.
+  This binds every agent, and the session directing them, without exception. On GitHub the
+  `owner-call` check enforces it, and `size-cap` stops a bug fix over 20 files or 1,000 lines
+  (`docs/guides/git-style.md`). Only the owner's own `go-ahead` or `size-ok` label clears them.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 

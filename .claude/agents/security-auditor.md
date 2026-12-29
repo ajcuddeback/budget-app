@@ -83,3 +83,14 @@ Report findings ordered by severity. For each:
 
 Then state plainly whether you'd ship it. If you found nothing, say that clearly and name what
 you checked — a report that lists no findings and no coverage is useless.
+
+End the report with exactly one of these lines, alone on the last line:
+
+```
+Security-auditor verdict: ship
+Security-auditor verdict: don't ship
+```
+
+Any Critical or High finding is "don't ship". The session that ran you posts the report as a
+comment on the pull request, and the `owner-call` check counts each "don't ship": two of them since
+the owner's last go-ahead stops the work until he decides (`docs/guides/git-style.md`).
