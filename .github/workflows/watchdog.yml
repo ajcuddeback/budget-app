@@ -2,7 +2,8 @@
 # (issue #195, the time-box).
 #
 # Every hour it reads each open issue labelled both `bug` and `status: in progress`. The clock starts
-# when `status: in progress` was last added. A pull request is the issue's when its title names it
+# when `status: in progress` was last added. A pull request, from this repository's own branches
+# (never a fork), is the issue's when its title names it
 # (`#190`) or its description closes it (`Fixes #190`); one that only mentions it in passing is not.
 # It counts as green when its head commit has a green CI run, or it has merged.
 # With none after 4 hours, it comments once on the issue, mentioning the owner, and once more for
@@ -70,6 +71,9 @@ jobs:
             for p in $prs; do
               [[ "$p" =~ ^[0-9]+$ ]] || continue
               pr=$(gh api "repos/$REPO/pulls/$p")
+              # Only a pull request from this repository's own branches: anyone can open one from a
+              # fork that names the issue and goes green.
+              jq -e --arg repo "$REPO" '.head.repo.full_name == $repo' <<<"$pr" >/dev/null || continue
               jq -e --arg n "$n" '(.title | test("#" + $n + "\\b"))
                   or ((.body // "") | test("\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s*:?\\s+#" + $n + "\\b"; "i"))' \
                   <<<"$pr" >/dev/null || continue
