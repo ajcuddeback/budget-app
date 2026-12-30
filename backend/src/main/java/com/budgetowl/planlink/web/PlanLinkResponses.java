@@ -7,7 +7,9 @@ import com.budgetowl.planlink.service.PlanLinkViews.Candidates;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
 import com.budgetowl.planlink.service.PlanLinkViews.IncomeCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
+import com.budgetowl.planlink.service.PlanLinkViews.NotReplaceable;
 import com.budgetowl.planlink.service.PlanLinkViews.Reason;
+import com.budgetowl.planlink.service.PlanLinkViews.ReceivedPaycheck;
 import com.budgetowl.planlink.service.PlanLinkViews.SuggestedBy;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPick;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
@@ -32,6 +34,10 @@ public final class PlanLinkResponses {
      *     {@code BILL}
      * @param income unreceived paychecks, in the same order; empty unless {@code INCOME}
      * @param truncated more were found than the {@code 50} returned
+     * @param received money in, for a transaction already saved (0.10.2): paychecks near it already
+     *     received with a deposit their receipt recorded, nearest first, each saying whether this
+     *     row may replace that deposit; empty otherwise. An older client ignores it
+     * @param wider this is the wider list asked for with {@code wider=true} (0.10.2)
      */
     record PlanCandidatesResponse(
             UUID transactionId,
@@ -40,7 +46,9 @@ public final class PlanLinkResponses {
             String currency,
             List<BillCandidateResponse> bills,
             List<IncomeCandidateResponse> income,
-            boolean truncated) {
+            boolean truncated,
+            List<ReceivedPaycheckResponse> received,
+            boolean wider) {
 
         static PlanCandidatesResponse of(Candidates view) {
             return new PlanCandidatesResponse(
@@ -50,7 +58,9 @@ public final class PlanLinkResponses {
                     view.currency(),
                     view.bills().stream().map(BillCandidateResponse::of).toList(),
                     view.income().stream().map(IncomeCandidateResponse::of).toList(),
-                    view.truncated());
+                    view.truncated(),
+                    view.received().stream().map(ReceivedPaycheckResponse::of).toList(),
+                    view.wider());
         }
 
         @Override
@@ -135,6 +145,11 @@ public final class PlanLinkResponses {
         }
     }
 
+    /**
+     * @param amountDifference the deposit less the plan figure, signed ({@code "150.0000"} more,
+     *     {@code "-50.0000"} less); null when it is within the plan or the amount is not known
+     *     (0.10.2)
+     */
     record IncomeCandidateResponse(
             UUID incomeSourceId,
             String incomeSourceName,
@@ -143,7 +158,8 @@ public final class PlanLinkResponses {
             boolean amountMatches,
             boolean suggested,
             SuggestedBy suggestedBy,
-            boolean receivedWithoutDeposit) {
+            boolean receivedWithoutDeposit,
+            BigDecimal amountDifference) {
 
         static IncomeCandidateResponse of(IncomeCandidate view) {
             return new IncomeCandidateResponse(
@@ -154,12 +170,54 @@ public final class PlanLinkResponses {
                     view.amountMatches(),
                     view.suggested(),
                     view.suggestedBy(),
-                    view.receivedWithoutDeposit());
+                    view.receivedWithoutDeposit(),
+                    view.amountDifference() == null ? null : view.amountDifference().amount());
         }
 
         @Override
         public String toString() {
             return "IncomeCandidateResponse[incomeSourceId="
+                    + incomeSourceId
+                    + ", payDate="
+                    + payDate
+                    + "]";
+        }
+    }
+
+    /**
+     * A paycheck already received whose receipt recorded its deposit, which this row may replace
+     * with {@code replaceRecordedDeposit: true} on the attach (0.10.2).
+     *
+     * @param notReplaceable null when it may, else {@code RECONCILED}, {@code FROM_BANK}, {@code
+     *     EDITED} or {@code TRANSFER}
+     */
+    record ReceivedPaycheckResponse(
+            UUID incomeSourceId,
+            String incomeSourceName,
+            LocalDate payDate,
+            BigDecimal receivedAmount,
+            UUID depositId,
+            LocalDate depositDate,
+            String depositAccountName,
+            boolean replaceable,
+            NotReplaceable notReplaceable) {
+
+        static ReceivedPaycheckResponse of(ReceivedPaycheck view) {
+            return new ReceivedPaycheckResponse(
+                    view.incomeSourceId(),
+                    view.incomeSourceName(),
+                    view.payDate(),
+                    view.receivedAmount().amount(),
+                    view.depositId(),
+                    view.depositDate(),
+                    view.depositAccountName(),
+                    view.notReplaceable() == null,
+                    view.notReplaceable());
+        }
+
+        @Override
+        public String toString() {
+            return "ReceivedPaycheckResponse[incomeSourceId="
                     + incomeSourceId
                     + ", payDate="
                     + payDate

@@ -198,13 +198,13 @@
               [disabled]="busy()"
               (click)="matchRequested.emit(row())"
             >
-              <span class="panel-row-label">{{ 'transactions.panel.match' | t }}</span>
+              <span class="panel-row-label">{{ matchLabel() | t }}</span>
               <span class="panel-row-value">{{ matchLine() }}</span>
               <span class="panel-row-action" aria-hidden="true">›</span>
             </button>
           } @else {
             <div class="panel-row">
-              <span class="panel-row-label">{{ 'transactions.panel.match' | t }}</span>
+              <span class="panel-row-label">{{ matchLabel() | t }}</span>
               <span class="panel-row-value">{{ matchLine() }}</span>
             </div>
           }

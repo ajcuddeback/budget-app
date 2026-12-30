@@ -30,9 +30,14 @@ export class PlanLinkService {
   private readonly transactions = inject(TransactionsService);
   private readonly auth = inject(AuthService);
 
-  candidates(transactionId: string): Observable<PlanCandidates> {
+  /**
+   * `wider` (0.10.2): every paycheck over months either side, when nothing near is the one. A
+   * server a release behind ignores it and answers the near list.
+   */
+  candidates(transactionId: string, wider = false): Observable<PlanCandidates> {
     return this.http.get<PlanCandidates>(
       `${BASE}/${encodeURIComponent(transactionId)}/plan-candidates`,
+      wider ? { params: { wider: 'true' } } : {},
     );
   }
 

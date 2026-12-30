@@ -120,7 +120,41 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
                     suggested: paycheck.suggested,
                     suggestedBy: paycheck.suggestedBy,
                     differs: !paycheck.amountMatches,
+                    difference: _differenceTag(context, paycheck),
                     receivedWithoutDeposit: paycheck.receivedWithoutDeposit,
+                  ),
+                ),
+              // 0.10.2: a paycheck marked received by hand, whose own deposit this row can take
+              // the place of. A refused one says why and cannot be chosen.
+              if (candidates.received.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.planLink_receivedLegend,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                    ),
+                  ),
+                ),
+              for (final paycheck in candidates.received)
+                RadioListTile<String>(
+                  value: paycheck.key,
+                  enabled: paycheck.replaceable,
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(
+                    '${paycheck.incomeSourceName} · ${l.planLink_receivedOption(context.date(paycheck.payDate), context.money(paycheck.receivedAmount))}',
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                    child: Text(
+                      paycheck.replaceable
+                          ? '${l.planLink_useBankDeposit}. ${l.planLink_useBankDepositNote(context.money(paycheck.receivedAmount), context.date(paycheck.depositDate), paycheck.depositAccountName ?? account ?? '')}'
+                          : _notReplaceable(context, paycheck.notReplaceable),
+                    ),
                   ),
                 ),
             ],
@@ -138,6 +172,12 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
         // The actual amount is what is recorded; the bill's own amount is not touched (0.8.2).
         if (bill != null && !bill.amountMatches && paid != null)
           CardNote(l.planLink_amountNote(context.money(paid), context.money(bill.expectedAmount))),
+        // The deposit's own amount is what is received; the paycheck's plan is not touched (0.10.2).
+        if (candidates.incomeFor(widget.choice) case final chosen?
+            when chosen.differs != null && paid != null)
+          CardNote(
+            l.planLink_incomeAmountNote(context.money(paid), context.money(chosen.plannedAmount)),
+          ),
         if (candidates.truncated) CardNote(l.planLink_truncated),
         if (widget.canRemember)
           CheckboxListTile(
@@ -181,6 +221,28 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
   }
 }
 
+/// "$150.00 more than planned" / "$50.00 less than planned" for a paycheck (0.10.2), or null.
+String? _differenceTag(BuildContext context, IncomeCandidate paycheck) {
+  final difference = paycheck.differs;
+  if (difference == null) return null;
+  final l = context.l10n;
+  final size = context.money(difference.abs());
+  return difference.isNegative
+      ? l.planLink_lessThanPlanned(size)
+      : l.planLink_moreThanPlanned(size);
+}
+
+/// Why a received paycheck's recorded deposit stays, in words.
+String _notReplaceable(BuildContext context, NotReplaceable? reason) {
+  final l = context.l10n;
+  return switch (reason) {
+    NotReplaceable.reconciled => l.planLink_notReplaceable_RECONCILED,
+    NotReplaceable.fromBank => l.planLink_notReplaceable_FROM_BANK,
+    NotReplaceable.transfer => l.planLink_notReplaceable_TRANSFER,
+    _ => l.planLink_notReplaceable_EDITED,
+  };
+}
+
 /// The chips under a choice, or nothing when there is nothing to say (a null subtitle keeps the
 /// row one line).
 Widget? _tags(
@@ -188,6 +250,7 @@ Widget? _tags(
   required bool suggested,
   required bool differs,
   SuggestedBy? suggestedBy,
+  String? difference,
   bool overdue = false,
   bool paidWithoutTransaction = false,
   bool receivedWithoutDeposit = false,
@@ -206,7 +269,7 @@ Widget? _tags(
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
         if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
         if (overdue) Tag(l.planLink_overdue),
-        if (differs) Tag(l.planLink_amountDiffers),
+        if (difference != null) Tag(difference) else if (differs) Tag(l.planLink_amountDiffers),
       ],
     ),
   );

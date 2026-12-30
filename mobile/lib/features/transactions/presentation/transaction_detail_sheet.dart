@@ -381,7 +381,10 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
                   FutureBuilder<PlanCandidates?>(
                     future: _candidates,
                     builder: (context, found) => _PanelRow(
-                      label: l.transactions_panel_match,
+                      // Money in is matched to a paycheck, never "a bill or debt" (0.10.2).
+                      label: row.outgoing
+                          ? l.transactions_panel_match
+                          : l.transactions_panel_matchIncome,
                       value: _matchLine(context, found.data),
                       onTap: write && online ? () => _pick(RowAction.linkToPlan) : null,
                     ),
@@ -441,23 +444,36 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
       return l.transactions_chip_received(paycheck.name);
     }
     if (row.debtPayment case final DebtChip debt) return l.transactions_chip_paidDebt(debt.name);
-    for (final bill in found?.bills ?? const <BillCandidate>[]) {
-      if (bill.suggested) {
-        return l.transactions_panel_looksLike(
-          bill.billName,
-          bill.dueDate.dayHeading(context.localeName),
-        );
+    if (row.outgoing) {
+      for (final bill in found?.bills ?? const <BillCandidate>[]) {
+        if (bill.suggested) {
+          return l.transactions_panel_looksLike(
+            bill.billName,
+            bill.dueDate.dayHeading(context.localeName),
+          );
+        }
       }
+      return l.transactions_panel_nothingDue;
     }
-    for (final paycheck in found?.income ?? const <IncomeCandidate>[]) {
-      if (paycheck.suggested) {
-        return l.transactions_panel_looksLike(
-          paycheck.incomeSourceName,
-          paycheck.payDate.dayHeading(context.localeName),
-        );
-      }
+    // Money in (0.10.2): the suggestion, else the nearest paycheck the list holds, else one
+    // already marked received this deposit could stand in for. Before, a paycheck the server
+    // listed but did not suggest read "Nothing due near this date", and the owner stopped there.
+    final income = found?.income ?? const <IncomeCandidate>[];
+    final paycheck = income.where((one) => one.suggested).firstOrNull ?? income.firstOrNull;
+    if (paycheck != null) {
+      final day = paycheck.payDate.dayHeading(context.localeName);
+      return paycheck.suggested
+          ? l.transactions_panel_looksLikePaycheck(paycheck.incomeSourceName, day)
+          : l.transactions_panel_nearestPaycheck(paycheck.incomeSourceName, day);
     }
-    return l.transactions_panel_nothingDue;
+    final received = found?.received.firstOrNull;
+    if (received != null) {
+      return l.transactions_panel_receivedPaycheck(
+        received.incomeSourceName,
+        received.payDate.dayHeading(context.localeName),
+      );
+    }
+    return l.transactions_panel_nothingExpected;
   }
 
   String _extrasLine(BuildContext context) {

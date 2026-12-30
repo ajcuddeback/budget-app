@@ -34,10 +34,17 @@ const openMore = (row: Locator) =>
 /** The pending grocery row: spending nothing owns yet. */
 const PENDING_GROCERIES = 'Greenfield Market, minus $92.15';
 
-/** Opens a row's panel and its "Match to a bill or debt", which replaces the panel's rows. */
-async function matchFrom(page: Page, row: string): Promise<void> {
+/**
+ * Opens a row's panel and its match row, which replaces the panel's rows: "Match to a bill or
+ * debt" for money out, "Match to a paycheck" for money in (0.10.2).
+ */
+async function matchFrom(
+  page: Page,
+  row: string,
+  label = 'Match to a bill or debt',
+): Promise<void> {
   const panel = await openRow(page, row);
-  await panelRow(panel, 'Match to a bill or debt').click();
+  await panelRow(panel, label).click();
 }
 
 test.describe('is this a bill? from a row, as an owner', () => {
@@ -98,7 +105,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await openLedger(page);
 
-    await matchFrom(page, 'Northwind Systems');
+    await matchFrom(page, 'Northwind Systems', 'Match to a paycheck');
 
     const panel = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
     await expect(panel.getByLabel(/Salary/)).toBeChecked();

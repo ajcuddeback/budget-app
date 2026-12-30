@@ -107,11 +107,15 @@ final class PlanLinkApi {
   }
 
   /// `GET /api/transactions/{id}/plan-candidates`. A `404` marks the server as one without it.
-  Future<PlanCandidates> candidates(String transactionId) async {
+  ///
+  /// [wider] (0.10.2): every paycheck over months either side, for money in when nothing near the
+  /// date is the one. A server a release behind ignores it and answers the near list.
+  Future<PlanCandidates> candidates(String transactionId, {bool wider = false}) async {
     try {
       return PlanCandidates.fromJson(
         await _api.getJson(
           '/api/transactions/${Uri.encodeComponent(transactionId)}/plan-candidates',
+          query: wider ? const {'wider': 'true'} : const {},
         ),
       );
     } on AppError catch (error) {

@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **A bank deposit can always be matched to your paycheck**, even when it's more or less than planned, or the paycheck was already marked received.
+
 ## [0.10.1] - 2026-12-30
 
 ### What's new

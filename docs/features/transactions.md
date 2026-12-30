@@ -652,7 +652,11 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
    existing put-in-envelope list. Hidden for money in and other currencies (unchanged rule).
 5. **Match to a bill or debt** · the server's `suggested` candidate from
    `GET /api/transactions/{id}/plan-candidates`, *"Looks like Electricity, due Aug 18"*, else
-   *"Nothing due near this date"*. Opens **Match**.
+   *"Nothing due near this date"*. Opens **Match**. For money in (0.10.2) it is **Match to a
+   paycheck** · *"Looks like Salary, expected Dec 30"* for the suggestion, else the nearest paycheck
+   listed (*"Could be Paycheck, expected Dec 30"*), else one already marked received this deposit
+   could replace, else *"No paychecks expected near this date"*; it never says nothing is near while
+   the list holds one (`bills-and-income.md`, "Matching a bank deposit to income").
 6. **Split, tags or a note** · *"Optional"*, or what is set (*"2 parts · 2 tags"*). Opens **Edit**.
 
 Rows 3–6 are hidden when the row is a transfer leg or a balance correction; the box says what it is.
