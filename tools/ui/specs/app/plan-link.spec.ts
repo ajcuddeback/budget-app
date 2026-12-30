@@ -107,7 +107,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
 
     await matchFrom(page, 'Northwind Systems', 'Match to a paycheck');
 
-    const panel = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
+    const panel = page.getByRole('region', { name: 'Which paycheck is this?' });
     await expect(panel.getByLabel(/Salary/)).toBeChecked();
     await expect(panel.getByLabel(/^Remember/)).toHaveCount(0);
     await ui.shot('plan-link-paycheck-question');

@@ -658,7 +658,7 @@ public class PlanLinkCandidateService {
         YearMonth month = YearMonth.from(date);
         List<IncomeCandidate> all = new ArrayList<>();
         List<PaycheckView> recorded = new ArrayList<>();
-        Map<UUID, String> sourceNames = new HashMap<>();
+        Map<UUID, IncomeView> sourceNames = new HashMap<>();
         Set<String> seen = new HashSet<>();
         for (int offset = -monthsEachSide; offset <= monthsEachSide; offset++) {
             for (IncomeView source :
@@ -666,7 +666,7 @@ public class PlanLinkCandidateService {
                 if (!source.active()) {
                     continue;
                 }
-                sourceNames.put(source.id(), source.name());
+                sourceNames.put(source.id(), source);
                 if (offset == 0 && irregularIsOpenOn(source, date)) {
                     seen.add(source.id() + "@" + date);
                     all.add(
@@ -677,8 +677,8 @@ public class PlanLinkCandidateService {
                     if (paycheck.received()
                             && paycheck.recordedTransaction()
                             && paycheck.transactionId() != null
-                            && Math.abs(ChronoUnit.DAYS.between(paycheck.payDate(), date))
-                                    <= (wider ? Integer.MAX_VALUE : PICK_DAYS)) {
+                            // The swap's own window, one rule for the list and the write.
+                            && RecordedDeposits.withinWindow(paycheck.payDate(), date)) {
                         recorded.add(paycheck);
                     }
                     if ((paycheck.received() && !paycheck.receivedWithoutDeposit())
@@ -788,7 +788,7 @@ public class PlanLinkCandidateService {
     private List<ReceivedPaycheck> received(
             Household household,
             List<PaycheckView> recorded,
-            Map<UUID, String> sourceNames,
+            Map<UUID, IncomeView> sourceNames,
             LocalDate date) {
         if (recorded.isEmpty()) {
             return List.of();
@@ -828,17 +828,23 @@ public class PlanLinkCandidateService {
             if (deposit == null) {
                 continue;
             }
+            IncomeView source = sourceNames.get(each.incomeSourceId());
             listed.add(
                     new ReceivedPaycheck(
                             each.incomeSourceId(),
-                            sourceNames.get(each.incomeSourceId()),
+                            source.name(),
                             each.payDate(),
                             each.receivedAmount(),
                             deposit.id(),
                             deposit.date(),
                             accountNames.get(deposit.accountId()),
                             recordedDeposits
-                                    .refusal(household.id(), deposit, each.payDate())
+                                    .refusal(
+                                            household.id(),
+                                            deposit,
+                                            each.payDate(),
+                                            source.name(),
+                                            source.accountId())
                                     .orElse(null)));
         }
         return List.copyOf(listed);

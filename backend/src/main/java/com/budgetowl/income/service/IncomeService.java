@@ -28,6 +28,7 @@ import com.budgetowl.income.persistence.IncomeTermsRepository;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.planlink.persistence.PlanLinkRepository;
 import com.budgetowl.planlink.service.PlanLinkGate;
+import com.budgetowl.planlink.service.RecordedDeposits;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -109,6 +110,7 @@ public class IncomeService {
     private final Clock clock;
 
     private final BankRows bankRows;
+    private final RecordedDeposits recordedDeposits;
 
     public IncomeService(
             IncomeSourceRepository sources,
@@ -123,8 +125,10 @@ public class IncomeService {
             PlanLinkRepository links,
             PlanLinkGate gate,
             Clock clock,
-            BankRows bankRows) {
+            BankRows bankRows,
+            RecordedDeposits recordedDeposits) {
         this.bankRows = bankRows;
+        this.recordedDeposits = recordedDeposits;
         this.sources = sources;
         this.terms = terms;
         this.receipts = receipts;
@@ -899,6 +903,25 @@ public class IncomeService {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this paycheck's deposit changed a moment ago");
         }
+        // Asked again now that the source is locked too (security review of 408b0b1a, L2): a tag,
+        // a split or a link added since the caller asked refuses here rather than being deleted.
+        // The row itself has been locked since before the caller's check, so its own fields stand.
+        Transaction recorded =
+                deposits.findByIdAndHouseholdIdForUpdate(recordedId, householdId)
+                        .orElseThrow(
+                                () ->
+                                        new ConflictException(
+                                                ErrorCode.CONFLICT,
+                                                "this paycheck's deposit changed a moment ago"));
+        RecordedDeposits.requireReplaceable(
+                recordedDeposits.refusal(
+                        householdId,
+                        recorded,
+                        payDate,
+                        source.name(),
+                        source.accountId().orElse(null)),
+                payDate,
+                bankRow.date());
         Currency currency = household.baseCurrency();
         Money amount = Money.of(bankRow.amount(), currency);
         receipt.receive(amount, bankRow.id(), false, currency);

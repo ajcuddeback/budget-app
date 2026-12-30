@@ -16421,7 +16421,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.deposit-not-replaceable".
   ///
   /// In en, this message translates to:
-  /// **'That paycheck\'s deposit can\'t be removed here. Delete it in Transactions first.'**
+  /// **'That deposit can\'t be replaced. Delete it in Transactions first.'**
   String get error_deposit_not_replaceable;
 
   /// Web en.json "error.envelope-entry-transaction-linked".
@@ -24034,7 +24034,7 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.doneReplaced".
   ///
   /// In en, this message translates to:
-  /// **'Linked. The paycheck uses this bank deposit now, counted once.'**
+  /// **'Linked. The paycheck uses this deposit.'**
   String get planLink_doneReplaced;
 
   /// Web en.json "planLink.dueOn".
@@ -24043,46 +24043,22 @@ abstract class AppLocalizations {
   /// **'due {date}, {amount}'**
   String planLink_dueOn(String date, String amount);
 
-  /// Web en.json "planLink.expectedOn".
-  ///
-  /// In en, this message translates to:
-  /// **'{date}, {amount} planned'**
-  String planLink_expectedOn(String date, String amount);
-
   /// Web en.json "planLink.fewerDates".
   ///
   /// In en, this message translates to:
   /// **'Only the nearest dates'**
   String get planLink_fewerDates;
 
-  /// Web en.json "planLink.incomeAmountNote".
-  ///
-  /// In en, this message translates to:
-  /// **'Counts {paid} as received this month, not the {planned} planned.'**
-  String planLink_incomeAmountNote(String paid, String planned);
-
-  /// Web en.json "planLink.incomeLede".
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.'**
-  String planLink_incomeLede(String amount, String payee, String date);
-
-  /// Web en.json "planLink.incomeLegend".
-  ///
-  /// In en, this message translates to:
-  /// **'Which paycheck?'**
-  String get planLink_incomeLegend;
-
   /// Web en.json "planLink.incomeTitle".
   ///
   /// In en, this message translates to:
-  /// **'Is this a paycheck you expected?'**
+  /// **'Which paycheck is this?'**
   String get planLink_incomeTitle;
 
   /// Web en.json "planLink.lessThanPlanned".
   ///
   /// In en, this message translates to:
-  /// **'{amount} less than planned'**
+  /// **'−{amount}'**
   String planLink_lessThanPlanned(String amount);
 
   /// Web en.json "planLink.linkBill".
@@ -24130,7 +24106,7 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.moreThanPlanned".
   ///
   /// In en, this message translates to:
-  /// **'{amount} more than planned'**
+  /// **'+{amount}'**
   String planLink_moreThanPlanned(String amount);
 
   /// Web en.json "planLink.none".
@@ -24142,13 +24118,13 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.noneIncome".
   ///
   /// In en, this message translates to:
-  /// **'No paychecks expected near this date. Show every paycheck to pick one.'**
+  /// **'No paychecks near this date.'**
   String get planLink_noneIncome;
 
   /// Web en.json "planLink.noneWider".
   ///
   /// In en, this message translates to:
-  /// **'No open paychecks to link this to. Add the income on Budget first.'**
+  /// **'No open paychecks. Add the income on Budget.'**
   String get planLink_noneWider;
 
   /// Web en.json "planLink.notNow".
@@ -24160,25 +24136,25 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.notReplaceable.EDITED".
   ///
   /// In en, this message translates to:
-  /// **'That deposit has details you added, so it stays. Delete it in Transactions first.'**
+  /// **'Has your changes, so it stays.'**
   String get planLink_notReplaceable_EDITED;
 
   /// Web en.json "planLink.notReplaceable.FROM_BANK".
   ///
   /// In en, this message translates to:
-  /// **'That deposit came from your bank, so it can\'t be removed here.'**
+  /// **'From your bank, so it stays.'**
   String get planLink_notReplaceable_FROM_BANK;
 
   /// Web en.json "planLink.notReplaceable.RECONCILED".
   ///
   /// In en, this message translates to:
-  /// **'That deposit is reconciled, so it can\'t be removed here.'**
+  /// **'Reconciled, so it stays.'**
   String get planLink_notReplaceable_RECONCILED;
 
   /// Web en.json "planLink.notReplaceable.TRANSFER".
   ///
   /// In en, this message translates to:
-  /// **'That deposit is part of a transfer now, so it can\'t be removed here.'**
+  /// **'Part of a transfer, so it stays.'**
   String get planLink_notReplaceable_TRANSFER;
 
   /// Web en.json "planLink.open.bill".
@@ -24223,16 +24199,28 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get planLink_overdue;
 
+  /// Web en.json "planLink.paycheckRow".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date}'**
+  String planLink_paycheckRow(String name, String date);
+
   /// Mobile only (l10n/mobile.en.json "planLink.phone.suggested").
   ///
   /// In en, this message translates to:
   /// **'Suggested'**
   String get planLink_phone_suggested;
 
+  /// Web en.json "planLink.planned".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} planned'**
+  String planLink_planned(String amount);
+
   /// Web en.json "planLink.receivedLegend".
   ///
   /// In en, this message translates to:
-  /// **'Already marked received'**
+  /// **'Already received'**
   String get planLink_receivedLegend;
 
   /// Web en.json "planLink.receivedNoDeposit".
@@ -24241,11 +24229,11 @@ abstract class AppLocalizations {
   /// **'Received, no deposit'**
   String get planLink_receivedNoDeposit;
 
-  /// Web en.json "planLink.receivedOption".
+  /// Web en.json "planLink.receivedRow".
   ///
   /// In en, this message translates to:
-  /// **'{date}, {amount} received'**
-  String planLink_receivedOption(String date, String amount);
+  /// **'{name} · {date} · {amount}'**
+  String planLink_receivedRow(String name, String date, String amount);
 
   /// Web en.json "planLink.recordDebt".
   ///
@@ -24286,7 +24274,7 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.showAllPaychecks".
   ///
   /// In en, this message translates to:
-  /// **'Show every paycheck'**
+  /// **'Show all paychecks'**
   String get planLink_showAllPaychecks;
 
   /// Web en.json "planLink.suggestedName".
@@ -24322,14 +24310,8 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.useBankDeposit".
   ///
   /// In en, this message translates to:
-  /// **'Use this bank deposit instead'**
+  /// **'Use this deposit instead'**
   String get planLink_useBankDeposit;
-
-  /// Web en.json "planLink.useBankDepositNote".
-  ///
-  /// In en, this message translates to:
-  /// **'Removes the {amount} deposit recorded on {date} in {account}. Counted once.'**
-  String planLink_useBankDepositNote(String amount, String date, String account);
 
   /// Web en.json "plannedExtra.add".
   ///
@@ -28375,12 +28357,6 @@ abstract class AppLocalizations {
   /// **'Looks like {name}, due {date}'**
   String transactions_panel_looksLike(String name, String date);
 
-  /// Web en.json "transactions.panel.looksLikePaycheck".
-  ///
-  /// In en, this message translates to:
-  /// **'Looks like {name}, expected {date}'**
-  String transactions_panel_looksLikePaycheck(String name, String date);
-
   /// Web en.json "transactions.panel.match".
   ///
   /// In en, this message translates to:
@@ -28393,17 +28369,23 @@ abstract class AppLocalizations {
   /// **'Match to a paycheck'**
   String get transactions_panel_matchIncome;
 
+  /// Web en.json "transactions.panel.maybePaycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe {name}, {date}'**
+  String transactions_panel_maybePaycheck(String name, String date);
+
+  /// Web en.json "transactions.panel.maybePaycheckReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe {name}, {date} (received)'**
+  String transactions_panel_maybePaycheckReceived(String name, String date);
+
   /// Web en.json "transactions.panel.more".
   ///
   /// In en, this message translates to:
   /// **'More for this row'**
   String get transactions_panel_more;
-
-  /// Web en.json "transactions.panel.nearestPaycheck".
-  ///
-  /// In en, this message translates to:
-  /// **'Could be {name}, expected {date}'**
-  String transactions_panel_nearestPaycheck(String name, String date);
 
   /// Web en.json "transactions.panel.nothingDue".
   ///
@@ -28414,7 +28396,7 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.panel.nothingExpected".
   ///
   /// In en, this message translates to:
-  /// **'No paychecks expected near this date'**
+  /// **'No paychecks near this date'**
   String get transactions_panel_nothingExpected;
 
   /// Web en.json "transactions.panel.optional".
@@ -28440,12 +28422,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Put in an envelope'**
   String get transactions_panel_putInEnvelope;
-
-  /// Web en.json "transactions.panel.receivedPaycheck".
-  ///
-  /// In en, this message translates to:
-  /// **'Could be {name} of {date}, already marked received'**
-  String transactions_panel_receivedPaycheck(String name, String date);
 
   /// Web en.json "transactions.panel.stillPending".
   ///

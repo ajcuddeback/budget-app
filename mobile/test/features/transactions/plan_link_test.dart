@@ -503,9 +503,7 @@ void main() {
         expect(inDetail(find.text(l.transactions_panel_match)), findsNothing);
         expect(inDetail(find.text(l.transactions_panel_nothingDue)), findsNothing);
         expect(
-          inDetail(
-            find.text(l.transactions_panel_nearestPaycheck('Northwind Systems', 'Saturday, Aug 1')),
-          ),
+          inDetail(find.text(l.transactions_panel_maybePaycheck('Northwind Systems', 'Aug 1'))),
           findsOneWidget,
         );
       });
@@ -522,7 +520,7 @@ void main() {
         expect(inDetail(find.text(l.transactions_panel_nothingDue)), findsNothing);
       });
 
-      testWidgets('says how much more than planned, and what linking counts', (tester) async {
+      testWidgets('says how much more than planned, in one short tag', (tester) async {
         final shape = PlanLinkShape(
           candidates: {
             northwind: incomeQuestion(northwind, [
@@ -537,10 +535,9 @@ void main() {
 
         expect(find.text(l.planLink_moreThanPlanned(r'$200.00')), findsOneWidget);
         expect(find.text(l.planLink_amountDiffers), findsNothing);
-        // Nothing is chosen for the person: no suggestion, so no note yet.
-        expect(find.text(l.planLink_incomeAmountNote(r'$3,200.00', r'$3,000.00')), findsNothing);
+        expect(find.text(l.planLink_paycheckRow('Northwind Systems', 'Aug 1')), findsOneWidget);
+        expect(find.text(l.planLink_planned(r'$3,000.00')), findsOneWidget);
         await tapVisible(tester, find.textContaining('Northwind Systems ·').first);
-        expect(find.text(l.planLink_incomeAmountNote(r'$3,200.00', r'$3,000.00')), findsOneWidget);
         await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
         expect(shape.bodies.single, {'incomeSourceId': 'inc-0001', 'payDate': '2026-08-01'});
       });
@@ -572,9 +569,7 @@ void main() {
         await openRow(tester, 'Northwind Systems');
         expect(
           inDetail(
-            find.text(
-              l.transactions_panel_receivedPaycheck('Northwind Systems', 'Saturday, Aug 1'),
-            ),
+            find.text(l.transactions_panel_maybePaycheckReceived('Northwind Systems', 'Aug 1')),
           ),
           findsOneWidget,
         );

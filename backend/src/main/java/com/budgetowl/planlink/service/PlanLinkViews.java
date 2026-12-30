@@ -248,12 +248,21 @@ public final class PlanLinkViews {
         /** Matched to a bank or statement line (an {@code external_id}): it is a bank row. */
         FROM_BANK,
         /**
-         * A person gave it details of their own (a category, a note, tags, a split, another date or
-         * payee), which removing it would lose.
+         * No longer exactly what the receipt wrote, so removing it could lose a person's change: it
+         * has a category, a note, tags or a split; a date other than the pay date; a payee other
+         * than the one named like the source; an account other than the source's (when the source
+         * has one); or something besides the receipt holds it (a bill, a debt payment, a goal
+         * contribution, an envelope entry, a metal entry, a sold asset, a cash back or an
+         * investment move). See {@link RecordedDeposits#refusal}.
          */
         EDITED,
         /** Paired into a transfer since: no longer the paycheck's alone. */
-        TRANSFER
+        TRANSFER,
+        /**
+         * The bank's row is more than {@link RecordedDeposits#WINDOW_DAYS} days from the pay date.
+         * Only a write says it: the {@code received} list leaves such a paycheck out.
+         */
+        TOO_FAR
     }
 
     /**

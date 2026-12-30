@@ -17,6 +17,7 @@ import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { debtBoxTicked } from '../../../core/debt-box';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -42,7 +43,7 @@ import {
 } from '../data/plan-link.models';
 
 /**
- * "Is this a bill?" / "Is this a paycheck you expected?" (#112).
+ * "Is this a bill?" / "Which paycheck is this?" (#112).
  *
  * An inline card on the ledger, not a modal: the transaction is already saved, so this is a
  * follow-up question that can be ignored with "Not now" and never blocks recording the next one.
@@ -61,6 +62,7 @@ import {
 })
 export class PlanLinkPanelComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly i18n = inject(I18nService);
 
   readonly transaction = input.required<Transaction>();
   /** `null` while loading, or when the candidates could not be read. */
@@ -72,7 +74,7 @@ export class PlanLinkPanelComponent {
   readonly attached = output<AttachRequest>();
   readonly unlinked = output<void>();
   readonly dismissed = output<void>();
-  /** "Show every paycheck" (0.10.2): the owner re-reads the candidates with `wider=true`. */
+  /** "Show all paychecks" (0.10.2): the owner re-reads the candidates with `wider=true`. */
   readonly widerRequested = output<void>();
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -124,11 +126,11 @@ export class PlanLinkPanelComponent {
   protected readonly chosenReplace = computed(
     () => this.receivedChoices().find((one) => replaceChoiceKey(one) === this.chosen()) ?? null,
   );
-  /** The open paycheck chosen, for the line that says what linking counts. */
-  protected readonly chosenPaycheck = computed(
-    () => this.incomeChoices().find((one) => incomeChoiceKey(one) === this.chosen()) ?? null,
-  );
-  /** "Show every paycheck": money in, until the wider list is the one shown. */
+  /** "Aug 1": a paycheck's date, as short as it goes. */
+  protected shortDate(iso: string): string {
+    return this.i18n.formatShortDate(iso);
+  }
+  /** "Show all paychecks": money in, until the wider list is the one shown. */
   protected readonly canWiden = computed(() => {
     const found = this.candidates();
     return !this.outgoing() && found !== null && found.kind === 'INCOME' && !found.wider;

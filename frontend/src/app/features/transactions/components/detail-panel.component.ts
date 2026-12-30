@@ -235,26 +235,21 @@ export class DetailPanelComponent {
           })
         : this.i18n.t('transactions.panel.nothingDue');
     }
-    // Money in (0.10.2): the suggestion, else the nearest paycheck the list holds, else one
-    // already marked received this row could stand in for. "Nothing due" only when nothing is.
+    // Money in (0.10.2): one short line, the suggestion else the nearest paycheck listed, else one
+    // already received this deposit could stand in for. Never "nothing" while the list holds one.
     const income = found?.income ?? [];
     const paycheck = income.find((one) => one.suggested) ?? income[0];
     if (paycheck) {
-      return this.i18n.t(
-        paycheck.suggested
-          ? 'transactions.panel.looksLikePaycheck'
-          : 'transactions.panel.nearestPaycheck',
-        {
-          name: paycheck.incomeSourceName,
-          date: this.i18n.formatDayHeading(paycheck.payDate),
-        },
-      );
+      return this.i18n.t('transactions.panel.maybePaycheck', {
+        name: paycheck.incomeSourceName,
+        date: this.i18n.formatShortDate(paycheck.payDate),
+      });
     }
     const received = found?.received?.[0];
     if (received) {
-      return this.i18n.t('transactions.panel.receivedPaycheck', {
+      return this.i18n.t('transactions.panel.maybePaycheckReceived', {
         name: received.incomeSourceName,
-        date: this.i18n.formatDayHeading(received.payDate),
+        date: this.i18n.formatShortDate(received.payDate),
       });
     }
     return this.i18n.t('transactions.panel.nothingExpected');

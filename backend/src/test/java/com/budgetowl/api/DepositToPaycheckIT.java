@@ -3,10 +3,16 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -383,6 +389,409 @@ class DepositToPaycheckIT extends ImportApiTestBase {
         assertThat(candidates(household.viewer(), deposit, true).get("income")).hasSize(1);
     }
 
+    // ------------------------------------------- security review of 408b0b1a: fixes and gaps
+
+    /**
+     * M1: the gate reads the bank's row as it stands under its lock. The row is held on another
+     * connection, the swap queues behind it, and the holder pairs the row into a transfer and
+     * commits: the swap must see the transfer, refuse, and delete nothing.
+     */
+    @Test
+    void a_row_paired_into_a_transfer_while_the_swap_waits_is_refused_and_nothing_is_deleted()
+            throws Exception {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID savings = createAccount(household.owner(), "Riverbank Savings", "5520");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        UUID bank = deposit(household.owner(), checking, payDate(), "2150.00", "NORTHWIND PAY");
+        UUID out = deposit(household.owner(), savings, payDate(), "-2150.00", "To checking");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+
+        ApiResponse swapped;
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "transactions", bank);
+            Future<ApiResponse> swapping =
+                    pool.submit(() -> attach(household.owner(), bank, pay, payDate(), true));
+            awaitBackendsBlockedBy(gate, 1);
+            try (PreparedStatement pair =
+                    gate.prepareStatement(
+                            "UPDATE transactions SET transfer_group_id = ?, payee_id = NULL,"
+                                    + " category_id = NULL WHERE id IN (?, ?)")) {
+                pair.setObject(1, UUID.randomUUID());
+                pair.setObject(2, bank);
+                pair.setObject(3, out);
+                pair.executeUpdate();
+            }
+            gate.commit();
+            swapped = swapping.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(swapped.status()).as(swapped.body()).isEqualTo(422);
+        assertThat(swapped.stringField("code")).isEqualTo("plan-link-not-applicable");
+        assertThat(JSON.readTree(swapped.body()).at("/params/reason").asString())
+                .isEqualTo("TRANSFER");
+        assertUnchanged(household.owner(), checking, balance, recorded, bank);
+    }
+
+    @Test
+    void a_recorded_deposit_matched_to_the_bank_is_not_replaced() {
+        assertRefused(
+                "FROM_BANK",
+                setup ->
+                        jdbc.update(
+                                "UPDATE transactions SET external_id = 'sfin1:demo-0001'"
+                                        + " WHERE id = ?",
+                                setup.recorded()));
+    }
+
+    @Test
+    void a_recorded_deposit_paired_into_a_transfer_is_not_replaced() {
+        assertRefused(
+                "TRANSFER",
+                setup -> {
+                    UUID savings = createAccount(setup.client(), "Riverbank Savings", "5520");
+                    UUID out =
+                            deposit(setup.client(), savings, payDate(), "-2000.00", "To checking");
+                    jdbc.update(
+                            "UPDATE transactions SET transfer_group_id = ?, payee_id = NULL,"
+                                    + " category_id = NULL WHERE id IN (?, ?)",
+                            UUID.randomUUID(),
+                            setup.recorded(),
+                            out);
+                });
+    }
+
+    @Test
+    void a_recorded_deposit_with_a_category_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup -> {
+                    UUID category = UUID.randomUUID();
+                    jdbc.update(
+                            "INSERT INTO categories (id, household_id, name, kind)"
+                                    + " VALUES (?, ?, 'Wages', 'INCOME')",
+                            category,
+                            setup.householdId());
+                    jdbc.update(
+                            "UPDATE transactions SET category_id = ? WHERE id = ?",
+                            category,
+                            setup.recorded());
+                });
+    }
+
+    @Test
+    void a_recorded_deposit_with_a_tag_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup -> {
+                    UUID tag = UUID.randomUUID();
+                    jdbc.update(
+                            "INSERT INTO tags (id, household_id, name) VALUES (?, ?, 'December')",
+                            tag,
+                            setup.householdId());
+                    jdbc.update(
+                            "INSERT INTO transaction_tags (transaction_id, tag_id, household_id)"
+                                    + " VALUES (?, ?, ?)",
+                            setup.recorded(),
+                            tag,
+                            setup.householdId());
+                });
+    }
+
+    @Test
+    void a_split_recorded_deposit_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup ->
+                        jdbc.update(
+                                "INSERT INTO transaction_splits (id, household_id, transaction_id,"
+                                        + " position, amount) VALUES (?, ?, ?, 0, 1500.00),"
+                                        + " (?, ?, ?, 1, 500.00)",
+                                UUID.randomUUID(),
+                                setup.householdId(),
+                                setup.recorded(),
+                                UUID.randomUUID(),
+                                setup.householdId(),
+                                setup.recorded()));
+    }
+
+    @Test
+    void a_recorded_deposit_moved_to_another_date_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup ->
+                        jdbc.update(
+                                "UPDATE transactions SET date = ? WHERE id = ?",
+                                payDate().minusDays(1),
+                                setup.recorded()));
+    }
+
+    @Test
+    void a_recorded_deposit_given_another_payee_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup -> {
+                    UUID payee = UUID.randomUUID();
+                    jdbc.update(
+                            "INSERT INTO payees (id, household_id, name) VALUES (?, ?, ?)",
+                            payee,
+                            setup.householdId(),
+                            "Riverside Events");
+                    jdbc.update(
+                            "UPDATE transactions SET payee_id = ? WHERE id = ?",
+                            payee,
+                            setup.recorded());
+                });
+    }
+
+    @Test
+    void a_recorded_deposit_moved_to_another_account_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup -> {
+                    UUID savings = createAccount(setup.client(), "Riverbank Savings", "5520");
+                    jdbc.update(
+                            "UPDATE transactions SET account_id = ? WHERE id = ?",
+                            savings,
+                            setup.recorded());
+                });
+    }
+
+    @Test
+    void a_recorded_deposit_a_goal_also_counts_is_not_replaced() {
+        assertRefused(
+                "EDITED",
+                setup -> {
+                    ApiResponse goal =
+                            setup.client()
+                                    .post(
+                                            "/api/goals",
+                                            "{\"name\":\"Rainy day\",\"targetAmount\":\"6000\"}");
+                    assertThat(goal.status()).as(goal.body()).isEqualTo(201);
+                    jdbc.update(
+                            "INSERT INTO goal_contributions (id, household_id, goal_id,"
+                                    + " contributed_on, period, amount, transaction_id)"
+                                    + " VALUES (?, ?, ?, ?, ?, 200.00, ?)",
+                            UUID.randomUUID(),
+                            setup.householdId(),
+                            UUID.fromString(goal.stringField("id")),
+                            payDate(),
+                            payDate().withDayOfMonth(1),
+                            setup.recorded());
+                });
+    }
+
+    @Test
+    void a_bank_row_outside_the_window_is_not_offered_and_the_swap_is_refused() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        // One day past the window the list uses: the write refuses what the list leaves out.
+        UUID bank =
+                deposit(
+                        household.owner(),
+                        checking,
+                        payDate().minusDays(15),
+                        "2150.00",
+                        "NORTHWIND PAY");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+
+        assertThat(candidates(household.owner(), bank, false).get("received")).isEmpty();
+        ApiResponse refused = attach(household.owner(), bank, pay, payDate(), true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("deposit-not-replaceable");
+        assertThat(JSON.readTree(refused.body()).at("/params/reason").asString())
+                .isEqualTo("TOO_FAR");
+        assertUnchanged(household.owner(), checking, balance, recorded, bank);
+    }
+
+    @Test
+    void another_households_bank_row_is_a_404_and_nothing_changes() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        UUID bank = deposit(household.owner(), checking, payDate(), "2150.00", "NORTHWIND PAY");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+        Theirs theirs = seedTheirs();
+
+        ApiResponse refused = attach(household.owner(), theirs.deposit(), pay, payDate(), true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        assertUnchanged(household.owner(), checking, balance, recorded, bank);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE id = ?",
+                                Long.class,
+                                theirs.deposit()))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void the_recorded_deposit_itself_cannot_replace_itself() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        UUID bank = deposit(household.owner(), checking, payDate(), "2150.00", "NORTHWIND PAY");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+
+        ApiResponse refused = attach(household.owner(), recorded, pay, payDate(), true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("transaction-already-planned");
+        assertUnchanged(household.owner(), checking, balance, recorded, bank);
+    }
+
+    @Test
+    void money_out_cannot_replace_a_paycheck_deposit() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        UUID spent = deposit(household.owner(), checking, payDate(), "-86.40", "Greenfield Market");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+
+        ApiResponse refused = attach(household.owner(), spent, pay, payDate(), true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(422);
+        assertThat(refused.stringField("code")).isEqualTo("plan-link-not-applicable");
+        assertThat(JSON.readTree(refused.body()).at("/params/reason").asString())
+                .isEqualTo("WRONG_DIRECTION");
+        assertUnchanged(household.owner(), checking, balance, recorded, spent);
+    }
+
+    @Test
+    void the_received_list_never_names_another_households_paycheck() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        receiveRecording(household.owner(), pay, "2000.00");
+        UUID bank = deposit(household.owner(), checking, payDate(), "2150.00", "NORTHWIND PAY");
+        Theirs theirs = seedTheirs();
+
+        JsonNode received = candidates(household.owner(), bank, false).get("received");
+
+        assertThat(received).hasSize(1);
+        for (JsonNode each : received) {
+            assertThat(each.get("incomeSourceId").asString()).isEqualTo(pay.toString());
+            assertThat(each.get("depositId").asString()).isNotEqualTo(theirs.deposit().toString());
+        }
+    }
+
+    // ------------------------------------------------------------ irregular income, by hand
+
+    @Test
+    void an_irregular_paycheck_received_by_hand_records_its_deposit_once() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID gigs = irregular(household.owner(), checking, null);
+        BigDecimal balance = accountBalance(household.owner(), checking);
+        long rows = count("transactions");
+        String path = "/api/income/" + gigs + "/paychecks/" + payDate();
+        String body =
+                "{\"receivedAmount\":\"340.00\",\"recordDeposit\":true,\"requireDeposit\":true}";
+
+        ApiResponse first = household.owner().put(path, body);
+        ApiResponse again = household.owner().put(path, body);
+
+        assertThat(first.status()).as(first.body()).isEqualTo(200);
+        assertThat(first.body()).contains("\"recordedTransaction\":true");
+        // The same receipt again amends its own deposit: no second transaction, no second move.
+        assertThat(again.status()).as(again.body()).isEqualTo(200);
+        assertThat(again.stringField("transactionId"))
+                .isEqualTo(first.stringField("transactionId"));
+        assertThat(count("transactions")).isEqualTo(rows + 1);
+        assertThat(accountBalance(household.owner(), checking))
+                .isEqualByComparingTo(balance.add(new BigDecimal("340.00")));
+        assertThat(paycheck(household.owner(), payDate()).get("receivedAmount").asString())
+                .isEqualTo("340.0000");
+    }
+
+    @Test
+    void an_irregular_paycheck_before_its_start_date_is_refused_and_nothing_moves() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID gigs = irregular(household.owner(), checking, payDate());
+        BigDecimal balance = accountBalance(household.owner(), checking);
+        long rows = count("transactions");
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .put(
+                                "/api/income/" + gigs + "/paychecks/" + payDate().minusDays(3),
+                                "{\"receivedAmount\":\"340.00\",\"recordDeposit\":true}");
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        assertThat(count("transactions")).isEqualTo(rows);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
+    }
+
+    /** What a refusal test sets up: a recorded paycheck deposit, changed by the test. */
+    private record Setup(ApiClient client, UUID householdId, UUID recorded) {}
+
+    /** The paycheck, its recorded deposit changed by {@code edit}, refused with {@code reason}. */
+    private void assertRefused(String reason, java.util.function.Consumer<Setup> edit) {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Riverbank Checking", "4412");
+        UUID pay = income(household.owner(), "Northwind Pay", "2000.00", checking, monthly());
+        UUID recorded = receiveRecording(household.owner(), pay, "2000.00");
+        UUID householdId =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?", UUID.class, checking);
+        edit.accept(new Setup(household.owner(), householdId, recorded));
+        UUID bank = deposit(household.owner(), checking, payDate(), "2150.00", "NORTHWIND PAY");
+        BigDecimal balance = accountBalance(household.owner(), checking);
+        long rows = count("transactions");
+
+        JsonNode offer = candidates(household.owner(), bank, false).at("/received/0");
+        assertThat(offer.get("replaceable").asBoolean()).isFalse();
+        assertThat(offer.get("notReplaceable").asString()).isEqualTo(reason);
+        ApiResponse refused = attach(household.owner(), bank, pay, payDate(), true);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("deposit-not-replaceable");
+        assertThat(JSON.readTree(refused.body()).at("/params/reason").asString()).isEqualTo(reason);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
+        assertThat(count("transactions")).isEqualTo(rows);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE id = ?",
+                                Long.class,
+                                recorded))
+                .isEqualTo(1);
+        JsonNode paycheck = paycheck(household.owner(), payDate());
+        assertThat(paycheck.get("transactionId").asString()).isEqualTo(recorded.toString());
+        assertThat(paycheck.get("recordedTransaction").asBoolean()).isTrue();
+    }
+
+    private UUID irregular(ApiClient client, UUID account, LocalDate startDate) {
+        ApiResponse response =
+                client.post(
+                        "/api/income",
+                        """
+                        {"name":"Gig work","amount":"300.00","accountId":"%s",
+                         "schedule":{"kind":"IRREGULAR"}%s}
+                        """
+                                .formatted(
+                                        account,
+                                        startDate == null
+                                                ? ""
+                                                : ",\"startDate\":\"" + startDate + "\""));
+        if (response.status() != 201) {
+            throw new AssertionError("could not create an income source: " + response.body());
+        }
+        return UUID.fromString(response.stringField("id"));
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private void assertUnchanged(
@@ -487,10 +896,17 @@ class DepositToPaycheckIT extends ImportApiTestBase {
         return new BigDecimal(summary.stringField(field));
     }
 
+    /** Another household's paycheck and the deposit its receipt recorded. */
+    private record Theirs(UUID source, UUID deposit) {}
+
+    private UUID seedTheirPaycheck() {
+        return seedTheirs().source();
+    }
+
     /**
      * A second household with a paycheck received and its deposit recorded, never to be reached.
      */
-    private UUID seedTheirPaycheck() {
+    private Theirs seedTheirs() {
         jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
         UUID household = UUID.randomUUID();
         UUID owner = UUID.randomUUID();
@@ -546,6 +962,6 @@ class DepositToPaycheckIT extends ImportApiTestBase {
                                     payDate(),
                                     transaction);
                         });
-        return source;
+        return new Theirs(source, transaction);
     }
 }

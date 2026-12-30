@@ -41,6 +41,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.OwnedChargeDeletion;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -98,6 +99,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
     private final BankRows bankRows;
     private final IncomeReceiptRepository incomeReceipts;
     private final RecordedDeposits recordedDeposits;
+    private final EntityManager entityManager;
 
     public PlanLinkService(
             MembershipService memberships,
@@ -115,7 +117,9 @@ public class PlanLinkService implements OwnedChargeDeletion {
             AccountRepository accounts,
             BankRows bankRows,
             IncomeReceiptRepository incomeReceipts,
-            RecordedDeposits recordedDeposits) {
+            RecordedDeposits recordedDeposits,
+            EntityManager entityManager) {
+        this.entityManager = entityManager;
         this.incomeReceipts = incomeReceipts;
         this.recordedDeposits = recordedDeposits;
         this.accounts = accounts;
@@ -660,9 +664,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 incomeSources
                         .findByIdAndHouseholdId(incomeSourceId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such income source"));
-        transactions
-                .findByIdAndHouseholdId(transactionId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such transaction"));
+        // Nothing is read of either row before its lock (security review of 408b0b1a, M1): a row
+        // read first would be the one the lock hands back, as it was then.
         UUID recordedId =
                 incomeReceipts
                         .findOne(householdId, incomeSourceId, payDate)
@@ -681,7 +684,19 @@ public class PlanLinkService implements OwnedChargeDeletion {
         for (UUID row : rows) {
             transactions
                     .findByIdAndHouseholdIdForUpdate(row, householdId)
-                    .ifPresent(found -> locked.put(found.id(), found));
+                    .ifPresent(
+                            found -> {
+                                // The row as it stands under the lock, whatever the persistence
+                                // context held: a pairing that committed a moment ago is seen.
+                                entityManager.refresh(found);
+                                locked.put(found.id(), found);
+                            });
+        }
+        if (transactionId.equals(recordedId)) {
+            // The paycheck's own deposit is not a bank row to put in its place.
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "something in the plan already owns this transaction");
         }
         Transaction bankRow = lockedAttachable(household, transactionId);
         if (bankRow.amount().signum() <= 0) {
@@ -692,15 +707,15 @@ public class PlanLinkService implements OwnedChargeDeletion {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this paycheck's deposit changed a moment ago");
         }
-        recordedDeposits
-                .refusal(householdId, recorded, payDate)
-                .ifPresent(
-                        reason -> {
-                            throw new ConflictException(
-                                    ErrorCode.DEPOSIT_NOT_REPLACEABLE,
-                                    "this paycheck's recorded deposit can't be replaced",
-                                    Map.<String, Object>of("reason", reason.name()));
-                        });
+        RecordedDeposits.requireReplaceable(
+                recordedDeposits.refusal(
+                        householdId,
+                        recorded,
+                        payDate,
+                        source.name(),
+                        source.accountId().orElse(null)),
+                payDate,
+                bankRow.date());
         PaycheckView received =
                 income.replaceRecordedDeposit(
                         actorId, incomeSourceId, payDate, recordedId, bankRow);

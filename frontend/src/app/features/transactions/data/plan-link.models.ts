@@ -90,7 +90,7 @@ export type NotReplaceable = 'RECONCILED' | 'FROM_BANK' | 'EDITED' | 'TRANSFER';
 
 /**
  * A paycheck already marked received whose receipt recorded its own deposit (0.10.2): this row can
- * take that deposit's place ("Use this bank deposit instead"). Only from a server that sends it.
+ * take that deposit's place ("Use this deposit instead"). Only from a server that sends it.
  */
 export interface ReceivedPaycheck {
   incomeSourceId: string;
@@ -133,7 +133,7 @@ export type AttachRequest =
   | {
       incomeSourceId: string;
       payDate: string;
-      /** "Use this bank deposit instead": the paycheck's recorded deposit gives way (0.10.2). */
+      /** "Use this deposit instead": the paycheck's recorded deposit gives way (0.10.2). */
       replaceRecordedDeposit?: boolean;
     };
 
@@ -223,7 +223,7 @@ export function hasCandidates(candidates: PlanCandidates | null): boolean {
   );
 }
 
-/** How far a deposit is from its paycheck's plan, for "$150.00 more than planned". */
+/** How far a deposit is from its paycheck's plan, for "+$150.00". */
 export function amountDifferenceOf(
   candidate: IncomeCandidate,
 ): { key: 'planLink.moreThanPlanned' | 'planLink.lessThanPlanned'; amount: string } | null {

@@ -112,11 +112,16 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
                 RadioListTile<String>(
                   value: paycheck.key,
                   contentPadding: EdgeInsetsDirectional.zero,
+                  // One short line each (0.10.2): "Northwind Systems · Aug 1", then the plan.
                   title: Text(
-                    '${paycheck.incomeSourceName} · ${l.planLink_expectedOn(context.date(paycheck.payDate), context.money(paycheck.plannedAmount))}',
+                    l.planLink_paycheckRow(
+                      paycheck.incomeSourceName,
+                      paycheck.payDate.short(context.localeName),
+                    ),
                   ),
                   subtitle: _tags(
                     context,
+                    lead: l.planLink_planned(context.money(paycheck.plannedAmount)),
                     suggested: paycheck.suggested,
                     suggestedBy: paycheck.suggestedBy,
                     differs: !paycheck.amountMatches,
@@ -146,13 +151,17 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
                   enabled: paycheck.replaceable,
                   contentPadding: EdgeInsetsDirectional.zero,
                   title: Text(
-                    '${paycheck.incomeSourceName} · ${l.planLink_receivedOption(context.date(paycheck.payDate), context.money(paycheck.receivedAmount))}',
+                    l.planLink_receivedRow(
+                      paycheck.incomeSourceName,
+                      paycheck.payDate.short(context.localeName),
+                      context.money(paycheck.receivedAmount),
+                    ),
                   ),
                   subtitle: Padding(
                     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
                     child: Text(
                       paycheck.replaceable
-                          ? '${l.planLink_useBankDeposit}. ${l.planLink_useBankDepositNote(context.money(paycheck.receivedAmount), context.date(paycheck.depositDate), paycheck.depositAccountName ?? account ?? '')}'
+                          ? l.planLink_useBankDeposit
                           : _notReplaceable(context, paycheck.notReplaceable),
                     ),
                   ),
@@ -172,12 +181,6 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
         // The actual amount is what is recorded; the bill's own amount is not touched (0.8.2).
         if (bill != null && !bill.amountMatches && paid != null)
           CardNote(l.planLink_amountNote(context.money(paid), context.money(bill.expectedAmount))),
-        // The deposit's own amount is what is received; the paycheck's plan is not touched (0.10.2).
-        if (candidates.incomeFor(widget.choice) case final chosen?
-            when chosen.differs != null && paid != null)
-          CardNote(
-            l.planLink_incomeAmountNote(context.money(paid), context.money(chosen.plannedAmount)),
-          ),
         if (candidates.truncated) CardNote(l.planLink_truncated),
         if (widget.canRemember)
           CheckboxListTile(
@@ -251,12 +254,18 @@ Widget? _tags(
   required bool differs,
   SuggestedBy? suggestedBy,
   String? difference,
+  String? lead,
   bool overdue = false,
   bool paidWithoutTransaction = false,
   bool receivedWithoutDeposit = false,
 }) {
   final l = context.l10n;
-  if (!suggested && !overdue && !differs && !paidWithoutTransaction && !receivedWithoutDeposit) {
+  if (lead == null &&
+      !suggested &&
+      !overdue &&
+      !differs &&
+      !paidWithoutTransaction &&
+      !receivedWithoutDeposit) {
     return null;
   }
   return Padding(
@@ -264,7 +273,9 @@ Widget? _tags(
     child: Wrap(
       spacing: SpaceTokens.s2,
       runSpacing: SpaceTokens.s1,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (lead != null) Text(lead),
         if (suggested) Tag(suggestedBy.tag(l), strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
         if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
