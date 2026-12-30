@@ -5240,6 +5240,15 @@
   "@bank_pairs_question_out": {
     "description": "Web en.json \"bank.pairs.question.out\"."
   },
+  "bank_pairs_question_transfer": "Transfer to {account}?",
+  "@bank_pairs_question_transfer": {
+    "description": "Web en.json \"bank.pairs.question.transfer\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bank_pairs_rowIn": "{amount} into {account} · {date}",
   "@bank_pairs_rowIn": {
     "description": "Web en.json \"bank.pairs.rowIn\".",
@@ -5270,6 +5279,14 @@
       }
     }
   },
+  "bank_pairs_transferNo": "No",
+  "@bank_pairs_transferNo": {
+    "description": "Web en.json \"bank.pairs.transferNo\"."
+  },
+  "bank_pairs_transferYes": "Yes",
+  "@bank_pairs_transferYes": {
+    "description": "Web en.json \"bank.pairs.transferYes\"."
+  },
   "bank_pairs_undo": "Undo",
   "@bank_pairs_undo": {
     "description": "Web en.json \"bank.pairs.undo\"."
@@ -5281,6 +5298,10 @@
   "bank_pairs_waiting": "Card payment · waiting for your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
+  },
+  "bank_pairs_waitingCard": "Waiting for the card's side",
+  "@bank_pairs_waitingCard": {
+    "description": "Web en.json \"bank.pairs.waitingCard\"."
   },
   "bank_pending_heading": "Pending at the bank",
   "@bank_pending_heading": {
@@ -22256,37 +22277,37 @@
       }
     }
   },
-  "pairing_candidatesLabel": "Rows to choose from",
+  "pairing_candidatesLabel": "Other half",
   "@pairing_candidatesLabel": {
     "description": "Web en.json \"pairing.candidatesLabel\"."
-  },
-  "pairing_chooseFirst": "Choose the other row first.",
-  "@pairing_chooseFirst": {
-    "description": "Web en.json \"pairing.chooseFirst\"."
   },
   "pairing_confirm": "Pair these two rows",
   "@pairing_confirm": {
     "description": "Web en.json \"pairing.confirm\"."
   },
-  "pairing_intro": "Choose the row in your other account this money moved to or from.",
-  "@pairing_intro": {
-    "description": "Web en.json \"pairing.intro\"."
+  "pairing_filter": "Filter",
+  "@pairing_filter": {
+    "description": "Web en.json \"pairing.filter\"."
   },
   "pairing_loading": "Finding rows…",
   "@pairing_loading": {
     "description": "Web en.json \"pairing.loading\"."
   },
-  "pairing_loss": "Both rows lose category and payee and stop counting as income or spending.",
+  "pairing_loss": "Clears category · not spending",
   "@pairing_loss": {
     "description": "Web en.json \"pairing.loss\"."
   },
-  "pairing_none": "No rows match. Try another account or other dates.",
+  "pairing_none": "No rows to pair.",
   "@pairing_none": {
     "description": "Web en.json \"pairing.none\"."
   },
   "pairing_paired": "Paired into a transfer.",
   "@pairing_paired": {
     "description": "Web en.json \"pairing.paired\"."
+  },
+  "pairing_sameAmount": "Same amount",
+  "@pairing_sameAmount": {
+    "description": "Web en.json \"pairing.sameAmount\"."
   },
   "pairing_split": "Split",
   "@pairing_split": {
@@ -22304,11 +22325,22 @@
   "@pairing_splitMessage": {
     "description": "Web en.json \"pairing.splitMessage\"."
   },
-  "pairing_thisRow": "This row",
+  "pairing_thisRow": "{amount} · {account} · {date}",
   "@pairing_thisRow": {
-    "description": "Web en.json \"pairing.thisRow\"."
+    "description": "Web en.json \"pairing.thisRow\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
-  "pairing_title": "Pair this with the other half of a transfer",
+  "pairing_title": "Pair as a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
   },

@@ -92,12 +92,24 @@ versions**. Every rule above is checked before anything is written, and a refusa
 
 Pairing gives both rows one new `transfer_group_id` and **clears their category and payee**, which
 the pair invariants require. Dates, notes, amounts, status, `external_id` and `import_batch_id`
-are untouched. **Nothing suggests or preselects a partner.**
+are untouched. **Nothing preselects a partner.** For a typed or imported row nothing suggests one
+either (rule 12). **For a synced row (2026-12-30, ADR-0082's amendment)** the list starts with its
+likely other half, tagged *Same amount*: synced rows the pair would take that are equal and
+opposite, in another open account of the same currency, nearest date first
+(`GET /api/bank-pairs/rows/{id}/suggestions`, then the same reading of the rows on the page), then
+the ledger's rows in ledger order. On both clients the list shows only rows the pair would take:
+another account, the other way round, not a leg, not a balance correction; a row in another
+currency stays listed, unranked (ADR-0033). The person still picks a row and confirms. The
+sheet is short on both clients (2026-12-30): title *Pair as a transfer*, the starting row on one
+line, *Other half* and the list, one line *Clears category · not spending* before *Pair these two
+rows*. On the web the account and date filters fold away behind *Filter*.
 
 `POST /api/transfers/{id}/split` (with the pair's `version`) undoes it, for any transfer however it
 was made: both rows lose the `transfer_group_id` and nothing else changes. They come back with **no
 category and no payee**, because nothing stored the old ones. A split is allowed when an account
-has since been archived, as editing and deleting are. A `VIEWER` is refused both.
+has since been archived, as editing and deleting are. A `VIEWER` is refused both. When both rows
+came from a bank sync, the split is remembered (`bank_auto_pairs`, chosen and undone): the bank
+matcher never pairs those two on its own again (ADR-0082, amended 2026-12-30).
 
 ### The two accounts must differ
 

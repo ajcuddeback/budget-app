@@ -67,6 +67,13 @@ describe('rowChip: one chip, the first rung that applies', () => {
     );
   });
 
+  it("rung 2: a bank's card payment waiting for the card's side, ahead of needs a category", () => {
+    expect(rowChip(ROW, signals({ waitingForCard: new Set(['t1']) }))).toMatchObject({
+      key: 'bank.pairs.waitingCard',
+      tone: 'warning',
+    });
+  });
+
   it('rung 2: waiting for the payment from the bank, ahead of needs a category', () => {
     expect(rowChip(ROW, signals({ waiting: new Set(['t1']) }))).toMatchObject({
       key: 'bank.pairs.waiting',
@@ -267,6 +274,12 @@ describe('signalsFrom', () => {
         waiting: [
           { row: { ...row, transactionId: 'w1' }, state: 'WAITING', askFrom: '2027-01-04' },
           { row: { ...row, transactionId: 'w2' }, state: 'ASK', askFrom: '' },
+          {
+            row: { ...row, transactionId: 'w3', amount: '-184.2000' },
+            state: 'WAITING',
+            askFrom: '2027-01-04',
+            side: 'BANK',
+          },
         ],
       },
     );
@@ -274,6 +287,7 @@ describe('signalsFrom', () => {
     expect([...joined.sameOne]).toEqual(['s1']);
     expect([...joined.pairQuestions]).toEqual(['p1']);
     expect([...joined.waiting]).toEqual(['w1']);
+    expect([...joined.waitingForCard]).toEqual(['w3']);
     expect([...joined.askFrom]).toEqual([['w1', '2027-01-04']]);
     expect([...joined.matched]).toEqual(['k1']);
   });

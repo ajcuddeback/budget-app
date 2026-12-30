@@ -2,11 +2,14 @@ package com.budgetowl.bankpair.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.bankpair.service.BankPairService;
+import com.budgetowl.bankpair.service.PairSuggestions;
 import com.budgetowl.bankpair.web.BankPairDtos.AnswerRequest;
 import com.budgetowl.bankpair.web.BankPairDtos.AnswerResponse;
 import com.budgetowl.bankpair.web.BankPairDtos.DismissRequest;
 import com.budgetowl.bankpair.web.BankPairDtos.OverviewResponse;
+import com.budgetowl.bankpair.web.BankPairDtos.SuggestionsResponse;
 import com.budgetowl.idempotency.web.Idempotent;
+import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -29,9 +32,25 @@ import org.springframework.web.bind.annotation.RestController;
 public class BankPairController {
 
     private final BankPairService pairs;
+    private final PairSuggestions suggestions;
 
-    public BankPairController(BankPairService pairs) {
+    public BankPairController(BankPairService pairs, PairSuggestions suggestions) {
         this.pairs = pairs;
+        this.suggestions = suggestions;
+    }
+
+    /**
+     * The likely other half of a synced row for the hand pairing's list (rule 12 as amended by
+     * ADR-0082, 2026-12-30): equal and opposite synced rows in another account, nearest date first.
+     * Suggests only; any member may read; another household's row is {@code 404}.
+     */
+    @GetMapping("/rows/{transactionId}/suggestions")
+    SuggestionsResponse suggestions(
+            TransportAuthentication caller, @PathVariable UUID transactionId) {
+        return new SuggestionsResponse(
+                suggestions.suggestions(caller.userId(), transactionId).stream()
+                        .map(TransactionResponse::of)
+                        .toList());
     }
 
     @GetMapping

@@ -6032,6 +6032,12 @@ abstract class AppLocalizations {
   /// **'Which account did this go to?'**
   String get bank_pairs_question_out;
 
+  /// Web en.json "bank.pairs.question.transfer".
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {account}?'**
+  String bank_pairs_question_transfer(String account);
+
   /// Web en.json "bank.pairs.rowIn".
   ///
   /// In en, this message translates to:
@@ -6043,6 +6049,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} from {account} · {date}'**
   String bank_pairs_rowOut(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.transferNo".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get bank_pairs_transferNo;
+
+  /// Web en.json "bank.pairs.transferYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get bank_pairs_transferYes;
 
   /// Web en.json "bank.pairs.undo".
   ///
@@ -6061,6 +6079,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card payment · waiting for your bank account'**
   String get bank_pairs_waiting;
+
+  /// Web en.json "bank.pairs.waitingCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the card\'s side'**
+  String get bank_pairs_waitingCard;
 
   /// Web en.json "bank.pending.heading".
   ///
@@ -23794,14 +23818,8 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.candidatesLabel".
   ///
   /// In en, this message translates to:
-  /// **'Rows to choose from'**
+  /// **'Other half'**
   String get pairing_candidatesLabel;
-
-  /// Web en.json "pairing.chooseFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the other row first.'**
-  String get pairing_chooseFirst;
 
   /// Web en.json "pairing.confirm".
   ///
@@ -23809,11 +23827,11 @@ abstract class AppLocalizations {
   /// **'Pair these two rows'**
   String get pairing_confirm;
 
-  /// Web en.json "pairing.intro".
+  /// Web en.json "pairing.filter".
   ///
   /// In en, this message translates to:
-  /// **'Choose the row in your other account this money moved to or from.'**
-  String get pairing_intro;
+  /// **'Filter'**
+  String get pairing_filter;
 
   /// Web en.json "pairing.loading".
   ///
@@ -23824,13 +23842,13 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.loss".
   ///
   /// In en, this message translates to:
-  /// **'Both rows lose category and payee and stop counting as income or spending.'**
+  /// **'Clears category · not spending'**
   String get pairing_loss;
 
   /// Web en.json "pairing.none".
   ///
   /// In en, this message translates to:
-  /// **'No rows match. Try another account or other dates.'**
+  /// **'No rows to pair.'**
   String get pairing_none;
 
   /// Web en.json "pairing.paired".
@@ -23838,6 +23856,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paired into a transfer.'**
   String get pairing_paired;
+
+  /// Web en.json "pairing.sameAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Same amount'**
+  String get pairing_sameAmount;
 
   /// Web en.json "pairing.split".
   ///
@@ -23866,13 +23890,13 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.thisRow".
   ///
   /// In en, this message translates to:
-  /// **'This row'**
-  String get pairing_thisRow;
+  /// **'{amount} · {account} · {date}'**
+  String pairing_thisRow(String amount, String account, String date);
 
   /// Web en.json "pairing.title".
   ///
   /// In en, this message translates to:
-  /// **'Pair this with the other half of a transfer'**
+  /// **'Pair as a transfer'**
   String get pairing_title;
 
   /// Web en.json "password.current".

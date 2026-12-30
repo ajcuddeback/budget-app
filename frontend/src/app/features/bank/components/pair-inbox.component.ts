@@ -7,6 +7,7 @@ import {
   BankPairQuestion,
   BankPairRow,
   BankPairWaiting,
+  isTransferQuestion,
 } from '../data/bank-pairs.models';
 
 export interface PairAnswered {
@@ -27,42 +28,57 @@ export interface PairAnswered {
   template: `
     <ul class="inbox">
       @for (question of questions(); track question.row.transactionId) {
-        <li
-          app-inbox-item
-          [title]="
-            (question.row.amount.startsWith('-')
-              ? 'bank.pairs.question.out'
-              : 'bank.pairs.question.in'
-            ) | t
-          "
-          [detail]="rowLine(question.row)"
-          [note]="'needsYou.note.pair' | t"
-          [actions]="chooseActions"
-          [canAnswer]="canAnswer()"
-          [busy]="busyId() !== null"
-          (acted)="onQuestion(question, $event)"
-        >
-          @if (open() === question.row.transactionId && canAnswer()) {
-            <div class="cluster" role="group" [attr.aria-label]="'bank.pairs.choose' | t">
-              @for (candidate of question.candidates; track candidate.transactionId) {
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small"
-                  [disabled]="busyId() !== null"
-                  (click)="
-                    answered.emit({
-                      transactionId: question.row.transactionId,
-                      answer: 'PAIR',
-                      withTransactionId: candidate.transactionId,
-                    })
-                  "
-                >
-                  {{ candidateLine(candidate) }}
-                </button>
-              }
-            </div>
-          }
-        </li>
+        @if (isTransfer(question)) {
+          <li
+            app-inbox-item
+            data-testid="transfer-question"
+            [title]="
+              'bank.pairs.question.transfer' | t: { account: question.candidates[0].accountName }
+            "
+            [detail]="rowLine(question.row)"
+            [actions]="transferActions"
+            [canAnswer]="canAnswer()"
+            [busy]="busyId() !== null"
+            (acted)="onTransfer(question, $event)"
+          ></li>
+        } @else {
+          <li
+            app-inbox-item
+            [title]="
+              (question.row.amount.startsWith('-')
+                ? 'bank.pairs.question.out'
+                : 'bank.pairs.question.in'
+              ) | t
+            "
+            [detail]="rowLine(question.row)"
+            [note]="'needsYou.note.pair' | t"
+            [actions]="chooseActions"
+            [canAnswer]="canAnswer()"
+            [busy]="busyId() !== null"
+            (acted)="onQuestion(question, $event)"
+          >
+            @if (open() === question.row.transactionId && canAnswer()) {
+              <div class="cluster" role="group" [attr.aria-label]="'bank.pairs.choose' | t">
+                @for (candidate of question.candidates; track candidate.transactionId) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() !== null"
+                    (click)="
+                      answered.emit({
+                        transactionId: question.row.transactionId,
+                        answer: 'PAIR',
+                        withTransactionId: candidate.transactionId,
+                      })
+                    "
+                  >
+                    {{ candidateLine(candidate) }}
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
       }
       @for (ask of asks(); track ask.row.transactionId) {
         <li
@@ -109,10 +125,33 @@ export class BankPairInboxComponent {
     { id: 'choose', label: this.i18n.t('bank.pairs.choose'), primary: true },
     { id: 'none', label: this.i18n.t('bank.pairs.none') },
   ];
+  /** "Transfer to {account}?": one candidate, so one tap pairs it. */
+  protected readonly transferActions: readonly InboxAction[] = [
+    { id: 'yes', label: this.i18n.t('bank.pairs.transferYes'), primary: true },
+    { id: 'no', label: this.i18n.t('bank.pairs.transferNo') },
+  ];
   protected readonly askActions: readonly InboxAction[] = [
     { id: 'yes', label: this.i18n.t('bank.pairs.ask.yes'), primary: true },
     { id: 'no', label: this.i18n.t('bank.pairs.ask.no') },
   ];
+
+  protected isTransfer(question: BankPairQuestion): boolean {
+    return isTransferQuestion(question);
+  }
+
+  /** Yes pairs it with its one candidate; No is None of these, remembered. */
+  protected onTransfer(question: BankPairQuestion, action: string): void {
+    const id = question.row.transactionId;
+    this.answered.emit(
+      action === 'yes'
+        ? {
+            transactionId: id,
+            answer: 'PAIR',
+            withTransactionId: question.candidates[0].transactionId,
+          }
+        : { transactionId: id, answer: 'NONE', withTransactionId: null },
+    );
+  }
 
   protected onQuestion(question: BankPairQuestion, action: string): void {
     const id = question.row.transactionId;

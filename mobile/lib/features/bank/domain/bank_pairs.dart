@@ -56,20 +56,33 @@ final class BankPairNotice {
 
 /// "Which account paid this?": the row and its candidates, closest date first.
 final class BankPairQuestion {
-  const BankPairQuestion({required this.row, required this.candidates});
+  const BankPairQuestion({required this.row, required this.candidates, this.transfer = false});
 
   factory BankPairQuestion.fromJson(JsonMap json) => BankPairQuestion(
     row: BankPairRow.fromJson(json.object('row')),
     candidates: [for (final c in json.objects('candidates')) BankPairRow.fromJson(c)],
+    transfer: json.stringOrNull('kind') == 'IS_TRANSFER',
   );
 
   final BankPairRow row;
   final List<BankPairRow> candidates;
+
+  /// `kind: IS_TRANSFER` (2026-12-30): money that left a bank account with its one candidate in
+  /// another, asked as "Transfer to {account}?". Absent from an older server: false.
+  final bool transfer;
+
+  /// "Transfer to {account}?", with one tap to pair it.
+  bool get isTransfer => transfer && candidates.length == 1;
 }
 
 /// A card payment with nothing to match: [ask] once the wait is over.
 final class BankPairWaiting {
-  const BankPairWaiting({required this.row, required this.ask, this.askFrom});
+  const BankPairWaiting({
+    required this.row,
+    required this.ask,
+    this.askFrom,
+    this.bankSide = false,
+  });
 
   factory BankPairWaiting.fromJson(JsonMap json) => BankPairWaiting(
     row: BankPairRow.fromJson(json.object('row')),
@@ -78,10 +91,15 @@ final class BankPairWaiting {
       final String day => CalendarDate.parse(day),
       null => null,
     },
+    bankSide: json.stringOrNull('side') == 'BANK',
   );
 
   final BankPairRow row;
   final bool ask;
+
+  /// `side: BANK` (2026-12-30): a bank's row paying a linked card, waiting for the card's side. Never
+  /// asked about. Absent from an older server: false, the card's side.
+  final bool bankSide;
 
   /// The day it is asked about if nothing has matched it: the pairing window's end (ADR-0082).
   final CalendarDate? askFrom;
@@ -113,13 +131,19 @@ final class BankPairOverview {
   /// The rows still waiting for the bank's side: a label in the ledger, never a question.
   Set<String> get waitingIds => {
     for (final w in waiting)
-      if (!w.ask) w.row.transactionId,
+      if (!w.ask && !w.bankSide) w.row.transactionId,
+  };
+
+  /// A bank's rows paying a linked card, waiting for the card's side (2026-12-30): a label only.
+  Set<String> get waitingForCardIds => {
+    for (final w in waiting)
+      if (!w.ask && w.bankSide) w.row.transactionId,
   };
 
   /// When each waiting row is asked about, for the detail sheet's line.
   Map<String, CalendarDate> get waitingAskFrom => {
     for (final w in waiting)
-      if (!w.ask)
+      if (!w.ask && !w.bankSide)
         if (w.askFrom case final CalendarDate day) w.row.transactionId: day,
   };
 

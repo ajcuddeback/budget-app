@@ -1653,6 +1653,8 @@ export class TransactionsPage {
   protected readonly pairTarget = signal<Transaction | null>(null);
   protected readonly pairFilter = signal<PairFilter>({ accountId: '', from: '', to: '' });
   protected readonly pairCandidates = signal<readonly Transaction[]>([]);
+  /** A synced row's likely other half, listed first and tagged; never chosen for the person. */
+  protected readonly pairSuggestions = signal<readonly Transaction[]>([]);
   protected readonly pairLoading = signal(false);
   protected readonly pairBusy = signal(false);
   protected readonly pairError = signal<ApiError | null>(null);
@@ -1678,7 +1680,8 @@ export class TransactionsPage {
 
   /**
    * Opens "This is a transfer…" for a row. The list starts unfiltered, in ledger order; nothing
-   * is suggested or preselected (rule 12).
+   * is preselected. A synced row's likely other half is listed first, tagged (2026-12-30); a typed or
+   * imported row's list is never ranked (rule 12).
    */
   protected async openPair(row: Transaction): Promise<void> {
     this.resetTransferState();
@@ -1687,13 +1690,26 @@ export class TransactionsPage {
     this.pairError.set(null);
     this.pairFilter.set({ accountId: '', from: '', to: '' });
     this.pairPageIndex.set(0);
+    this.pairSuggestions.set([]);
     this.pairTarget.set(row);
-    await this.loadPairCandidates();
+    await Promise.all([this.loadPairCandidates(), this.loadPairSuggestions(row)]);
+  }
+
+  /** Only a synced row is ever suggested a partner (rule 12 keeps typed and imported rows manual). */
+  private async loadPairSuggestions(row: Transaction): Promise<void> {
+    if (row.synced !== true) {
+      return;
+    }
+    const found = await firstValueFrom(this.bankPairs.suggestions(row.id));
+    if (this.pairTarget()?.id === row.id) {
+      this.pairSuggestions.set(found);
+    }
   }
 
   protected closePair(): void {
     this.pairTarget.set(null);
     this.pairCandidates.set([]);
+    this.pairSuggestions.set([]);
     this.pairError.set(null);
   }
 

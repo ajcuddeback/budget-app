@@ -3542,6 +3542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_question_out => 'Which account did this go to?';
 
   @override
+  String bank_pairs_question_transfer(String account) {
+    return 'Transfer to $account?';
+  }
+
+  @override
   String bank_pairs_rowIn(String amount, String account, String date) {
     return '$amount into $account · $date';
   }
@@ -3552,6 +3557,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_pairs_transferNo => 'No';
+
+  @override
+  String get bank_pairs_transferYes => 'Yes';
+
+  @override
   String get bank_pairs_undo => 'Undo';
 
   @override
@@ -3559,6 +3570,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_pairs_waiting => 'Card payment · waiting for your bank account';
+
+  @override
+  String get bank_pairs_waitingCard => 'Waiting for the card\'s side';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';
@@ -14501,29 +14515,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pairing_candidatesLabel => 'Rows to choose from';
-
-  @override
-  String get pairing_chooseFirst => 'Choose the other row first.';
+  String get pairing_candidatesLabel => 'Other half';
 
   @override
   String get pairing_confirm => 'Pair these two rows';
 
   @override
-  String get pairing_intro => 'Choose the row in your other account this money moved to or from.';
+  String get pairing_filter => 'Filter';
 
   @override
   String get pairing_loading => 'Finding rows…';
 
   @override
-  String get pairing_loss =>
-      'Both rows lose category and payee and stop counting as income or spending.';
+  String get pairing_loss => 'Clears category · not spending';
 
   @override
-  String get pairing_none => 'No rows match. Try another account or other dates.';
+  String get pairing_none => 'No rows to pair.';
 
   @override
   String get pairing_paired => 'Paired into a transfer.';
+
+  @override
+  String get pairing_sameAmount => 'Same amount';
 
   @override
   String get pairing_split => 'Split';
@@ -14539,10 +14552,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both rows stay but lose category and payee, so they return to Needs a category.';
 
   @override
-  String get pairing_thisRow => 'This row';
+  String pairing_thisRow(String amount, String account, String date) {
+    return '$amount · $account · $date';
+  }
 
   @override
-  String get pairing_title => 'Pair this with the other half of a transfer';
+  String get pairing_title => 'Pair as a transfer';
 
   @override
   String get password_current => 'Current password';

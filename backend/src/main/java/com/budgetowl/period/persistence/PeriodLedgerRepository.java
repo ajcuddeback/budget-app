@@ -94,6 +94,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
+              and t.id not in :heldOut
               and not
             """
                     + OWNED
@@ -108,7 +109,8 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
             @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
+            @Param("to") LocalDate to,
+            @Param("heldOut") Collection<UUID> heldOut);
 
     /**
      * The largest outflows among the rows {@link #spendingGroups} sums, for the breakdown. Largest
@@ -129,6 +131,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and t.balanceCorrection = false
               and t.amount < 0
               and t.date >= :from and t.date <= :to
+              and t.id not in :heldOut
               and not
             """
                     + OWNED
@@ -144,6 +147,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("currency") String currency,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
+            @Param("heldOut") Collection<UUID> heldOut,
             Pageable pageable);
 
     /**
@@ -162,6 +166,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.id in :ids
+              and t.id not in :heldOut
               and not
             """
                     + OWNED
@@ -172,7 +177,8 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
     List<UUID> countedAmong(
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
-            @Param("ids") Collection<UUID> ids);
+            @Param("ids") Collection<UUID> ids,
+            @Param("heldOut") Collection<UUID> heldOut);
 
     /**
      * What was taken out of goals that count in {@code left}, recorded against {@code period}: the

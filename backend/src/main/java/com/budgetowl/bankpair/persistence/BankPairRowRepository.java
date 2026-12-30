@@ -68,6 +68,17 @@ public interface BankPairRowRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from);
 
     /**
+     * The same, dated from {@code from} to {@code to} inclusive: the hand pairing's suggestions
+     * (ADR-0082, amended 2026-12-30), which read a window either side of one row.
+     */
+    @Query(CANDIDATES + " and t.date <= :to order by t.date asc, t.id asc")
+    List<Transaction> candidatesBetween(
+            @Param("householdId") UUID householdId,
+            @Param("accountIds") Collection<UUID> accountIds,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /**
      * Which of these rows are still candidates, read again after they are locked: whoever held a
      * row's lock has committed, so a link made meanwhile is visible here.
      */

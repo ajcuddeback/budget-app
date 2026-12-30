@@ -19,6 +19,7 @@ final class RowSignals {
     this.sameOne = const {},
     this.pairQuestions = const {},
     this.waiting = const {},
+    this.waitingForCard = const {},
     this.askFrom = const {},
     this.matched = const {},
   });
@@ -45,6 +46,7 @@ final class RowSignals {
         for (final q in pairs?.questions ?? const <BankPairQuestion>[]) q.row.transactionId,
       },
       waiting: pairs?.waitingIds ?? const {},
+      waitingForCard: pairs?.waitingForCardIds ?? const {},
       askFrom: pairs?.waitingAskFrom ?? const {},
       matched: {
         for (final mark in inbox?.marked ?? const <BillMark>[]) ?mark.transactionId,
@@ -68,6 +70,9 @@ final class RowSignals {
   /// `GET /api/bank-pairs` card payments still waiting for the bank's side.
   final Set<String> waiting;
 
+  /// `GET /api/bank-pairs` bank rows paying a linked card, waiting for the card's side (2026-12-30).
+  final Set<String> waitingForCard;
+
   /// The day each waiting card payment is asked about if nothing matches it (`askFrom`).
   final Map<String, CalendarDate> askFrom;
 
@@ -81,6 +86,7 @@ enum ChipKind {
   alreadyTyped,
   whichAccount,
   waiting,
+  waitingForCard,
   needsCategory,
   paidBill,
   envelope,
@@ -102,7 +108,7 @@ enum ChipKind {
 
   ChipTone get tone => switch (this) {
     isItBill || whichBill || alreadyTyped || whichAccount || needsCategory => ChipTone.accent,
-    waiting => ChipTone.warning,
+    waiting || waitingForCard => ChipTone.warning,
     paidBill || received || paidDebt => ChipTone.positive,
     envelope || setAside || split || movedTo || cameFrom => ChipTone.brand,
   };
@@ -136,6 +142,7 @@ RowChip? rowChip(Transaction row, RowSignals signals) {
   if (signals.sameOne.contains(row.id)) return const RowChip(ChipKind.alreadyTyped);
   if (signals.pairQuestions.contains(row.id)) return const RowChip(ChipKind.whichAccount);
   if (signals.waiting.contains(row.id)) return const RowChip(ChipKind.waiting);
+  if (signals.waitingForCard.contains(row.id)) return const RowChip(ChipKind.waitingForCard);
   if (!row.transfer &&
       !row.balanceCorrection &&
       row.investment == null &&

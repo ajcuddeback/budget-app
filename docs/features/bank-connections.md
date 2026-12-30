@@ -370,6 +370,33 @@ household id in MDC.
       then settles the card through the one settlement path (`CardPaymentSettlement`, money-flow.md
       "Card items"). A mutual pair that is not clearly one movement is asked, with its one
       candidate. A card credit naming a refund, reward, cash back or interest is never matched.
+    - **Amended 2026-12-30 (ADR-0082's amendment).** Between two bank accounts, a mutual, unique pair
+      is also clearly one movement, **whatever category a rule, a person or the bank gave either
+      row**, when the leaving line carries a transfer word (`TRANSFER`, `XFER`, `XFR`, `OVERDRAFT`,
+      or `TO`/`FROM` before an account word or a masked number), either line names the other
+      account by its **last four digits** as a token of its own (`4412`, `x4412`, `•4412`, `acct
+      ending 4412`; never inside `IB0A4412CD`, `4412.00`, a date, a phone number, a ZIP+4 or a
+      store number `#4412`), no other account of the household (archived, unlinked and
+      hand-kept included) shares those four, and neither line names a refund, a reward or interest
+      (ADR-0082's amendment has the exact rule); the category and payee are kept aside (`V69`) and
+      Undo restores them. A pair of two synced rows split by hand is remembered the same way and
+      never paired automatically again.
+      Otherwise the pair is asked about the **leaving** row: *"Transfer to {account}?"*,
+      **Yes** or **No** (`questions[].kind: IS_TRANSFER`). A row leaving a bank account
+      reads as a card payment also with `CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`, `CARDPMT` or `CC
+      PYMT` (`looksLikeCardPaymentLeaving`). Unpaired rows in the 30-day look-back are re-decided
+      by the next sync; nothing is migrated.
+    - **The bank's side of a card payment, before the card's (2026-12-30).** Uncategorised, leaving
+      a bank account, no partner, and the line plainly pays an open linked card in its currency: a
+      card phrase (`CREDIT CARD`, `CREDIT CRD`, `CARDPMT`, …), or a payment word and the line naming
+      the card (its name or the bank's name for it when not generic like "Card", or its last four;
+      never the card's bank's name). A payment word alone never waits, and a loan, mortgage, auto,
+      student, lease or rent line never does. The ledger row says *Waiting for the card's side*
+      for 5 days (`waiting[].side: BANK`, only `WAITING`), then is an ordinary row again. Never
+      asked about, never *paid from outside* or *None of these* (`409 bank-pair-stale`). **While it
+      waits it is held out of *Not in plan* and *Left*** (the owner's decision), but not out of the
+      weekly check-in's spending; past the window it counts again, and once paired it is a
+      transfer.
     - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
       to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
       the account** opens the candidates (account · date), and one tap pairs them as above; **None
@@ -789,6 +816,7 @@ household's id is `404`; a disallowed role is `403`.
 | `PUT` | `/api/bank-rows/seen` | `{through}`: the caller's own New mark moves forward (rule 33d). `204`; a `through` before 1970-01-01 or after 9999-12-31 is `400` | any member, a `VIEWER` included: it is their own place, not household data |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
+| `GET` | `/api/bank-pairs/rows/{transactionId}/suggestions` | a synced row's likely other half for *This is a transfer…*: equal and opposite synced rows in another open account, same currency, within 31 days, nearest first, never an undone pair, at most 10; empty for a typed or imported row (rule 28c, 2026-12-30) | any member; another household's row `404` |
 | `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-pairs/rows/{transactionId}/answer` | take back `NONE` / `OUTSIDE`. `204` | `OWNER`, `MEMBER` |
 | `POST` | `/api/bank-pairs/{id}/undo` | undo a matched pair. `204`, `@Idempotent` | `OWNER`, `MEMBER` |

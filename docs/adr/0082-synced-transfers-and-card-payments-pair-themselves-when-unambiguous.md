@@ -113,3 +113,112 @@ yet; `BankPairRowRepository.NOT_IN_A_SPLIT` is where a split row is excluded whe
 
 **Follow-ups:** Flyway runs without
 `outOfOrder`, so V90 must merge after V84–V89 or those will be refused on an upgraded instance.
+
+## Amendment (2026-12-30): a line that names the other account, always asking, and the hand path's suggestion
+
+**Context.** The owner's savings and checking sides of an overdraft transfer (values invented:
+−$612.40 on Joint Savings, "Overdraft: To Joint Checking 4412"; +$612.40 on Joint Checking the same
+day) were never paired, while plain transfers between the same two accounts were. The cause, from
+the code: decision 3 pairs two bank accounts' rows on its own only when **neither row has a
+category**, and a rule scoped to checking that files "overdraft" lines (written for the bank's
+overdraft fees) also filed the checking side of the transfer. The match was then asked about the
+**checking** row (*"Which account paid this?"*), so the savings row, the one that read as spending,
+stayed in *Needs a category* and counted against the budget with nothing on it. Every other cause
+was checked and ruled out or kept: the matcher reads every candidate of the household's linked
+accounts over its 30-day look-back whichever sync wrote it (`theOtherSideWrittenByAnEarlierSync…`);
+savings accounts are not treated differently (only `isCard` is read); a scheduled sync pairs as
+decision 8 says; two equal partners are asked (`twoEqualDepositsAreAskedAbout…`); a partner used by
+something else, a different amount or a date more than 5 days off is not a partner, as before.
+
+A card payment had the same shape from the bank's side: a bank's own line for it often names only
+the card (`ACH: NORTHBANK CREDIT CRD`), with none of the payment words, so it neither waited for
+the card's side nor was asked about for a card kept by hand (#176, G11).
+
+**Decision.**
+
+1. **A line that names the other account is clearly one movement.** Between two bank accounts
+   (neither a card), a mutual, unique pair is made automatically even when a rule, a person or the
+   bank filed a row under a category, when all of these hold (`PairMatcher.namesTheOther`):
+   - the **leaving** line says money moved: `TRANSFER`, `TRANSFERS`, `XFER`, `XFR` or
+     `OVERDRAFT` as a whole word, or `TO` / `FROM` straight before an account word (`ACCOUNT`,
+     `ACCT`, `CHECKING`, `CHK`, `CHQ`, `SAVINGS`, `SAVING`, `SAV`, `SAVER`, `CURRENT`) or a
+     masked account number. Bare `TO` and `FROM` are on nearly every merchant line;
+   - either line names the other row's account by its **last four digits** as a whitespace-separated
+     token that is exactly those four digits, optionally after a mask (`x…`, `*…`, `•…`, `…` or two
+     or more dots), with at most an opening bracket before it and a closing bracket, comma,
+     semicolon or full stop ending the token after it, and not straight after a token that is all
+     digits (`To Joint Checking 4412`, `x4412`, `•4412`, `acct ending 4412`). Never inside a longer
+     token (`IB0A4412CD`, `4412.00`, `12/28/2026`, `800-555-4412`, `94103-4412`, `REF:4412`), never a
+     store or check number (`#4412`), never the last group of `800 555 4412`. `CHECK 4412` is refused
+     by the transfer-word rule;
+   - **no other account of the household** has the same last four: every account counts, archived,
+     unlinked and kept by hand included, so a hand-kept card ending in the same four makes the digits
+     no evidence;
+   - neither line names a refund, a reward or interest.
+
+   The category and payee are kept aside exactly as before (`V69`), so **Undo** puts them back on
+   both rows and remembers the two rows.
+2. **Always asked, never silent, about the row that reads as spending.** A mutual, unique pair
+   between two bank accounts that is not clearly one movement is asked about the **leaving** row:
+   *"Transfer to {account}?"*, with **Yes** (the one candidate, through the
+   answer endpoint and `TransferService.pair`) and **No** (*None of these*, remembered).
+   `GET /api/bank-pairs` adds `questions[].kind`: `IS_TRANSFER` for this, `WHICH_ACCOUNT` for every
+   other question; absent from an older server, which reads as `WHICH_ACCOUNT`. Into a card the
+   question is unchanged.
+3. **A bank's own card-payment line is read on the leaving side** for pairing and asking. A row leaving a bank account
+   reads as a card payment with the payment words, or with `CREDIT CARD`, `CREDIT CRD`,
+   `CRCARDPMT`, `CARDPMT` or `CC PYMT` (`PairMatcher.looksLikeCardPaymentLeaving`), never with a
+   refund, reward or interest word. That reading pairs a filed bank row into a card (decision 3),
+   asks *"Was this a payment to {card}?"* for a card kept by hand, and lets the row wait (4). Money
+   arriving on a card still needs a payment word.
+4. **The bank's side waits for a linked card's, and is not spending meanwhile.** An uncategorised
+   row leaving a bank account, with no partner, waits for a linked card's side only when it
+   **plainly pays one of the household's open linked cards in its currency**
+   (`PairMatcher.paysALinkedCard`): a card phrase (`CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`,
+   `CARDPMT`, `CC PYMT`), or a payment word **and** the line naming a linked card: the card's
+   account name or the bank's name for that account, each only when it has a word beyond generic
+   card vocabulary (`CARD`, `CREDIT`, `DEBIT`, `VISA`, `MASTERCARD`, `AMEX`, `BANK`, `ACCOUNT`,
+   `CHECKING`, `SAVINGS`, the payment words, …), or the card's last four as a token (decision 1's
+   token rule, unique across the household). The card's **bank's** name is never evidence ("CAPITAL
+   ONE AUTO PMT" names the bank, not the card). A payment word alone never waits: a utility, the
+   rent or a loan says *payment* too, and a line with `LOAN`, `MORTGAGE`, `MTG`, `AUTO`, `STUDENT`,
+   `LEASE` or `RENT` never waits at all. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
+   BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked about and never answered
+   *paid from outside* or *None of these* (`409 bank-pair-stale`), because remembering it would
+   leave the card's side to be asked *paid from outside* later.
+
+   **The owner's decision (2026-12-30): while it waits, it is held out of the month's figures**:
+   out of *Not in plan* and so out of *Left*, in What's left, Home and the check-in, the way a
+   paired transfer is (`HeldOutOfSpending`, read by `UnplannedSpendingService`, implemented by
+   `WaitingCardPaymentHold`). Past the window it is an ordinary row again and counts as before;
+   once paired it is a transfer and counts as one. Reports' income and spending are not changed:
+   they read history, where five days of waiting have passed. **The weekly check-in does not hold
+   it out**: its `weekSpending` counts the row, so the surplus the check-in can move into a goal is
+   only ever under-stated, never over-stated (`UnplannedSpendingService.groups` and `counted` hold
+   nothing out).
+5. **The hand path suggests, and only for a synced row.** `GET /api/bank-pairs/rows/{id}/suggestions`
+   lists, for a row a sync wrote, the synced rows the pair would take that are equal and opposite
+   in another open account of the same currency, dated within 31 days either way (bounded in the
+   query), nearest date first, never a pair
+   somebody undid or split, at most 10. *This is a transfer…* lists them first, tagged *Same
+   amount*, then the ledger's rows in ledger order, on the web and the phone. **Nothing is
+   preselected or applied**; the person still taps a row and *Pair these two rows*. The list on
+   both clients shows only rows the pair would take (another account, the other way round, not a
+   leg, not a balance correction); a row in another currency stays listed, because a transfer may
+   cross currencies (ADR-0033). **A typed or imported row keeps rule 12**: nothing is suggested or
+   ranked for it, and a typed row is never suggested.
+6. **A pair of two synced rows split by hand is remembered**, like an undone match: the split
+   publishes `SyncedTransferSplit` in its own transaction, and `SplitPairMemory` writes a
+   `bank_auto_pairs` record, chosen and undone at once, unless one already names the two rows. The
+   matcher never pairs them on its own again and the hand path never suggests them. No migration;
+   the record shows no notice.
+7. **Existing rows: no migration.** The matcher already re-decides every candidate in its 30-day
+   look-back on every sync, so the first sync after the upgrade pairs what (1) now makes clear, and
+   the questions of (2) show at once, because `GET /api/bank-pairs` is derived when read. Nothing is
+   paired by the upgrade itself; rows older than 30 days are left to the hand path, which now
+   suggests their partner.
+
+**Consequences.** One more way to pair without asking, bounded by the same mutual-and-unique rule
+and refused when the last four are shared. A rule's category on one side no longer stops an
+obvious pair; Undo remains one tap and permanent. Hand-kept card *debts* without a card account are
+not yet suggested from *Match to a bill or debt*; that is a follow-up.

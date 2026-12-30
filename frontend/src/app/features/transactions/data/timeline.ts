@@ -20,6 +20,8 @@ export interface RowSignals {
   readonly pairQuestions: ReadonlySet<string>;
   /** `GET /api/bank-pairs` card payments still waiting for the bank's side. */
   readonly waiting: ReadonlySet<string>;
+  /** `GET /api/bank-pairs` bank rows paying a linked card, waiting for the card's side (2026-12-30). */
+  readonly waitingForCard: ReadonlySet<string>;
   /**
    * The day each waiting card payment is asked about if nothing has matched it (`askFrom`, the
    * pairing window's end, ADR-0082). Absent for a row that is not waiting.
@@ -34,6 +36,7 @@ export const NO_SIGNALS: RowSignals = {
   sameOne: new Set(),
   pairQuestions: new Set(),
   waiting: new Set(),
+  waitingForCard: new Set(),
   askFrom: new Map(),
   matched: new Set(),
 };
@@ -57,12 +60,18 @@ export function signalsFrom(
       sameOne.add(question.match.transactionId);
     }
   }
-  const waiting = (pairs?.waiting ?? []).filter((one) => one.state === 'WAITING');
+  const waiting = (pairs?.waiting ?? []).filter(
+    (one) => one.state === 'WAITING' && one.side !== 'BANK',
+  );
+  const waitingForCard = (pairs?.waiting ?? []).filter(
+    (one) => one.state === 'WAITING' && one.side === 'BANK',
+  );
   return {
     billAsks,
     sameOne,
     pairQuestions: new Set((pairs?.questions ?? []).map((question) => question.row.transactionId)),
     waiting: new Set(waiting.map((one) => one.row.transactionId)),
+    waitingForCard: new Set(waitingForCard.map((one) => one.row.transactionId)),
     askFrom: new Map(waiting.map((one) => [one.row.transactionId, one.askFrom])),
     matched: new Set([
       ...(inbox?.marked ?? []).map((mark) => mark.transactionId),
@@ -108,6 +117,9 @@ export function rowChip(row: Transaction, signals: RowSignals): RowChip | null {
   }
   if (signals.waiting.has(row.id)) {
     return { key: 'bank.pairs.waiting', tone: 'warning', icon: 'clock' };
+  }
+  if (signals.waitingForCard.has(row.id)) {
+    return { key: 'bank.pairs.waitingCard', tone: 'warning', icon: 'clock' };
   }
   if (
     !row.transfer &&
