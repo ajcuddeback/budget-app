@@ -3528,7 +3528,14 @@ same rule to every past day. Nothing on such a debt says it is that card, and th
 name, so the rule is not changed: following the card is the fix. After it the card counts once
 today. In the histories the archived debt is counted on the days before the card's ledger starts
 (or before it was archived, whichever is sooner) and the card from then, so no day counts both and
-no earlier day loses the debt (`countsUntil` on the sweeps' debts, ADR-0092).
+no earlier day loses the debt (`CountedDays` on the sweeps' debts, ADR-0092).
+
+A follower takes the debt over only while it is counted: from the card's first known day until the
+day it was removed from the plan, or for good while it is still in it. So a household that follows,
+then removes the card-backed debt and puts the old one back sees the old debt in both histories
+again from the day the card-backed debt left, as today's net worth and the plan count it. Before
+the 0.10.1 review the takeover ran from the card's first day whatever became of the follower, and
+both histories left the put-back debt out of every day from then.
 
 ### Removing a debt keeps its past (V101 `archived_at`)
 
@@ -3539,32 +3546,67 @@ V101 has no date and keeps the behaviour it had (net worth's history counted it;
 
 ### Putting back a followed debt (M1)
 
-Putting back a hand-kept debt whose card-backed follower has been removed from the plan moves the
-bill link back from the follower in the same transaction, when the old debt names none. The bill then
-pays the old debt's minimum again: the month's `debtMinimumsNotInBills` and `left` read as before the
-follow, and a payment logged on the old debt marks the bill (`DebtFollowsCardIT`).
+Putting back either half of a follow, when it names no bill, takes the bill link from the other half
+if that one is out of the plan and holds it, in the same transaction. Both ways: the old debt takes
+it back from its card-backed follower, and a card-backed debt put back after the old one takes it
+back from the old debt (follow, remove the card's debt, put back the old one, remove it, put back
+the card's debt). The bill then pays the minimum of the debt in the plan: the month's
+`debtMinimumsNotInBills` and `left` read as before the follow, and a payment marks the bill, logged
+on the old debt or paid into the card (`DebtFollowsCardIT`). Before the 0.10.1 review only the first
+way moved it, and the second left the bill on the archived debt: the card's minimum counted beside
+the bill and card payments no longer marked it.
 
 ### Locks and races
 
 Add to debt plan, Follow the linked card and Remove from plan / Put back of a debt at a card hold the
-card account `FOR UPDATE` before the debt (cards, then debts, as every card path). Two follows of one
-debt at once meet `ux_debts_replaces_debt`, unique among debts in the plan, and the second is `409
-debt-follows-card`; an archived follower does not hold the place, so a debt put back can follow
-another card (its old card's debt is archived, not deleted, so following *that* card is `409
-card-in-debt-plan`: put its debt back instead).
+card account `FOR UPDATE` before the debt (cards, then debts, as every card path). **Put back also
+holds the other half of its follow:** that debt's card as well as its own (accounts in UUID order),
+then both debt rows in the one debt order. Two members putting back the old debt and its card-backed
+debt at once then queue at the card, even when the old debt is held at no card, and the second reads
+the first in the plan and is `409 debt-follows-card`. Before the 0.10.1 review a hand-kept debt at
+no card took no card lock, so both could pass and the card was counted twice.
+
+Two follows of one debt at once queue on the debt's row lock, whichever cards they name. The second
+then reads the debt as the first left it: it sent the version it read before, so it is `409
+stale-version` (`DebtFollowsCardIT`, two requests behind a held row); a client that reads the debt
+again is told `409 debt-archived`. `ux_debts_replaces_debt`, unique among debts in the plan, is the
+backstop under the lock, for a writer that skips it: a follow that meets it is `409
+debt-follows-card` and changes nothing. An archived follower does not hold the place, so a debt put
+back can follow another card (its old card's debt is archived, not deleted, so following *that* card
+is `409 card-in-debt-plan`: put its debt back instead).
+
+### The histories are marked stale from the right day
+
+The histories store a point per day, rebuilt from the earliest day a write marks
+(`NetWorthHistoryWatch`). A follow moves where the old debt stops being counted back to the card's
+first known day, weeks or years before either debt's anchor, so a debt that reads its balance from
+an account (Add to debt plan as well as a follow) marks from that account's first known day: the
+earlier of the day it was created and its first transaction, or everything when the account cannot
+be read. Removing a debt from the plan or putting it back marks from the earlier of the old and the
+new day it left (and its anchor), and for a card-backed half of a follow from its card's first known
+day too. Before the 0.10.1 review both marked from the debt's anchor only, so the stored points
+counted the card twice until the nightly rebuild.
 
 ### Upgrade
 
 V101 is additive: every existing debt reads `replaces_debt_id` and `archived_at` NULL, and no balance, payment, plan or
-net-worth figure moves. An older phone ignores `replacesDebtId` and has no Follow or Remove from plan;
-the server needs nothing from it. Unarchiving gained the two refusals above.
+net-worth figure moves. A debt archived before V101 has no day it left and reads as it did: net
+worth's history counts it on every day it is known, the plan's history does not hold it, and today's
+net worth leaves it out (`DebtFollowsCardUpgradeIT`). An older phone ignores `replacesDebtId` and has
+no Follow or Remove from plan; the server needs nothing from it. Unarchiving gained the two refusals
+above.
 
 ### Tests
 
 `DebtFollowsCardIT` (both shapes of the duplicated card with net worth, card and plan figures before
-and after; a card payment counted once afterwards; the bill link; planned extras; put-back refusals;
-archive out of and back into net worth; refusals; cross-household `404`; `VIEWER` `403`), `DebtIT`'s
-route sweeps, `DebtTest`. Web: `follow-card.spec.ts`, the detail, plan and accounts page specs, and
+and after; a card payment counted once afterwards; the bill link, and its return on put back both
+ways with the month's figures, the bill marked by a payment and the accounts' balances; the
+histories' reading of today after follow, remove and put back; two follows at once, and the unique
+index's answer; planned extras; put-back refusals; archive out of and back into net worth; refusals;
+cross-household `404`; `VIEWER` `403`), `DebtHistoryCountedDaysIT` (a removed debt counted before it
+left and not after, a followed debt until the card's first day with no day counting both or
+neither, and the stale marks of a follow and a put back), `DebtFollowsCardUpgradeIT`, `DebtIT`'s
+route sweeps, `DebtTest`, `CountedDaysTest`, `DebtPlanSweepTest`, `NetWorthSweepTest`. Web: `follow-card.spec.ts`, the detail, plan and accounts page specs, and
 `tools/ui/specs/app/follow-card.spec.ts` in both viewports and dark. Phone: `follow_card_test.dart`
 and `follow_card_golden_test.dart`.
 

@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.budgetowl.asset.service.NetWorthService;
+import com.budgetowl.networth.service.CountedDays;
+import com.budgetowl.networth.service.DebtPlanSweep;
+import com.budgetowl.networth.service.NetWorthHistoryEngine;
+import com.budgetowl.networth.service.NetWorthSweep;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -20,6 +24,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -42,6 +48,7 @@ class DebtFollowsCardUpgradeIT {
     private static final UUID TRAVEL_CARD = UUID.fromString("00000000-0000-0000-0000-0000000001c2");
     private static final UUID HAND_KEPT = UUID.fromString("00000000-0000-0000-0000-0000000001d1");
     private static final UUID IN_PLAN = UUID.fromString("00000000-0000-0000-0000-0000000001d2");
+    private static final UUID OLD_LOAN = UUID.fromString("00000000-0000-0000-0000-0000000001d3");
 
     static {
         POSTGRES.start();
@@ -77,6 +84,35 @@ class DebtFollowsCardUpgradeIT {
                     DEMO,
                     today,
                     TRAVEL_CARD);
+            // Removed from the plan before V101: archived, with no day to say when. At no rate, so
+            // what it owed is the same figure every day.
+            UpgradeDatabase.update(
+                    owner,
+                    """
+                    INSERT INTO debts (id, household_id, name, kind, type, currency, apr,
+                                       minimum_payment, anchor_balance, anchor_date,
+                                       balance_source, archived)
+                    VALUES (?, ?, 'Sofa loan', 'INSTALLMENT', 'PERSONAL_LOAN', 'USD', 0.000,
+                            100.0000, 1200.0000, ?, 'CONFIRMED', true)
+                    """,
+                    OLD_LOAN,
+                    DEMO,
+                    today.minusDays(40));
+            // Every debt's undated first terms row, as V49 left them on an install.
+            UpgradeDatabase.update(
+                    owner,
+                    """
+                    INSERT INTO debt_terms (id, household_id, debt_id, effective_month, apr,
+                                            minimum_payment, payment, months_left, payoff_month,
+                                            original_term_months, escrow_per_payment,
+                                            insurance_per_payment, fees_per_payment,
+                                            extra_per_month)
+                    SELECT gen_random_uuid(), household_id, id, NULL, apr, minimum_payment,
+                           payment, months_left, payoff_month, original_term_months,
+                           escrow_per_payment, insurance_per_payment, fees_per_payment,
+                           extra_per_month
+                      FROM debts
+                    """);
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V100 database", e);
@@ -85,6 +121,8 @@ class DebtFollowsCardUpgradeIT {
 
     @Autowired private DataSource dataSource;
     @Autowired private NetWorthService netWorth;
+    @Autowired private NetWorthHistoryEngine engine;
+    @Autowired private PlatformTransactionManager transactionManager;
 
     @DynamicPropertySource
     static void datasourceProperties(DynamicPropertyRegistry registry) {
@@ -125,6 +163,50 @@ class DebtFollowsCardUpgradeIT {
 
         assertThat(debts)
                 .as("the hand-kept debt is not held at the card, so it is still counted")
+                .isEqualByComparingTo("4790.00");
+    }
+
+    /**
+     * A debt removed from the plan before V101 has no day it left. It reads as it did before the
+     * column: net worth's history counts it on every day it is known, and the plan's history does
+     * not hold it at all. Today's net worth leaves it out, as it always did.
+     */
+    @Test
+    void a_debt_archived_before_V101_has_no_day_and_the_histories_read_it_as_before() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        // Its anchor is the day it was first known, read as seeded rather than worked out again.
+        LocalDate anchored =
+                jdbc.queryForObject(
+                        "SELECT anchor_date FROM debts WHERE id = ?", LocalDate.class, OLD_LOAN);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT archived_at IS NULL AND archived FROM debts WHERE id = ?",
+                                Boolean.class,
+                                OLD_LOAN))
+                .isTrue();
+        NetWorthHistoryEngine.Loaded loaded =
+                new TransactionTemplate(transactionManager)
+                        .execute(status -> engine.loadBoth(DEMO));
+        NetWorthSweep.DebtSeries series =
+                loaded.netWorth().debts().stream()
+                        .filter(debt -> debt.id().equals(OLD_LOAN))
+                        .findFirst()
+                        .orElseThrow();
+
+        assertThat(series.counted()).isEqualTo(CountedDays.EVERY_DAY);
+        assertThat(series.held()).as("out of today's net worth").isFalse();
+        assertThat(series.counted().countsOn(today)).isTrue();
+        assertThat(NetWorthSweep.on(loaded.netWorth(), anchored).counted().debts().amount())
+                .as("net worth's history counts it, the only debt known that day")
+                .isEqualByComparingTo("1200.00");
+        assertThat(loaded.plan().debts())
+                .as("the plan's history never held it")
+                .noneMatch(debt -> debt.id().equals(OLD_LOAN));
+        assertThat(DebtPlanSweep.on(loaded.plan(), anchored)).isEmpty();
+        assertThat(netWorth.netWorth(OWNER).debts().amount())
+                .as("today's net worth leaves it out")
                 .isEqualByComparingTo("4790.00");
     }
 

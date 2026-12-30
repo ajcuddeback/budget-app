@@ -35,7 +35,10 @@ card-backed debt in its place.
    roll-over choice, and the minimum, APR and extra per month in force this month (the card's APR
    when the debt has none). It names the old debt in a new nullable column, `debts.replaces_debt_id`
    (V101, composite foreign key, `ON DELETE SET NULL`, unique among debts in the plan: an archived
-   follower does not hold the place, and a race is answered `409 debt-follows-card`). `balance_from_account` stays
+   follower does not hold the place). Two follows of one debt at once queue on its row lock, and the
+   second, holding the version it read before the first archived the debt, is `409 stale-version`
+   (`409 debt-archived` once the client reads the debt again). The unique index is the backstop
+   under that lock: a follow that meets it is `409 debt-follows-card`. `balance_from_account` stays
    `updatable = false`.
 4. **What moves, explicitly:**
    - the **bill link** moves to the new debt and is cleared on the old (a card-backed debt may name
@@ -53,16 +56,26 @@ card-backed debt in its place.
 6. **Putting back never makes two records of one card.** `POST /api/debts/{id}/unarchive` is
    refused with `409 debt-follows-card` while the other half of a follow is in the plan, and with
    `409 card-has-debt` for a hand-kept debt held at a card whose card-backed debt is in the plan (or
-   the reverse). Putting back a debt whose card-backed follower is out of the plan **moves the bill
-   link back** to it in the same transaction, so the bill pays its minimum again and the month counts
-   that minimum once.
+   the reverse). Putting back either half of a follow, when it names no bill, **takes the bill
+   link back** from the other half if that one is out of the plan and holds it, in the same
+   transaction: the old debt from its follower, and a card-backed debt from the old debt it replaced.
+   The bill pays the minimum of the debt in the plan again, the month counts that minimum once, and a
+   payment marks the bill.
 7. **Removing a debt from the plan keeps its past** (V101 `debts.archived_at`, set when archived,
    cleared when put back). Net worth's history and the plan's history count an archived debt on the
-   days before it left. A debt a card-backed debt took over is counted until the sooner of that day
-   and the first day the card's ledger is known, so no day counts both. A debt archived before V101
-   has no date and keeps the behaviour it had.
+   days before it left. A debt a card-backed debt took over is not counted while that follower is:
+   from the first day the card's ledger is known until the day the follower was removed from the
+   plan, or for good while it is in it. A debt put back after its follower left counts again from
+   that day, as today's figures count it, and no day counts both. A debt archived before V101 has
+   no date and keeps the behaviour it had. A write that moves these days marks the stored histories
+   stale from the earliest of them: a debt that reads its balance from an account from that
+   account's first known day, and Remove from plan or Put back from the earlier of the old and the
+   new day it left.
 8. **Lock order.** Add to debt plan, Follow the linked card and Remove from plan / Put back of a debt
-   at a card hold the card account `FOR UPDATE` before the debt, as every card path does.
+   at a card hold the card account `FOR UPDATE` before the debt, as every card path does. Put back
+   also holds the other half of its follow: that debt's card with its own (accounts in UUID order),
+   then both debts in the one debt order, so two members putting back both halves at once queue at
+   the card and the second is refused, even when the hand-kept half is held at no card.
 9. **The confirm says what does not carry over:** terms changes set for later months, the unpaid
    rest of a part-paid planned extra, and the bill's split, which is confirmed again.
 

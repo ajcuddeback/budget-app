@@ -31,6 +31,7 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Function;
 import org.slf4j.Logger;
@@ -1666,7 +1668,23 @@ public class DebtService {
         Debt read = require(debtId, household.id());
         // A debt at a card holds the card first (L1), as every card path does, so a put-back and a
         // follow or an Add to debt plan at the same card queue rather than both passing the checks.
-        read.accountId().ifPresent(account -> links.lockAccount(account, household.id()));
+        // Putting back holds the other half of its follow too (ADR-0092): that debt's card, then
+        // both rows. Two members putting back both halves at once then queue at the card, and the
+        // second reads the first in the plan and is refused, even when this debt is at no card.
+        List<Debt> chain = archived ? List.of() : followChain(household.id(), read);
+        Set<UUID> accounts = new TreeSet<>();
+        read.accountId().ifPresent(accounts::add);
+        for (Debt other : chain) {
+            other.accountId().ifPresent(accounts::add);
+        }
+        // Accounts in UUID order, as a transfer and a check-in take more than one; then the debts.
+        for (UUID account : accounts) {
+            links.lockAccount(account, household.id());
+        }
+        List<UUID> rows = new ArrayList<>();
+        rows.add(debtId);
+        chain.forEach(other -> rows.add(other.id()));
+        locks.lockInOrder(household.id(), rows);
         Debt debt = locks.lock(debtId, household.id());
         if (archived) {
             debt.archive(balances.now());
@@ -2130,24 +2148,48 @@ public class DebtService {
     }
 
     /**
-     * Putting back a debt that followed a card gives it back the bill the card-backed debt took
-     * (M1): that follower is out of the plan, so its bill link would otherwise leave the bill
-     * paying a debt nobody plans, and the old debt's minimum counted beside the bill. Only from an
-     * archived follower, and only when the old debt names no bill of its own.
+     * Putting back one half of a follow gives it back the bill the other half holds (M1, ADR-0092):
+     * the other half is out of the plan, so its bill link would otherwise leave the bill paying a
+     * debt nobody plans, the minimum counted beside the bill, and payments no longer marking it.
+     * Both ways: the old debt takes it back from a card-backed debt that followed it, and a
+     * card-backed debt put back takes it back from the old debt it replaced. Only from a debt out
+     * of the plan, and only when this debt names no bill of its own. The rows are held: {@link
+     * #setArchived} locked the whole chain.
      */
     private void takeBackItsBill(UUID householdId, Debt debt) {
         if (debt.billId().isPresent()) {
             return;
         }
-        for (Debt follower : debts.findByHouseholdIdAndReplacesDebtId(householdId, debt.id())) {
-            Optional<UUID> bill = follower.billId();
-            if (follower.isArchived() && bill.isPresent()) {
-                follower.minimumPaidBy(null);
-                save(follower);
+        List<Debt> chain = new ArrayList<>(followChain(householdId, debt));
+        // The one most recently removed first: it held the bill last.
+        chain.sort(
+                Comparator.comparing(
+                                (Debt other) -> other.archivedAt().orElse(Instant.MIN),
+                                Comparator.reverseOrder())
+                        .thenComparing(other -> other.id().toString()));
+        for (Debt other : chain) {
+            Optional<UUID> bill = other.billId();
+            if (other.isArchived() && bill.isPresent()) {
+                other.minimumPaidBy(null);
+                save(other);
                 debt.minimumPaidBy(bill.get());
                 return;
             }
         }
+    }
+
+    /**
+     * The other debts of this debt's follow (ADR-0092): the card-backed debts that took it over,
+     * archived ones included, and the debt it took over, if it did. A chain is one step long, as a
+     * card-backed debt cannot follow a card.
+     */
+    private List<Debt> followChain(UUID householdId, Debt debt) {
+        List<Debt> chain =
+                new ArrayList<>(debts.findByHouseholdIdAndReplacesDebtId(householdId, debt.id()));
+        debt.replacesDebtId()
+                .flatMap(replaced -> debts.findByIdAndHouseholdId(replaced, householdId))
+                .ifPresent(chain::add);
+        return List.copyOf(chain);
     }
 
     /** A card in the plan is paid, and its balance moved, from the card's own page. */

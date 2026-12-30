@@ -20,6 +20,7 @@ import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -219,7 +220,7 @@ public class NetWorthHistoryWatch
         switch (event.getEntity()) {
             case Transaction transaction -> changed(transaction.householdId(), transaction.date());
             case DebtPayment payment -> changed(payment.householdId(), payment.paidDate());
-            case Debt debt -> changed(debt.householdId(), debt.anchorDate());
+            case Debt debt -> changed(debt.householdId(), readFrom(debt, debt.anchorDate()));
             // A new account or asset is first known today, or on its first transaction or value,
             // which are rows of their own and publish for themselves.
             case Account account -> changed(account.householdId(), LocalDate.now(clock));
@@ -263,7 +264,11 @@ public class NetWorthHistoryWatch
             }
             case Debt debt -> {
                 if (dirty.stream().anyMatch(name -> !DEBT_DOES_NOT_MOVE_A_BALANCE.contains(name))) {
-                    changed(debt.householdId(), earlier(event, "anchorDate", debt.anchorDate()));
+                    LocalDate from = earlier(event, "anchorDate", debt.anchorDate());
+                    if (from != null && dirty.contains("archivedAt")) {
+                        from = leftOrCameBack(event, debt, from);
+                    }
+                    changed(debt.householdId(), from);
                 }
             }
             case Account account -> {
@@ -386,6 +391,67 @@ public class NetWorthHistoryWatch
         for (int index = 0; index < names.length; index++) {
             if (names[index].equals(property) && before[index] instanceof LocalDate old) {
                 return old.isBefore(current) ? old : current;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The earliest day a debt's write can move, for one that reads its balance from an account: it
+     * is counted from that account's first known day, not from its anchor, and a card-backed debt
+     * that took over a hand-kept one (Follow the linked card, ADR-0092) moves where that debt stops
+     * being counted, which is the same day. Null (everything) when the account cannot be read.
+     */
+    private LocalDate readFrom(Debt debt, LocalDate anchored) {
+        if (!debt.isBalanceFromAccount() || debt.accountId().isEmpty()) {
+            return anchored;
+        }
+        return dirty.accountStart(debt.householdId(), debt.accountId().get())
+                .map(start -> firstKnown(start, anchored))
+                .orElse(null);
+    }
+
+    private LocalDate firstKnown(NetWorthDirtyRepository.AccountStart start, LocalDate anchored) {
+        LocalDate created = LocalDate.ofInstant(start.createdAt(), clock.getZone());
+        LocalDate first =
+                start.firstTransaction() != null && start.firstTransaction().isBefore(created)
+                        ? start.firstTransaction()
+                        : created;
+        return first.isBefore(anchored) ? first : anchored;
+    }
+
+    /**
+     * Removed from the plan or put back (V101 {@code archived_at}): the histories count it before
+     * the day it left, so the days from the old and the new day move, whichever is sooner, and for
+     * half of a follow (ADR-0092) the days from where the card-backed debt is counted.
+     */
+    private LocalDate leftOrCameBack(PostUpdateEvent event, Debt debt, LocalDate from) {
+        LocalDate sooner = from;
+        for (Instant when :
+                new Instant[] {
+                    debt.archivedAt().orElse(null), before(event, "archivedAt", Instant.class)
+                }) {
+            if (when != null) {
+                LocalDate day = LocalDate.ofInstant(when, clock.getZone());
+                sooner = day.isBefore(sooner) ? day : sooner;
+            }
+        }
+        if (debt.replacesDebtId().isPresent()) {
+            return readFrom(debt, sooner);
+        }
+        return sooner;
+    }
+
+    /** A property's value before an update, or null when it is not known or was null. */
+    private static <T> T before(PostUpdateEvent event, String property, Class<T> type) {
+        Object[] old = event.getOldState();
+        if (old == null) {
+            return null;
+        }
+        String[] names = event.getPersister().getPropertyNames();
+        for (int index = 0; index < names.length; index++) {
+            if (names[index].equals(property) && type.isInstance(old[index])) {
+                return type.cast(old[index]);
             }
         }
         return null;

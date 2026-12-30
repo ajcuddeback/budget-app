@@ -200,14 +200,7 @@ public class NetWorthHistoryEngine {
                 firstKnownById.put(debt.id(), known);
             }
         }
-        Map<UUID, LocalDate> takenOverOn = new HashMap<>();
-        for (Debt debt : timeline.debts()) {
-            LocalDate known = firstKnownById.get(debt.id());
-            if (known != null) {
-                debt.replacesDebtId()
-                        .ifPresent(old -> takenOverOn.merge(old, known, DebtHistoryDays::sooner));
-            }
-        }
+        Map<UUID, List<CountedDays.Span>> takenOver = takeovers(timeline, firstKnownById, zone);
         for (Debt debt : timeline.debts()) {
             Account linked = debt.accountId().map(accountsById::get).orElse(null);
             boolean readsFromCard =
@@ -231,16 +224,15 @@ public class NetWorthHistoryEngine {
                     readsFromCard
                             ? null
                             : sameDayOnce(day -> debtBalances.balanceOn(timeline, debt, day));
-            // Removed from the plan: counted on the days before it left, and before the card-backed
-            // debt that took it over starts. One archived before V101 has no date, and keeps the
-            // behaviour it had.
-            LocalDate archivedOn =
-                    debt.isArchived()
-                            ? debt.archivedAt()
-                                    .map(instant -> LocalDate.ofInstant(instant, zone))
-                                    .orElse(null)
-                            : null;
-            LocalDate countsUntil = DebtHistoryDays.sooner(archivedOn, takenOverOn.get(debt.id()));
+            // Removed from the plan: counted on the days before it left, and not while a
+            // card-backed
+            // debt that took it over was counted. One archived before V101 has no date, and keeps
+            // the behaviour it had.
+            LocalDate archivedOn = archivedOn(debt, zone);
+            CountedDays counted = CountedDays.until(archivedOn);
+            for (CountedDays.Span span : takenOver.getOrDefault(debt.id(), List.of())) {
+                counted = counted.takenOverBetween(span.from(), span.until());
+            }
             series.add(
                     new DebtSeries(
                             debt.id(),
@@ -257,7 +249,7 @@ public class NetWorthHistoryEngine {
                                     && !carriedByAnOpenAccount,
                             reader,
                             debt.isBalanceFromAccount() && linked != null,
-                            countsUntil));
+                            counted));
             if (!debt.isArchived() || archivedOn != null) {
                 planDebts.add(
                         new DebtPlanSweep.PlanDebt(
@@ -269,9 +261,43 @@ public class NetWorthHistoryEngine {
                                 settledOn,
                                 !debt.isPaidOff() && !debt.isArchived(),
                                 reader,
-                                countsUntil));
+                                counted));
             }
         }
+    }
+
+    /**
+     * The days each followed debt's card-backed followers were counted in its place, by the
+     * followed debt's id (ADR-0092). Only a follower that was counted takes anything over: one
+     * still in the plan from its first known day on, and one removed later only until the day it
+     * left, so the debt put back after it counts again from then, as today's net worth and the plan
+     * count it. A follower removed with no recorded day cannot be one (V101 added both), and takes
+     * nothing over.
+     */
+    private static Map<UUID, List<CountedDays.Span>> takeovers(
+            DebtTimeline timeline, Map<UUID, LocalDate> firstKnownById, ZoneId zone) {
+        Map<UUID, List<CountedDays.Span>> takenOver = new HashMap<>();
+        for (Debt follower : timeline.debts()) {
+            LocalDate from = firstKnownById.get(follower.id());
+            if (from == null || follower.replacesDebtId().isEmpty()) {
+                continue;
+            }
+            LocalDate until = archivedOn(follower, zone);
+            if (follower.isArchived() && (until == null || !until.isAfter(from))) {
+                continue;
+            }
+            takenOver
+                    .computeIfAbsent(follower.replacesDebtId().get(), id -> new ArrayList<>())
+                    .add(new CountedDays.Span(from, until));
+        }
+        return takenOver;
+    }
+
+    /** The day an archived debt left the plan, or null: in the plan, or archived before V101. */
+    private static LocalDate archivedOn(Debt debt, ZoneId zone) {
+        return debt.isArchived()
+                ? debt.archivedAt().map(instant -> LocalDate.ofInstant(instant, zone)).orElse(null)
+                : null;
     }
 
     /**

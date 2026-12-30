@@ -116,7 +116,7 @@ class NetWorthSweepTest {
                         false,
                         day -> usd("4790.00"),
                         false,
-                        d("2026-03-15"));
+                        CountedDays.until(d("2026-03-15")));
         Inputs inputs = inputs(List.of(), List.of(removed), List.of());
 
         assertThat(NetWorthSweep.on(inputs, d("2026-03-14")).counted().debts().amount())
