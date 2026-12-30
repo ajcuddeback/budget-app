@@ -54,6 +54,8 @@ class IdempotentRoutesTest {
                     "POST /api/accounts",
                     "POST /api/debts",
                     "POST /api/accounts/{id}/debt",
+                    // 0.10.1, ADR-0092: a hand-kept card debt follows its card, creating a debt.
+                    "POST /api/debts/{id}/follow-card",
                     "POST /api/debts/{id}/past-balances",
                     "POST /api/accounts/{id}/balance-corrections",
                     "POST /api/bank-matches/{id}/answer",

@@ -13,6 +13,7 @@ import com.budgetowl.debt.service.PaymentChanges;
 import com.budgetowl.debt.web.DebtRequests.ConfirmBalanceRequest;
 import com.budgetowl.debt.web.DebtRequests.CorrectPaymentRequest;
 import com.budgetowl.debt.web.DebtRequests.CreateDebtRequest;
+import com.budgetowl.debt.web.DebtRequests.FollowCardRequest;
 import com.budgetowl.debt.web.DebtRequests.LogPaymentRequest;
 import com.budgetowl.debt.web.DebtRequests.PreviewPaymentRequest;
 import com.budgetowl.debt.web.DebtRequests.UpdateDebtRequest;
@@ -177,6 +178,24 @@ public class DebtController {
     @PostMapping("/{id}/unarchive")
     DebtDetailResponse unarchive(TransportAuthentication caller, @PathVariable UUID id) {
         return DebtDetailResponse.of(debts.unarchive(caller.userId(), id));
+    }
+
+    /**
+     * <b>Follow the linked card</b> (ADR-0092): archives this hand-kept card debt and answers with
+     * the card-backed debt that takes its place, {@code 201} at that debt's address. {@code OWNER}
+     * or {@code MEMBER}, enforced in the service.
+     */
+    @PostMapping("/{id}/follow-card")
+    @Idempotent
+    ResponseEntity<DebtDetailResponse> followCard(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @Valid @RequestBody FollowCardRequest body) {
+        DebtDetailResponse created =
+                DebtDetailResponse.of(
+                        debts.followCard(caller.userId(), id, body.accountId(), body.version()));
+        return ResponseEntity.created(URI.create("/api/debts/" + created.debt().id()))
+                .body(created);
     }
 
     /**

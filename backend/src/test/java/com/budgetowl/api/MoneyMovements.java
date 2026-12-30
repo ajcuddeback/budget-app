@@ -1923,6 +1923,9 @@ public final class MoneyMovements {
         its.put("DebtService#archive", "DebtIT");
         its.put("DebtService#unarchive", "DebtIT");
         its.put("DebtService#addCard", "CardIT, CardPaymentIT");
+        // 0.10.1, ADR-0092: a hand-kept card debt follows its card; the IT asserts the card's
+        // balance, the plan's owed and net worth, before and after, and that nothing counts twice.
+        its.put("DebtService#followCard", "DebtFollowsCardIT");
         its.put("DebtService#linkToBill", "BillPaysOffDebtIT");
         its.put(
                 "DebtService#confirmBalance",

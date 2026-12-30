@@ -170,6 +170,13 @@ public class Debt implements HouseholdOwned {
     @Column(name = "archived", nullable = false)
     private boolean archived;
 
+    /**
+     * The hand-kept debt this card-backed debt took over from, by <b>Follow the linked card</b>
+     * (ADR-0092). Set once, when this debt is created, and never changed.
+     */
+    @Column(name = "replaces_debt_id", updatable = false)
+    private UUID replacesDebtId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -549,6 +556,23 @@ public class Debt implements HouseholdOwned {
 
     public boolean isBalanceFromAccount() {
         return balanceFromAccount;
+    }
+
+    /**
+     * Makes a new card-backed debt the one that took over from {@code handKept} (ADR-0092).
+     *
+     * @throws IllegalStateException on a debt that does not read its card, or already saved
+     */
+    public void takeOverFrom(Debt handKept) {
+        if (!balanceFromAccount || createdAt != null) {
+            throw new IllegalStateException("only a new card-backed debt takes over from another");
+        }
+        this.replacesDebtId = handKept.id();
+    }
+
+    /** The hand-kept debt this one took over from, by Follow the linked card. */
+    public Optional<UUID> replacesDebtId() {
+        return Optional.ofNullable(replacesDebtId);
     }
 
     /**

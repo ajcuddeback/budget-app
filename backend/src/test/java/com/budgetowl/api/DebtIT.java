@@ -1985,6 +1985,10 @@ class DebtIT extends ApiTestBase {
                 new Endpoint("DELETE", "/api/debts/{id}", null),
                 new Endpoint("POST", "/api/debts/{id}/archive", null),
                 new Endpoint("POST", "/api/debts/{id}/unarchive", null),
+                new Endpoint(
+                        "POST",
+                        "/api/debts/{id}/follow-card",
+                        "{\"accountId\":\"00000000-0000-0000-0000-000000000001\",\"version\":0}"),
                 new Endpoint("GET", "/api/debts/{id}/payments", null),
                 new Endpoint("GET", "/api/debts/{id}/schedule", null),
                 new Endpoint(
