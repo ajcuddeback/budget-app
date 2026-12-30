@@ -73,9 +73,7 @@ test.describe('first-run setup', () => {
 
     await expect(page).toHaveURL(/\/home$/);
     // The mock then serves the demo household, so Home opens on its sentence.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      "You're covered for August, with $25.90 still free.",
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('$25.90 left for August');
     expect(
       calls.filter((c) => c.method === 'POST' && c.path === '/api/setup/first-user'),
     ).toHaveLength(1);

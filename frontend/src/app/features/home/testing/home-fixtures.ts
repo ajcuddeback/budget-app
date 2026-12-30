@@ -40,6 +40,28 @@ export const SUMMARY: PeriodSummary = {
   currency: 'GBP',
 };
 
+/**
+ * The same month from a server that sends `committed` and its parts (ADR-0049): every part an
+ * invented figure, `900 + 750 + 603 + 110 = 2363 = income − left`.
+ */
+export const WITH_PARTS: PeriodSummary = {
+  ...SUMMARY,
+  committed: '2363.0000',
+  billsExcludingDebts: '900.0000',
+  debtPayments: '603.0000',
+  overPlan: '0.0000',
+  notInPlan: '0.0000',
+};
+
+/** Over plan: £900.00 spent past the envelopes and £117.00 nothing planned for. */
+export const OVER_PLAN: PeriodSummary = {
+  ...WITH_PARTS,
+  overPlan: '900.0000',
+  notInPlan: '117.0000',
+  committed: '3380.0000',
+  left: '-180.0000',
+};
+
 export const NOTHING_PLANNED: PeriodSummary = {
   ...SUMMARY,
   income: '0.0000',

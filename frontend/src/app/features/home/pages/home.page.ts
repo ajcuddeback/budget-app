@@ -17,6 +17,7 @@ import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { AssetsService } from '../../assets/data/assets.service';
+import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BankService } from '../../bank/data/bank.service';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import { bankListed } from '../../bank/data/bank.models';
@@ -100,6 +101,7 @@ export class HomePage {
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
   private readonly assetsService = inject(AssetsService);
+  private readonly historyService = inject(NetWorthHistoryService);
   private readonly reportsService = inject(ReportsService);
   private readonly adviceService = inject(AdviceService);
   private readonly bankService = inject(BankService);
@@ -204,6 +206,18 @@ export class HomePage {
     const worth = this.netWorth.hasValue() ? this.netWorth.value() : null;
     return worth && worth.assetCount > 0 ? worth : null;
   });
+
+  /**
+   * Net worth over time, for the line under the figure: asked only once there is a figure to show.
+   * A server without the endpoint (404) or any failure leaves the line out, never the card.
+   */
+  protected readonly netWorthHistory = rxResource({
+    params: computed(() => (this.worth() ? this.period : undefined)),
+    stream: () => this.historyService.history('all').pipe(catchError(() => of(null))),
+  });
+  protected readonly history = computed(() =>
+    this.netWorthHistory.hasValue() ? this.netWorthHistory.value() : null,
+  );
 
   /** Whether first run offers **Link a bank**: the menus' own rule. */
   protected readonly bankStatus = rxResource({

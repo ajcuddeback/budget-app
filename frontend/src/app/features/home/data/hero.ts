@@ -1,18 +1,8 @@
-import { MessageKey } from '../../../core/i18n/messages';
 import { sameAmount } from '../../../core/money';
 import { PeriodSummary, isNegative } from '../../bills/data/bills.models';
 
 /** Which of the hero's sentences the month's summary calls for (`dashboard.md`, *The hero*). */
 export type HeroCase = 'covered' | 'planned' | 'over' | 'empty';
-
-/** "Good morning" before noon, "Good afternoon" before six, "Good evening" after, by the device. */
-export function greetingKey(now: Date): MessageKey {
-  const hour = now.getHours();
-  if (hour < 12) {
-    return 'home.hero.morning';
-  }
-  return hour < 18 ? 'home.hero.afternoon' : 'home.hero.evening';
-}
 
 /** The first word of a display name: "Alex" from "Alex Rivera". */
 export function firstName(displayName: string): string {

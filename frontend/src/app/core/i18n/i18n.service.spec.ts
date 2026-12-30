@@ -123,6 +123,9 @@ describe('I18nService', () => {
     expect(i18n.formatDateTime(null)).toBe('');
     expect(i18n.formatDateTime('nonsense')).toBe('');
     expect(i18n.formatDate(undefined)).toBe('');
+    expect(i18n.formatShortDate('2026-09-01')).toBe('Sep 1');
+    expect(i18n.formatShortDate('2026-09')).toBe('');
+    expect(i18n.formatShortDate(null)).toBe('');
     expect(i18n.currencyName('USD')).toBe('US Dollar');
     expect(i18n.currencyName('not-a-code')).toBe('not-a-code');
     expect(i18n.localeName('de-DE')).toMatch(/Deutsch/);

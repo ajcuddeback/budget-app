@@ -69,18 +69,24 @@ test.describe('pages with two columns leave no empty track', () => {
     await page.clock.setFixedTime(DEMO_NOW);
   });
 
-  test('Home: the columns end together, with this month against last', async ({ page, ui }) => {
+  test('Home: each band fills the width and its cards end together', async ({ page, ui }) => {
     await atEachWidth(page, '/home', async (label) => {
-      const envelopes = await box(region(page, 'Envelopes'));
+      const needs = await box(region(page, 'Needs you'));
       const goals = await box(region(page, 'Goals and debt'));
-      const accounts = await box(region(page, 'Accounts'));
+      const comingUp = await box(region(page, 'Coming up'));
+      const envelopes = await box(region(page, 'Envelopes'));
       const spending = await box(region(page, 'Spending by category'));
+      const accounts = await box(region(page, 'Accounts'));
       if (phone(page)) {
-        stacked(envelopes, goals, accounts, spending);
+        stacked(needs, goals, comingUp, envelopes, spending, accounts);
       } else {
-        expect(spending.x).toBe(goals.x);
-        expect(spending.y).toBeGreaterThan(bottom(accounts));
-        expect(Math.abs(bottom(envelopes) - bottom(spending))).toBeLessThan(EVEN);
+        // Needs you and Goals and debt share a band and end together.
+        expect(Math.abs(goals.y - needs.y)).toBeLessThan(4);
+        expect(Math.abs(bottom(goals) - bottom(needs))).toBeLessThan(4);
+        // Every band reaches the same right edge: no empty track beside a short column.
+        expect(Math.abs(right(goals) - right(comingUp))).toBeLessThan(2);
+        expect(Math.abs(right(accounts) - right(comingUp))).toBeLessThan(2);
+        expect(Math.abs(bottom(envelopes) - bottom(accounts))).toBeLessThan(4);
       }
       // The bars are drawn; the words above them carry the figures.
       await expect(region(page, 'Spending by category')).toContainText(
