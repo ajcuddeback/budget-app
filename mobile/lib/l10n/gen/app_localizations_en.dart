@@ -11840,11 +11840,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String home_hero_ofBills(String bills) {
-    return 'of $bills';
-  }
-
-  @override
   String home_hero_overPlan(String amount) {
     return '$amount over plan';
   }

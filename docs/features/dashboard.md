@@ -469,7 +469,9 @@ The phone is one column in the same order.
   by …"*) and the *"already counted"* line are gone: the bar shows what is counted.
 - **Figures**, beside the headline from a 60 rem hero, under it otherwise (two to a row on a
   phone): **Coming in** `income`; **Planned out** `committed` (left out from a server without it);
-  **Bills to pay** `billsOutstanding` and a smaller *"of {bills}"*, left out when `bills` is zero.
+  **Bills to pay** `billsOutstanding` alone, left out when `bills` is zero. (No *"of {bills}"*: that
+  total counts the bills that pay a debt, which the bar files under *Debt payments*, so it never
+  matched the bar's *Bills* and read like a mistake.)
 - **The month bar** (below).
 - **How is this worked out?** (`home.hero.help`), as before. With nothing planned, **Add a paycheck**
   for a member instead.

@@ -19346,12 +19346,6 @@ abstract class AppLocalizations {
   /// **'{amount} left for {month}'**
   String home_hero_left(String amount, String month);
 
-  /// Web en.json "home.hero.ofBills".
-  ///
-  /// In en, this message translates to:
-  /// **'of {bills}'**
-  String home_hero_ofBills(String bills);
-
   /// Web en.json "home.hero.overPlan".
   ///
   /// In en, this message translates to:

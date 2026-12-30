@@ -57,8 +57,9 @@ test.describe('home, as an owner', () => {
     await expect(main.getByText(/Good (morning|afternoon|evening)/)).toHaveCount(0);
     await expect(main.getByRole('definition').filter({ hasText: '$3,640.00' })).toBeVisible();
     await expect(
-      main.getByRole('definition').filter({ hasText: '$608.00 of $2,301.10' }),
+      main.getByRole('definition').filter({ hasText: /^\s*\$608\.00\s*$/ }),
     ).toBeVisible();
+    await expect(main.getByText('of $2,301.10')).toHaveCount(0);
     // The month bar's text equivalent: every part it draws, from the same summary.
     const bar = main.getByRole('table', { name: 'August: what comes in and where it is planned' });
     for (const [part, amount] of [

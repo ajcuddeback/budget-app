@@ -35,7 +35,7 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'whats-left',
-    'The card at the top of Home: $25.90 left for August, Coming in $3,640.00, Planned out $3,614.10 and Bills to pay $608.00 of $2,301.10, over a bar split into Bills, Envelopes, Debt payments and Goals.',
+    'The card at the top of Home: $25.90 left for August, Coming in $3,640.00, Planned out $3,614.10 and Bills to pay $608.00, over a bar split into Bills, Envelopes, Debt payments and Goals.',
     { focus: page.locator('app-hero').first() },
   );
 

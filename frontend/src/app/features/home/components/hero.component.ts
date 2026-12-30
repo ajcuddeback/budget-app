@@ -87,12 +87,7 @@ const MARK = '\u0000';
             @if (hasBills()) {
               <div>
                 <dt>{{ 'home.hero.billsToPay' | t }}</dt>
-                <dd>
-                  {{ sums.billsOutstanding | money: sums.currency }}
-                  <small>{{
-                    'home.hero.ofBills' | t: { bills: sums.bills | money: sums.currency }
-                  }}</small>
-                </dd>
+                <dd>{{ sums.billsOutstanding | money: sums.currency }}</dd>
               </div>
             }
           </dl>
@@ -190,11 +185,6 @@ const MARK = '\u0000';
       font-size: var(--text-title);
       font-variant-numeric: var(--numeric);
       white-space: nowrap;
-    }
-    .figures small {
-      font-size: var(--text-small);
-      font-weight: var(--weight-regular);
-      color: var(--ink-2);
     }
     @container (min-width: 60rem) {
       .top {

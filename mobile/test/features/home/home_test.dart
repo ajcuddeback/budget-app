@@ -96,10 +96,9 @@ void main() {
       expect(find.text('Thursday, August 20 · 11 days to go'), findsOneWidget);
       expect(find.textContaining('Good afternoon'), findsNothing);
       expect(sentence('${usd(s['left']! as String)} left for August'), findsOneWidget);
-      expect(
-        sentence('${usd(s['billsOutstanding']! as String)} of ${usd(s['bills']! as String)}'),
-        findsOneWidget,
-      );
+      // Bills to pay alone: no "of" total, which counted bills the bar files under debt payments.
+      expect(find.text(usd(s['billsOutstanding']! as String)), findsOneWidget);
+      expect(find.textContaining(' of ${usd(s['bills']! as String)}'), findsNothing);
       // The bar's text equivalent: every part it draws, from the same summary, in one label.
       expect(find.byKey(const Key('month-bar')), findsOneWidget);
       expect(

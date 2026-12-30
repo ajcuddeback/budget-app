@@ -40,10 +40,9 @@ three are done.
 
    - **Coming in** is the money you expect this month.
    - **Planned out** is everything you've planned to spend or set aside.
-   - **Bills to pay** shows how much of this month's bills hasn't gone yet, such as
-     **$608.00 of $2,301.10**.
+   - **Bills to pay** shows how much of this month's bills hasn't gone yet, such as **$608.00**.
 
-   ![The card at the top of Home: $25.90 left for August, Coming in $3,640.00, Planned out $3,614.10 and Bills to pay $608.00 of $2,301.10, over a bar split into Bills, Envelopes, Debt payments and Goals.](../images/see-how-your-month-is-going--whats-left.png)
+   ![The card at the top of Home: $25.90 left for August, Coming in $3,640.00, Planned out $3,614.10 and Bills to pay $608.00, over a bar split into Bills, Envelopes, Debt payments and Goals.](../images/see-how-your-month-is-going--whats-left.png)
 
 4. Look at the bar under the figures.
 

@@ -3471,7 +3471,6 @@ String? _group25(AppLocalizations l, String key, Map<String, String> args) {
     'home.hero.help' => l.home_hero_help,
     'home.hero.lastDay' => l.home_hero_lastDay(a('month')),
     'home.hero.left' => l.home_hero_left(a('amount'), a('month')),
-    'home.hero.ofBills' => l.home_hero_ofBills(a('bills')),
     'home.hero.overPlan' => l.home_hero_overPlan(a('amount')),
     'home.hero.plannedOut' => l.home_hero_plannedOut,
     'home.hero.when' => l.home_hero_when(a('date'), a('days')),

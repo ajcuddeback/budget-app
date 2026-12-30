@@ -18193,15 +18193,6 @@
       }
     }
   },
-  "home_hero_ofBills": "of {bills}",
-  "@home_hero_ofBills": {
-    "description": "Web en.json \"home.hero.ofBills\".",
-    "placeholders": {
-      "bills": {
-        "type": "String"
-      }
-    }
-  },
   "home_hero_overPlan": "{amount} over plan",
   "@home_hero_overPlan": {
     "description": "Web en.json \"home.hero.overPlan\".",

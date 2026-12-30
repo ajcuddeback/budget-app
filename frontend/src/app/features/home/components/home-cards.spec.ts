@@ -185,7 +185,7 @@ describe('HomeHeroComponent', () => {
     expect(figures).toEqual([
       'Coming in £3,200.00',
       'Planned out £2,363.00',
-      'Bills to pay £266.00 of £1,200.00',
+      'Bills to pay £266.00',
     ]);
   });
 

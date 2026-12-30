@@ -336,11 +336,7 @@ class _Hero extends ConsumerWidget {
             if (s.committed case final committed?)
               _Figure(label: l.home_hero_plannedOut, figure: money(committed)),
             if ((signOf(s.bills) ?? 0) != 0)
-              _Figure(
-                label: l.home_hero_billsToPay,
-                figure: money(s.billsOutstanding),
-                after: l.home_hero_ofBills(money(s.bills)),
-              ),
+              _Figure(label: l.home_hero_billsToPay, figure: money(s.billsOutstanding)),
           ],
         ),
       MonthBarView(summary: s, month: month),
@@ -361,13 +357,10 @@ class _Hero extends ConsumerWidget {
 
 /// One of the hero's figures: its label over it.
 class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.figure, this.after});
+  const _Figure({required this.label, required this.figure});
 
   final String label;
   final String figure;
-
-  /// A smaller note after the figure: *"of $2,301.10"*.
-  final String? after;
 
   @override
   Widget build(BuildContext context) {
@@ -377,17 +370,8 @@ class _Figure extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: text.bodySmall?.copyWith(color: context.colors.ink3)),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: figure),
-                if (after case final note?)
-                  TextSpan(
-                    text: ' $note',
-                    style: text.bodySmall?.copyWith(color: context.colors.ink2),
-                  ),
-              ],
-            ),
+          Text(
+            figure,
             textDirection: context.amountDirection,
             style: text.titleLarge?.copyWith(
               fontFamily: FontTokens.body,
