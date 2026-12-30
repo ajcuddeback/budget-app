@@ -2,7 +2,7 @@ name: nightjar
 description: "Nightjar Budget for iOS and Android: your household's budget, talking to your own server."
 # Never published to pub.dev. The app ships knowing no server (ADR-0016, ADR-0042).
 publish_to: 'none'
-version: 0.10.1+31
+version: 0.11.0+32
 
 environment:
   sdk: ^3.14.0
