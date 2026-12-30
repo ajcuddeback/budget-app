@@ -166,7 +166,7 @@ public final class PairMatcher {
     /**
      * A row with more than one partner, and the partners, closest date first; or, with {@code
      * transfer}, a row leaving a bank account with one partner in another bank account that was not
-     * clearly one movement: <em>"Is this a transfer to {account}?"</em> (amended 2026-12-30).
+     * clearly one movement: <em>"Transfer to {account}?"</em> (amended 2026-12-30).
      */
     public record Question(Row row, List<Row> candidates, boolean transfer) {
 
@@ -232,21 +232,39 @@ public final class PairMatcher {
      * @param today the household's today, for whether a card payment is still waiting
      */
     public static Outcome match(Collection<Row> rows, Set<RowPair> refused, LocalDate today) {
-        return match(rows, refused, today, Set.of());
+        return match(rows, refused, today, List.of());
+    }
+
+    /**
+     * One open bank-linked card of the household, as a bank's own line may name it (amended
+     * 2026-12-30): its names (the card's account name, the bank's name for it, and its bank's name
+     * when no linked non-card account shares that bank) and its last four, or null.
+     */
+    public record LinkedCard(String currency, List<String> names, String lastFour) {
+
+        public LinkedCard {
+            Objects.requireNonNull(currency, "currency");
+            names = List.copyOf(names);
+        }
+
+        @Override
+        public String toString() {
+            return "LinkedCard[" + currency + "]";
+        }
     }
 
     /**
      * @param rows every row that may take part; each once
      * @param refused pairs never to make or offer
      * @param today the household's today, for whether a card payment is still waiting
-     * @param linkedCardCurrencies the currencies of the household's open bank-linked cards: a bank
-     *     row that reads as a card payment waits for the card's side only when one could send it
+     * @param linkedCards the household's open bank-linked cards: a bank row waits for a card's side
+     *     only when it plainly pays one of them ({@link #paysALinkedCard})
      */
     public static Outcome match(
             Collection<Row> rows,
             Set<RowPair> refused,
             LocalDate today,
-            Set<String> linkedCardCurrencies) {
+            List<LinkedCard> linkedCards) {
         // Money arriving on a card that says it is a refund, a reward, cash back or interest is
         // never a movement between accounts: never paired, never offered, never asked about.
         List<Row> ordered =
@@ -290,7 +308,7 @@ public final class PairMatcher {
                         automatic.add(new Pair(row, other));
                     } else if (!row.card() && !other.card()) {
                         // Between two bank accounts the money that left is what reads as
-                        // spending, so the question is about it: "Is this a transfer to {other}?"
+                        // spending, so the question is about it: "Transfer to {other}?"
                         questions.add(new Question(row, List.of(other), true));
                     } else {
                         questions.add(new Question(other, List.of(row)));
@@ -317,9 +335,12 @@ public final class PairMatcher {
                     && !row.card()
                     && !row.arriving()
                     && !row.categorised()
-                    && linkedCardCurrencies.contains(row.currency())
                     && !today.isAfter(row.date().plusDays(WINDOW_DAYS))
-                    && looksLikeCardPaymentLeaving(row.text())) {
+                    && paysALinkedCard(
+                            row.text(),
+                            linkedCards.stream()
+                                    .filter(card -> card.currency().equals(row.currency()))
+                                    .toList())) {
                 // The bank's side of a card payment, before the card's side has synced: said so,
                 // never asked. Past the window it is an ordinary row again (or "Was this a payment
                 // to {card}?" for a card kept by hand).
@@ -392,6 +413,39 @@ public final class PairMatcher {
             }
             if (token.matcher(word).matches()) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a row leaving a bank account plainly pays one of these linked cards, and so may wait
+     * for the card's side (amended 2026-12-30). A payment word alone is not enough: a utility, the
+     * rent or a loan says <em>payment</em> too. It needs a card phrase ({@code CREDIT CARD}, {@code
+     * CREDIT CRD}, {@code CARDPMT}, …), or a payment word and the line naming one of the cards (one
+     * of its names as whole words, or its last four as a token, as {@link #namesLastFour} reads
+     * one). Never a refund, a reward or interest.
+     */
+    public static boolean paysALinkedCard(String text, List<LinkedCard> cards) {
+        String words = words(text);
+        if (words == null || cards.isEmpty() || mentionsNonPayment(text)) {
+            return false;
+        }
+        if (LEAVING_CARD_PHRASES.stream().anyMatch(phrase -> words.contains(" " + phrase + " "))) {
+            return true;
+        }
+        if (PAYMENT_WORDS.stream().noneMatch(word -> words.contains(" " + word + " "))) {
+            return false;
+        }
+        for (LinkedCard card : cards) {
+            if (namesLastFour(text, card.lastFour())) {
+                return true;
+            }
+            for (String name : card.names()) {
+                String named = words(name);
+                if (named != null && !named.isBlank() && words.contains(named)) {
+                    return true;
+                }
             }
         }
         return false;

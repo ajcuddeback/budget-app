@@ -523,12 +523,25 @@ class BankTransferEvidenceIT extends BankTestBase {
 
     // ------------------------------------------------------------------------- card payments
 
+    /** Home's figures for the month {@code daysAgo} falls in. */
+    private static JsonNode summaryOf(ApiClient client, int daysAgo) {
+        return JSON.readTree(
+                ok(client.get("/api/periods/" + day(daysAgo).substring(0, 7) + "/summary")).body());
+    }
+
     @Test
     void aBanksCardPaymentLineWaitsForTheLinkedCardsSideThenPairs() {
         World world = world(false, true);
+        BigDecimal notInPlanBefore = figure(summaryOf(world.home().owner(), 1), "notInPlan");
+        BigDecimal leftBefore = figure(summaryOf(world.home().owner(), 1), "left");
         bank("k1", "Everyday").row("c0", daysAgo(1), "-184.20", "Northbank Credit Card");
         sync(world);
         UUID out = rowIn(world.checking(), "c0");
+        // The owner's decision: while it waits for the card's side it is not spending.
+        assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore);
+        assertThat(figure(summaryOf(world.home().owner(), 1), "left"))
+                .isEqualByComparingTo(leftBefore);
 
         JsonNode waiting = overview(world.home().viewer()).get("waiting");
         assertThat(waiting).hasSize(1);
@@ -543,10 +556,38 @@ class BankTransferEvidenceIT extends BankTestBase {
         sync(world);
         assertThat(groupOf(out)).isNotNull().isEqualTo(groupOf(rowIn(world.card(), "c9")));
         assertThat(overview(world.home().owner()).get("waiting")).isEmpty();
+        // Paired, it is a transfer: still not spending, and Left is as before.
+        assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore);
+        assertThat(figure(summaryOf(world.home().owner(), 1), "left"))
+                .isEqualByComparingTo(leftBefore);
         assertThat(accountBalance(world.home().owner(), world.checking()))
                 .isEqualByComparingTo("815.80");
         assertThat(accountBalance(world.home().owner(), world.card()))
                 .isEqualByComparingTo("184.20");
+    }
+
+    @Test
+    void pastTheWindowTheBanksSideCountsAgainAndAPaymentWordAloneNeverWaits() {
+        World world = world(false, true);
+        BigDecimal oldMonthBefore = figure(summaryOf(world.home().owner(), 7), "notInPlan");
+        BigDecimal thisMonthBefore = figure(summaryOf(world.home().owner(), 1), "notInPlan");
+        // Six days past: the card's side never came, so it is an ordinary outflow again.
+        bank("k1", "Everyday").row("c7", daysAgo(7), "-184.20", "Northbank Credit Card");
+        // A utility says PAYMENT too, but names no card: never waiting, always counted.
+        bank("k1", "Everyday").row("u1", daysAgo(1), "-80.00", "CITY POWER PAYMENT");
+        sync(world);
+
+        assertThat(overview(world.home().owner()).get("waiting")).isEmpty();
+        if (day(7).substring(0, 7).equals(day(1).substring(0, 7))) {
+            assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                    .isEqualByComparingTo(thisMonthBefore.add(new BigDecimal("264.20")));
+        } else {
+            assertThat(figure(summaryOf(world.home().owner(), 7), "notInPlan"))
+                    .isEqualByComparingTo(oldMonthBefore.add(new BigDecimal("184.20")));
+            assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                    .isEqualByComparingTo(thisMonthBefore.add(new BigDecimal("80.00")));
+        }
     }
 
     @Test

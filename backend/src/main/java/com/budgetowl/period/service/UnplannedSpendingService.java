@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,12 +24,29 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UnplannedSpendingService {
 
+    /** Stands for "no row held out": a JPQL {@code not in} needs at least one value. */
+    private static final UUID NONE_HELD = new UUID(0L, 0L);
+
     private final MembershipService memberships;
     private final PeriodLedgerRepository ledger;
+    // Looked up when read, not when built: what holds a row out (the bank matcher) is itself built
+    // on services that read unplanned spending, so a constructor dependency would be a cycle.
+    private final ObjectProvider<HeldOutOfSpending> holds;
 
-    public UnplannedSpendingService(MembershipService memberships, PeriodLedgerRepository ledger) {
+    public UnplannedSpendingService(
+            MembershipService memberships,
+            PeriodLedgerRepository ledger,
+            ObjectProvider<HeldOutOfSpending> holds) {
         this.memberships = memberships;
         this.ledger = ledger;
+        this.holds = holds;
+    }
+
+    /** The rows held out of unplanned spending today, or the one stand-in id when none are. */
+    private Set<UUID> heldOut(UUID householdId) {
+        Set<UUID> held = new java.util.HashSet<>();
+        holds.orderedStream().forEach(hold -> held.addAll(hold.heldOut(householdId)));
+        return held.isEmpty() ? Set.of(NONE_HELD) : Set.copyOf(held);
     }
 
     /** The month's ledger inputs: two batched queries and one for goals, whatever the size. */
@@ -47,14 +65,16 @@ public class UnplannedSpendingService {
                 ledger.movedToInvestments(householdId, code, from, to)
                         .orElse(BigDecimal.ZERO)
                         .max(BigDecimal.ZERO);
+        Set<UUID> held = heldOut(householdId);
         return new UnplannedInputs(
                 household.baseCurrency(),
-                ledger.spendingGroups(householdId, code, from, to),
+                ledger.spendingGroups(householdId, code, from, to, held),
                 ledger.largestItems(
                         householdId,
                         code,
                         from,
                         to,
+                        held,
                         PageRequest.of(0, UnplannedSpending.LISTED_ITEMS)),
                 withdrawn,
                 moved);
@@ -72,7 +92,11 @@ public class UnplannedSpendingService {
     public List<SpendingGroup> groups(UUID actorId, LocalDate from, LocalDate to) {
         Household household = memberships.requireMembership(actorId).household();
         return ledger.spendingGroups(
-                household.id(), household.baseCurrency().getCurrencyCode(), from, to);
+                household.id(),
+                household.baseCurrency().getCurrencyCode(),
+                from,
+                to,
+                heldOut(household.id()));
     }
 
     /**
@@ -89,6 +113,7 @@ public class UnplannedSpendingService {
                 ledger.countedAmong(
                         household.id(),
                         household.baseCurrency().getCurrencyCode(),
-                        transactionIds));
+                        transactionIds,
+                        heldOut(household.id())));
     }
 }

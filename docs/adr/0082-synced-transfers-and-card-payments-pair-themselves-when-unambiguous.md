@@ -157,24 +157,36 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    both rows and remembers the two rows.
 2. **Always asked, never silent, about the row that reads as spending.** A mutual, unique pair
    between two bank accounts that is not clearly one movement is asked about the **leaving** row:
-   *"Is this a transfer to {account}?"*, with **Yes, pair them** (the one candidate, through the
+   *"Transfer to {account}?"*, with **Yes** (the one candidate, through the
    answer endpoint and `TransferService.pair`) and **No** (*None of these*, remembered).
    `GET /api/bank-pairs` adds `questions[].kind`: `IS_TRANSFER` for this, `WHICH_ACCOUNT` for every
    other question; absent from an older server, which reads as `WHICH_ACCOUNT`. Into a card the
    question is unchanged.
-3. **A bank's own card-payment line is read on the leaving side.** A row leaving a bank account
+3. **A bank's own card-payment line is read on the leaving side** for pairing and asking. A row leaving a bank account
    reads as a card payment with the payment words, or with `CREDIT CARD`, `CREDIT CRD`,
    `CRCARDPMT`, `CARDPMT` or `CC PYMT` (`PairMatcher.looksLikeCardPaymentLeaving`), never with a
    refund, reward or interest word. That reading pairs a filed bank row into a card (decision 3),
    asks *"Was this a payment to {card}?"* for a card kept by hand, and lets the row wait (4). Money
    arriving on a card still needs a payment word.
-4. **The bank's side waits for a linked card's.** An uncategorised row leaving a bank account that
-   reads as a card payment, with no partner, while the household has an open bank-linked card in
-   its currency, is shown as *Card payment · waiting for the card's side* for the 5 days of the
-   window (`waiting[].side: BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked
-   about and never answered *paid from outside* or *None of these* (`409 bank-pair-stale`), because
-   remembering it would leave the card's side to be asked *paid from outside* later; after the window
-   it is an ordinary row again. **It still counts in the month's figures while it waits** (see *Proposed*).
+4. **The bank's side waits for a linked card's, and is not spending meanwhile.** An uncategorised
+   row leaving a bank account, with no partner, waits for a linked card's side only when it
+   **plainly pays one of the household's open linked cards in its currency**
+   (`PairMatcher.paysALinkedCard`): a card phrase (`CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`,
+   `CARDPMT`, `CC PYMT`), or a payment word **and** the line naming a linked card: the card's
+   account name, the bank's name for that account, the card's bank when no linked non-card account
+   is at the same bank, or the card's last four as a token (decision 1's token rule, unique across
+   the household). A payment word alone never waits: a utility, the rent or a loan says *payment*
+   too. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
+   BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked about and never answered
+   *paid from outside* or *None of these* (`409 bank-pair-stale`), because remembering it would
+   leave the card's side to be asked *paid from outside* later.
+
+   **The owner's decision (2026-12-30): while it waits, it is held out of the month's figures**:
+   out of *Not in plan* and so out of *Left*, in What's left, Home and the check-in, the way a
+   paired transfer is (`HeldOutOfSpending`, read by `UnplannedSpendingService`, implemented by
+   `WaitingCardPaymentHold`). Past the window it is an ordinary row again and counts as before;
+   once paired it is a transfer and counts as one. Reports' income and spending are not changed:
+   they read history, where five days of waiting have passed.
 5. **The hand path suggests, and only for a synced row.** `GET /api/bank-pairs/rows/{id}/suggestions`
    lists, for a row a sync wrote, the synced rows the pair would take that are equal and opposite
    in another open account of the same currency, dated within 31 days either way (bounded in the
@@ -196,15 +208,6 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    the questions of (2) show at once, because `GET /api/bank-pairs` is derived when read. Nothing is
    paired by the upgrade itself; rows older than 30 days are left to the hand path, which now
    suggests their partner.
-
-**Proposed, not built: holding a waiting card payment out of the month.** While the bank's side of
-a card payment waits for the card's (4), it is an uncategorised outflow and so counts in *Not in
-plan* and lowers *Left*, then drops out when it pairs, so Home can show the household further over
-plan for up to five days. Holding it out would make Home right sooner, but it would put a planning
-figure on a guess the server has not confirmed (the card's side may never come, or be a different
-amount), and it would change `PeriodLedgerRepository`'s one definition of unplanned spending that
-What's left, the check-in and Reports share. The owner decides; if yes, it needs its own amendment
-with ITs asserting the figures.
 
 **Consequences.** One more way to pair without asking, bounded by the same mutual-and-unique rule
 and refused when the last four are shared. A rule's category on one side no longer stops an

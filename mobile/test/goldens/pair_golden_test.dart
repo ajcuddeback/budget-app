@@ -45,7 +45,7 @@ final List<Scenario> scenarios = [
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'More');
     await tapText(tester, 'Banks');
-    await revealIn(tester, find.text('Is this a transfer to Everyday Checking?'));
+    await revealIn(tester, find.text('Transfer to Everyday Checking?'));
     return phone;
   }),
 ];

@@ -92,9 +92,9 @@ public final class BankPairDtos {
 
     /**
      * "Which account paid this?": the row, and its candidates closest date first. {@code kind} is
-     * {@code WHICH_ACCOUNT}, or {@code IS_TRANSFER} for "Is this a transfer to {account}?": money
-     * that left a bank account, with its one candidate in another (2026-12-30; absent before, which
-     * reads as {@code WHICH_ACCOUNT}).
+     * {@code WHICH_ACCOUNT}, or {@code IS_TRANSFER} for "Transfer to {account}?": money that left a
+     * bank account, with its one candidate in another (2026-12-30; absent before, which reads as
+     * {@code WHICH_ACCOUNT}).
      */
     public record QuestionResponse(RowResponse row, List<RowResponse> candidates, String kind) {
 

@@ -406,7 +406,7 @@ class PairMatcherTest {
 
         assertThat(outcome.automatic()).isEmpty();
         // Amended 2026-12-30: asked about the money that left, which is what reads as spending:
-        // "Is this a transfer to Savings?"
+        // "Transfer to Savings?"
         assertThat(outcome.questions())
                 .singleElement()
                 .satisfies(
@@ -561,6 +561,50 @@ class PairMatcherTest {
                         });
     }
 
+    /** One linked card, Northbank Card at Northbank, ending 8812. */
+    private static final List<PairMatcher.LinkedCard> USD_CARDS =
+            List.of(
+                    new PairMatcher.LinkedCard(
+                            "USD", List.of("Northbank Card", "Northbank"), "8812"));
+
+    private static final List<PairMatcher.LinkedCard> GBP_CARDS =
+            List.of(new PairMatcher.LinkedCard("GBP", List.of("Northbank Card"), null));
+
+    @Test
+    void aPaymentWordAloneNeverWaitsForACard() {
+        for (String line :
+                List.of(
+                        "CITY POWER PAYMENT",
+                        "RENT PMT",
+                        "AUTOPAY RIVERSIDE WATER",
+                        "CAR LOAN PAYMENT",
+                        "MORTGAGE PYMT",
+                        "PAYMENT REF 88120")) {
+            assertThat(PairMatcher.paysALinkedCard(line, USD_CARDS)).as(line).isFalse();
+            Row row = bankRow(CHECKING, "-80.00", line, false, null);
+            assertThat(PairMatcher.match(List.of(row), Set.of(), DAY, USD_CARDS).waiting())
+                    .as(line)
+                    .isEmpty();
+        }
+    }
+
+    @Test
+    void aCardPhraseOrAPaymentNamingALinkedCardWaits() {
+        for (String line :
+                List.of(
+                        "NORTHBANK CREDIT CRD",
+                        "PAYMENT TO NORTHBANK •8812",
+                        "CARDPMT 0042",
+                        "ONLINE PMT NORTHBANK CARD",
+                        "AUTOPAY x8812")) {
+            assertThat(PairMatcher.paysALinkedCard(line, USD_CARDS)).as(line).isTrue();
+        }
+        // The card's four must still be a token, and a refund is never a payment.
+        assertThat(PairMatcher.paysALinkedCard("PAYMENT REF 88120", USD_CARDS)).isFalse();
+        assertThat(PairMatcher.paysALinkedCard("CREDIT CARD REFUND", USD_CARDS)).isFalse();
+        assertThat(PairMatcher.paysALinkedCard("NORTHBANK CREDIT CRD", List.of())).isFalse();
+    }
+
     @Test
     void theBanksSideOfACardPaymentWaitsForALinkedCardsSideWithinTheWindowOnly() {
         Row bankSide =
@@ -572,7 +616,7 @@ class PairMatcherTest {
                         null);
 
         Outcome waiting =
-                PairMatcher.match(List.of(bankSide), Set.of(), DAY.plusDays(5), Set.of("USD"));
+                PairMatcher.match(List.of(bankSide), Set.of(), DAY.plusDays(5), USD_CARDS);
         assertThat(waiting.waiting())
                 .singleElement()
                 .satisfies(
@@ -582,22 +626,20 @@ class PairMatcherTest {
                         });
         // Past the window: an ordinary row again, never "paid from outside".
         assertThat(
-                        PairMatcher.match(
-                                        List.of(bankSide), Set.of(), DAY.plusDays(6), Set.of("USD"))
+                        PairMatcher.match(List.of(bankSide), Set.of(), DAY.plusDays(6), USD_CARDS)
                                 .waiting())
                 .isEmpty();
         // No linked card that could send its side, or another currency: nothing to wait for.
-        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, Set.of()).waiting())
+        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, List.of()).waiting())
                 .isEmpty();
-        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, Set.of("GBP")).waiting())
+        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, GBP_CARDS).waiting())
                 .isEmpty();
         // A row somebody filed is theirs to say.
         Row filed = bankRow(CHECKING, "-184.20", "NORTHBANK CREDIT CRD", true, null);
-        assertThat(PairMatcher.match(List.of(filed), Set.of(), DAY, Set.of("USD")).waiting())
-                .isEmpty();
+        assertThat(PairMatcher.match(List.of(filed), Set.of(), DAY, USD_CARDS).waiting()).isEmpty();
         // An ordinary purchase never waits.
         Row coffee = bankRow(CHECKING, "-4.20", "Corner Cafe", false, null);
-        assertThat(PairMatcher.match(List.of(coffee), Set.of(), DAY, Set.of("USD")).waiting())
+        assertThat(PairMatcher.match(List.of(coffee), Set.of(), DAY, USD_CARDS).waiting())
                 .isEmpty();
     }
 

@@ -63,13 +63,13 @@ When a card payment could have come from more than one of your accounts, it wait
 
 If none of them is right, select **None of these**. Nightjar Budget won't ask about that one again.
 
-## Answer "Is this a transfer to …?"
+## Answer "Transfer to …?"
 
 When money left one of your bank accounts and the same amount arrived in another, but Nightjar
 Budget isn't sure (say, a rule gave one side a category), **Needs you** asks about the money that
-left, for example **Is this a transfer to Joint Checking?**
+left, for example **Transfer to Joint Checking?**
 
-1. Select **Yes, pair them** if it was money moving between your accounts.
+1. Select **Yes** if it was money moving between your accounts.
 
    You see **Paired. It now counts as money between your accounts.** Neither side counts as
    spending or income any more.
@@ -87,10 +87,10 @@ knows it's a card payment and is waiting for the money leaving your bank account
 Select it to see when Nightjar Budget will ask. When the payment leaving your bank account syncs, Nightjar
 Budget pairs the two on its own. It doesn't know which account paid until then.
 
-It works the other way round too. When the payment leaving your bank account arrives first, and
-the card is linked, it shows as **Card payment · waiting for the card's side** for up to 5 days,
-until the card's side syncs and the two are paired. Until then it still counts in the month's
-figures. If the card's side never comes, it becomes an ordinary transaction again.
+It works the other way round too. When the payment leaving your bank account arrives first, the
+card is linked, and the payment names the card (or says *credit card*), it shows as **Waiting for
+the card's side** for up to 5 days. It doesn't count as spending while it waits. If the card's
+side never comes, it becomes an ordinary transaction again and counts as spending.
 
 If nothing arrives in that time, **Needs you** asks **Paid from an account Nightjar Budget doesn't
 track?**

@@ -68,10 +68,10 @@ final class BankPairQuestion {
   final List<BankPairRow> candidates;
 
   /// `kind: IS_TRANSFER` (2026-12-30): money that left a bank account with its one candidate in
-  /// another, asked as "Is this a transfer to {account}?". Absent from an older server: false.
+  /// another, asked as "Transfer to {account}?". Absent from an older server: false.
   final bool transfer;
 
-  /// "Is this a transfer to {account}?", with one tap to pair it.
+  /// "Transfer to {account}?", with one tap to pair it.
   bool get isTransfer => transfer && candidates.length == 1;
 }
 

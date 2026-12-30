@@ -74,14 +74,14 @@ void main() {
     expect(overview.needsYou, 0);
   });
 
-  testWidgets('Is this a transfer to {account}? pairs it with one tap', (tester) async {
+  testWidgets('Transfer to {account}? pairs it with one tap', (tester) async {
     final shape = BankShape(pairs: transferQuestion());
     await bankPhone(tester, shape);
     await openBank(tester);
-    await revealIn(tester, find.text('Is this a transfer to Joint Checking?'));
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
     expect(find.textContaining(r'$612.40 from Joint Savings'), findsOneWidget);
     expect(find.text('Choose the account'), findsNothing);
-    await tapVisible(tester, find.text('Yes, pair them'));
+    await tapVisible(tester, find.text('Yes'));
     expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/overdraft-out/answer');
     expect(shape.writes.single.$2, {'answer': 'PAIR', 'withTransactionId': 'overdraft-in'});
     await revealIn(tester, find.textContaining('Paired.'));
@@ -91,7 +91,7 @@ void main() {
     final shape = BankShape(pairs: transferQuestion());
     await bankPhone(tester, shape);
     await openBank(tester);
-    await revealIn(tester, find.text('Is this a transfer to Joint Checking?'));
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
     await tapVisible(tester, find.text('No'));
     expect(shape.writes.single.$2, {'answer': 'NONE', 'withTransactionId': null});
   });
@@ -100,8 +100,8 @@ void main() {
     final shape = BankShape(pairs: transferQuestion());
     await bankPhone(tester, shape, who: 'viewer');
     await openBank(tester);
-    await revealIn(tester, find.text('Is this a transfer to Joint Checking?'));
-    expect(find.text('Yes, pair them'), findsNothing);
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
+    expect(find.text('Yes'), findsNothing);
   });
 
   testWidgets('None of these and paid from outside are one tap each', (tester) async {

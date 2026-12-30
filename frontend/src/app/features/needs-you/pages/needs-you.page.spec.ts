@@ -640,10 +640,10 @@ describe('NeedsYouPage', () => {
     it('names the other account and Yes pairs it with its one candidate', async () => {
       const { http, root } = await asked();
 
-      expect(text(root)).toContain('Is this a transfer to Joint Checking?');
+      expect(text(root)).toContain('Transfer to Joint Checking?');
       expect(text(root)).toContain('Joint Savings');
       expect(writes(http)).toEqual([]);
-      button(root, 'Yes, pair them').click();
+      button(root, 'Yes').click();
 
       const write = http.expectOne({
         method: 'POST',
@@ -671,7 +671,7 @@ describe('NeedsYouPage', () => {
         needsYouRoutes({ '/api/bank-pairs': TRANSFER_QUESTION }),
       );
 
-      expect(text(root)).toContain('Is this a transfer to Joint Checking?');
+      expect(text(root)).toContain('Transfer to Joint Checking?');
       expect(root.querySelector('[data-testid="transfer-question"] button')).toBeNull();
     });
   });

@@ -6035,7 +6035,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.question.transfer".
   ///
   /// In en, this message translates to:
-  /// **'Is this a transfer to {account}?'**
+  /// **'Transfer to {account}?'**
   String bank_pairs_question_transfer(String account);
 
   /// Web en.json "bank.pairs.rowIn".
@@ -6059,7 +6059,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.transferYes".
   ///
   /// In en, this message translates to:
-  /// **'Yes, pair them'**
+  /// **'Yes'**
   String get bank_pairs_transferYes;
 
   /// Web en.json "bank.pairs.undo".
@@ -6083,7 +6083,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.waitingCard".
   ///
   /// In en, this message translates to:
-  /// **'Card payment · waiting for the card\'s side'**
+  /// **'Waiting for the card\'s side'**
   String get bank_pairs_waitingCard;
 
   /// Web en.json "bank.pending.heading".

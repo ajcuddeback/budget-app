@@ -76,7 +76,7 @@ for (const dark of [false, true]) {
   const theme = dark ? '-dark' : '';
 
   test.describe(`moves between your own accounts${dark ? ', dark' : ''}`, () => {
-    test('Needs you asks "Is this a transfer to Everyday Checking?"', async ({ page, ui }) => {
+    test('Needs you asks "Transfer to Everyday Checking?"', async ({ page, ui }) => {
       await start(page, dark);
       await page.route('**/api/bank-pairs', (route) =>
         route.fulfill({
@@ -88,8 +88,8 @@ for (const dark of [false, true]) {
         }),
       );
       await page.goto('/needs-you');
-      await expect(page.getByText('Is this a transfer to Everyday Checking?')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Yes, pair them' })).toBeVisible();
+      await expect(page.getByText('Transfer to Everyday Checking?')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Yes' })).toBeVisible();
       await check(ui, `pair-is-transfer${theme}`);
     });
 

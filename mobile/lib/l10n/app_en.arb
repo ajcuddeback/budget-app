@@ -5240,7 +5240,7 @@
   "@bank_pairs_question_out": {
     "description": "Web en.json \"bank.pairs.question.out\"."
   },
-  "bank_pairs_question_transfer": "Is this a transfer to {account}?",
+  "bank_pairs_question_transfer": "Transfer to {account}?",
   "@bank_pairs_question_transfer": {
     "description": "Web en.json \"bank.pairs.question.transfer\".",
     "placeholders": {
@@ -5283,7 +5283,7 @@
   "@bank_pairs_transferNo": {
     "description": "Web en.json \"bank.pairs.transferNo\"."
   },
-  "bank_pairs_transferYes": "Yes, pair them",
+  "bank_pairs_transferYes": "Yes",
   "@bank_pairs_transferYes": {
     "description": "Web en.json \"bank.pairs.transferYes\"."
   },
@@ -5299,7 +5299,7 @@
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
   },
-  "bank_pairs_waitingCard": "Card payment · waiting for the card's side",
+  "bank_pairs_waitingCard": "Waiting for the card's side",
   "@bank_pairs_waitingCard": {
     "description": "Web en.json \"bank.pairs.waitingCard\"."
   },

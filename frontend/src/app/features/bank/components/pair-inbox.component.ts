@@ -126,7 +126,7 @@ export class BankPairInboxComponent {
     { id: 'choose', label: this.i18n.t('bank.pairs.choose'), primary: true },
     { id: 'none', label: this.i18n.t('bank.pairs.none') },
   ];
-  /** "Is this a transfer to {account}?": one candidate, so one tap pairs it. */
+  /** "Transfer to {account}?": one candidate, so one tap pairs it. */
   protected readonly transferActions: readonly InboxAction[] = [
     { id: 'yes', label: this.i18n.t('bank.pairs.transferYes'), primary: true },
     { id: 'no', label: this.i18n.t('bank.pairs.transferNo') },

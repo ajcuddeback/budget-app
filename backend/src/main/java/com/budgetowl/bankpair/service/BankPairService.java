@@ -102,7 +102,7 @@ public class BankPairService {
 
     /**
      * A question, with the row and its candidates as the ledger shows them; {@code transfer} for
-     * "Is this a transfer to {account}?" (one candidate, two bank accounts, amended 2026-12-30).
+     * "Transfer to {account}?" (one candidate, two bank accounts, amended 2026-12-30).
      */
     public record Question(
             TransactionView row, List<TransactionView> candidates, boolean transfer) {}
@@ -628,8 +628,9 @@ public class BankPairService {
     record Snapshot(Map<UUID, Account> accounts, Outcome outcome) {}
 
     Snapshot snapshot(UUID householdId) {
+        List<BankAccountLink> householdLinks = links.findAllByHouseholdId(householdId);
         Set<UUID> linked =
-                links.findAllByHouseholdId(householdId).stream()
+                householdLinks.stream()
                         .map(BankAccountLink::accountId)
                         .collect(Collectors.toCollection(TreeSet::new));
         Map<UUID, Account> open =
@@ -659,11 +660,7 @@ public class BankPairService {
                         .map(Account::lastFour)
                         .flatMap(Optional::stream)
                         .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-        Set<String> cardCurrencies =
-                open.values().stream()
-                        .filter(Account::isCard)
-                        .map(account -> account.currency().getCurrencyCode())
-                        .collect(Collectors.toSet());
+        List<PairMatcher.LinkedCard> cards = linkedCards(open, householdLinks, fours);
         List<Row> candidates = new ArrayList<>(found.size());
         for (Transaction row : found) {
             Account account = open.get(row.accountId());
@@ -693,7 +690,48 @@ public class BankPairService {
                 refused.add(RowPair.of(pair.outTransactionId(), pair.inTransactionId()));
             }
         }
-        return new Snapshot(open, PairMatcher.match(candidates, refused, today, cardCurrencies));
+        return new Snapshot(open, PairMatcher.match(candidates, refused, today, cards));
+    }
+
+    /**
+     * The open linked cards as a bank's line may name them (amended 2026-12-30): the card's own
+     * name, the bank's name for the account, and the bank's name itself only when no linked account
+     * that is not a card is at the same bank; the last four only when no other account has them.
+     */
+    private static List<PairMatcher.LinkedCard> linkedCards(
+            Map<UUID, Account> open, List<BankAccountLink> links, Map<String, Long> fours) {
+        Set<String> nonCardBanks = new HashSet<>();
+        for (BankAccountLink link : links) {
+            Account account = open.get(link.accountId());
+            if (account != null && !account.isCard() && link.bankName() != null) {
+                nonCardBanks.add(link.bankName().strip().toUpperCase(java.util.Locale.ROOT));
+            }
+        }
+        List<PairMatcher.LinkedCard> cards = new ArrayList<>();
+        for (BankAccountLink link : links) {
+            Account account = open.get(link.accountId());
+            if (account == null || !account.isCard()) {
+                continue;
+            }
+            List<String> names = new ArrayList<>();
+            names.add(account.name());
+            if (link.accountName() != null) {
+                names.add(link.accountName());
+            }
+            if (link.bankName() != null
+                    && !nonCardBanks.contains(
+                            link.bankName().strip().toUpperCase(java.util.Locale.ROOT))) {
+                names.add(link.bankName());
+            }
+            cards.add(
+                    new PairMatcher.LinkedCard(
+                            account.currency().getCurrencyCode(),
+                            names,
+                            account.lastFour()
+                                    .filter(four -> fours.getOrDefault(four, 0L) == 1)
+                                    .orElse(null)));
+        }
+        return List.copyOf(cards);
     }
 
     /** The household's bank-linked accounts, {@code FOR UPDATE}, in Java UUID order. */

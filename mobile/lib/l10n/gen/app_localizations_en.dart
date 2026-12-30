@@ -3543,7 +3543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_pairs_question_transfer(String account) {
-    return 'Is this a transfer to $account?';
+    return 'Transfer to $account?';
   }
 
   @override
@@ -3560,7 +3560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_transferNo => 'No';
 
   @override
-  String get bank_pairs_transferYes => 'Yes, pair them';
+  String get bank_pairs_transferYes => 'Yes';
 
   @override
   String get bank_pairs_undo => 'Undo';
@@ -3572,7 +3572,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_waiting => 'Card payment · waiting for your bank account';
 
   @override
-  String get bank_pairs_waitingCard => 'Card payment · waiting for the card\'s side';
+  String get bank_pairs_waitingCard => 'Waiting for the card\'s side';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';

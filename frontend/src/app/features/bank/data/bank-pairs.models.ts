@@ -48,7 +48,7 @@ export interface BankPairWaiting {
   side?: 'CARD' | 'BANK';
 }
 
-/** Whether a question is "Is this a transfer to {account}?" with its one candidate. */
+/** Whether a question is "Transfer to {account}?" with its one candidate. */
 export function isTransferQuestion(question: BankPairQuestion): boolean {
   return question.kind === 'IS_TRANSFER' && question.candidates.length === 1;
 }
