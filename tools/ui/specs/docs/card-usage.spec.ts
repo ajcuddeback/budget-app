@@ -51,6 +51,8 @@ test('@doc a card’s usage, the accounts list, and the usage notes', async ({ p
   );
 
   await open(page, '/accounts', 'full');
+  // The cards are on their own tab since 0.9.1.
+  await page.getByRole('tab', { name: 'Credit cards' }).click();
   await expect(page.getByText(/Cards with a limit:/)).toBeVisible();
   await doc.capture(
     'accounts',
