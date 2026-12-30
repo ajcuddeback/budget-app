@@ -6,6 +6,7 @@ import {
   CorrectPaymentRequest,
   CreateDebtRequest,
   DebtDetail,
+  FollowCardRequest,
   DebtList,
   DebtPayment,
   DebtPaymentPage,
@@ -85,6 +86,14 @@ export class DebtsService {
 
   unarchive(id: string): Observable<DebtDetail> {
     return this.http.post<DebtDetail>(`${BASE}/${encodeURIComponent(id)}/unarchive`, {});
+  }
+
+  /**
+   * **Follow the linked card** (ADR-0092): archives this hand-kept card debt and answers with the
+   * card-backed debt that takes its place. Its history stays on the archived one.
+   */
+  followCard(id: string, request: FollowCardRequest): Observable<DebtDetail> {
+    return this.writes.post<DebtDetail>(`${BASE}/${encodeURIComponent(id)}/follow-card`, request);
   }
 
   /**

@@ -71,6 +71,15 @@ public interface DebtRepository extends Repository<Debt, UUID> {
     boolean existsByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
             UUID householdId, UUID accountId);
 
+    /**
+     * Whether a debt that took over from {@code replacedId} (Follow the linked card, ADR-0092) is
+     * still in the plan.
+     */
+    boolean existsByHouseholdIdAndReplacesDebtIdAndArchivedFalse(UUID householdId, UUID replacedId);
+
+    /** The card-backed debts that took over from {@code replacedId}, archived ones included. */
+    List<Debt> findByHouseholdIdAndReplacesDebtId(UUID householdId, UUID replacedId);
+
     /** The debt a card was added to the plan as, if it was. */
     Optional<Debt> findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
             UUID householdId, UUID accountId);

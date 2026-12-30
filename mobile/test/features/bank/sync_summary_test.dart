@@ -37,20 +37,20 @@ void main() {
     final said = syncSummary([
       account(
         'card',
-        bank: bank(name: 'AMEX', synced: '2026-12-29T04:01:00Z'),
+        bank: bank(name: 'CITI', synced: '2026-12-29T04:01:00Z'),
       ),
       account(
         'check',
-        bank: bank(name: 'SoFi', synced: '2026-12-29T03:55:00Z'),
+        bank: bank(name: 'Riverbank', synced: '2026-12-29T03:55:00Z'),
       ),
       account(
         'save',
-        bank: bank(name: 'SoFi', synced: '2026-12-29T03:55:00Z'),
+        bank: bank(name: 'Riverbank', synced: '2026-12-29T03:55:00Z'),
       ),
       account('hand'),
     ])!;
     expect(said.said, SyncSaid.synced);
-    expect(said.banks, ['AMEX', 'SoFi']);
+    expect(said.banks, ['CITI', 'Riverbank']);
     expect(said.at, DateTime.parse('2026-12-29T04:01:00Z'));
     expect(said.stale, isFalse);
   });
@@ -65,19 +65,19 @@ void main() {
     final said = syncSummary([
       account(
         'card',
-        bank: bank(name: 'AMEX', synced: '2026-12-29T04:01:00Z'),
+        bank: bank(name: 'CITI', synced: '2026-12-29T04:01:00Z'),
       ),
       account(
         'check',
-        bank: bank(name: 'SoFi', synced: '2026-12-27T04:00:00Z', failing: true),
+        bank: bank(name: 'Riverbank', synced: '2026-12-27T04:00:00Z', failing: true),
       ),
     ])!;
     expect(said.said, SyncSaid.failing);
-    expect(said.banks, ['SoFi']);
+    expect(said.banks, ['Riverbank']);
     expect(said.at, DateTime.parse('2026-12-27T04:00:00Z'));
     expect(said.stale, isTrue);
     expect(
-      syncSummary([account('a', bank: bank(name: 'AMEX', failing: true))])!.said,
+      syncSummary([account('a', bank: bank(name: 'CITI', failing: true))])!.said,
       SyncSaid.failingNever,
     );
   });
@@ -86,23 +86,23 @@ void main() {
     final quiet = syncSummary([
       account(
         'card',
-        bank: bank(name: 'AMEX', quiet: '2026-12-26T10:00:00Z'),
+        bank: bank(name: 'CITI', quiet: '2026-12-26T10:00:00Z'),
       ),
       account(
         'check',
-        bank: bank(name: 'SoFi', quiet: '2026-12-25T10:00:00Z'),
+        bank: bank(name: 'Riverbank', quiet: '2026-12-25T10:00:00Z'),
       ),
     ])!;
     expect(quiet.said, SyncSaid.quiet);
-    expect(quiet.banks, ['AMEX', 'SoFi']);
+    expect(quiet.banks, ['CITI', 'Riverbank']);
     expect(quiet.at, DateTime.parse('2026-12-25T10:00:00Z'));
 
     final both = syncSummary([
       account(
         'card',
-        bank: bank(name: 'AMEX', quiet: '2026-12-26T10:00:00Z'),
+        bank: bank(name: 'CITI', quiet: '2026-12-26T10:00:00Z'),
       ),
-      account('check', bank: bank(name: 'SoFi', failing: true)),
+      account('check', bank: bank(name: 'Riverbank', failing: true)),
     ])!;
     expect(both.said, SyncSaid.failingNever);
   });

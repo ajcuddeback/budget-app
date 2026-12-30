@@ -1299,7 +1299,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   }
 }
 
-/// "Synced today at 4:01 AM · AMEX, SoFi" under the header, or which bank is behind, with the way
+/// "Synced today at 4:01 AM · CITI, Riverbank" under the header, or which bank is behind, with the way
 /// to Bank connections (0.9.1; the web's `.sync-line`).
 class _SyncLine extends StatelessWidget {
   const _SyncLine(this.sync, {required this.now});

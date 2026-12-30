@@ -229,7 +229,7 @@ class AccountTest {
         // A credit card you owe 400 on opens at -400. No warning, no sign coerced from the type.
         Account card =
                 Account.of(
-                        household(), "Amex", AccountType.CREDIT_CARD, Money.of("-400.00", "GBP"));
+                        household(), "Citi", AccountType.CREDIT_CARD, Money.of("-400.00", "GBP"));
 
         assertThat(card.openingBalance().isNegative()).isTrue();
         assertThat(card.openingBalance().amount())

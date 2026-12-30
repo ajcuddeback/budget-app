@@ -599,7 +599,7 @@ final class Streak {
 }
 
 /// A card whose payment is due about now and has not been paid (#66): the Bills step's *"Did you
-/// pay Amex?"*. A question to pay, never one the week waits on, and **not part of the week's
+/// pay Citi?"*. A question to pay, never one the week waits on, and **not part of the week's
 /// basis**: nothing about it is stored, so *Not yet* is this screen's own.
 final class CardDue {
   const CardDue({

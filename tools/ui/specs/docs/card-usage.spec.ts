@@ -5,7 +5,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 /**
  * Screens for see-how-much-of-your-limit-you-use (#64, #31). The mock's `cardUsage` option
  * (fixtures/card-usage.ts) gives the Travel Card its usage: 318.44 of a 5,000.00 limit. `full` has
- * it owing 4,718.44 and, with `payACard: 'demo'`, the Amex Gold with a 1,000.00 limit beside it.
+ * it owing 4,718.44 and, with `payACard: 'demo'`, the Citi Gold with a 1,000.00 limit beside it.
  * The frozen day is 20 August 2026.
  */
 
@@ -51,6 +51,8 @@ test('@doc a card’s usage, the accounts list, and the usage notes', async ({ p
   );
 
   await open(page, '/accounts', 'full');
+  // The cards are on their own tab since 0.9.1.
+  await page.getByRole('tab', { name: 'Credit cards' }).click();
   await expect(page.getByText(/Cards with a limit:/)).toBeVisible();
   await doc.capture(
     'accounts',

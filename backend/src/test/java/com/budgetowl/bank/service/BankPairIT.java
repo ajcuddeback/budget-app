@@ -48,7 +48,7 @@ class BankPairIT extends BankTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID savings = createAccount(home.owner(), "Savings", null);
-        UUID card = account(home.owner(), "Amex", "CREDIT_CARD", "GBP", "0.00");
+        UUID card = account(home.owner(), "Citi", "CREDIT_CARD", "GBP", "0.00");
         bank("b1", "Everyday");
         bank("b2", "Saver");
         bank("c1", "Card");
@@ -130,7 +130,7 @@ class BankPairIT extends BankTestBase {
         assertThat(waiting.get(0).get("row").get("transactionId").asString())
                 .isEqualTo(credit.toString());
 
-        bank("b1", "Everyday").row("o1", daysAgo(1), "-500.00", "AMEX EPAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-500.00", "CITI EPAYMENT");
         sync(linked);
 
         UUID outflow = rowIn(linked.checking(), "o1");
@@ -157,7 +157,7 @@ class BankPairIT extends BankTestBase {
         JsonNode notice = now.get("paired").get(0);
         assertThat(notice.get("cardPayment").asBoolean()).isTrue();
         assertThat(notice.get("from").get("accountName").asString()).isEqualTo("Checking");
-        assertThat(notice.get("to").get("accountName").asString()).isEqualTo("Amex");
+        assertThat(notice.get("to").get("accountName").asString()).isEqualTo("Citi");
         assertThat(notice.get("amount").asString()).isEqualTo("500.0000");
 
         // Neither side is income or spending any more.
@@ -199,7 +199,7 @@ class BankPairIT extends BankTestBase {
                                         .formatted(version));
         assertThat(split.status()).as(split.body()).isEqualTo(200);
 
-        bank("b1", "Everyday").row("o1", daysAgo(1), "-500.00", "AMEX EPAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-500.00", "CITI EPAYMENT");
         sync(linked);
 
         assertThat(groupOf(credit)).isNull();
@@ -431,7 +431,7 @@ class BankPairIT extends BankTestBase {
     @Test
     void undoPutsBothRowsBackExactlyAndTheyAreNeverPairedAgain() {
         Linked linked = linked();
-        bank("b1", "Everyday").row("o1", daysAgo(2), "-500.00", "AMEX EPAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-500.00", "CITI EPAYMENT");
         sync(linked);
         UUID outflow = rowIn(linked.checking(), "o1");
         UUID category = seededCategoryId("Groceries");
@@ -496,7 +496,7 @@ class BankPairIT extends BankTestBase {
         assertThat(unpaidItems(linked.home().owner(), linked.card())).isEqualTo(2);
 
         bank("c1", "Card").row("p1", daysAgo(3), "200.00", "PAYMENT THANK YOU");
-        bank("b1", "Everyday").row("o1", daysAgo(1), "-200.00", "AMEX EPAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-200.00", "CITI EPAYMENT");
         sync(linked);
 
         assertThat(unpaidItems(linked.home().owner(), linked.card())).isZero();
@@ -538,7 +538,7 @@ class BankPairIT extends BankTestBase {
                 owner.post(
                         "/api/bills",
                         """
-                        {"name":"Amex autopay","expectedAmount":"200.00",
+                        {"name":"Citi autopay","expectedAmount":"200.00",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                         """
                                 .formatted(java.time.LocalDate.parse(day(2)).getDayOfMonth()));
@@ -547,12 +547,12 @@ class BankPairIT extends BankTestBase {
         ok(
                 owner.put(
                         "/api/bills/" + billId + "/statement-names",
-                        "{\"names\":[{\"matchText\":\"AMEX EPAYMENT\"}]}"));
+                        "{\"names\":[{\"matchText\":\"CITI EPAYMENT\"}]}"));
         ApiResponse made =
                 owner.post(
                         "/api/debts",
                         """
-                        {"name":"Amex","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
+                        {"name":"Citi","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
                          "apr":"20.000","minimumPayment":"25.00","accountId":"%s","billId":"%s"}
                         """
                                 .formatted(day(20), linked.card(), billId));
@@ -562,7 +562,7 @@ class BankPairIT extends BankTestBase {
 
         // Both sides arrive in one sync: the bank's, named like the bill, and the card's.
         bank("c1", "Card").row("p1", daysAgo(2), "200.00", "PAYMENT THANK YOU");
-        bank("b1", "Everyday").row("o1", daysAgo(1), "-200.00", "AMEX EPAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-200.00", "CITI EPAYMENT");
         sync(linked);
 
         UUID outflow = rowIn(linked.checking(), "o1");
@@ -590,7 +590,7 @@ class BankPairIT extends BankTestBase {
                 client.post(
                         "/api/debts",
                         """
-                        {"name":"Amex","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
+                        {"name":"Citi","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
                          "apr":"20.000","minimumPayment":"25.00","accountId":"%s","billId":null}
                         """
                                 .formatted(day(20), card));

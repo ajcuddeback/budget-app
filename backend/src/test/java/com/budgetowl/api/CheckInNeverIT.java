@@ -128,7 +128,7 @@ class CheckInNeverIT extends CheckInTestBase {
                         """
                         {"fromAccountId":"%s","toAccountId":"%s","date":"2026-08-20","amount":"500.00"}
                         """
-                                .formatted(canvas.id("chase"), savings)),
+                                .formatted(canvas.id("northbank"), savings)),
                 201);
 
         var after = json(owner.get(W34));

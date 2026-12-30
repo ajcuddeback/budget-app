@@ -52,17 +52,17 @@ void main() {
     expect(o.sent, isEmpty);
     expect(find.text(l.moneyFlow_notFromAnAccount), findsNothing);
 
-    await chooseAccount(tester, 'Chase');
+    await chooseAccount(tester, 'Northbank');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
 
     expect(o.sent.single, {
       'choice': 'MARK_PAID',
       'recordDebtPayment': false,
-      'paidFromAccountId': 'acc-chase',
+      'paidFromAccountId': 'acc-northbank',
       'requireTransaction': true,
     });
     // The saved choice, read back from the answer the server returned.
-    expect(find.textContaining('Finish records it from Chase'), findsOneWidget);
+    expect(find.textContaining('Finish records it from Northbank'), findsOneWidget);
   });
 
   testWidgets('Use a transaction already recorded sends the transaction instead', (tester) async {
@@ -104,7 +104,7 @@ void main() {
       final o = await open(tester, debt: 'Car loan');
 
       await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-      await chooseAccount(tester, 'Chase');
+      await chooseAccount(tester, 'Northbank');
       await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
 
       expect(o.sent.single['recordDebtPayment'], isTrue);
@@ -115,7 +115,7 @@ void main() {
       expect(o.sent.last, {
         'choice': 'MARK_PAID',
         'recordDebtPayment': false,
-        'paidFromAccountId': 'acc-chase',
+        'paidFromAccountId': 'acc-northbank',
         'requireTransaction': true,
         'version': 0,
       });
@@ -132,7 +132,7 @@ void main() {
     );
 
     await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-    await chooseAccount(tester, 'Chase');
+    await chooseAccount(tester, 'Northbank');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
 
     expect(find.textContaining('Marking a bill paid needs a payment'), findsOneWidget);
@@ -166,7 +166,7 @@ void main() {
       final o = await open(tester, refuse: refusal);
 
       await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-      await chooseAccount(tester, 'Chase');
+      await chooseAccount(tester, 'Northbank');
       await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
 
       expect(find.textContaining(said), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
       ),
     );
     await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-    await chooseAccount(tester, 'Chase');
+    await chooseAccount(tester, 'Northbank');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
     for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
       await tapVisible(tester, find.text(next).last);
@@ -220,7 +220,7 @@ void main() {
       ),
     );
     await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-    await chooseAccount(tester, 'Chase');
+    await chooseAccount(tester, 'Northbank');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
     for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
       await tapVisible(tester, find.text(next).last);

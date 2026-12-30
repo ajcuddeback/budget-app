@@ -77,6 +77,8 @@ account to seeing your first month's budget.
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |
 | [Choose how to clear your debts](features/choose-how-to-clear-your-debts.md)    | The order of attack, setting your own order, what you put in each month, and what the cards compare              |
 | [Log a payment against a debt](features/log-a-debt-payment.md)                  | Write down what you paid, see the split before you record it, and why your account balance doesn't move          |
+| [Remove a debt from the plan, or put it back](features/remove-a-debt-from-the-plan.md) | Take a debt out of the plan and net worth, keep its history, and put it back |
+| [Let a card you track by hand follow your bank's card](features/follow-your-cards-bank-balance.md) | Show a card once when you track it by hand and from your bank |
 | [Add an old statement](features/add-an-old-statement.md) | Push your debt progress line further back with a balance from an old statement, and take one out again |
 | [Plan an extra payment](features/plan-an-extra-payment.md) | A third paycheck or a bonus: plan it for one month, let the plan place it, count a payment toward it, and use Pay extra |
 | [Confirm what you owe](features/confirm-what-you-owe.md)                        | When a balance is an estimate, how to put the statement figure in, and what happens after a year                 |

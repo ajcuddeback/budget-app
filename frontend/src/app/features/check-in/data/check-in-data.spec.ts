@@ -351,7 +351,7 @@ describe('income reads from its receipt, with the deposit as a hint', () => {
     date: '2026-08-19',
     actual: usd('2620'),
     accountId: 'a',
-    accountName: 'Chase',
+    accountName: 'Northbank',
     accountLastFour: '4412',
   };
 

@@ -16,7 +16,7 @@ import java.util.UUID;
  * @param transactionId the transaction a person attached, or null. A {@code SYNCED} entry whose
  *     transaction was later deleted keeps its source and loses this — the plan does not stop being
  *     true because the record of the purchase was removed
- * @param paidFromAccountId the account the linked transaction is in, or null — "Paid from SoFi
+ * @param paidFromAccountId the account the linked transaction is in, or null — "Paid from Riverbank
  *     Checking"
  * @param recordedTransaction true when logging this entry wrote its transaction ("Paid with"), so
  *     deleting the entry deletes the transaction too

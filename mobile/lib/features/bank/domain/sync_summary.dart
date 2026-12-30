@@ -6,19 +6,19 @@ import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// Which sentence the line says, the first that applies.
 enum SyncSaid {
-  /// "Couldn't reach SoFi since Dec 27." ([SyncSummary.at] is the last good check).
+  /// "Couldn't reach Riverbank since Dec 27." ([SyncSummary.at] is the last good check).
   failing,
 
-  /// "Couldn't reach SoFi yet."
+  /// "Couldn't reach Riverbank yet."
   failingNever,
 
-  /// "AMEX hasn't sent anything new since Dec 25." ([SyncSummary.at] is the oldest quiet date).
+  /// "CITI hasn't sent anything new since Dec 25." ([SyncSummary.at] is the oldest quiet date).
   quiet,
 
-  /// "Synced today at 4:01 AM · AMEX, SoFi" or on another day ([SyncSummary.at], the newest).
+  /// "Synced today at 4:01 AM · CITI, Riverbank" or on another day ([SyncSummary.at], the newest).
   synced,
 
-  /// "Not synced yet · AMEX".
+  /// "Not synced yet · CITI".
   never,
 }
 

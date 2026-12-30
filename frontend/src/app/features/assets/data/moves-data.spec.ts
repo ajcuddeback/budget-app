@@ -25,13 +25,17 @@ describe('money moved (#161)', () => {
   it('sends a rule that moves money as investmentId, never as a category', () => {
     const request = buildRuleRequest({
       matchKind: 'CONTAINS',
-      matchText: 'sofi',
+      matchText: 'riverbank',
       accountId: '',
       amountMin: '',
       amountMax: '',
       categoryId: 'move:ast-1',
       renameTo: '',
     });
-    expect(request).toEqual({ matchKind: 'CONTAINS', matchText: 'sofi', investmentId: 'ast-1' });
+    expect(request).toEqual({
+      matchKind: 'CONTAINS',
+      matchText: 'riverbank',
+      investmentId: 'ast-1',
+    });
   });
 });

@@ -42,13 +42,13 @@ const KROGER: Rule = {
 };
 const BLUE: Rule = { ...KROGER, id: 'r2', position: 1, matchText: 'SQ *BLUE', renameTo: null };
 
-const TECO: BillRule = {
+const VOLTA: BillRule = {
   id: 'n1',
   billId: 'b1',
-  billName: 'TECO',
+  billName: 'VOLTA',
   billActive: true,
   matchKind: 'CONTAINS',
-  matchText: 'TECO PEOPLES',
+  matchText: 'VOLTA PIONEER',
   accountId: 'a1',
   accountName: 'Checking',
   amountFrom: '60.0000',
@@ -60,7 +60,7 @@ const TECO: BillRule = {
   recent: { count: 0, latest: null },
 };
 const CAR: BillRule = {
-  ...TECO,
+  ...VOLTA,
   id: 'n2',
   billId: 'b2',
   billName: 'Car loan',
@@ -214,12 +214,12 @@ describe('RulesPage', () => {
   });
 
   it('lists a bill rule with its bill, its amount, and that it records the payment', async () => {
-    const fixture = await render('OWNER', overviewOf([], [TECO, CAR]));
+    const fixture = await render('OWNER', overviewOf([], [VOLTA, CAR]));
     const items = root(fixture).querySelectorAll('.rule');
 
     expect(root(fixture).textContent).toContain('It pays a bill');
-    expect(items[0].textContent).toContain('TECO PEOPLES');
-    expect(items[0].textContent).toContain('Pays TECO: $60.00 to $80.00');
+    expect(items[0].textContent).toContain('VOLTA PIONEER');
+    expect(items[0].textContent).toContain('Pays VOLTA: $60.00 to $80.00');
     expect(items[0].textContent).toContain('Only in Checking');
     expect(items[0].textContent).toContain("Records the row as the bill's payment.");
     expect(items[1].textContent).toContain('Pays Car loan: $300.00');
@@ -228,21 +228,21 @@ describe('RulesPage', () => {
   });
 
   it('edits one bill rule through its own route, sending no other name', async () => {
-    const fixture = await render('OWNER', overviewOf([], [TECO]));
-    statementNames.editOne.mockReturnValue(of({ ...TECO, matchText: 'TECO GAS' }));
-    rules.overview.mockReturnValue(of(overviewOf([], [TECO])));
+    const fixture = await render('OWNER', overviewOf([], [VOLTA]));
+    statementNames.editOne.mockReturnValue(of({ ...VOLTA, matchText: 'VOLTA GAS' }));
+    rules.overview.mockReturnValue(of(overviewOf([], [VOLTA])));
 
     buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.rule')[0], /Edit/).click();
     await settle(fixture);
     const text = root(fixture).querySelector<HTMLInputElement>('#name-text')!;
-    text.value = '  TECO GAS ';
+    text.value = '  VOLTA GAS ';
     text.dispatchEvent(new Event('input'));
     buttonNamed(root(fixture).querySelector<HTMLElement>('dialog')!, /Save/).click();
     await settle(fixture);
 
     expect(statementNames.editOne).toHaveBeenCalledWith('b1', 'n1', {
       matchKind: 'CONTAINS',
-      matchText: 'TECO GAS',
+      matchText: 'VOLTA GAS',
       accountId: 'a1',
     });
     expect(statementNames.list).not.toHaveBeenCalled();
@@ -251,7 +251,7 @@ describe('RulesPage', () => {
   });
 
   it('deletes one bill rule after asking, through its own route', async () => {
-    const fixture = await render('OWNER', overviewOf([], [TECO]));
+    const fixture = await render('OWNER', overviewOf([], [VOLTA]));
     statementNames.removeOne.mockReturnValue(of(undefined));
 
     buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.rule')[0], /Delete/).click();
@@ -270,7 +270,7 @@ describe('RulesPage', () => {
   it('says a card payment marks a card bill, and never that a name records it', async () => {
     const fixture = await render(
       'OWNER',
-      overviewOf([], [{ ...CAR, paysACard: true, billName: 'Amex', debtName: 'Amex' }]),
+      overviewOf([], [{ ...CAR, paysACard: true, billName: 'Citi', debtName: 'Citi' }]),
     );
     const item = root(fixture).querySelector<HTMLElement>('.rule')!;
 
@@ -348,7 +348,7 @@ describe('RulesPage', () => {
   });
 
   it('shows a viewer every kind of rule and no buttons', async () => {
-    const fixture = await render('VIEWER', overviewOf([KROGER, BLUE], [TECO], [OUTSIDE]));
+    const fixture = await render('VIEWER', overviewOf([KROGER, BLUE], [VOLTA], [OUTSIDE]));
 
     expect(root(fixture).querySelectorAll('.rule').length).toBe(4);
     expect(root(fixture).querySelector('.rule-actions')).toBeNull();

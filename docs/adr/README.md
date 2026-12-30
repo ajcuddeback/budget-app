@@ -110,3 +110,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0087](0087-pending-bank-rows-are-shown-outside-the-ledger-and-never-counted.md) | Pending bank rows are shown outside the ledger and never counted | Accepted | 2026-12-27 |
 | [0090](0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md) | Logs are stored in the instance's own database, redacted at write time | Accepted | 2026-12-27 |
 | [0091](0091-rename-to-nightjar-budget-with-a-new-phone-app-id.md) | Rename to Nightjar Budget, with a new phone app id; the server, its data and its names stay | Accepted | 2026-12-29 |
+| [0092](0092-a-hand-kept-card-debt-follows-its-card-by-archiving-and-a-new-card-backed-debt.md) | A hand-kept card debt follows its card by archiving it and creating a card-backed debt | Accepted | 2026-12-30 |

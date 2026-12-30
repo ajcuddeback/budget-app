@@ -22,13 +22,13 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
-        UUID chase = canvas.id("chase");
-        BigDecimal before = accountBalance(owner, chase);
+        UUID northbank = canvas.id("northbank");
+        BigDecimal before = accountBalance(owner, northbank);
         answer(
                 owner,
                 "alloc",
                 "{\"choice\":\"DEBT\",\"debtId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
-                        .formatted(canvas.id("visaDebt"), chase));
+                        .formatted(canvas.id("visaDebt"), northbank));
         JsonNode week = json(owner.get(W34));
         String body =
                 "{\"version\":%d,\"basis\":\"%s\"}"
@@ -37,7 +37,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         ApiResponse first = Retry.twice(owner, "POST", W34 + "/complete", body);
 
         assertThat(first.status()).as(first.body()).isEqualTo(200);
-        assertThat(accountBalance(owner, chase))
+        assertThat(accountBalance(owner, northbank))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
         assertThat(
                         jdbc.queryForObject(
@@ -51,7 +51,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID savings = createAccount(owner, "Savings", "9999");
         UUID holiday =
                 UUID.fromString(
@@ -62,12 +62,12 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                                                         .formatted(savings)),
                                         201)
                                 .stringField("id"));
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
         answer(
                 owner,
                 "alloc",
                 "{\"choice\":\"GOAL\",\"goalId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
-                        .formatted(holiday, chase));
+                        .formatted(holiday, northbank));
         JsonNode week = json(owner.get(W34));
 
         Retry.twice(
@@ -77,7 +77,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                 "{\"version\":%d,\"basis\":\"%s\"}"
                         .formatted(week.get("version").asLong(), week.get("basis").asString()));
 
-        assertThat(accountBalance(owner, chase))
+        assertThat(accountBalance(owner, northbank))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
         assertThat(accountBalance(owner, savings)).isEqualByComparingTo("163.00");
         assertThat(
@@ -92,13 +92,13 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
-        UUID chase = canvas.id("chase");
-        BigDecimal before = accountBalance(owner, chase);
+        UUID northbank = canvas.id("northbank");
+        BigDecimal before = accountBalance(owner, northbank);
         answer(
                 owner,
                 "alloc",
                 "{\"choice\":\"DEBT\",\"debtId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
-                        .formatted(canvas.id("visaDebt"), chase));
+                        .formatted(canvas.id("visaDebt"), northbank));
         JsonNode week = json(owner.get(W34));
         // The suite's clock sits in 2026 for the canvas week, before the token table's own dates.
         at(Instant.now());
@@ -112,7 +112,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                 "{\"version\":%d,\"basis\":\"%s\"}"
                         .formatted(week.get("version").asLong(), week.get("basis").asString()));
 
-        assertThat(accountBalance(owner, chase))
+        assertThat(accountBalance(owner, northbank))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
     }
 }

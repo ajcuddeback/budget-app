@@ -70,6 +70,14 @@ public final class DebtRequests {
     private DebtRequests() {}
 
     /**
+     * <b>Follow the linked card</b> (ADR-0092): the card account a hand-kept card debt becomes a
+     * card-backed debt of. Everything else comes from the debt and the card.
+     *
+     * @param version the debt's version, as read
+     */
+    public record FollowCardRequest(@NotNull UUID accountId, @NotNull Long version) {}
+
+    /**
      * <b>Add to debt plan</b> on a card. Everything else comes from the card.
      *
      * @param apr the rate, or null to take the card's own; one of the two is required

@@ -11,9 +11,9 @@ import {
 import { Account, accountTypeKey, isKnownToHaveHistory } from './account.models';
 import { AccountsService } from './accounts.service';
 
-const CHASE: Account = {
+const NORTHBANK: Account = {
   id: 'a1',
-  name: 'Chase',
+  name: 'Northbank',
   lastFour: '4412',
   type: 'CREDIT_CARD',
   currency: 'GBP',
@@ -26,7 +26,7 @@ const CHASE: Account = {
 };
 
 const SAVINGS: Account = {
-  ...CHASE,
+  ...NORTHBANK,
   id: 'a2',
   name: 'Savings',
   lastFour: null,
@@ -48,7 +48,7 @@ const EURO: Account = {
 
 function form(overrides: Partial<AccountFormValue> = {}): AccountFormValue {
   return {
-    name: 'Chase',
+    name: 'Northbank',
     lastFour: '4412',
     type: 'CREDIT_CARD',
     currency: 'GBP',
@@ -82,13 +82,13 @@ describe('AccountsService', () => {
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('includeArchived')).toBe('true');
     expect(request.request.params.get('size')).toBe('200');
-    request.flush({ content: [CHASE], page: 0, size: 200, totalElements: 1, totalPages: 1 });
+    request.flush({ content: [NORTHBANK], page: 0, size: 200, totalElements: 1, totalPages: 1 });
   });
 
   it('sends amounts as strings, never as JSON numbers', () => {
     service
       .create({
-        name: 'Chase',
+        name: 'Northbank',
         lastFour: '4412',
         type: 'CREDIT_CARD',
         currency: 'GBP',
@@ -102,13 +102,13 @@ describe('AccountsService', () => {
     expect(body['openingBalance']).toBe('-400.0000');
     // The whole body, as JSON, with not a single numeric amount in it.
     expect(JSON.stringify(body)).toBe(
-      '{"name":"Chase","lastFour":"4412","type":"CREDIT_CARD","currency":"GBP","openingBalance":"-400.0000"}',
+      '{"name":"Northbank","lastFour":"4412","type":"CREDIT_CARD","currency":"GBP","openingBalance":"-400.0000"}',
     );
-    posted.flush(CHASE);
+    posted.flush(NORTHBANK);
   });
 
   it('patches, archives, un-archives and deletes by escaped id', () => {
-    service.update('a/1', { version: 3, name: 'Chase' }).subscribe();
+    service.update('a/1', { version: 3, name: 'Northbank' }).subscribe();
     expect(http.expectOne('/api/accounts/a%2F1').request.method).toBe('PATCH');
 
     service.archive('a1').subscribe();
@@ -122,7 +122,7 @@ describe('AccountsService', () => {
 
     service.get('a1').subscribe();
     expect(http.expectOne('/api/accounts/a1').request.method).toBe('GET');
-    http.match(() => true).forEach((r) => r.flush(CHASE));
+    http.match(() => true).forEach((r) => r.flush(NORTHBANK));
   });
 });
 
@@ -134,10 +134,10 @@ describe('buildAccountCreate', () => {
 
   it('trims the name and normalises the currency, and keeps every digit of the amount', () => {
     const request = buildAccountCreate(
-      form({ name: '  Chase  ', currency: 'gbp', openingBalance: ' -400.0000 ' }),
+      form({ name: '  Northbank  ', currency: 'gbp', openingBalance: ' -400.0000 ' }),
     );
 
-    expect(request.name).toBe('Chase');
+    expect(request.name).toBe('Northbank');
     expect(request.currency).toBe('GBP');
     expect(request.openingBalance).toBe('-400.0000');
   });
@@ -150,23 +150,23 @@ describe('buildAccountCreate', () => {
  */
 describe('buildAccountPatch', () => {
   it('leaves the digits alone when they were not touched', () => {
-    const patch = buildAccountPatch(CHASE, form({ name: 'Chase Credit' }));
+    const patch = buildAccountPatch(NORTHBANK, form({ name: 'Northbank Credit' }));
 
-    expect(patch).toEqual({ version: 3, name: 'Chase Credit' });
+    expect(patch).toEqual({ version: 3, name: 'Northbank Credit' });
     expect('lastFour' in patch).toBe(false);
     // And the absent property really is absent once it is JSON.
     expect(JSON.stringify(patch)).not.toContain('lastFour');
   });
 
   it('clears the digits with an explicit null when the box was emptied', () => {
-    const patch = buildAccountPatch(CHASE, form({ lastFour: '' }));
+    const patch = buildAccountPatch(NORTHBANK, form({ lastFour: '' }));
 
     expect(patch).toEqual({ version: 3, lastFour: null });
     expect(JSON.stringify(patch)).toBe('{"version":3,"lastFour":null}');
   });
 
   it('sets the digits when they were typed', () => {
-    expect(buildAccountPatch(CHASE, form({ lastFour: '9876' }))).toEqual({
+    expect(buildAccountPatch(NORTHBANK, form({ lastFour: '9876' }))).toEqual({
       version: 3,
       lastFour: '9876',
     });
@@ -184,21 +184,21 @@ describe('buildAccountPatch', () => {
   });
 
   it('does not report a re-scaled amount as a change, and sends the typed digits when it is', () => {
-    expect(buildAccountPatch(CHASE, form({ openingBalance: '-400' }))).toEqual({ version: 3 });
+    expect(buildAccountPatch(NORTHBANK, form({ openingBalance: '-400' }))).toEqual({ version: 3 });
 
-    const patch = buildAccountPatch(CHASE, form({ openingBalance: '12345678901234.5678' }));
+    const patch = buildAccountPatch(NORTHBANK, form({ openingBalance: '12345678901234.5678' }));
     expect(patch.openingBalance).toBe('12345678901234.5678');
     expect(typeof patch.openingBalance).toBe('string');
   });
 
   it('only mentions the currency when it changed, so an immutable one is not refused for nothing', () => {
-    expect(buildAccountPatch(CHASE, form({ currency: 'gbp' }))).toEqual({ version: 3 });
-    expect(buildAccountPatch(CHASE, form({ currency: 'eur' })).currency).toBe('EUR');
+    expect(buildAccountPatch(NORTHBANK, form({ currency: 'gbp' }))).toEqual({ version: 3 });
+    expect(buildAccountPatch(NORTHBANK, form({ currency: 'eur' })).currency).toBe('EUR');
   });
 
   it('carries the version it read, always', () => {
-    expect(buildAccountPatch(CHASE, form()).version).toBe(3);
-    expect(buildAccountPatch({ ...CHASE, version: 0 }, form()).version).toBe(0);
+    expect(buildAccountPatch(NORTHBANK, form()).version).toBe(3);
+    expect(buildAccountPatch({ ...NORTHBANK, version: 0 }, form()).version).toBe(0);
   });
 });
 
@@ -215,7 +215,7 @@ describe('card terms', () => {
   });
 
   it('clears an emptied term with null, sets a new one, and leaves the rest unsaid', () => {
-    const card: Account = { ...CHASE, creditLimit: '5000.0000', dueDay: 28, apr: '22.900' };
+    const card: Account = { ...NORTHBANK, creditLimit: '5000.0000', dueDay: 28, apr: '22.900' };
 
     expect(
       buildAccountPatch(
@@ -226,7 +226,7 @@ describe('card terms', () => {
   });
 
   it('does not send terms when a card becomes another type, which clears them on the server', () => {
-    const card: Account = { ...CHASE, creditLimit: '5000.0000' };
+    const card: Account = { ...NORTHBANK, creditLimit: '5000.0000' };
 
     expect(buildAccountPatch(card, form({ type: 'CHECKING', creditLimit: '' }))).toEqual({
       version: 3,
@@ -238,22 +238,22 @@ describe('card terms', () => {
 describe('differingFields', () => {
   it('names what somebody else changed, and ignores a re-scaled amount', () => {
     const theirs: Account = {
-      ...CHASE,
-      name: 'Chase Visa',
+      ...NORTHBANK,
+      name: 'Northbank Visa',
       lastFour: null,
       openingBalance: '-400',
       archived: true,
       version: 4,
     };
 
-    expect(differingFields(CHASE, theirs)).toEqual(['name', 'lastFour', 'archived']);
-    expect(differingFields(CHASE, CHASE)).toEqual([]);
+    expect(differingFields(NORTHBANK, theirs)).toEqual(['name', 'lastFour', 'archived']);
+    expect(differingFields(NORTHBANK, NORTHBANK)).toEqual([]);
   });
 });
 
 describe('groupByCurrency', () => {
   it('groups by currency, subtotals each in its own currency, and totals nothing across them', () => {
-    const groups = groupByCurrency([CHASE, SAVINGS, EURO]);
+    const groups = groupByCurrency([NORTHBANK, SAVINGS, EURO]);
 
     expect(groups.map((g) => g.currency)).toEqual(['EUR', 'GBP']);
     expect(groups[0].subtotal).toBe('250.5000');
@@ -265,14 +265,14 @@ describe('groupByCurrency', () => {
   it('reports a subtotal it cannot compute as missing rather than as zero', () => {
     const broken = { ...SAVINGS, balance: 'not an amount' };
 
-    expect(groupByCurrency([CHASE, broken])[0].subtotal).toBeNull();
+    expect(groupByCurrency([NORTHBANK, broken])[0].subtotal).toBeNull();
   });
 
   it('orders types as people read them, keeps only those held, and puts an unknown one last', () => {
     const cash: Account = { ...SAVINGS, id: 'a5', name: 'Tin', type: 'CASH' };
     const checking: Account = { ...SAVINGS, id: 'a6', name: 'Current', type: 'CHECKING' };
     const newer = { ...SAVINGS, id: 'a7', name: 'Odd', type: 'BROKERAGE' } as unknown as Account;
-    const [gbp] = groupByCurrency([newer, cash, CHASE, SAVINGS, checking]);
+    const [gbp] = groupByCurrency([newer, cash, NORTHBANK, SAVINGS, checking]);
 
     expect(gbp.types.map((t) => t.type)).toEqual([
       'CHECKING',
@@ -285,15 +285,15 @@ describe('groupByCurrency', () => {
   });
 
   it('totals each type in its own currency, exactly', () => {
-    const second: Account = { ...CHASE, id: 'a8', balance: '-0.1000' };
-    const [gbp] = groupByCurrency([CHASE, second, SAVINGS]);
+    const second: Account = { ...NORTHBANK, id: 'a8', balance: '-0.1000' };
+    const [gbp] = groupByCurrency([NORTHBANK, second, SAVINGS]);
 
     expect(gbp.types.find((t) => t.type === 'CREDIT_CARD')?.total).toBe('-425.6000');
     expect(gbp.types.find((t) => t.type === 'SAVINGS')?.total).toBe('1000.0000');
   });
 
   it('keeps one currency in one group', () => {
-    expect(groupByCurrency([CHASE, SAVINGS])).toHaveLength(1);
+    expect(groupByCurrency([NORTHBANK, SAVINGS])).toHaveLength(1);
     expect(groupByCurrency([])).toEqual([]);
   });
 });
@@ -303,7 +303,7 @@ describe('orderedByName', () => {
     const b = { ...SAVINGS, id: 'b', name: 'savings' };
     const a = { ...SAVINGS, id: 'a', name: 'Savings' };
 
-    expect(orderedByName([CHASE, b, a]).map((one) => one.id)).toEqual(['a1', 'a', 'b']);
+    expect(orderedByName([NORTHBANK, b, a]).map((one) => one.id)).toEqual(['a1', 'a', 'b']);
   });
 });
 
@@ -317,8 +317,8 @@ describe('account types', () => {
 
 describe('isKnownToHaveHistory', () => {
   it('is only true when the server said so', () => {
-    expect(isKnownToHaveHistory(CHASE)).toBe(false);
-    expect(isKnownToHaveHistory({ ...CHASE, empty: true })).toBe(false);
-    expect(isKnownToHaveHistory({ ...CHASE, empty: false })).toBe(true);
+    expect(isKnownToHaveHistory(NORTHBANK)).toBe(false);
+    expect(isKnownToHaveHistory({ ...NORTHBANK, empty: true })).toBe(false);
+    expect(isKnownToHaveHistory({ ...NORTHBANK, empty: false })).toBe(true);
   });
 });

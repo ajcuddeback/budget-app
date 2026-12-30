@@ -49,7 +49,7 @@ void main() {
       final edited = DebtForm(
         name: form.name,
         type: form.type,
-        servicer: 'Chase Bank',
+        servicer: 'Northbank Bank',
         currency: form.currency,
         balance: form.balance,
         balanceDate: form.balanceDate,

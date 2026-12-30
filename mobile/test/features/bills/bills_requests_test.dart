@@ -286,10 +286,10 @@ void main() {
             name: 'Netflix',
             expectedAmount: '15',
             schedule: monthly,
-            paidFromAccountId: 'amex',
+            paidFromAccountId: 'citi',
           ),
         )['paidFromAccountId'],
-        'amex',
+        'citi',
       );
       final rent = bill('plans', 'bil-0001');
       BillForm paidFrom(String? id) => BillForm(
@@ -299,23 +299,23 @@ void main() {
         categoryId: rent.categoryId,
         paidFromAccountId: id,
       );
-      expect(billPatch(rent, paidFrom('amex')), {
+      expect(billPatch(rent, paidFrom('citi')), {
         'version': rent.version,
-        'paidFromAccountId': 'amex',
+        'paidFromAccountId': 'citi',
       });
       expect(patchIsEmpty(billPatch(rent, paidFrom(null))), isTrue);
 
       expect(rent.markPaidAccount('checking'), 'checking', reason: 'no account of its own');
       final onAmex = Bill.fromJson({
         ...recorded.answer('plans', billsPath).objects('content').first,
-        'paidFromAccountId': 'amex',
-        'paidFromAccountName': 'AMEX',
+        'paidFromAccountId': 'citi',
+        'paidFromAccountName': 'CITI',
       });
-      expect(onAmex.markPaidAccount('checking'), 'amex');
+      expect(onAmex.markPaidAccount('checking'), 'citi');
       final archived = Bill.fromJson({
         ...recorded.answer('plans', billsPath).objects('content').first,
-        'paidFromAccountId': 'amex',
-        'paidFromAccountName': 'AMEX',
+        'paidFromAccountId': 'citi',
+        'paidFromAccountName': 'CITI',
         'paidFromAccountArchived': true,
       });
       expect(archived.markPaidAccount('checking'), isNull, reason: 'ask for another');

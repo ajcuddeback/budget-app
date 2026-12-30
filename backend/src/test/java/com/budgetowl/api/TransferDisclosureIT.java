@@ -36,7 +36,7 @@ class TransferDisclosureIT extends ApiTestBase {
     private static final String SENT = "200.0000";
     private static final String RECEIVED = "228.4000";
     private static final String RATE = "1.142000";
-    private static final String FROM_NAME = "Chase Sapphire";
+    private static final String FROM_NAME = "Northbank Sapphire";
     private static final String TO_NAME = "Barclays Holiday";
     private static final String NOTE = "money for the ferry";
 

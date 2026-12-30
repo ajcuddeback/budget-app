@@ -173,13 +173,13 @@ class NhtsaVinDecoderTest {
         Decoded decoded =
                 NhtsaVinDecoder.parse(
                         bytes(
-                                "{\"Results\":[{\"Make\":\"  TES\\u0000LA\\u200b  \","
-                                        + "\"Model\":\"Model   3\\n\",\"Trim\":\""
+                                "{\"Results\":[{\"Make\":\"  HON\\u0000DA\\u200b  \","
+                                        + "\"Model\":\"Civic   LX\\n\",\"Trim\":\""
                                         + long80
                                         + "\"}]}"));
 
-        assertThat(decoded.make()).isEqualTo("TESLA");
-        assertThat(decoded.model()).isEqualTo("Model 3");
+        assertThat(decoded.make()).isEqualTo("HONDA");
+        assertThat(decoded.model()).isEqualTo("Civic LX");
         assertThat(decoded.trim()).hasSize(60);
     }
 

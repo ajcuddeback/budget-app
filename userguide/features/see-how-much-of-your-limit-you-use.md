@@ -20,7 +20,7 @@ appear, for everyone in your household.
    with a thin bar. When two or more cards have a limit, the line under **Credit cards** adds them
    up: how much of all your limits you're using, and what's left.
 
-   ![Credit cards on the Accounts screen: Amex Gold 25% used with $750.00 available, Travel Card 94% used with $281.56 available, and above them Cards with a limit: 83% used of $6,000.00, $1,031.56 available. That line is circled.](../images/see-how-much-of-your-limit-you-use--accounts.png)
+   ![Credit cards on the Accounts screen: Citi Gold 25% used with $750.00 available, Travel Card 94% used with $281.56 available, and above them Cards with a limit: 83% used of $6,000.00, $1,031.56 available. That line is circled.](../images/see-how-much-of-your-limit-you-use--accounts.png)
 
    Cards in different currencies are never added together. Each currency has its own line.
 

@@ -35,22 +35,22 @@ class BillPaidFromIT extends ApiTestBase {
     @Test
     void a_bill_names_its_card_and_the_page_groups_by_it() {
         Household household = seedHousehold();
-        UUID amex = account(household.owner(), "AMEX", "CREDIT_CARD", "GBP");
-        bill(household.owner(), "Netflix", "15.00", amex);
-        bill(household.owner(), "Spotify", "12.00", amex);
+        UUID citi = account(household.owner(), "CITI", "CREDIT_CARD", "GBP");
+        bill(household.owner(), "Netflix", "15.00", citi);
+        bill(household.owner(), "Spotify", "12.00", citi);
         bill(household.owner(), "Rent", "1200.00", null);
 
         JsonNode page = page(household.owner());
         JsonNode netflix = billNamed(page, "Netflix");
-        assertThat(netflix.get("paidFromAccountId").asString()).isEqualTo(amex.toString());
-        assertThat(netflix.get("paidFromAccountName").asString()).isEqualTo("AMEX");
+        assertThat(netflix.get("paidFromAccountId").asString()).isEqualTo(citi.toString());
+        assertThat(netflix.get("paidFromAccountName").asString()).isEqualTo("CITI");
         assertThat(netflix.get("paidFromCard").asBoolean()).isTrue();
         assertThat(netflix.get("paidFromAccountArchived").asBoolean()).isFalse();
         assertThat(billNamed(page, "Rent").get("paidFromAccountId").isNull()).isTrue();
 
         assertThat(page.get("byAccount")).hasSize(1);
         JsonNode onAmex = page.get("byAccount").get(0);
-        assertThat(onAmex.get("accountName").asString()).isEqualTo("AMEX");
+        assertThat(onAmex.get("accountName").asString()).isEqualTo("CITI");
         assertThat(onAmex.get("billIds")).hasSize(2);
         assertThat(onAmex.get("total").asString()).isEqualTo("27.0000");
     }
@@ -58,8 +58,8 @@ class BillPaidFromIT extends ApiTestBase {
     @Test
     void a_bill_paid_on_its_card_is_an_unpaid_card_item_and_whats_left_does_not_move() {
         Household household = seedHousehold();
-        UUID amex = account(household.owner(), "AMEX", "CREDIT_CARD", "GBP");
-        UUID netflix = bill(household.owner(), "Netflix", "15.00", amex);
+        UUID citi = account(household.owner(), "CITI", "CREDIT_CARD", "GBP");
+        UUID netflix = bill(household.owner(), "Netflix", "15.00", citi);
         String left = summary(household.owner()).stringField("left");
 
         String due =
@@ -74,11 +74,11 @@ class BillPaidFromIT extends ApiTestBase {
                         .put(
                                 "/api/bills/" + netflix + "/occurrences/" + due,
                                 "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}"
-                                        .formatted(amex));
+                                        .formatted(citi));
         assertThat(paid.status()).isEqualTo(200);
-        assertThat(paid.stringField("paidFromAccountName")).isEqualTo("AMEX");
+        assertThat(paid.stringField("paidFromAccountName")).isEqualTo("CITI");
 
-        ApiResponse card = household.owner().get("/api/accounts/" + amex + "/card");
+        ApiResponse card = household.owner().get("/api/accounts/" + citi + "/card");
         assertThat(card.numberField("unpaidCount")).isEqualTo(1);
         assertThat(summary(household.owner()).stringField("left")).isEqualTo(left);
     }
@@ -86,9 +86,9 @@ class BillPaidFromIT extends ApiTestBase {
     @Test
     void a_payment_keeps_the_account_it_used_when_the_bill_changes_its_own() {
         Household household = seedHousehold();
-        UUID amex = account(household.owner(), "AMEX", "CREDIT_CARD", "GBP");
+        UUID citi = account(household.owner(), "CITI", "CREDIT_CARD", "GBP");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP");
-        UUID netflix = bill(household.owner(), "Netflix", "15.00", amex);
+        UUID netflix = bill(household.owner(), "Netflix", "15.00", citi);
         String due =
                 billNamed(page(household.owner()), "Netflix")
                         .get("occurrences")
@@ -117,13 +117,13 @@ class BillPaidFromIT extends ApiTestBase {
     @Test
     void an_archived_account_keeps_showing_marked_and_cannot_be_chosen_again() {
         Household household = seedHousehold();
-        UUID amex = account(household.owner(), "AMEX", "CREDIT_CARD", "GBP");
-        UUID netflix = bill(household.owner(), "Netflix", "15.00", amex);
-        assertThat(household.owner().post("/api/accounts/" + amex + "/archive", "{}").status())
+        UUID citi = account(household.owner(), "CITI", "CREDIT_CARD", "GBP");
+        UUID netflix = bill(household.owner(), "Netflix", "15.00", citi);
+        assertThat(household.owner().post("/api/accounts/" + citi + "/archive", "{}").status())
                 .isEqualTo(200);
 
         JsonNode shown = billNamed(page(household.owner()), "Netflix");
-        assertThat(shown.get("paidFromAccountName").asString()).isEqualTo("AMEX");
+        assertThat(shown.get("paidFromAccountName").asString()).isEqualTo("CITI");
         assertThat(shown.get("paidFromAccountArchived").asBoolean()).isTrue();
 
         ApiResponse again =
@@ -136,7 +136,7 @@ class BillPaidFromIT extends ApiTestBase {
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":3},
                                  "paidFromAccountId":"%s"}
                                 """
-                                        .formatted(amex));
+                                        .formatted(citi));
         assertThat(again.status()).isEqualTo(409);
         assertThat(again.stringField("code")).isEqualTo("account-archived");
         assertThat(netflix).isNotNull();
@@ -166,7 +166,7 @@ class BillPaidFromIT extends ApiTestBase {
     @Test
     void a_viewer_sees_it_and_cannot_change_it() {
         Household household = seedHousehold();
-        UUID amex = account(household.owner(), "AMEX", "CREDIT_CARD", "GBP");
+        UUID citi = account(household.owner(), "CITI", "CREDIT_CARD", "GBP");
         UUID netflix = bill(household.owner(), "Netflix", "15.00", null);
 
         assertThat(
@@ -175,7 +175,7 @@ class BillPaidFromIT extends ApiTestBase {
                                 .patch(
                                         "/api/bills/" + netflix,
                                         "{\"version\":0,\"paidFromAccountId\":\"%s\"}"
-                                                .formatted(amex))
+                                                .formatted(citi))
                                 .status())
                 .isEqualTo(403);
     }

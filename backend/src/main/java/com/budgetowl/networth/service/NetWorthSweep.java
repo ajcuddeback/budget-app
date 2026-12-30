@@ -86,6 +86,8 @@ public final class NetWorthSweep {
      * @param balanceOn what it owed on a day, from an anchor; unused for a card
      * @param readsFromItsAccount its balance is read from {@code accountId}, which carries it in
      *     net worth whatever that account's type says now (#176 review, L5)
+     * @param counted the days it is counted on: before it was removed from the plan, and not while
+     *     a card-backed debt that took it over was counted instead (ADR-0092)
      */
     public record DebtSeries(
             UUID id,
@@ -98,7 +100,40 @@ public final class NetWorthSweep {
             LocalDate settledOn,
             boolean held,
             Function<LocalDate, Money> balanceOn,
-            boolean readsFromItsAccount) {
+            boolean readsFromItsAccount,
+            CountedDays counted) {
+
+        public DebtSeries {
+            counted = counted == null ? CountedDays.EVERY_DAY : counted;
+        }
+
+        /** A debt counted on every day it is known, as before archive dates (V101). */
+        public DebtSeries(
+                UUID id,
+                String name,
+                DebtType type,
+                Currency currency,
+                UUID accountId,
+                UUID cardId,
+                LocalDate firstKnown,
+                LocalDate settledOn,
+                boolean held,
+                Function<LocalDate, Money> balanceOn,
+                boolean readsFromItsAccount) {
+            this(
+                    id,
+                    name,
+                    type,
+                    currency,
+                    accountId,
+                    cardId,
+                    firstKnown,
+                    settledOn,
+                    held,
+                    balanceOn,
+                    readsFromItsAccount,
+                    CountedDays.EVERY_DAY);
+        }
 
         /** A debt whose balance is its own, from its anchors. */
         public DebtSeries(
@@ -317,6 +352,9 @@ public final class NetWorthSweep {
         List<NetWorthRules.DebtItem> debts = new ArrayList<>();
         for (DebtSeries debt : inputs.debts()) {
             if (debt.firstKnown() == null || debt.firstKnown().isAfter(day)) {
+                continue;
+            }
+            if (!debt.counted().countsOn(day)) {
                 continue;
             }
             boolean paidOff = debt.settledOn() != null && !day.isBefore(debt.settledOn());

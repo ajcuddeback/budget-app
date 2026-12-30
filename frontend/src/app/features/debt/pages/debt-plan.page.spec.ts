@@ -37,7 +37,7 @@ const CARD: Debt = {
   name: 'Visa',
   kind: 'CREDIT_CARD',
   type: 'CREDIT_CARD',
-  servicer: 'Chase',
+  servicer: 'Northbank',
   currency: 'GBP',
   balance: '6180.0000',
   balanceSource: 'CONFIRMED',
@@ -247,6 +247,8 @@ describe('DebtPlanPage', () => {
       historyFails?: boolean;
       /** The household's accounts; an open card offers Pay a card. */
       accounts?: readonly Account[];
+      /** The debts removed from the plan, which only `list(true)` answers with. */
+      archived?: readonly Debt[];
     } = {},
   ): Promise<ComponentFixture<DebtPlanPage>> {
     auth = fakeAuth({
@@ -286,7 +288,10 @@ describe('DebtPlanPage', () => {
         ),
       );
     }
-    debtsService.list.mockReturnValue(of(options.list ?? listOf(debts)));
+    const open = options.list ?? listOf(debts);
+    debtsService.list.mockImplementation((includeArchived?: boolean) =>
+      of(includeArchived ? { ...open, debts: [...open.debts, ...(options.archived ?? [])] } : open),
+    );
     const accounts = options.accounts ?? [];
     accountsService.list.mockReturnValue(
       of({ content: accounts, page: 0, size: 200, totalElements: accounts.length, totalPages: 1 }),
@@ -1989,6 +1994,73 @@ describe('DebtPlanPage', () => {
 
       const viewer = await render({ role: 'VIEWER', accounts: [visaCard] });
       expect(text(viewer)).not.toContain('Pay a card');
+    });
+  });
+
+  describe('Remove from plan and Put back', () => {
+    it('removes a debt from the plan from its row, after a plain confirm', async () => {
+      const fixture = await render();
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.archive.mockReturnValue(of({ debt: { ...CAR, archived: true } }));
+
+      const menu = Array.from(root.querySelectorAll('app-debt-more-menu')).find((one) =>
+        one.textContent?.includes(CAR.name),
+      ) as HTMLElement;
+      buttonNamed(menu, 'Remove from plan').click();
+      await settle(fixture);
+
+      const dialog = root.querySelector('dialog') as HTMLElement;
+      expect(dialog.textContent).toContain(`Remove ${CAR.name} from the plan?`);
+      expect(dialog.textContent).toContain(
+        'It leaves the plan and net worth. Its history is kept, and you can put it back.',
+      );
+      buttonNamed(dialog, 'Remove from plan').click();
+      await settle(fixture);
+
+      expect(debtsService.archive).toHaveBeenCalledWith(CAR.id);
+      expect(text(fixture)).toContain('Removed from the plan. Its history is kept.');
+    });
+
+    it('lists archived debts behind Show N archived, each with Put back', async () => {
+      const gone: Debt = {
+        ...STUDENT,
+        id: 'd9',
+        name: 'Old store card',
+        archived: true,
+        rung: null,
+      };
+      const fixture = await render({ archived: [gone] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.unarchive.mockReturnValue(of({ debt: { ...gone, archived: false } }));
+
+      expect(text(fixture)).not.toContain('Old store card');
+      buttonNamed(root, 'Show 1 archived').click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('Old store card');
+      expect(text(fixture)).toContain('Out of the plan and net worth.');
+      buttonNamed(root, 'Put back').click();
+      await settle(fixture);
+
+      expect(debtsService.unarchive).toHaveBeenCalledWith('d9');
+      expect(text(fixture)).toContain('Back in the plan.');
+    });
+
+    it('still offers Show archived when every debt is archived, and no writes to a viewer', async () => {
+      const gone: Debt = { ...CARD, archived: true, rung: null };
+      const empty = await render({
+        debts: [],
+        list: listOf([], { owed: '0.0000', debtMinimums: '0.0000' }),
+        archived: [gone],
+      });
+      expect(text(empty)).toContain('Show 1 archived');
+
+      const viewer = await render({ role: 'VIEWER', archived: [gone] });
+      const root = viewer.nativeElement as HTMLElement;
+      expect(root.querySelector('app-debt-more-menu')).toBeNull();
+      buttonNamed(root, 'Show 1 archived').click();
+      await settle(viewer);
+      expect(text(viewer)).toContain(gone.name);
+      expect(text(viewer)).not.toContain('Put back');
     });
   });
 });

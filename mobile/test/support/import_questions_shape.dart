@@ -39,7 +39,7 @@ const Map<String, Object?> visaCard = {
 Map<String, Object?> bankCardRow({
   required int row,
   required String amount,
-  String payee = 'AMEX EPAYMENT',
+  String payee = 'CITI EPAYMENT',
   String date = '2026-08-05',
   String? suggested,
   List<Map<String, Object?>> cards = const [travelCard, visaCard],

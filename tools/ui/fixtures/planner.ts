@@ -249,7 +249,7 @@ export function createPlannerMock(
   };
 
   if (mode === 'demo' || mode === 'demo-goals') {
-    seed('Pay Tesla off early', [
+    seed('Pay the car off early', [
       change('EDIT', 'DEBT_PLAN', null, null, { extraAmount: '400.0000' }),
     ]);
     seed(

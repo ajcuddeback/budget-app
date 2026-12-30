@@ -53,7 +53,7 @@ BankShape _connected() => BankShape(
   connections: [
     connection(
       status: 'PARTIAL',
-      messages: ['Sign in at SoFi again to keep this account updating.'],
+      messages: ['Sign in at Riverbank again to keep this account updating.'],
       links: [
         bankLink(unreadableRows: 1),
         bankLink(
@@ -469,7 +469,7 @@ final List<Scenario> scenarios = [
         body,
         checkFailing: true,
         lastSyncedAt: '2026-08-18T10:00:00Z',
-        extra: const {'bankName': 'SoFi'},
+        extra: const {'bankName': 'Riverbank'},
       ),
     );
     await tapText(tester, 'Transactions');
@@ -493,7 +493,7 @@ final List<Scenario> scenarios = [
         ),
       ),
       transform: (path, body) =>
-          withBankOnChecking(path, body, extra: const {'bankName': 'SoFi'}) ??
+          withBankOnChecking(path, body, extra: const {'bankName': 'Riverbank'}) ??
           withSyncedRow(path, body),
     );
     await tapText(tester, 'Transactions');

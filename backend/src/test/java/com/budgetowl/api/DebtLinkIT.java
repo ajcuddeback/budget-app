@@ -232,21 +232,21 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void a_linked_row_is_owned_so_nothing_else_may_claim_or_split_it() {
         Home h = home(false);
-        UUID row = charge(h, due(), "-65.00", "TECO PEOPLES");
+        UUID row = charge(h, due(), "-65.00", "VOLTA PIONEER");
         assertThat(link(h.client(), h.loan(), row, "65.00", "").status()).isEqualTo(201);
-        UUID teco = bill(h.client(), "TECO", "65.00");
+        UUID volta = bill(h.client(), "VOLTA", "65.00");
         long version = ledgerRow(h, row).get("version").asLong();
 
-        assertRefused(attach(h.client(), row, teco), 409, "transaction-already-planned");
+        assertRefused(attach(h.client(), row, volta), 409, "transaction-already-planned");
         ApiResponse matched =
                 h.client()
                         .post(
-                                "/api/bills/" + teco + "/statement-names",
-                                "{\"matchText\":\"TECO PEOPLES\",\"matchKind\":\"EXACT\","
+                                "/api/bills/" + volta + "/statement-names",
+                                "{\"matchText\":\"VOLTA PIONEER\",\"matchKind\":\"EXACT\","
                                         + "\"transactionId\":\"%s\"}".formatted(row));
         assertThat(matched.status()).as(matched.body()).isEqualTo(201);
         assertThat(matched.stringField("decided")).as("the matcher leaves it").isEqualTo("NONE");
-        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        assertThat(occurrence(volta).get("status")).isEqualTo("DUE");
         ApiResponse split =
                 h.client()
                         .patch(

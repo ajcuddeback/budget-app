@@ -350,7 +350,7 @@ describe('DetailPanelComponent: where the row came from', () => {
   it('names the bank a synced pending row came from, and when it was last checked', async () => {
     const synced: Account = {
       ...CURRENT,
-      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'AMEX' },
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'CITI' },
     };
     const { root } = await render(
       { ...SHOP, synced: true, status: 'PENDING' },
@@ -362,7 +362,7 @@ describe('DetailPanelComponent: where the row came from', () => {
     const time = i18n.formatTime('2026-11-12T06:00:00Z');
 
     expect(root.querySelector('[data-testid="synced-from"]')?.textContent?.trim()).toBe(
-      `Synced from AMEX · checked ${date} at ${time}.`,
+      `Synced from CITI · checked ${date} at ${time}.`,
     );
     expect(root.textContent).toContain('Still pending. The amount may change when it clears.');
     expect(root.textContent).not.toContain('Typed by hand.');
@@ -382,7 +382,7 @@ describe('DetailPanelComponent: where the row came from', () => {
   it('says how a waiting card payment gets paired, and the day it asks', async () => {
     const synced: Account = {
       ...CURRENT,
-      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'AMEX' },
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'CITI' },
     };
     const { root } = await render(
       { ...SHOP, synced: true, amount: '710.07' },

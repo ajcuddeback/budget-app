@@ -57,6 +57,7 @@
           <p class="field-hint">{{ 'debt.emptyReadOnly' | t }}</p>
         }
       </section>
+      <ng-container [ngTemplateOutlet]="archivedList" />
     } @else {
       @if (planCard(); as card) {
         <app-hero class="plan-card" role="region" aria-labelledby="debt-plan-heading">
@@ -310,6 +311,13 @@
                           >
                             {{ 'debt.editTerms' | t }}
                           </button>
+                          <app-debt-more-menu
+                            [name]="row.name"
+                            [canFollow]="canFollow(row.debt)"
+                            [busy]="archiveBusy()"
+                            (remove)="openRemove(row.debt)"
+                            (follow)="openFollow(row.debt)"
+                          />
                           <!-- Buttons, not drag and drop: a drag handle is unreachable from a keyboard
                                by default, and the order decides every date on this page. -->
                           @if (arranging()) {
@@ -365,11 +373,19 @@
                         row.balanceNote.key | t: row.balanceNote.params
                       }}</span>
                     </span>
+                    @if (canWrite()) {
+                      <app-debt-more-menu
+                        [name]="row.name"
+                        [busy]="archiveBusy()"
+                        (remove)="openRemove(row.debt)"
+                      />
+                    }
                   </li>
                 }
               </ul>
             </section>
           }
+          <ng-container [ngTemplateOutlet]="archivedList" />
         </div>
 
         <div class="stack plan-side">
@@ -785,4 +801,68 @@
 
 @if (payingCards()) {
   <app-pay-a-card-sheet (paid)="cardsPaid($event)" (closed)="closePayCards()" />
+}
+
+<!-- Removed from the plan (archived): out of the ladder and net worth, behind a toggle, each with
+     Put back. Drawn under the ladder, and under the empty state when every debt is archived. -->
+<ng-template #archivedList>
+  @if (archived().length > 0) {
+    <div class="archived">
+      <button
+        type="button"
+        class="btn btn-ghost btn-small"
+        [attr.aria-expanded]="showArchived()"
+        aria-controls="debt-archived"
+        (click)="showArchived.set(!showArchived())"
+      >
+        {{
+          showArchived()
+            ? ('debt.archive.hide' | t)
+            : ('debt.archive.show' | t: { count: archived().length })
+        }}
+      </button>
+      @if (showArchived()) {
+        <section class="card" id="debt-archived" aria-labelledby="debt-archived-heading">
+          <h2 class="card-title" id="debt-archived-heading">{{ 'debt.archive.heading' | t }}</h2>
+          <p class="card-note">{{ 'debt.archive.note' | t }}</p>
+          <ul class="rows">
+            @for (debt of archived(); track debt.id) {
+              <li class="row">
+                <span class="row-main">
+                  <a class="row-title link" [routerLink]="['/debt-plan', debt.id]">{{
+                    debt.name
+                  }}</a>
+                </span>
+                <span class="figures">
+                  <span class="figure-main">{{ debt.balance | money: debt.currency }}</span>
+                </span>
+                @if (canWrite()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="archiveBusy()"
+                    (click)="putBack(debt)"
+                  >
+                    {{ 'debt.archive.putBack' | t }}
+                    <span class="visually-hidden">{{ debt.name }}</span>
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+</ng-template>
+
+@if (removing(); as debt) {
+  <app-confirm-dialog
+    [heading]="'debt.archive.confirmTitle' | t: { name: debt.name }"
+    [message]="'debt.archive.confirmBody' | t"
+    [confirmLabel]="'debt.archive.remove' | t"
+    [busy]="archiveBusy()"
+    (confirmed)="remove()"
+    (cancelled)="closeRemove()"
+  />
 }

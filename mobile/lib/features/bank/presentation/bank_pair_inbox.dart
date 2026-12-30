@@ -20,7 +20,7 @@ import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
 
-/// "$500.00 into Amex · Nov 5" or "$500.00 from Checking · Nov 5".
+/// "$500.00 into Citi · Nov 5" or "$500.00 from Checking · Nov 5".
 String bankPairRowLine(BuildContext context, BankPairRow row) {
   final l = context.l10n;
   final amount = context.money(row.size);

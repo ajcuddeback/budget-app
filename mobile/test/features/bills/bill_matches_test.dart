@@ -10,15 +10,18 @@ import '../plans_harness.dart';
 
 void main() {
   test('names compare without case, spaces or order, and send trimmed', () {
-    const teco = StatementNameDraft(matchText: 'TECO');
-    expect(sameNames([teco], [const StatementNameDraft(matchText: ' teco ')]), isTrue);
+    const volta = StatementNameDraft(matchText: 'VOLTA');
+    expect(sameNames([volta], [const StatementNameDraft(matchText: ' volta ')]), isTrue);
     expect(
-      sameNames([teco], [const StatementNameDraft(matchText: 'TECO', matchKind: MatchKind.exact)]),
+      sameNames(
+        [volta],
+        [const StatementNameDraft(matchText: 'VOLTA', matchKind: MatchKind.exact)],
+      ),
       isFalse,
     );
-    expect(sameNames([teco], const []), isFalse);
-    expect(const StatementNameDraft(matchText: ' TECO ', accountId: 'a').toJson(), {
-      'matchText': 'TECO',
+    expect(sameNames([volta], const []), isFalse);
+    expect(const StatementNameDraft(matchText: ' VOLTA ', accountId: 'a').toJson(), {
+      'matchText': 'VOLTA',
       'matchKind': 'CONTAINS',
       'accountId': 'a',
     });
@@ -31,7 +34,7 @@ void main() {
     expect(read.asksTotal, 1);
     expect(read.asks.single.reason, AskReason.outOfRange);
     expect(read.asks.single.choices.single.dueDate?.iso, '2026-08-01');
-    expect(read.marked.single.billName, 'TECO');
+    expect(read.marked.single.billName, 'VOLTA');
     for (final (wire, reason) in [
       ('TWO_DATES', AskReason.twoDates),
       ('NO_DATE', AskReason.noDate),
@@ -167,13 +170,13 @@ void main() {
     await pumpApp(tester, phone);
     await openTab(tester, 'More');
     await tapVisible(tester, find.text('Check-in'));
-    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    await revealIn(tester, find.text('Was this a payment to US Bank?'));
     expect(
-      find.text(r'CAPITAL ONE ONLINE PMT: $900.00 from Everyday Checking on Aug 12, 2026.'),
+      find.text(r'US BANK ONLINE PMT: $900.00 from Everyday Checking on Aug 12, 2026.'),
       findsOneWidget,
     );
     expect(find.text('No'), findsOneWidget);
-    await tapVisible(tester, find.text('Yes, it paid Capital One'));
+    await tapVisible(tester, find.text('Yes, it paid US Bank'));
     expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1');
     expect(shape.writes.single.$2, {'cardId': 'acc-cap1'});
   });
@@ -185,7 +188,7 @@ void main() {
     await pumpApp(tester, phone);
     await openTab(tester, 'More');
     await tapVisible(tester, find.text('Check-in'));
-    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    await revealIn(tester, find.text('Was this a payment to US Bank?'));
     await tapVisible(tester, find.text('No'));
     expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1/not-a-card-payment');
   });
@@ -218,9 +221,9 @@ void main() {
     await pumpApp(tester, phone);
     await openTab(tester, 'More');
     await tapVisible(tester, find.text('Check-in'));
-    await revealIn(tester, find.text('Was this a payment to Capital One?'));
-    await tapVisible(tester, find.text('Yes, it paid Capital One'));
-    await revealIn(tester, find.text('Recorded as a payment to Capital One.'));
+    await revealIn(tester, find.text('Was this a payment to US Bank?'));
+    await tapVisible(tester, find.text('Yes, it paid US Bank'));
+    await revealIn(tester, find.text('Recorded as a payment to US Bank.'));
     await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
     expect(shape.writes.last.$1, 'DELETE /api/transfers/tg-cap1');
     await revealIn(tester, find.text('Undone.'));
@@ -343,7 +346,7 @@ void main() {
   test('an inbox counts the card payment questions, and an older one has none (#176)', () {
     expect(BillMatchInbox.fromJson(inbox()).cardPaymentAsks, isEmpty);
     final read = BillMatchInbox.fromJson(inbox(cardPayment: true));
-    expect(read.cardPaymentAsks.single.cards.single.name, 'Capital One');
+    expect(read.cardPaymentAsks.single.cards.single.name, 'US Bank');
     expect(read.waiting, 2);
   });
 

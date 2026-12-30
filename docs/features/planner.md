@@ -23,7 +23,7 @@ add/edit/remove bills and income, which allows me to better plan future months a
 (owner, #54)
 
 A **scenario** starts as the household's real plan. You change it freely: a new job in March, a
-bill that starts next month, an extra $200 a month on the Tesla. You then pick **one month**, this
+bill that starts next month, an extra $200 a month on the car loan. You then pick **one month**, this
 month or up to 24 months ahead, and see that month's What's left, what is committed and what comes
 in, **real beside scenario**, with the bills, income and envelopes that changed marked. Nothing you
 do in a scenario touches the real budget. When one change turns out to be right, you can apply that
@@ -42,7 +42,7 @@ the chosen month's money.
   real, with the differences marked.
 - As a member paying off debt, I want to try a bigger monthly extra and see what it does to a
   month's What's left.
-- As a member, I want to keep a few named scenarios ("Pay Tesla off early", "New job in March"),
+- As a member, I want to keep a few named scenarios ("Pay the car off early", "New job in March"),
   rename them, and duplicate one to try a variant.
 - As a member, I want to apply one change from a scenario to my real plan, see what it will change
   first, and confirm it.

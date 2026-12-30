@@ -21,9 +21,9 @@ const TRAVEL = {
   pairWith: null,
 } as const;
 
-const AMEX = {
+const CITI = {
   accountId: 'acc-0006',
-  name: 'Amex Gold',
+  name: 'Citi Gold',
   lastFour: '1005',
   pairWith: null,
 } as const;
@@ -82,7 +82,7 @@ export const DEMO_IMPORT_PREVIEW_QUESTIONS = {
         suggested: 'acc-0003',
         why: 'RULE',
         pairWith: null,
-        cards: [TRAVEL, AMEX],
+        cards: [TRAVEL, CITI],
       },
     },
     {
@@ -95,7 +95,7 @@ export const DEMO_IMPORT_PREVIEW_QUESTIONS = {
         suggested: null,
         why: null,
         pairWith: null,
-        cards: [TRAVEL, AMEX],
+        cards: [TRAVEL, CITI],
       },
     },
   ],

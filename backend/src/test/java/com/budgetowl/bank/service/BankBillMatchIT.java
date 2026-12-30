@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * A bank sync and a bill's statement names (#163, ADR-0083): a synced TECO row in range is linked
+ * A bank sync and a bill's statement names (#163, ADR-0083): a synced VOLTA row in range is linked
  * as the payment, never recorded twice; out of range it is asked about; and two syncs at once
  * decide it once.
  */
@@ -46,7 +46,7 @@ class BankBillMatchIT extends BankTestBase {
                 owner.post(
                         "/api/bills",
                         """
-                        {"name":"TECO","expectedAmount":"%s",
+                        {"name":"VOLTA","expectedAmount":"%s",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}%s}
                         """
                                 .formatted(amount, due().getDayOfMonth(), extra));
@@ -55,7 +55,7 @@ class BankBillMatchIT extends BankTestBase {
         ApiResponse named =
                 owner.put(
                         "/api/bills/" + bill + "/statement-names",
-                        "{\"names\":[{\"matchText\":\"TECO\"}]}");
+                        "{\"names\":[{\"matchText\":\"VOLTA\"}]}");
         assertThat(named.status()).as(named.body()).isEqualTo(200);
         return bill;
     }
@@ -74,8 +74,8 @@ class BankBillMatchIT extends BankTestBase {
     void a_synced_row_in_range_is_linked_as_the_payment_and_nothing_is_recorded_twice() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID teco = tecoBill(home.owner(), "65.00", ",\"paidFromAccountId\":\"" + checking + "\"");
-        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO PEOPLES GAS");
+        UUID volta = tecoBill(home.owner(), "65.00", ",\"paidFromAccountId\":\"" + checking + "\"");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "VOLTA PIONEER GAS");
 
         connectAndLink(home.owner(), "b1", checking);
 
@@ -83,7 +83,7 @@ class BankBillMatchIT extends BankTestBase {
         assertThat(accountBalance(home.owner(), checking))
                 .as("moved by the bank's row alone")
                 .isEqualByComparingTo("35.00");
-        Map<String, Object> paid = occurrence(teco);
+        Map<String, Object> paid = occurrence(volta);
         assertThat(paid.get("status")).isEqualTo("PAID");
         assertThat(paid.get("status_source")).isEqualTo("AUTO_MATCHED");
         assertThat(paid.get("recorded_transaction")).as("linked, not recorded").isEqualTo(false);
@@ -93,7 +93,7 @@ class BankBillMatchIT extends BankTestBase {
         assertThat(paid.get("transaction_id")).isEqualTo(row);
         ApiResponse inbox = ok(home.viewer().get("/api/bill-matches"));
         assertThat(inbox.body())
-                .contains("\"billName\":\"TECO\"")
+                .contains("\"billName\":\"VOLTA\"")
                 .contains("\"amount\":\"65.0000\"");
         assertThat(PUBLISHED).as("still no TransactionsCreated from a sync").isEmpty();
         assertThat(
@@ -108,13 +108,13 @@ class BankBillMatchIT extends BankTestBase {
     void a_synced_row_out_of_range_is_asked_about_and_not_paid() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID teco =
+        UUID volta =
                 tecoBill(home.owner(), "70.00", ",\"amountVaries\":true,\"tolerance\":\"10.00\"");
-        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-142.10", "TECO");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-142.10", "VOLTA");
 
         connectAndLink(home.owner(), "b1", checking);
 
-        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        assertThat(occurrence(volta).get("status")).isEqualTo("DUE");
         ApiResponse inbox = ok(home.owner().get("/api/bill-matches"));
         assertThat(inbox.body())
                 .contains("\"reason\":\"OUT_OF_RANGE\"")
@@ -128,8 +128,8 @@ class BankBillMatchIT extends BankTestBase {
     void two_decisions_of_the_same_synced_rows_at_once_mark_them_once() throws Exception {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID teco = tecoBill(home.owner(), "65.00", "");
-        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO");
+        UUID volta = tecoBill(home.owner(), "65.00", "");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "VOLTA");
         connectAndLink(home.owner(), "b1", checking);
         UUID row =
                 jdbc.queryForObject(
@@ -142,7 +142,7 @@ class BankBillMatchIT extends BankTestBase {
         jdbc.update(
                 "UPDATE bill_occurrences SET status = 'DUE', transaction_id = NULL,"
                         + " actual_amount = NULL, paid_date = NULL WHERE bill_id = ?",
-                teco);
+                volta);
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
         CountDownLatch start = new CountDownLatch(1);
@@ -173,7 +173,7 @@ class BankBillMatchIT extends BankTestBase {
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM bill_match_outcomes", Long.class))
                 .isEqualTo(1);
-        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(occurrence(volta).get("transaction_id")).isEqualTo(row);
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM bill_occurrences WHERE transaction_id = ?",
@@ -187,8 +187,8 @@ class BankBillMatchIT extends BankTestBase {
     void a_row_already_decided_is_never_decided_again_by_a_later_sync() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID teco = tecoBill(home.owner(), "65.00", "");
-        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO");
+        UUID volta = tecoBill(home.owner(), "65.00", "");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "VOLTA");
         UUID connection = connectAndLink(home.owner(), "b1", checking);
         String id =
                 ok(home.owner().get("/api/bill-matches"))
@@ -206,7 +206,7 @@ class BankBillMatchIT extends BankTestBase {
         forgetQuota();
         ok(syncNow(home.owner(), connection));
 
-        assertThat(occurrence(teco).get("status")).as("undone stays undone").isEqualTo("DUE");
+        assertThat(occurrence(volta).get("status")).as("undone stays undone").isEqualTo("DUE");
         assertThat(rows(checking)).isEqualTo(1);
     }
 }

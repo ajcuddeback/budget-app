@@ -140,7 +140,7 @@ bottom.
 
 The details show who it was with, the amount, the date and the account, then a box saying where it
 came from. A transaction from your bank names the bank and when Nightjar Budget last checked it, for
-example **Synced from AMEX · checked today at 4:01 AM.** One you typed says **Typed by hand.**
+example **Synced from CITI · checked today at 4:01 AM.** One you typed says **Typed by hand.**
 Under that are the things you can do with it:
 
 - **What was it?** — its category. Select it to change the category.

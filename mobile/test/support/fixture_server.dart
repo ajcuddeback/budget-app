@@ -265,7 +265,23 @@ final class FixtureServer implements HttpClientAdapter {
     }
     final hand = _handWritten(options.method, uri, body, auth);
     if (hand != null) return hand;
-    final match = _find(options, uri, body, auth);
+    // Every debt with the archived ones (`includeArchived=true`, ADR-0092) postdates the
+    // recordings. Unrecorded, it is answered with the plan's own list from the same state: none of
+    // the recorded households has archived a debt, so the two lists are the same list.
+    final everyDebt =
+        options.method == 'GET' &&
+        uri.path == '/api/debts' &&
+        uri.queryParameters['includeArchived'] == 'true';
+    final match =
+        _find(options, uri, body, auth) ??
+        (everyDebt
+            ? _find(
+                options,
+                uri.replace(queryParameters: {...uri.queryParameters, 'includeArchived': 'false'}),
+                body,
+                auth,
+              )
+            : null);
     // The weekly check-in reads the month lists to tag one-time lines (#104). Its recordings predate
     // that, so there they answer 404 and the tag is left out, as when the read fails. Home's Coming
     // up reads the month's paychecks (0.9.0), which most recordings predate too: there it shows the

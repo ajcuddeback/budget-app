@@ -62,7 +62,7 @@ class BankInvestmentMoveIT extends BankTestBase {
         ok(addMoney(home.owner(), robo, checking, null));
         assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-400.00");
 
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "SOFI INVEST");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "RIVERBANK INVEST");
         forgetQuota();
         ok(syncNow(home.owner(), connection));
 
@@ -101,7 +101,7 @@ class BankInvestmentMoveIT extends BankTestBase {
         ok(addMoney(home.owner(), robo, checking, null));
         assertThat(contributionDay()).isEqualTo(day(1));
 
-        bank("b1", "Everyday").row("t1", daysAgo(3), "-500.00", "SOFI INVEST");
+        bank("b1", "Everyday").row("t1", daysAgo(3), "-500.00", "RIVERBANK INVEST");
         forgetQuota();
         ok(syncNow(home.owner(), connection));
         JsonNode question =
@@ -138,9 +138,9 @@ class BankInvestmentMoveIT extends BankTestBase {
                 home.owner()
                         .post(
                                 "/api/rules",
-                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\"}"
                                         .formatted(robo)));
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "SOFI INVEST");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "RIVERBANK INVEST");
 
         connectAndLink(home.owner(), "b1", checking);
 
@@ -181,10 +181,10 @@ class BankInvestmentMoveIT extends BankTestBase {
                 home.owner()
                         .post(
                                 "/api/rules",
-                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\"}"
                                         .formatted(whale)));
         bank("b1", "Everyday")
-                .row("t1", daysAgo(1), "-100000000.00", "SOFI INVEST")
+                .row("t1", daysAgo(1), "-100000000.00", "RIVERBANK INVEST")
                 .row("t2", daysAgo(1), "-4.00", "Coffee");
 
         connectAndLink(home.owner(), "b1", checking);
@@ -202,7 +202,7 @@ class BankInvestmentMoveIT extends BankTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID robo = investment(home.owner(), "1000.00");
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "SOFI INVEST");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "RIVERBANK INVEST");
         connectAndLink(home.owner(), "b1", checking);
         JsonNode candidates =
                 JSON.readTree(

@@ -202,9 +202,9 @@ class MoneyMovementMatrixIT extends ApiTestBase {
     }
 
     /**
-     * The invariant behind the Tesla loan (0.8.2, ADR-0086's amendment), after every row: never two
-     * payments on the loan for one bill date or one bank row. Never none is the oracle's ({@link
-     * #theMortgageAsWorkedOut}), which reads only what the row added.
+     * The invariant behind the AutoFin loan (0.8.2, ADR-0086's amendment), after every row: never
+     * two payments on the loan for one bill date or one bank row. Never none is the oracle's
+     * ({@link #theMortgageAsWorkedOut}), which reads only what the row added.
      */
     private record LoanState(int payments, java.math.BigDecimal paid, java.math.BigDecimal owed) {}
 

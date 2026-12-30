@@ -2,7 +2,7 @@ name: nightjar
 description: "Nightjar Budget for iOS and Android: your household's budget, talking to your own server."
 # Never published to pub.dev. The app ships knowing no server (ADR-0016, ADR-0042).
 publish_to: 'none'
-version: 0.10.0+30
+version: 0.10.1+31
 
 environment:
   sdk: ^3.14.0
@@ -53,7 +53,7 @@ dependencies:
   # The instant a reminder is booked for, as flutter_local_notifications takes it. Its zone data
   # is bundled; only UTC is used, so no zone is looked up on the phone.
   timezone: ^0.11.0
-  # "Pay at tesla.com" (flutter.dev): hands an https address to the phone's own browser, never an
+  # "Pay at autofin.com" (flutter.dev): hands an https address to the phone's own browser, never an
   # in-app web view (lib/shared/widgets/pay_link.dart). No permission.
   url_launcher: ^6.3.3
 

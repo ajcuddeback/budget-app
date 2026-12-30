@@ -94,6 +94,6 @@ how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in 
 how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line 1 matched from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
 see-and-change-your-rules phone-more more-rules More in the mobile app: Every week lists Check-in, Needs you with 2 questions, and Rules with 2 rules.
-see-and-change-your-rules phone rules-all The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.
+see-and-change-your-rules phone rules-all The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with VOLTA PIONEER, which pays VOLTA, $60.00 to $80.00.
 read-your-servers-logs phone-logs logs The Logs screen in the app: the filter button, Download and Log settings along the top, Last 14 days, and three entries.
 read-your-servers-logs phone-entry logs-entry A log entry in the app: Message, Error details, Time, Level, Area, Logger, Thread and Request id, then Show everything from this request.

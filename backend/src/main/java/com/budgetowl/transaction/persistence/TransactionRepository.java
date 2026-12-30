@@ -535,7 +535,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     long countByHouseholdId(UUID householdId);
 
     /**
-     * The account each of these transactions is in, for a plan item's "Paid from SoFi Checking".
+     * The account each of these transactions is in, for a plan item's "Paid from Riverbank
+     * Checking".
      *
      * <p>One query for a whole log or month. Both rows are scoped on the household, so an id that
      * is not this household's simply has no row.

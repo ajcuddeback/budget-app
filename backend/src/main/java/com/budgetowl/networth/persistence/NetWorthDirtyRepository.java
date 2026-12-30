@@ -5,6 +5,7 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -65,6 +66,32 @@ public class NetWorthDirtyRepository {
                         Boolean.class,
                         householdId,
                         billId));
+    }
+
+    /**
+     * When an account of the household was created and the day of its earliest transaction: what
+     * its first known day in the histories is read from. Empty when it is not the household's.
+     *
+     * @param firstTransaction null when it has none
+     */
+    public record AccountStart(Instant createdAt, LocalDate firstTransaction) {}
+
+    /** See {@link AccountStart}. */
+    public Optional<AccountStart> accountStart(UUID householdId, UUID accountId) {
+        return jdbc
+                .query(
+                        "SELECT a.created_at, (SELECT MIN(t.date) FROM transactions t"
+                                + " WHERE t.household_id = a.household_id"
+                                + " AND t.account_id = a.id) AS first_day"
+                                + " FROM accounts a WHERE a.id = ? AND a.household_id = ?",
+                        (row, number) ->
+                                new AccountStart(
+                                        row.getTimestamp("created_at").toInstant(),
+                                        row.getObject("first_day", LocalDate.class)),
+                        accountId,
+                        householdId)
+                .stream()
+                .findFirst();
     }
 
     /** The earliest {@code fromDay} wins, and null (everything) beats any day. */

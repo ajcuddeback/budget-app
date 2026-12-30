@@ -58,7 +58,7 @@ class TransactionDateRuleIT extends ApiTestBase {
     @Test
     void a_card_charge_dated_in_year_one_is_refused() {
         Household household = seedHousehold();
-        UUID card = account(household.owner(), "AMEX", "CREDIT_CARD");
+        UUID card = account(household.owner(), "CITI", "CREDIT_CARD");
 
         refused(
                 household

@@ -190,7 +190,7 @@ final List<Scenario> scenarios = [
       shape: previewWith(
         cardPayments: [
           bankCardRow(row: 3, amount: '-300.0000', suggested: 'acc-visa'),
-          bankCardRow(row: 4, amount: '-85.2000', payee: 'CHASE CRCARDPMT'),
+          bankCardRow(row: 4, amount: '-85.2000', payee: 'NORTHBANK CRCARDPMT'),
         ],
         truncated: true,
       ),
@@ -207,7 +207,7 @@ final List<Scenario> scenarios = [
       v,
       format: 'OFX',
       shape: previewWith(
-        cardPayments: [bankCardRow(row: 4, amount: '-85.2000', payee: 'CHASE CRCARDPMT')],
+        cardPayments: [bankCardRow(row: 4, amount: '-85.2000', payee: 'NORTHBANK CRCARDPMT')],
         truncated: true,
       ),
     );
@@ -340,7 +340,7 @@ final List<Scenario> scenarios = [
 
   // #65: the card's page lists what an import has learned, each with Remove.
   Scenario('card-import-rules', bothThemes, (tester, v) {
-    return _cardRules(tester, v, patterns: ['AMEX EPAYMENT', 'CHASE CRCARDPMT']);
+    return _cardRules(tester, v, patterns: ['CITI EPAYMENT', 'NORTHBANK CRCARDPMT']);
   }),
 
   Scenario('card-import-rules-empty', bothThemes, (tester, v) {
@@ -349,6 +349,6 @@ final List<Scenario> scenarios = [
 
   // A viewer reads the rules and is offered no Remove.
   Scenario('card-import-rules-viewer', bothThemes, (tester, v) {
-    return _cardRules(tester, v, patterns: ['AMEX EPAYMENT'], state: 'card-viewer', who: 'viewer');
+    return _cardRules(tester, v, patterns: ['CITI EPAYMENT'], state: 'card-viewer', who: 'viewer');
   }),
 ];

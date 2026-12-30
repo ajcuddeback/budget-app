@@ -76,7 +76,7 @@ describe('encodeBase64', () => {
 describe('formatFromName', () => {
   it('suggests a format from the extension, and nothing for one it does not know', () => {
     expect(formatFromName('Statement.QFX')).toBe('OFX');
-    expect(formatFromName('chase.ofx')).toBe('OFX');
+    expect(formatFromName('northbank.ofx')).toBe('OFX');
     expect(formatFromName('export.qif')).toBe('QIF');
     expect(formatFromName('transactions.csv')).toBe('CSV');
     expect(formatFromName('statement.pdf')).toBeNull();

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -94,6 +94,9 @@ import { PlannedExtra, PlannedExtraFormValue } from '../data/planned-extra.model
 import { PlannedExtrasService } from '../data/planned-extras.service';
 import { PlannedExtraLimitsLoader } from '../data/planned-extra-limits.loader';
 import { DebtsService } from '../data/debts.service';
+import { DebtMoreMenuComponent } from '../components/debt-more-menu.component';
+import { followCandidates } from '../data/follow-card';
+import { NgTemplateOutlet } from '@angular/common';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
 interface Said {
@@ -357,6 +360,8 @@ const WHAT_IF_STEP = '50';
     ConfirmDialogComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    DebtMoreMenuComponent,
+    NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-plan.page.html',
@@ -370,6 +375,7 @@ export class DebtPlanPage {
   protected readonly limits = new PlannedExtraLimitsLoader(this.plannedExtraService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
+  private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -712,6 +718,74 @@ export class DebtPlanPage {
         : { key: 'debt.saved.groupLineExcludesMany', params: { ...params, count: excluded } };
   }
 
+  // ----------------------------------------------------------- remove from plan, put back
+
+  /** Every debt, the archived ones included. */
+  private readonly everyDebt = signal<readonly Debt[]>([]);
+
+  /** Removed from the plan (archived): behind *Show N archived*, each with **Put back**. */
+  protected readonly archived = computed(() => this.everyDebt().filter((debt) => debt.archived));
+  protected readonly showArchived = signal(false);
+  protected readonly removing = signal<Debt | null>(null);
+  protected readonly archiveBusy = signal(false);
+
+  /** Whether a row's More offers Follow the linked card (ADR-0092): a card it may follow exists. */
+  protected canFollow(debt: Debt): boolean {
+    return followCandidates(debt, this.accounts(), this.everyDebt()).length > 0;
+  }
+
+  /** Follow the linked card opens on the debt's own page, where the two balances are shown. */
+  protected openFollow(debt: Debt): void {
+    void this.router.navigate(['/debt-plan', debt.id], { queryParams: { follow: 'ask' } });
+  }
+
+  protected openRemove(debt: Debt): void {
+    this.actionError.set(null);
+    this.removing.set(debt);
+  }
+
+  protected closeRemove(): void {
+    this.removing.set(null);
+  }
+
+  protected async remove(): Promise<void> {
+    const debt = this.removing();
+    if (!debt) {
+      return;
+    }
+    await this.archiveWrite(
+      () => firstValueFrom(this.debtsService.archive(debt.id)),
+      'debt.archive.removed',
+    );
+  }
+
+  protected async putBack(debt: Debt): Promise<void> {
+    await this.archiveWrite(
+      () => firstValueFrom(this.debtsService.unarchive(debt.id)),
+      'debt.archive.putBackDone',
+    );
+  }
+
+  private async archiveWrite(request: () => Promise<unknown>, done: MessageKey): Promise<void> {
+    if (this.archiveBusy()) {
+      return;
+    }
+    this.archiveBusy.set(true);
+    this.actionError.set(null);
+    this.notice.set(null);
+    try {
+      await request();
+      this.removing.set(null);
+      this.notice.set(done);
+      await this.reload();
+    } catch (thrown) {
+      this.removing.set(null);
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.archiveBusy.set(false);
+    }
+  }
+
   /** Debts outside every ladder — settled, or at zero. Listed, never silently dropped. */
   protected readonly unranked = computed<readonly DebtRowView[]>(() => {
     const debts = this.debts();
@@ -786,14 +860,17 @@ export class DebtPlanPage {
    * the server about one of them.
    */
   private async read(): Promise<void> {
-    const [plan, debts, accounts, bills] = await Promise.all([
+    const [plan, debts, accounts, bills, every] = await Promise.all([
       firstValueFrom(this.plans.get()),
       firstValueFrom(this.debtsService.list()),
       firstValueFrom(this.accountsService.list()),
       firstValueFrom(this.billsService.list(currentPeriod(), false)),
+      // The archived ones, for Show archived and Put back. Never a reason to fail the page.
+      firstValueFrom(this.debtsService.list(true)).catch((): DebtList | null => null),
     ]);
     this.plan.set(plan);
     this.debts.set(debts);
+    this.everyDebt.set(every?.debts ?? debts.debts);
     this.accounts.set(accounts.content);
     this.bills.set(bills.content);
     await Promise.all([this.readWhatIf(plan), this.readHistory()]);

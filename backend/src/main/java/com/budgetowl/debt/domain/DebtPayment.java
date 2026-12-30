@@ -134,8 +134,8 @@ public class DebtPayment implements HouseholdOwned {
     /**
      * Which account the household says the money came from.
      *
-     * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
-     * paid from checking, and conflating the two would send slice 16's matching to the wrong
+     * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Northbank
+     * is paid from checking, and conflating the two would send slice 16's matching to the wrong
      * ledger. On its own it writes nothing to the account; with {@link #recordedTransaction} the
      * same save also wrote the spending there (#88, ADR-0045).
      */

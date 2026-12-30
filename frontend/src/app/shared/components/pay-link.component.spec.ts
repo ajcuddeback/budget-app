@@ -16,11 +16,11 @@ async function render(url: string, host: string): Promise<HTMLElement> {
 
 describe('PayLinkComponent', () => {
   it('shows the host, opening the address in a new tab with no opener and no referrer', async () => {
-    const root = await render('https://www.tesla.com/pay', 'tesla.com');
+    const root = await render('https://www.autofin.com/pay', 'autofin.com');
     const link = root.querySelector('a');
 
-    expect(link?.textContent).toContain('Pay at tesla.com ↗');
-    expect(link?.getAttribute('href')).toBe('https://www.tesla.com/pay');
+    expect(link?.textContent).toContain('Pay at autofin.com ↗');
+    expect(link?.getAttribute('href')).toBe('https://www.autofin.com/pay');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });
@@ -36,8 +36,8 @@ describe('PayLinkComponent', () => {
 describe('looksLikePayUrl', () => {
   it('lets an empty field and an http(s) address through, and nothing else', () => {
     expect(looksLikePayUrl('')).toBe(true);
-    expect(looksLikePayUrl('https://tesla.com/pay')).toBe(true);
+    expect(looksLikePayUrl('https://autofin.com/pay')).toBe(true);
     expect(looksLikePayUrl('javascript:alert(1)')).toBe(false);
-    expect(looksLikePayUrl('tesla.com')).toBe(false);
+    expect(looksLikePayUrl('autofin.com')).toBe(false);
   });
 });

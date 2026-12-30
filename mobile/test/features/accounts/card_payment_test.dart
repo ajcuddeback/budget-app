@@ -123,12 +123,12 @@ void main() {
       final lines = effectLines(
         const CardPaymentEffects(
           debtPaymentId: 'dp-1',
-          billPaid: BillPaid(billId: 'b', name: 'Amex payment'),
+          billPaid: BillPaid(billId: 'b', name: 'Citi payment'),
         ),
         l,
       );
 
-      expect(lines, ['Counted in your debt plan.', 'Amex payment bill marked paid.']);
+      expect(lines, ['Counted in your debt plan.', 'Citi payment bill marked paid.']);
     });
 
     test('gives the reason a debt refused, and a general one for a reason it has not heard', () {
@@ -163,25 +163,25 @@ void main() {
           'currency': 'USD',
           'payments': [
             {
-              'accountId': 'amex',
+              'accountId': 'citi',
               'transferGroupId': 't1',
               'amount': '300.0000',
               'debtPaymentId': 'dp',
               'debtNotUpdated': null,
-              'billPaid': {'billId': 'b', 'name': 'Amex payment'},
+              'billPaid': {'billId': 'b', 'name': 'Citi payment'},
             },
           ],
         }),
-        nameOf: (id) => id == 'amex' ? 'Amex' : '',
+        nameOf: (id) => id == 'citi' ? 'Citi' : '',
         fallbackCurrency: 'EUR',
         l: l,
         money: money,
       );
 
       expect(lines, [
-        'Paid Amex USD 300.',
+        'Paid Citi USD 300.',
         'Counted in your debt plan.',
-        'Amex payment bill marked paid.',
+        'Citi payment bill marked paid.',
       ]);
     });
 
@@ -192,7 +192,7 @@ void main() {
           'total': '350.0000',
           'payments': [
             {
-              'accountId': 'amex',
+              'accountId': 'citi',
               'transferGroupId': 't1',
               'amount': '300.0000',
               'debtPaymentId': 'dp',
@@ -209,7 +209,7 @@ void main() {
             },
           ],
         }),
-        nameOf: (id) => id == 'amex' ? 'Amex' : 'Visa',
+        nameOf: (id) => id == 'citi' ? 'Citi' : 'Visa',
         fallbackCurrency: 'EUR',
         l: l,
         money: money,
@@ -217,7 +217,7 @@ void main() {
 
       expect(lines, [
         'Paid 2 cards, EUR 350 in all.',
-        'Amex: Counted in your debt plan.',
+        'Citi: Counted in your debt plan.',
         "Visa: Your debt plan wasn't updated: that debt has as many payments as it can hold.",
       ]);
     });
@@ -252,10 +252,10 @@ void main() {
         'principal': '9.0000',
         'balanceAfter': '90.0000',
         'provenance': 'USER_LOGGED',
-        'fromCardPayment': {'transferGroupId': 'tg', 'fromAccountName': 'SoFi Checking'},
+        'fromCardPayment': {'transferGroupId': 'tg', 'fromAccountName': 'Riverbank Checking'},
       });
 
-      expect(payment.fromCardPayment?.fromAccountName, 'SoFi Checking');
+      expect(payment.fromCardPayment?.fromAccountName, 'Riverbank Checking');
       expect(payment.fromCardPayment?.transferGroupId, 'tg');
     });
 
@@ -277,8 +277,8 @@ void main() {
 
     test('a check-in card due reads its figures, and a null minimum', () {
       final due = CardDue.fromJson({
-        'accountId': 'amex',
-        'name': 'Amex',
+        'accountId': 'citi',
+        'name': 'Citi',
         'dueDate': '2026-08-24',
         'owed': {'amount': '412.8000', 'currency': 'USD'},
         'minimumPayment': null,

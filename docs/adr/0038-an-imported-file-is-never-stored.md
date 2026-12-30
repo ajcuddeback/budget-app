@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-25
 - **Deciders:** Repository owner
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 
 ## Context
 
@@ -12,7 +13,7 @@ some QFX files the person's online-banking username (`INTU.USERID`). ADR-0028 de
 the account identifier Budget Owl stores to four digits.
 
 Keeping the uploaded file is tempting for reasons that sound responsible: re-processing after a
-parser fix, "debugging a bad import", showing "you imported chase-aug.ofx yesterday". Each of those
+parser fix, "debugging a bad import", showing "you imported northbank-aug.ofx yesterday". Each of those
 is one setting or one column away, and none of them looks dangerous on its own. That is exactly
 why this needs to be written down: the decision is easy to erode one well-meant change at a time.
 
@@ -53,7 +54,7 @@ What makes that true rather than merely intended:
 |---|---|
 | **Store the raw file** for re-processing after a parser fix | Undoes ADR-0028 for every imported account: the full account number, routing number, holder name and address would sit in the database and every backup. The person can always re-download the statement from their bank, which is the accepted cost |
 | **Store it temporarily** "for debugging a bad import", with an expiry | An expiry is a job that must run, a backup taken before it runs keeps the file for ever, and household deletion must remember it. "How long do you keep my statements?" deserves the answer "we don't" |
-| **Store the file name** for the import history | File names carry account numbers and holder names (`chase-4412-ada-lovelace-aug.ofx`). Decision 4: history shows format, account, counts and time |
+| **Store the file name** for the import history | File names carry account numbers and holder names (`northbank-4412-ada-lovelace-aug.ofx`). Decision 4: history shows format, account, counts and time |
 | **Store a hash of the file** to say "you imported this before" | Tier-1 duplicate detection already makes a re-import visible row by row and adds nothing. A hash would be one more stored artefact with no other use, and it identifies a file across instances |
 | **Multipart upload with an in-memory threshold** | Possible, but it adds a second request parser with its own limits to configure and keep configured, and the default is the unsafe one. One forgotten property puts statements on disk |
 

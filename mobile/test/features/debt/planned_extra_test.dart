@@ -276,7 +276,7 @@ void main() {
         month: '2026-12',
         amount: '5.0000',
         debtId: 'deb-0002',
-        debtName: 'Amex',
+        debtName: 'Citi',
       ),
     );
     final plan = row(
@@ -296,7 +296,7 @@ void main() {
         amount: '300.0000',
         debtId: null,
         debtName: null,
-        target: {'debtId': 'deb-0002', 'name': 'Amex', 'reason': null},
+        target: {'debtId': 'deb-0002', 'name': 'Citi', 'reason': null},
       ),
     );
     final later = row(plannedExtraJson(id: 'later', month: '2027-01', amount: '9.0000'));
@@ -387,12 +387,12 @@ void main() {
           month: '2026-12',
           amount: '1',
           debtId: 'deb-0002',
-          debtName: 'Amex',
+          debtName: 'Citi',
           target: {'debtId': 'deb-0001', 'name': 'Visa', 'reason': 'paid-off'},
         ),
       );
       expect(upcomingNameOf(cleared, thisMonth: '2026-12', f: f).key, 'plannedExtra.forDebt');
-      expect(rollsOnOf(cleared)!.params, {'name': 'Amex', 'target': 'Visa'});
+      expect(rollsOnOf(cleared)!.params, {'name': 'Citi', 'target': 'Visa'});
       expect(rollsOnOf(decide), isNull);
     });
 
@@ -407,14 +407,10 @@ void main() {
           target: {'debtId': 'deb-0002', 'name': name, 'reason': null},
         ),
       );
-      final later = upcomingNameOf(
-        decideIn('2027-06', 'Erica Discover'),
-        thisMonth: '2026-12',
-        f: f,
-      );
+      final later = upcomingNameOf(decideIn('2027-06', 'Jordan Card'), thisMonth: '2026-12', f: f);
       expect(later.key, 'plannedExtra.letThePlanDecideIn');
-      expect(later.params, {'name': 'Erica Discover', 'month': '2027-06'});
-      final now = upcomingNameOf(decideIn('2026-12', 'City Home'), thisMonth: '2026-12', f: f);
+      expect(later.params, {'name': 'Jordan Card', 'month': '2027-06'});
+      final now = upcomingNameOf(decideIn('2026-12', 'Store Card'), thisMonth: '2026-12', f: f);
       expect(now.key, 'plannedExtra.letThePlanDecideNow');
       expect(poolSaid(null, '2027-06', '2026-12', f).key, 'plannedExtra.letThePlanDecide');
       expect(poolSaid('', '2027-06', '2026-12', f).key, 'plannedExtra.letThePlanDecide');

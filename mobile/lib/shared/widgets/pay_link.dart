@@ -51,7 +51,7 @@ class PayUrlField extends StatelessWidget {
   }
 }
 
-/// "Pay at tesla.com ↗". The visible text is the host the server reports, never the address.
+/// "Pay at autofin.com ↗". The visible text is the host the server reports, never the address.
 class PayLink extends ConsumerWidget {
   const PayLink({required this.url, required this.host, super.key});
 

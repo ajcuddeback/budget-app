@@ -1213,7 +1213,7 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         UUID savings = createAccount(household.owner(), "Savings", "2222");
         UUID same = charge(household.owner(), checking, pay().minusDays(3), "-65.00", "ENT");
         charge(household.owner(), checking, pay().minusDays(4), "-65.00", "ENT");
-        charge(household.owner(), checking, pay(), "-65.00", "TECO");
+        charge(household.owner(), checking, pay(), "-65.00", "VOLTA");
         charge(household.owner(), checking, pay(), "-64.99", "ENT");
         charge(household.owner(), checking, pay(), "65.00", "ENT");
         charge(household.owner(), savings, pay(), "-65.00", "ENT");

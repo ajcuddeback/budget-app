@@ -28,6 +28,23 @@ final debtsProvider = NotifierProvider.autoDispose<DebtsResource, Snapshot<DebtL
   DebtsResource.new,
 );
 
+/// `GET /api/debts?includeArchived=true` — every debt, the ones removed from the plan included:
+/// Show archived and Put back, and what Follow the linked card checks a card against (ADR-0092).
+final class AllDebtsResource extends CachedResource<DebtList> {
+  @override
+  String get path => '/api/debts';
+
+  @override
+  Map<String, String> get query => const {'includeArchived': 'true'};
+
+  @override
+  DebtList decode(JsonMap json) => DebtList.fromJson(json);
+}
+
+final allDebtsProvider = NotifierProvider.autoDispose<AllDebtsResource, Snapshot<DebtList>>(
+  AllDebtsResource.new,
+);
+
 /// `GET /api/debt-plan` — the strategy, the amount, the order and **both** projections.
 final class DebtPlanResource extends CachedResource<Plan> {
   @override
@@ -294,6 +311,30 @@ final class DebtWriter {
   }
 
   static String _debt(String id) => '/api/debts/${Uri.encodeComponent(id)}';
+
+  /// **Remove from plan**: archives the debt. It leaves the plan and net worth; its history stays.
+  Future<void> archive(Debt debt) =>
+      _send('POST', '${_debt(debt.id)}/archive', const {}, bump: true);
+
+  /// **Put back**: the debt returns to the plan. The server refuses one that would count a card
+  /// twice (`409 debt-follows-card`, `card-has-debt`).
+  Future<void> unarchive(Debt debt) =>
+      _send('POST', '${_debt(debt.id)}/unarchive', const {}, bump: true);
+
+  /// **Follow the linked card** (ADR-0092): archives this hand-kept card debt and creates the
+  /// card-backed debt that takes its place. Returns that debt's id.
+  Future<String> followCard(Debt debt, String accountId) async {
+    final body = await _send(
+      'POST',
+      '${_debt(debt.id)}/follow-card',
+      {'accountId': accountId, 'version': debt.version},
+      bump: true,
+      idempotent: true,
+    );
+    final created = body?.objectOrNull('debt');
+    if (created == null) throw const AppError.unexpected();
+    return created.string('id');
+  }
 
   Future<void> create(DebtForm form) =>
       _send('POST', '/api/debts', createDebtBody(form), bump: true, idempotent: true);

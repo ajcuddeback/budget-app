@@ -32,7 +32,7 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
 export const FULL_TRAVEL_OWED = '4718.44';
 
 /**
- * A second card with a limit, in `full` mode: the Amex Gold that `payACard: 'demo'` lists, owing
+ * A second card with a limit, in `full` mode: the Citi Gold that `payACard: 'demo'` lists, owing
  * its 250.00 of a 1,000.00 limit. Use the two modes together, or the list has no row for it.
  */
 export const FULL_SECOND_CARD = {

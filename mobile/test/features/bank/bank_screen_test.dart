@@ -118,7 +118,7 @@ void main() {
         connections: [
           connection(
             status: 'PARTIAL',
-            messages: ['Sign in at SoFi again.'],
+            messages: ['Sign in at Riverbank again.'],
             links: [bankLink(flag: 'MISSING', unreadableRows: 1)],
           ),
         ],
@@ -137,7 +137,7 @@ void main() {
     await revealIn(tester, find.text("Your bank's own data"));
     expect(find.textContaining('As of '), findsOneWidget);
     expect(find.text('Banks often lag a day.'), findsOneWidget);
-    await revealIn(tester, find.text('Sign in at SoFi again.'));
+    await revealIn(tester, find.text('Sign in at Riverbank again.'));
     await revealIn(tester, find.text('SimpleFIN no longer returns this account.'));
     await revealIn(tester, find.text("1 bank row couldn't be read. Type it by hand."));
     expect(find.text('Linked · new transactions come in'), findsOneWidget);
@@ -408,7 +408,7 @@ void main() {
                 'id': 'lln-1',
                 'debtId': 'deb-0002',
                 'debtName': 'Car loan',
-                'bankName': 'SoFi',
+                'bankName': 'Riverbank',
                 'bankAccountName': 'Auto Loan',
                 'createdDebt': false,
                 'flag': null,
@@ -494,7 +494,7 @@ void main() {
     await revealIn(
       tester,
       find.text(
-        "SoFi hasn't sent anything new since Aug 18, 2026. "
+        "Riverbank hasn't sent anything new since Aug 18, 2026. "
         'You may need to sign in again at SimpleFIN Bridge.',
       ),
     );

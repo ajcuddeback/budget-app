@@ -36,7 +36,7 @@ const PAYCHECK: Paycheck = {
 })
 class Host {
   readonly paycheck = signal<Paycheck>(PAYCHECK);
-  readonly account = signal<string | null>('SoFi');
+  readonly account = signal<string | null>('Riverbank');
   readonly deposits = signal<TransactionCandidate[]>([]);
   readonly loading = signal(false);
   sent: PaycheckSubmission | null = null;
@@ -125,7 +125,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     fixture.componentInstance.deposits.set([
       {
         id: 't5',
-        accountName: 'SoFi',
+        accountName: 'Riverbank',
         date: '2026-08-19',
         amount: '1100.0000',
         currency: 'USD',
@@ -153,7 +153,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     fixture.componentInstance.deposits.set([
       {
         id: 't5',
-        accountName: 'SoFi',
+        accountName: 'Riverbank',
         date: '2026-08-19',
         amount: '1',
         currency: 'USD',
@@ -206,7 +206,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
   const DEPOSIT: TransactionCandidate = {
     id: 't5',
     accountId: 'a1',
-    accountName: 'SoFi',
+    accountName: 'Riverbank',
     date: '2026-08-19',
     amount: '1100.0000',
     currency: 'USD',

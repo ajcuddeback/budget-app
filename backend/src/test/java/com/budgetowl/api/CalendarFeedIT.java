@@ -151,7 +151,7 @@ class CalendarFeedIT extends ApiTestBase {
     void never_names_an_account_its_number_or_its_balance() {
         Household household = seedHousehold();
         switchOn();
-        UUID account = createAccount(household.owner(), "SoFi Checking", "4321");
+        UUID account = createAccount(household.owner(), "Riverbank Checking", "4321");
         ApiResponse bill =
                 household
                         .owner()
@@ -169,7 +169,10 @@ class CalendarFeedIT extends ApiTestBase {
                 anonymous().get(createFeed(household.owner(), true).stringField("path")).body();
 
         assertThat(body).contains("SUMMARY:Phone due");
-        assertThat(body).doesNotContain("SoFi").doesNotContain("4321").doesNotContain("100.00");
+        assertThat(body)
+                .doesNotContain("Riverbank")
+                .doesNotContain("4321")
+                .doesNotContain("100.00");
     }
 
     @Test

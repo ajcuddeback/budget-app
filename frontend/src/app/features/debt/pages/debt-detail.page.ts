@@ -47,6 +47,9 @@ import { LogPaymentComponent } from '../components/log-payment.component';
 import { PlannedExtraDialogComponent } from '../components/planned-extra-dialog.component';
 import { PlannedExtrasListComponent } from '../components/planned-extras-list.component';
 import { OldStatementComponent } from '../components/old-statement.component';
+import { DebtMoreMenuComponent } from '../components/debt-more-menu.component';
+import { FollowCardDialogComponent } from '../components/follow-card-dialog.component';
+import { canFollowACard, followCandidates, suggestedCard } from '../data/follow-card';
 import {
   BalanceFormValue,
   DebtFormValue,
@@ -190,6 +193,8 @@ interface PaymentRow {
     CreditUsageComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    DebtMoreMenuComponent,
+    FollowCardDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',
@@ -230,6 +235,15 @@ export class DebtDetailPage {
   );
 
   /**
+   * `follow` as the URL carries it: a card's row on Accounts asking this debt to follow that card
+   * (`?follow=<accountId>`), or `done` after a follow landed here. Null when absent.
+   */
+  private readonly followAsked = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('follow'))),
+    { initialValue: null },
+  );
+
+  /**
    * The planned extra a row's *I've paid it* names (`?payExtra=<id>`, #186), so the payment counts
    * toward that row and not the month's first. `?payExtra=1` names none.
    */
@@ -257,6 +271,8 @@ export class DebtDetailPage {
   private readonly payments = signal<readonly DebtPayment[]>([]);
   private readonly paymentTotal = signal(0);
   private readonly siblings = signal<readonly Debt[]>([]);
+  /** Every debt, the archived ones included: what Follow the linked card checks a card against. */
+  private readonly everyDebt = signal<readonly Debt[]>([]);
   protected readonly accounts = signal<readonly Account[]>([]);
   protected readonly bills = signal<readonly Bill[]>([]);
 
@@ -1233,6 +1249,7 @@ export class DebtDetailPage {
       await this.read(id);
       this.noHousehold.set(false);
       this.openPayExtraFromLink();
+      this.openFollowFromLink();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -1269,7 +1286,7 @@ export class DebtDetailPage {
     const [detail, payments, debts, accounts, bills] = await Promise.all([
       firstValueFrom(this.debtsService.get(id)),
       firstValueFrom(this.debtsService.payments(id)),
-      firstValueFrom(this.debtsService.list()),
+      firstValueFrom(this.debtsService.list(true)),
       firstValueFrom(this.accountsService.list()),
       firstValueFrom(this.billsService.list(currentPeriod(), false)),
     ]);
@@ -1304,7 +1321,8 @@ export class DebtDetailPage {
     this.extrasOpen.set(extrasOpen);
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
-    this.siblings.set(debts.debts);
+    this.siblings.set(debts.debts.filter((debt) => !debt.archived));
+    this.everyDebt.set(debts.debts);
     this.accounts.set(accounts.content);
     this.bills.set(bills.content);
   }
@@ -1315,6 +1333,150 @@ export class DebtDetailPage {
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
     }
+  }
+
+  // ------------------------------------------------- remove from plan, follow the linked card
+
+  /** The Remove from plan confirm is open. */
+  protected readonly removing = signal(false);
+  /** The Follow the linked card dialog is open. */
+  protected readonly following = signal(false);
+  /** The card a link from Accounts asked for, preselected in the dialog. */
+  private readonly followAccountId = signal<string | null>(null);
+  /** A refused archive, unarchive or follow, shown on the page: the confirm has closed. */
+  protected readonly archiveError = signal<ApiError | null>(null);
+
+  /** The cards this hand-kept card debt may follow (ADR-0092); empty for any other debt. */
+  protected readonly followCards = computed(() => {
+    const debt = this.debt();
+    return debt ? followCandidates(debt, this.accounts(), this.everyDebt()) : [];
+  });
+
+  /** The one that looks like the same card, to suggest. */
+  protected readonly followSuggested = computed(() => {
+    const debt = this.debt();
+    return debt ? suggestedCard(debt, this.followCards()) : null;
+  });
+
+  /** The offer under the heading: only when one card looks like this debt. */
+  protected readonly followOffer = computed<Said | null>(() => {
+    const debt = this.debt();
+    const card = this.followSuggested();
+    if (!debt || !card || !this.canWrite() || !canFollowACard(debt)) {
+      return null;
+    }
+    return said(card.bank ? 'debt.follow.offerBank' : 'debt.follow.offerHand', {
+      card: card.name,
+    });
+  });
+
+  /** The card-backed debt that took this archived one over, when it is in the household. */
+  protected readonly replacedBy = computed(() => {
+    const id = this.id();
+    return this.everyDebt().find((debt) => debt.replacesDebtId === id)?.id ?? null;
+  });
+
+  protected openRemove(): void {
+    this.resetDialogs();
+    this.archiveError.set(null);
+    this.removing.set(true);
+  }
+
+  protected openFollow(accountId: string | null = null): void {
+    this.resetDialogs();
+    this.archiveError.set(null);
+    this.followAccountId.set(accountId);
+    this.following.set(true);
+  }
+
+  /** The dialog's starting card: the one Accounts named, else the look-alike. */
+  protected readonly followStart = computed(() => {
+    const asked = this.followAccountId();
+    if (asked && this.followCards().some((card) => card.id === asked)) {
+      return asked;
+    }
+    return this.followSuggested()?.id ?? null;
+  });
+
+  protected async remove(): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    await this.archiveWrite(() => firstValueFrom(this.debtsService.archive(debt.id)), {
+      key: 'debt.archive.removed',
+    });
+  }
+
+  protected async putBack(): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    await this.archiveWrite(() => firstValueFrom(this.debtsService.unarchive(debt.id)), {
+      key: 'debt.archive.putBackDone',
+    });
+  }
+
+  /** Follows the card, then opens the card-backed debt that took this one over. */
+  protected async follow(accountId: string): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      const followed = await firstValueFrom(
+        this.debtsService.followCard(debt.id, { accountId, version: debt.version }),
+      );
+      this.resetDialogs();
+      await this.router.navigate(['/debt-plan', followed.debt.id], {
+        queryParams: { follow: 'done' },
+      });
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  private async archiveWrite(request: () => Promise<unknown>, done: Said): Promise<void> {
+    this.dialogBusy.set(true);
+    this.archiveError.set(null);
+    try {
+      await request();
+      this.resetDialogs();
+      this.notice.set(done);
+      await this.reload();
+    } catch (thrown) {
+      this.resetDialogs();
+      this.archiveError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /**
+   * `?follow=<accountId>` from a card's row on Accounts opens the dialog on that card; `?follow=done`
+   * says the follow landed. Either way the parameter is dropped, so a reload does neither again.
+   */
+  private openFollowFromLink(): void {
+    const asked = this.followAsked();
+    if (asked === null) {
+      return;
+    }
+    if (asked === 'done') {
+      this.notice.set({ key: 'debt.follow.done' });
+    } else if (this.followCards().length > 0) {
+      this.openFollow(asked);
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { follow: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   // ---------------------------------------------------------------------------- the actions
@@ -1639,6 +1801,8 @@ export class DebtDetailPage {
   }
 
   private resetDialogs(): void {
+    this.following.set(false);
+    this.removing.set(false);
     this.payingCard.set(null);
     this.cardNotice.set([]);
     this.editing.set(false);

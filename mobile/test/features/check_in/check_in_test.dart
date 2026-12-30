@@ -139,7 +139,7 @@ void main() {
       await tapText(tester, 'Yes, prepaid');
 
       expect(writes(server), [
-        'PUT /api/check-ins/2026-W34/answers/odd.row-2026-08-18-chase-out-126',
+        'PUT /api/check-ins/2026-W34/answers/odd.row-2026-08-18-northbank-out-126',
       ]);
       expect(server.state, 'prepaid');
       expect(server.served.last, 'GET /api/check-ins/current');
@@ -262,7 +262,7 @@ void main() {
       await tapVisible(tester, find.text('Remember these shops next time'));
       expect(server.state, 'remembered', reason: 'the replacement carried version 0');
       expect(writes(server).toSet(), {
-        'PUT /api/check-ins/2026-W34/answers/cat.row-2026-08-19-chase-out-18.5',
+        'PUT /api/check-ins/2026-W34/answers/cat.row-2026-08-19-northbank-out-18.5',
       });
     });
 

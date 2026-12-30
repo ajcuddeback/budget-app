@@ -513,7 +513,7 @@ final class BillsPage {
   List<Bill> get ended => content.where((b) => b.active && b.endedAndGone).toList();
 }
 
-/// "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the
+/// "On CITI: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the
 /// rule the bills total uses.
 final class AccountBills {
   const AccountBills({

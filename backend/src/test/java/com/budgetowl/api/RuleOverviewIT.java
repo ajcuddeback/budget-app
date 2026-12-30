@@ -139,19 +139,19 @@ class RuleOverviewIT extends ApiTestBase {
                                 "{\"matchKind\":\"EXACT\",\"matchText\":\"Shell\","
                                         + "\"renameTo\":\"Shell fuel\"}");
         assertThat(shadowed.status()).as(shadowed.body()).isEqualTo(201);
-        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID volta = bill(home.owner(), "VOLTA", "65.00", "");
         ApiResponse named =
                 home.owner()
                         .put(
-                                "/api/bills/" + teco + "/statement-names",
-                                "{\"names\":[{\"matchText\":\"TECO\",\"accountId\":\""
+                                "/api/bills/" + volta + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"VOLTA\",\"accountId\":\""
                                         + checking
                                         + "\"}]}");
         assertThat(named.status()).as(named.body()).isEqualTo(200);
         typed(home.owner(), checking, today().minusDays(3), "-54.20", "KROGER #123");
         typed(home.owner(), checking, today().minusDays(200), "-9.99", "KROGER #123");
-        typed(home.owner(), checking, today().minusDays(1), "-65.00", "TECO PEOPLES");
-        typed(home.owner(), checking, today().minusDays(2), "12.00", "TECO PEOPLES");
+        typed(home.owner(), checking, today().minusDays(1), "-65.00", "VOLTA PIONEER");
+        typed(home.owner(), checking, today().minusDays(2), "12.00", "VOLTA PIONEER");
         UUID answered = typed(home.owner(), checking, today().minusDays(4), "-500.00", "PAYMENT");
         jdbc.update(
                 "INSERT INTO bank_row_answers (id, household_id, transaction_id, answer)"
@@ -177,8 +177,8 @@ class RuleOverviewIT extends ApiTestBase {
         assertThat(overview.get("categorise").get(0).get("recent").get("latest").isNull()).isTrue();
 
         JsonNode name = overview.get("bills").get(0);
-        assertThat(name.get("billId").asString()).isEqualTo(teco.toString());
-        assertThat(name.get("billName").asString()).isEqualTo("TECO");
+        assertThat(name.get("billId").asString()).isEqualTo(volta.toString());
+        assertThat(name.get("billName").asString()).isEqualTo("VOLTA");
         assertThat(name.get("billActive").asBoolean()).isTrue();
         assertThat(name.get("matchKind").asString()).isEqualTo("CONTAINS");
         assertThat(name.get("accountName").asString()).isEqualTo("Checking");
@@ -212,24 +212,24 @@ class RuleOverviewIT extends ApiTestBase {
                 home.owner()
                         .post(
                                 "/api/accounts",
-                                "{\"name\":\"Amex\",\"type\":\"CREDIT_CARD\","
+                                "{\"name\":\"Citi\",\"type\":\"CREDIT_CARD\","
                                         + "\"currency\":\"USD\",\"openingBalance\":\"0.00\"}");
         assertThat(made.status()).as(made.body()).isIn(200, 201);
         UUID card = UUID.fromString(made.stringField("id"));
-        UUID amex = bill(home.owner(), "Amex", "300.00", "");
+        UUID citi = bill(home.owner(), "Citi", "300.00", "");
         ApiResponse debt =
                 home.owner()
                         .post(
                                 "/api/debts",
                                 """
-                                {"name":"Amex","kind":"CREDIT_CARD","balance":"300.00",
+                                {"name":"Citi","kind":"CREDIT_CARD","balance":"300.00",
                                  "balanceDate":"%s","apr":"20","minimumPayment":"25.00",
                                  "accountId":"%s","billId":"%s"}
                                 """
-                                        .formatted(today().minusDays(20), card, amex));
+                                        .formatted(today().minusDays(20), card, citi));
         assertThat(debt.status()).as(debt.body()).isEqualTo(201);
-        UUID teco = bill(home.owner(), "TECO", "65.00", "");
-        for (UUID bill : java.util.List.of(amex, teco)) {
+        UUID volta = bill(home.owner(), "VOLTA", "65.00", "");
+        for (UUID bill : java.util.List.of(citi, volta)) {
             ApiResponse named =
                     home.owner()
                             .put(
@@ -242,7 +242,7 @@ class RuleOverviewIT extends ApiTestBase {
 
         assertThat(bills).hasSize(2);
         for (JsonNode name : bills) {
-            boolean isAmex = name.get("billId").asString().equals(amex.toString());
+            boolean isAmex = name.get("billId").asString().equals(citi.toString());
             assertThat(name.get("paysACard").asBoolean()).as(name.toString()).isEqualTo(isAmex);
         }
     }
@@ -250,19 +250,19 @@ class RuleOverviewIT extends ApiTestBase {
     @Test
     void a_name_changed_or_removed_alone_keeps_one_added_after_the_page_read() {
         Household home = seedHousehold();
-        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID volta = bill(home.owner(), "VOLTA", "65.00", "");
         ApiResponse named =
                 home.owner()
                         .put(
-                                "/api/bills/" + teco + "/statement-names",
-                                "{\"names\":[{\"matchText\":\"TECO\"},"
-                                        + "{\"matchText\":\"PEOPLES GAS\"}]}");
+                                "/api/bills/" + volta + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"VOLTA\"},"
+                                        + "{\"matchText\":\"PIONEER GAS\"}]}");
         assertThat(named.status()).as(named.body()).isEqualTo(200);
         JsonNode read = read(home.owner().get("/api/rules/overview")).get("bills");
         String tecoId = null;
         String gasId = null;
         for (JsonNode name : read) {
-            if (name.get("matchText").asString().equals("TECO")) {
+            if (name.get("matchText").asString().equals("VOLTA")) {
                 tecoId = name.get("id").asString();
             } else {
                 gasId = name.get("id").asString();
@@ -272,20 +272,21 @@ class RuleOverviewIT extends ApiTestBase {
         ApiResponse added =
                 home.member()
                         .post(
-                                "/api/bills/" + teco + "/statement-names",
-                                "{\"matchText\":\"TECO ENERGY\",\"matchKind\":\"EXACT\"}");
+                                "/api/bills/" + volta + "/statement-names",
+                                "{\"matchText\":\"VOLTA ENERGY\",\"matchKind\":\"EXACT\"}");
         assertThat(added.status()).as(added.body()).isEqualTo(201);
 
         ApiResponse edited =
                 home.owner()
                         .patch(
-                                "/api/bills/" + teco + "/statement-names/" + tecoId,
-                                "{\"matchText\":\"TECO PEOPLES\",\"matchKind\":\"STARTS_WITH\"}");
+                                "/api/bills/" + volta + "/statement-names/" + tecoId,
+                                "{\"matchText\":\"VOLTA PIONEER\",\"matchKind\":\"STARTS_WITH\"}");
         ApiResponse removed =
-                home.owner().delete("/api/bills/" + teco + "/statement-names/" + gasId);
-        ApiResponse again = home.owner().delete("/api/bills/" + teco + "/statement-names/" + gasId);
+                home.owner().delete("/api/bills/" + volta + "/statement-names/" + gasId);
+        ApiResponse again =
+                home.owner().delete("/api/bills/" + volta + "/statement-names/" + gasId);
         ApiResponse viewer =
-                home.viewer().delete("/api/bills/" + teco + "/statement-names/" + tecoId);
+                home.viewer().delete("/api/bills/" + volta + "/statement-names/" + tecoId);
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
         assertThat(edited.stringField("matchKind")).isEqualTo("STARTS_WITH");
@@ -297,32 +298,32 @@ class RuleOverviewIT extends ApiTestBase {
                                 "SELECT match_kind || ' ' || match_text FROM bill_statement_names"
                                         + " WHERE bill_id = ? ORDER BY match_text",
                                 String.class,
-                                teco))
-                .containsExactly("EXACT TECO ENERGY", "STARTS_WITH TECO PEOPLES");
+                                volta))
+                .containsExactly("EXACT VOLTA ENERGY", "STARTS_WITH VOLTA PIONEER");
     }
 
     @Test
     void a_name_edit_refuses_a_bad_text_and_a_name_of_another_bill() {
         Household home = seedHousehold();
-        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID volta = bill(home.owner(), "VOLTA", "65.00", "");
         UUID gas = bill(home.owner(), "Gas", "40.00", "");
         home.owner()
                 .put(
-                        "/api/bills/" + teco + "/statement-names",
-                        "{\"names\":[{\"matchText\":\"TECO\"}]}");
+                        "/api/bills/" + volta + "/statement-names",
+                        "{\"names\":[{\"matchText\":\"VOLTA\"}]}");
         String id =
                 jdbc.queryForObject(
                         "SELECT id::text FROM bill_statement_names WHERE bill_id = ?",
                         String.class,
-                        teco);
+                        volta);
 
         ApiResponse blank =
                 home.owner()
                         .patch(
-                                "/api/bills/" + teco + "/statement-names/" + id,
+                                "/api/bills/" + volta + "/statement-names/" + id,
                                 "{\"matchText\":\"  \"}");
         ApiResponse missing =
-                home.owner().patch("/api/bills/" + teco + "/statement-names/" + id, "{}");
+                home.owner().patch("/api/bills/" + volta + "/statement-names/" + id, "{}");
         ApiResponse wrongBill =
                 home.owner()
                         .patch(
@@ -340,7 +341,7 @@ class RuleOverviewIT extends ApiTestBase {
                                 "SELECT match_text FROM bill_statement_names WHERE id = ?::uuid",
                                 String.class,
                                 id))
-                .isEqualTo("TECO");
+                .isEqualTo("VOLTA");
     }
 
     @Test

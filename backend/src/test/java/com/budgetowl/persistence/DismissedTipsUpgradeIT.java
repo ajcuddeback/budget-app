@@ -48,7 +48,7 @@ class DismissedTipsUpgradeIT {
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
     private static final UUID SAVINGS = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
-    private static final UUID AMEX = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
+    private static final UUID CITI = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
 
     private static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
@@ -63,7 +63,7 @@ class DismissedTipsUpgradeIT {
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
-                            + " VALUES (?, ?, 'SoFi Checking', 'CHECKING', 'USD', 3000),"
+                            + " VALUES (?, ?, 'Riverbank Checking', 'CHECKING', 'USD', 3000),"
                             + " (?, ?, 'Ally Savings', 'SAVINGS', 'USD', 5000)",
                     CHECKING,
                     DEMO,
@@ -72,9 +72,9 @@ class DismissedTipsUpgradeIT {
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance,"
-                            + " due_day, apr) VALUES (?, ?, 'AMEX', 'CREDIT_CARD', 'USD', 0, ?,"
+                            + " due_day, apr) VALUES (?, ?, 'CITI', 'CREDIT_CARD', 'USD', 0, ?,"
                             + " 24.99)",
-                    AMEX,
+                    CITI,
                     DEMO,
                     today().getDayOfMonth());
             UpgradeDatabase.update(
@@ -83,7 +83,7 @@ class DismissedTipsUpgradeIT {
                             + " VALUES (gen_random_uuid(), ?, ?, ?, -1240.00),"
                             + " (gen_random_uuid(), ?, ?, ?, -41.20)",
                     DEMO,
-                    AMEX,
+                    CITI,
                     today().minusDays(40),
                     DEMO,
                     CHECKING,
@@ -116,7 +116,7 @@ class DismissedTipsUpgradeIT {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class))
                 .isEqualTo(2);
         assertThat(balance(jdbc, CHECKING)).isEqualByComparingTo("2958.80");
-        assertThat(balance(jdbc, AMEX)).isEqualByComparingTo("-1240.00");
+        assertThat(balance(jdbc, CITI)).isEqualByComparingTo("-1240.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM flyway_schema_history WHERE version = '73'"
@@ -135,8 +135,8 @@ class DismissedTipsUpgradeIT {
         assertThat(before.tips()).hasSize(1);
         Tip tip = before.tips().getFirst();
         assertThat(tip.kind()).isEqualTo(Tip.Kind.PAY_CARD_TO_AVOID_INTEREST);
-        assertThat(tip.accountName()).isEqualTo("AMEX");
-        assertThat(tip.fromAccountName()).isEqualTo("SoFi Checking");
+        assertThat(tip.accountName()).isEqualTo("CITI");
+        assertThat(tip.fromAccountName()).isEqualTo("Riverbank Checking");
         assertThat(tip.interest().amount()).isEqualByComparingTo("34");
 
         advice.dismiss(OWNER, tip.key());
@@ -144,7 +144,7 @@ class DismissedTipsUpgradeIT {
         assertThat(advice.advise(OWNER, month).tips()).isEmpty();
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         assertThat(balance(jdbc, CHECKING)).isEqualByComparingTo("2958.80");
-        assertThat(balance(jdbc, AMEX)).isEqualByComparingTo("-1240.00");
+        assertThat(balance(jdbc, CITI)).isEqualByComparingTo("-1240.00");
     }
 
     @Test

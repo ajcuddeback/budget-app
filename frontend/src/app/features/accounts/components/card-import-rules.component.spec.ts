@@ -6,8 +6,8 @@ import { CardImportRulesComponent } from './card-import-rules.component';
 
 const RULE: ImportCardRule = {
   id: 'r1',
-  cardAccountId: 'amex',
-  pattern: 'AMEX <i>EPAYMENT</i>',
+  cardAccountId: 'citi',
+  pattern: 'CITI <i>EPAYMENT</i>',
   createdAt: '2026-11-03T10:00:00Z',
 };
 
@@ -26,18 +26,18 @@ async function render(rules: ImportCardRule[], canWrite: boolean) {
 describe('CardImportRulesComponent', () => {
   it('lists each rule’s text as text, with Remove naming it', async () => {
     const { root, removed } = await render([RULE], true);
-    expect(root.textContent).toContain('AMEX <i>EPAYMENT</i>');
+    expect(root.textContent).toContain('CITI <i>EPAYMENT</i>');
     expect(root.querySelector('i')).toBeNull();
     const button = root.querySelector('button');
     expect(button?.textContent).toContain('Remove');
-    expect(button?.textContent).toContain('AMEX');
+    expect(button?.textContent).toContain('CITI');
     button?.click();
     expect(removed).toEqual([RULE]);
   });
 
   it('offers a viewer no Remove', async () => {
     const { root } = await render([RULE], false);
-    expect(root.textContent).toContain('AMEX');
+    expect(root.textContent).toContain('CITI');
     expect(root.querySelector('button')).toBeNull();
   });
 
