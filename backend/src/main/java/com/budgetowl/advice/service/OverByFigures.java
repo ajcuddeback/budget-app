@@ -16,6 +16,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.envelope.service.OverPlan;
 import com.budgetowl.period.service.PeriodSummary;
+import com.budgetowl.period.service.UnplannedSpendingService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -43,10 +44,15 @@ public class OverByFigures {
 
     private final AdviceLedgerRepository ledger;
     private final DebtRepository debts;
+    private final UnplannedSpendingService unplannedSpending;
 
-    public OverByFigures(AdviceLedgerRepository ledger, DebtRepository debts) {
+    public OverByFigures(
+            AdviceLedgerRepository ledger,
+            DebtRepository debts,
+            UnplannedSpendingService unplannedSpending) {
         this.ledger = ledger;
         this.debts = debts;
+        this.unplannedSpending = unplannedSpending;
     }
 
     /** The month's unplanned outflows, by account and day: the rows {@code notInPlan} sums. */
@@ -57,7 +63,8 @@ public class OverByFigures {
                         context.householdId(),
                         context.currency().getCurrencyCode(),
                         context.period().atDay(1),
-                        context.period().atEndOfMonth())) {
+                        context.period().atEndOfMonth(),
+                        unplannedSpending.heldOut(context.householdId()))) {
             pieces.add(new Piece(row.accountId(), row.date(), row.outflow().negate()));
         }
         return List.copyOf(pieces);

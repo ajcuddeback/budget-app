@@ -625,6 +625,25 @@ class PairMatcherTest {
     }
 
     @Test
+    void aOneWordCardNameIsAShopsNameTooSoItIsNoEvidence() {
+        List<PairMatcher.LinkedCard> named =
+                List.of(new PairMatcher.LinkedCard("GBP", List.of("Tesco", "Apple"), null));
+        assertThat(PairMatcher.paysALinkedCard("CARD PAYMENT TO TESCO STORES", named)).isFalse();
+        assertThat(PairMatcher.paysALinkedCard("CARD PAYMENT TO APPLE.COM/BILL", named)).isFalse();
+        List<PairMatcher.LinkedCard> twoWords =
+                List.of(new PairMatcher.LinkedCard("GBP", List.of("Tesco Clubcard"), null));
+        assertThat(PairMatcher.paysALinkedCard("PAYMENT TESCO CLUBCARD", twoWords)).isTrue();
+    }
+
+    @Test
+    void autoPayWrittenAsTwoWordsIsAPaymentNotALoan() {
+        assertThat(PairMatcher.paysALinkedCard("WF CREDIT CARD AUTO PAY", USD_CARDS)).isTrue();
+        assertThat(PairMatcher.paysALinkedCard("AUTO PMT x8812", USD_CARDS)).isTrue();
+        assertThat(PairMatcher.paysALinkedCard("NORTHBANK AUTO LOAN PMT", USD_CARDS)).isFalse();
+        assertThat(PairMatcher.paysALinkedCard("CAPITAL ONE AUTO PMT", USD_CARDS)).isFalse();
+    }
+
+    @Test
     void aCardPhraseOrAPaymentNamingALinkedCardWaits() {
         for (String line :
                 List.of(

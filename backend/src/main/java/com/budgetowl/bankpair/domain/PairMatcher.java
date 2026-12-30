@@ -529,12 +529,12 @@ public final class PairMatcher {
      * for the card's side (amended 2026-12-30). A payment word alone is not enough: a utility, the
      * rent or a loan says <em>payment</em> too. It needs a card phrase ({@code CREDIT CARD}, {@code
      * CREDIT CRD}, {@code CARDPMT}, …), or a payment word and the line naming one of the cards: one
-     * of its names as whole words, when that name has a word beyond generic card vocabulary, or its
-     * last four as a token, as {@link #namesLastFour} reads one. Never a refund, a reward or
-     * interest, and never a line about a loan, a mortgage, a lease or the rent.
+     * of its names as whole words, when that name has two words or more and one beyond generic card
+     * vocabulary, or its last four as a token, as {@link #namesLastFour} reads one. Never a refund,
+     * a reward or interest, and never a line about a loan, a mortgage, a lease or the rent.
      */
     public static boolean paysALinkedCard(String text, List<LinkedCard> cards) {
-        String words = words(text);
+        String words = autopayAsOneWord(words(text));
         if (words == null || cards.isEmpty() || mentionsNonPayment(text)) {
             return false;
         }
@@ -553,12 +553,33 @@ public final class PairMatcher {
             }
             for (String name : card.names()) {
                 String named = words(name);
-                if (named != null && distinctive(named) && words.contains(named)) {
+                if (named != null && evidentName(named) && words.contains(named)) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    /**
+     * Whether a card's name, in {@link #words} form, is evidence on its own: at least two words,
+     * one of them beyond generic vocabulary. A one-word name ("Tesco", "Apple") is also a shop's,
+     * so a purchase there would read as paying the card.
+     */
+    private static boolean evidentName(String named) {
+        return WHITESPACE.split(named.strip()).length >= 2 && distinctive(named);
+    }
+
+    /**
+     * "AUTO PAY" / "AUTO PMT" / "AUTO PYMT" read as the one payment word {@code AUTOPAY}, so the
+     * loan word {@code AUTO} does not stop "CREDIT CARD AUTO PAY" (security re-check, Low 3).
+     */
+    private static String autopayAsOneWord(String words) {
+        return words == null
+                ? null
+                : words.replace(" AUTO PAY ", " AUTOPAY ")
+                        .replace(" AUTO PMT ", " AUTOPAY ")
+                        .replace(" AUTO PYMT ", " AUTOPAY ");
     }
 
     /** Whether a card's name, in {@link #words} form, has a word that is not generic vocabulary. */

@@ -42,8 +42,12 @@ public class UnplannedSpendingService {
         this.holds = holds;
     }
 
-    /** The rows held out of unplanned spending today, or the one stand-in id when none are. */
-    private Set<UUID> heldOut(UUID householdId) {
+    /**
+     * The rows held out of unplanned spending today, or the one stand-in id when none are. Public
+     * so a query that must agree with {@code notInPlan} (Over by's split by account) excludes the
+     * same rows. The household must come from the caller's verified membership.
+     */
+    public Set<UUID> heldOut(UUID householdId) {
         Set<UUID> held = new java.util.HashSet<>();
         holds.orderedStream().forEach(hold -> held.addAll(hold.heldOut(householdId)));
         return held.isEmpty() ? Set.of(NONE_HELD) : Set.copyOf(held);

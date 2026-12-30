@@ -23,7 +23,10 @@ import org.springframework.data.repository.query.Param;
  */
 public interface AdviceLedgerRepository extends Repository<Transaction, UUID> {
 
-    /** The month's unplanned outflows, by account and day: the rows {@code notInPlan} sums. */
+    /**
+     * The month's unplanned outflows, by account and day: the rows {@code notInPlan} sums, less the
+     * same rows it holds out ({@code UnplannedSpendingService#heldOut}).
+     */
     @Query(
             """
             select new com.budgetowl.advice.persistence.AccountDayOutflow(
@@ -37,6 +40,7 @@ public interface AdviceLedgerRepository extends Repository<Transaction, UUID> {
               and t.balanceCorrection = false
               and t.amount < 0
               and t.date >= :from and t.date <= :to
+              and t.id not in :heldOut
               and not
             """
                     + PeriodLedgerRepository.OWNED
@@ -51,7 +55,8 @@ public interface AdviceLedgerRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
             @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
+            @Param("to") LocalDate to,
+            @Param("heldOut") Collection<UUID> heldOut);
 
     /**
      * The entries of the given envelopes, by day and by the account each entry's transaction is in

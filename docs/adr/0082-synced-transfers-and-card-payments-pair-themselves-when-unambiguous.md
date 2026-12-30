@@ -176,13 +176,16 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    **plainly pays one of the household's open linked cards in its currency**
    (`PairMatcher.paysALinkedCard`): a card phrase (`CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`,
    `CARDPMT`, `CC PYMT`), or a payment word **and** the line naming a linked card: the card's
-   account name or the bank's name for that account, each only when it has a word beyond generic
+   account name or the bank's name for that account, each only when it has at least two words (a
+   one-word name such as "Tesco" is also a shop's) and a word beyond generic
    card vocabulary (`CARD`, `CREDIT`, `DEBIT`, `VISA`, `MASTERCARD`, `AMEX`, `BANK`, `ACCOUNT`,
    `CHECKING`, `SAVINGS`, the payment words, …), or the card's last four as a token (decision 1's
    token rule, unique across the household). The card's **bank's** name is never evidence ("CAPITAL
    ONE AUTO PMT" names the bank, not the card). A payment word alone never waits: a utility, the
    rent or a loan says *payment* too, and a line with `LOAN`, `MORTGAGE`, `MTG`, `AUTO`, `STUDENT`,
-   `LEASE` or `RENT` never waits at all. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
+   `LEASE` or `RENT` never waits at all ("AUTO PAY", "AUTO PMT" and "AUTO PYMT" read as `AUTOPAY`,
+   a payment word, not a loan). Over by's split by account leaves out the same held rows, so it
+   agrees with *Not in plan*. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
    BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked about and never answered
    *paid from outside* or *None of these* (`409 bank-pair-stale`), because remembering it would
    leave the card's side to be asked *paid from outside* later.
