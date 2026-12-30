@@ -20,6 +20,8 @@ import 'package:nightjar/features/accounts/presentation/accounts_screen.dart' sh
 import 'package:nightjar/features/advice/data/advice_repository.dart';
 import 'package:nightjar/features/advice/presentation/advice_views.dart';
 import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart' show NetWorth;
+import 'package:nightjar/features/assets/domain/net_worth_history.dart';
 import 'package:nightjar/features/bank/data/bank_repository.dart';
 import 'package:nightjar/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:nightjar/features/bills/data/bills_repository.dart';
@@ -29,10 +31,11 @@ import 'package:nightjar/features/check_in/domain/check_in.dart';
 import 'package:nightjar/features/debt/data/debt_repository.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
 import 'package:nightjar/features/envelopes/data/envelopes.dart';
-import 'package:nightjar/features/envelopes/domain/envelope.dart' show EnvelopePage;
+import 'package:nightjar/features/envelopes/domain/envelope.dart' show Envelope, EnvelopePage;
 import 'package:nightjar/features/goals/data/goals_repository.dart';
 import 'package:nightjar/features/goals/domain/goal.dart';
 import 'package:nightjar/features/home/domain/home_cards.dart';
+import 'package:nightjar/features/home/presentation/home_charts.dart';
 import 'package:nightjar/features/insights/data/reports_repository.dart';
 import 'package:nightjar/features/insights/domain/reports.dart';
 import 'package:nightjar/features/needs_you/data/needs_you_repository.dart';
@@ -41,7 +44,6 @@ import 'package:nightjar/features/whats_new/presentation/whats_new_notice.dart';
 import 'package:nightjar/shared/figures.dart';
 import 'package:nightjar/shared/widgets/bo_icon.dart';
 import 'package:nightjar/shared/widgets/hero_card.dart';
-import 'package:nightjar/shared/widgets/jar.dart';
 import 'package:nightjar/shared/widgets/payee_avatar.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
@@ -88,8 +90,10 @@ class HomeScreen extends ConsumerWidget {
     final goals = ref.watch(goalsProvider);
     final debt = ref.watch(debtPlanProvider);
 
+    final hasWorth = (ref.watch(netWorthProvider).data?.assetCount ?? 0) > 0;
     Future<void> refresh() => Future.wait([
       ref.read(netWorthProvider.notifier).refresh(),
+      if (hasWorth) ref.read(netWorthHistoryProvider(HistoryRange.all).notifier).refresh(),
       ref.read(checkInProvider(null).notifier).refresh(),
       ref.read(periodSummaryProvider(period).notifier).refresh(),
       ref.read(adviceProvider(period).notifier).refresh(),
@@ -146,6 +150,7 @@ class HomeScreen extends ConsumerWidget {
             // month goes over, and is otherwise two taps away on Bills & income.
             MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
             const _NeedsYouCard(),
+            _GoalsAndDebtCard(goals: goals, debt: debt),
             _ComingUpCard(
               bills: _all([bills, ?nextBills]),
               income: [?income.data, ?nextIncome?.data],
@@ -159,7 +164,6 @@ class HomeScreen extends ConsumerWidget {
             ),
             _EnvelopesCard(snapshot: envelopes, period: period),
             _SpendingCard(snapshot: spending, period: period),
-            _GoalsAndDebtCard(goals: goals, debt: debt),
             _AccountsCard(snapshot: accounts),
           ],
         ],
@@ -220,8 +224,9 @@ Widget _withAmount(
   );
 }
 
-/// The hero: the greeting, What's left as one sentence (the page's heading), how many days are
-/// left, and the summary's own figures. It never shows another figure and never computes one.
+/// The hero: the date, What's left as the headline (the page's heading), the summary's own
+/// figures, and the month bar drawn from the same summary. It shows no other figure and computes
+/// none.
 class _Hero extends ConsumerWidget {
   const _Hero({
     required this.snapshot,
@@ -242,15 +247,15 @@ class _Hero extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final locale = context.localeName;
     final local = now.toLocal();
-    final name = firstName(ref.watch(signedInProvider)?.user.displayName ?? '');
-    final date = intl.DateFormat.MMMMEEEEd(locale).format(local);
-    final greeting = switch (greetingAt(local)) {
-      Greeting.morning => l.home_hero_morning(name, date),
-      Greeting.afternoon => l.home_hero_afternoon(name, date),
-      Greeting.evening => l.home_hero_evening(name, date),
-    };
     final month = _monthName(period, locale);
-    final sentence = text.headlineMedium?.copyWith(
+    final left = daysLeft(CalendarDate.of(now));
+    final days = switch (left) {
+      0 => l.home_hero_lastDay(month),
+      1 => l.home_hero_daysLeftOne,
+      _ => l.home_hero_daysLeft(intl.NumberFormat.decimalPattern(locale).format(left)),
+    };
+    final when = l.home_hero_when(intl.DateFormat.MMMMEEEEd(locale).format(local), days);
+    final headline = text.headlineMedium?.copyWith(
       fontSize: TypeScaleTokens.heroSentence,
       height: LeadingTokens.tight,
     );
@@ -261,11 +266,11 @@ class _Hero extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: SpaceTokens.s3,
           children: [
-            Text(greeting, style: text.bodySmall?.copyWith(color: c.ink2)),
+            Text(when, style: text.bodySmall?.copyWith(color: c.ink2)),
             if (s != null)
-              ..._summary(context, s, month, sentence)
+              ..._summary(context, s, month, headline)
             else if (snapshot.error != null && !snapshot.loading) ...[
-              Semantics(header: true, child: Text(l.home_hero_failed(month), style: sentence)),
+              Semantics(header: true, child: Text(l.home_hero_failed(month), style: headline)),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: OutlinedButton(
@@ -278,7 +283,7 @@ class _Hero extends ConsumerWidget {
               Semantics(
                 label: l.common_loading,
                 child: Container(
-                  height: TypeScaleTokens.heroSentence * 2,
+                  height: TypeScaleTokens.hero * 1.2,
                   decoration: BoxDecoration(
                     color: c.surfaceSunk,
                     borderRadius: BorderRadius.circular(RadiusTokens.sm),
@@ -294,74 +299,58 @@ class _Hero extends ConsumerWidget {
   List<Widget> _summary(BuildContext context, PeriodSummary s, String month, TextStyle? style) {
     final l = context.l10n;
     final c = context.colors;
-    final text = Theme.of(context).textTheme;
-    final left = daysLeft(CalendarDate.of(now));
     String money(String wire) => context.money(s.money(wire));
     final which = heroCase(s);
-    final sentence = switch (which) {
-      HeroCase.covered => _withAmount(
-        (amount) => l.home_hero_covered(month, amount),
+    final amount = TextStyle(fontSize: TypeScaleTokens.hero, color: c.brand);
+    final headline = switch (which) {
+      HeroCase.covered || HeroCase.planned => _withAmount(
+        (figure) => l.home_hero_left(figure, month),
         money(s.left),
         style: style,
-        amountStyle: TextStyle(color: c.brand),
+        amountStyle: which == HeroCase.covered ? amount : amount.copyWith(color: c.ink),
       ),
       HeroCase.over => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: SpaceTokens.s2,
         children: [
           BoIcon(BoIcons.alert, color: c.negative, size: TypeScaleTokens.heroSentence),
           Expanded(
             child: _withAmount(
-              (amount) => l.home_hero_over(month, amount),
+              l.home_hero_overPlan,
               context.money(Money(-s.money(s.left).amount, s.currency)),
               style: style,
-              amountStyle: TextStyle(color: c.negative),
+              amountStyle: amount.copyWith(color: c.negative),
             ),
           ),
         ],
       ),
-      HeroCase.planned => Text(l.home_hero_planned(month), style: style),
       HeroCase.empty => Text(l.home_hero_empty(month), style: style),
     };
-    final line = text.bodyLarge?.copyWith(color: c.ink2);
     return [
-      Semantics(header: true, child: sentence),
-      if (which == HeroCase.empty && canWrite)
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton(
-            onPressed: () => context.go('/bills'),
-            child: Text(l.home_hero_addPaycheck),
-          ),
+      Semantics(header: true, child: headline),
+      if (which != HeroCase.empty)
+        Wrap(
+          spacing: SpaceTokens.s6,
+          runSpacing: SpaceTokens.s3,
+          children: [
+            _Figure(label: l.home_hero_comingIn, figure: money(s.income)),
+            if (s.committed case final committed?)
+              _Figure(label: l.home_hero_plannedOut, figure: money(committed)),
+            if ((signOf(s.bills) ?? 0) != 0)
+              _Figure(label: l.home_hero_billsToPay, figure: money(s.billsOutstanding)),
+          ],
         ),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (which != HeroCase.empty) Text(l.home_hero_counted, style: line),
-          Text(switch (left) {
-            0 => l.home_hero_lastDay(month),
-            1 => l.home_hero_daysLeftOne,
-            _ => l.home_hero_daysLeft(
-              intl.NumberFormat.decimalPattern(context.localeName).format(left),
+      MonthBarView(summary: s, month: month),
+      if (which == HeroCase.empty) ...[
+        if (canWrite)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton(
+              onPressed: () => context.go('/bills'),
+              child: Text(l.home_hero_addPaycheck),
             ),
-          }, style: line),
-        ],
-      ),
-      Wrap(
-        spacing: SpaceTokens.s6,
-        runSpacing: SpaceTokens.s3,
-        children: [
-          _Figure(label: l.home_hero_comingIn, figure: money(s.income)),
-          if (s.committed case final committed?)
-            _Figure(label: l.home_hero_plannedOut, figure: money(committed)),
-          if ((signOf(s.bills) ?? 0) != 0)
-            _Figure(
-              label: l.home_hero_billsToPay,
-              figure: l.home_hero_billsOf(money(s.billsOutstanding), money(s.bills)),
-            ),
-        ],
-      ),
-      HelpToggle(text: l.home_hero_help, label: l.common_helpToggle),
+          ),
+      ] else
+        HelpToggle(text: l.home_hero_help, label: l.common_helpToggle),
     ];
   }
 }
@@ -560,9 +549,6 @@ class _NeedsYouCard extends ConsumerWidget {
             ],
           ),
         ),
-        Gutter(
-          child: Text(l.needsYou_home_lede, style: text.bodyMedium?.copyWith(color: c.ink2)),
-        ),
         const NeedsYouList(limit: 3),
         const HandledFooter(short: true),
       ],
@@ -697,40 +683,10 @@ class _SpendingCard extends ConsumerWidget {
   }
 }
 
-/// A row of a card: what it is at the start, its figures at the end — under it at large text.
-class _Line extends StatelessWidget {
-  const _Line({required this.start, required this.end, this.leading});
-
-  final Widget? leading;
-  final List<Widget> start;
-  final List<Widget> end;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
-    child: Row(
-      spacing: SpaceTokens.s3,
-      children: [
-        ?leading,
-        Expanded(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: SpaceTokens.s2,
-            runSpacing: SpaceTokens.s1,
-            children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: start),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: end),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Coming up: what is overdue, then the bills due and paychecks expected in the next two weeks.
-/// The paychecks are a second read: should it fail, the bills still show.
+/// Coming up: the two weeks ahead as a rail of dates (dashboard.md, *Coming up*). What is overdue
+/// first, then each day with something on it: paychecks (money in) above bills (money out), each
+/// with its dot, name and signed amount. The paychecks are a second read: should it fail, the bills
+/// still show. With nothing due, the empty axis and a line say so.
 class _ComingUpCard extends StatelessWidget {
   const _ComingUpCard({
     required this.bills,
@@ -756,9 +712,18 @@ class _ComingUpCard extends StatelessWidget {
           snapshot: bills,
           onRetry: onRetry,
           builder: (pages) {
-            final rows = comingUp(pages, today, income: income);
-            if (rows.isEmpty) return [Sentence(l.home_comingUp_empty)];
-            return [for (final row in rows) _ComingUpLine(row: row, today: today)];
+            final stops = comingUpStops(comingUp(pages, today, income: income));
+            if (stops.isEmpty) {
+              return [
+                const SizedBox(height: SpaceTokens.s2),
+                EmptyAxis(today: l.home_comingUp_today),
+                Sentence(l.home_comingUp_empty),
+              ];
+            }
+            return [
+              const _MoneyLegend(),
+              for (final stop in stops) _RailStop(stop: stop, today: today),
+            ];
           },
         ),
       ],
@@ -766,71 +731,148 @@ class _ComingUpCard extends StatelessWidget {
   }
 }
 
-class _ComingUpLine extends StatelessWidget {
-  const _ComingUpLine({required this.row, required this.today});
+/// "Money in" and "Money out", each by its swatch. Decorative beside the signed amounts.
+class _MoneyLegend extends StatelessWidget {
+  const _MoneyLegend();
 
-  final ComingUpRow row;
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink2);
+    Widget key(Color colour, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SpaceTokens.s2,
+      children: [
+        Container(
+          width: SpaceTokens.s3,
+          height: SpaceTokens.s3,
+          decoration: BoxDecoration(
+            color: colour,
+            borderRadius: BorderRadius.circular(RadiusTokens.xs),
+          ),
+        ),
+        Text(label, style: style),
+      ],
+    );
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
+        child: Wrap(
+          spacing: SpaceTokens.s4,
+          children: [
+            key(c.chart3, l.home_comingUp_moneyIn),
+            key(c.chart2, l.home_comingUp_moneyOut),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One stop of the rail: its date (or *Overdue*) at the start, what falls on it at the end.
+class _RailStop extends StatelessWidget {
+  const _RailStop({required this.stop, required this.today});
+
+  final ComingUpDay stop;
   final CalendarDate today;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final days = daysBetween(today, row.date);
-    final when = row.overdue
-        ? l.home_comingUp_wasDue(context.date(row.date))
-        : switch (days) {
-            0 => l.home_comingUp_today,
-            1 => l.home_comingUp_tomorrow,
-            _ => l.home_comingUp_inDays(
-              intl.NumberFormat.decimalPattern(context.localeName).format(days),
+    final count = intl.NumberFormat.decimalPattern(context.localeName);
+    final date = stop.date;
+    final head = date == null
+        ? StatusChip(tone: ChipTone.negative, label: l.home_comingUp_overdue)
+        : Text(
+            date == today
+                ? l.home_comingUp_today
+                : intl.DateFormat.MMMEd(context.localeName)
+                      .format(DateTime.utc(date.year, date.month, date.day)),
+            style: text.labelMedium?.copyWith(
+              color: context.colors.ink2,
+              fontWeight: const FontWeight(WeightTokens.bold),
             ),
-          };
-    final figure = text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    return switch (row) {
-      BillDue(:final bill, :final occurrence) => _Line(
-        leading: PayeeAvatar(
-          name: bill.name,
-          category: bill.categoryName,
-          parentCategory: bill.categoryParentName,
-          size: AvatarSize.sm,
+          );
+    final items = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SpaceTokens.s2,
+      children: [
+        for (final row in stop.ins) _RailItem(row: row),
+        if (stop.moreIns > 0) CardNote(l.home_comingUp_more(count.format(stop.moreIns))),
+        for (final row in stop.outs) _RailItem(row: row),
+        if (stop.moreOuts > 0) CardNote(l.home_comingUp_more(count.format(stop.moreOuts))),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+      child: MergeSemantics(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // The date beside what falls on it while there is room; at large text, above it.
+            if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 300) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: SpaceTokens.s2,
+                children: [head, items],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpaceTokens.s3,
+              children: [
+                SizedBox(width: box.maxWidth * 0.32, child: head),
+                Expanded(child: items),
+              ],
+            );
+          },
         ),
-        start: [
-          Text(bill.name, style: text.titleSmall),
-          Text(when, style: text.bodySmall?.copyWith(color: context.colors.ink3)),
-        ],
-        end: [
-          Text(
-            '\u2212${context.money(bill.money(occurrence.expectedAmount))}',
-            textDirection: context.amountDirection,
-            style: figure,
-          ),
-          if (occurrence.overdue)
-            StatusChip(tone: ChipTone.negative, label: l.home_comingUp_overdue),
-        ],
       ),
-      PaycheckDue(:final source, :final paycheck) => _Line(
-        leading: PayeeAvatar(name: source.name, icon: BoIcons.briefcase, size: AvatarSize.sm),
-        start: [
-          Text(source.name, style: text.titleSmall),
-          Text(
-            source.accountName == null ? when : l.home_comingUp_into(when, source.accountName!),
-            style: text.bodySmall?.copyWith(color: context.colors.ink3),
-          ),
-        ],
-        end: [
-          Text(
-            '+${context.money(Money.fromWire(paycheck.plannedAmount, source.currency))}',
-            textDirection: context.amountDirection,
-            style: figure?.copyWith(fontWeight: const FontWeight(WeightTokens.bold)),
-          ),
-        ],
-      ),
-    };
+    );
   }
 }
 
-/// Envelopes: the four with least left for their size, each a small jar, two by two.
+/// A bill or paycheck on the rail: a dot in its direction's colour, its name, its signed amount.
+class _RailItem extends StatelessWidget {
+  const _RailItem({required this.row});
+
+  final ComingUpRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final figure = text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final (dot, shown, style) = switch (row) {
+      BillDue(:final bill, :final occurrence) => (
+        occurrence.overdue ? c.negative : c.chart2,
+        '\u2212${context.money(bill.money(occurrence.expectedAmount))}',
+        figure,
+      ),
+      PaycheckDue(:final source, :final paycheck) => (
+        c.chart3,
+        '+${context.money(Money.fromWire(paycheck.plannedAmount, source.currency))}',
+        figure?.copyWith(fontWeight: const FontWeight(WeightTokens.bold)),
+      ),
+    };
+    return Row(
+      spacing: SpaceTokens.s3,
+      children: [
+        Container(
+          width: SpaceTokens.s2,
+          height: SpaceTokens.s2,
+          decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+        ),
+        Expanded(child: Text(row.name, style: text.bodyMedium)),
+        Text(shown, textDirection: context.amountDirection, style: style),
+      ],
+    );
+  }
+}
+
+/// Envelopes: the four with least left for their size, each a bar of what is left (dashboard.md,
+/// *Envelopes*): low under a fifth, outlined when over, and *Over by* said in words with the icon.
 class _EnvelopesCard extends ConsumerWidget {
   const _EnvelopesCard({required this.snapshot, required this.period});
 
@@ -847,7 +889,7 @@ class _EnvelopesCard extends ConsumerWidget {
       title: l.home_envelopes_heading,
       trailing: all == null || all.isEmpty
           ? null
-          : l.home_envelopes_all(
+          : l.home_allCount(
               intl.NumberFormat.decimalPattern(context.localeName).format(all.length),
             ),
       onOpen: () => context.go('/more/envelopes'),
@@ -857,56 +899,98 @@ class _EnvelopesCard extends ConsumerWidget {
           onRetry: () => unawaited(ref.read(envelopesProvider(period.wire).notifier).refresh()),
           builder: (page) {
             if (openEnvelopes(page).isEmpty) {
-              return [Sentence(l.home_envelopes_empty(period.long(context.localeName)))];
+              return [
+                const SizedBox(height: SpaceTokens.s2),
+                const ExcludeSemantics(
+                  child: Column(
+                    spacing: SpaceTokens.s4,
+                    children: [GhostTrack(), GhostTrack(), GhostTrack()],
+                  ),
+                ),
+                const SizedBox(height: SpaceTokens.s2),
+                Sentence(l.home_envelopes_empty(period.long(context.localeName))),
+              ];
             }
             return [
-              LayoutBuilder(
-                builder: (context, box) => Wrap(
-                  spacing: SpaceTokens.s3,
-                  runSpacing: SpaceTokens.s3,
-                  children: [
-                    for (final e in leastLeft(page))
-                      SizedBox(
-                        width: (box.maxWidth - SpaceTokens.s3) / 2,
-                        child: Row(
-                          spacing: SpaceTokens.s2,
+              for (final e in leastLeft(page))
+                Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: SpaceTokens.s2,
+                    children: [
+                      MergeSemantics(
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: SpaceTokens.s3,
                           children: [
-                            Jar(
-                              remaining: e.remaining.amount.toStringAsFixed(4),
-                              amount: e.amount.amount.toStringAsFixed(4),
-                              size: JarSize.sm,
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            Text(e.name, style: text.titleSmall),
+                            if (e.overspent)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: SpaceTokens.s1,
                                 children: [
-                                  Text(e.name, style: text.titleSmall),
+                                  BoIcon(
+                                    BoIcons.alert,
+                                    color: c.negative,
+                                    size: TypeScaleTokens.small,
+                                  ),
                                   Text(
-                                    e.overspent
-                                        ? l.home_envelopes_overBy(
-                                            context.money(
-                                              Money(e.remaining.amount.abs(), e.currency),
-                                            ),
-                                          )
-                                        : l.home_envelopes_left(context.money(e.remaining)),
+                                    l.home_envelopes_overBy(
+                                      context.money(Money(e.remaining.amount.abs(), e.currency)),
+                                    ),
                                     style: text.bodySmall?.copyWith(
-                                      color: e.overspent ? c.negative : c.ink2,
+                                      color: c.negative,
+                                      fontWeight: const FontWeight(WeightTokens.bold),
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                   ),
                                 ],
+                              )
+                            else
+                              Text(
+                                l.home_envelopes_leftOf(
+                                  context.money(e.remaining),
+                                  context.money(e.amount),
+                                ),
+                                style: text.bodySmall?.copyWith(
+                                  color: c.ink2,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
-                  ],
+                      ExcludeSemantics(child: _envelopeBar(context, e)),
+                    ],
+                  ),
                 ),
-              ),
+              CardNote(l.home_envelopes_foot),
             ];
           },
         ),
       ],
+    );
+  }
+
+  /// What is left as a share of the amount: a ratio, never a figure.
+  Widget _envelopeBar(BuildContext context, Envelope e) {
+    final c = context.colors;
+    if (e.overspent) {
+      return Meter(fraction: 1, color: c.jarOver, height: SpaceTokens.s3, outlined: true);
+    }
+    final share =
+        (amountFraction(
+                  e.remaining.amount.toStringAsFixed(4),
+                  e.amount.amount.toStringAsFixed(4),
+                ) ??
+                0)
+            .clamp(0.0, 1.0);
+    return Meter(
+      fraction: share,
+      color: share < 0.2 ? c.jarLow : c.jarFill,
+      height: SpaceTokens.s3,
     );
   }
 }
@@ -932,7 +1016,12 @@ class _GoalsAndDebtCard extends ConsumerWidget {
           builder: (page) {
             final open = openGoals(page);
             return [
-              if (open.isEmpty) Sentence(l.home_goals_empty),
+              if (open.isEmpty) ...[
+                const SizedBox(height: SpaceTokens.s2),
+                const ExcludeSemantics(child: GhostTrack()),
+                const SizedBox(height: SpaceTokens.s2),
+                Sentence(l.home_goals_empty),
+              ],
               for (final goal in open.take(goalLimit)) _GoalRow(goal: goal),
             ];
           },
@@ -1033,7 +1122,8 @@ class _GoalRow extends StatelessWidget {
   }
 }
 
-/// "Debt-free April 2029" · "$26,480.00 owed across 3 debts": the plan currency's group.
+/// "Debt-free April 2029" · "$26,480.00 owed across 3 debts": the plan currency's group, and its
+/// balance falling to zero from the `series` the plan already sends, once the plan clears.
 class _DebtRow extends StatelessWidget {
   const _DebtRow({required this.plan});
 
@@ -1042,41 +1132,62 @@ class _DebtRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.colors;
     final text = Theme.of(context).textTheme;
     final group = plan.planGroup;
     if (group == null) return const SizedBox.shrink();
     final month = group.selected.debtFreeMonth;
     final owed = context.money(group.money(group.owed));
+    final series = group.selected.series;
+    final axis = text.labelSmall?.copyWith(color: c.ink3);
     return _RowLink(
       hint: l.home_openCard(l.nav_debtPlan),
       onTap: () => context.go('/more/debt-plan'),
-      child: Row(
-        spacing: SpaceTokens.s3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SpaceTokens.s1,
         children: [
-          const PayeeAvatar(name: '', icon: BoIcons.trendDown, size: AvatarSize.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  month == null
-                      ? l.home_debt_seePlan
-                      : l.home_goalsDebt_debtFree(monthText(month, context.localeName)),
-                  style: text.titleSmall,
-                ),
-                Text(
-                  plan.debtCount == 1
-                      ? l.home_goalsDebt_owedOne(owed)
-                      : l.home_goalsDebt_owed(
-                          owed,
-                          intl.NumberFormat.decimalPattern(context.localeName)
-                              .format(plan.debtCount),
-                        ),
-                  style: text.bodySmall?.copyWith(color: context.colors.ink2),
-                ),
-              ],
-            ),
+          Text(
+            month == null
+                ? l.home_debt_seePlan
+                : l.home_goalsDebt_debtFree(monthText(month, context.localeName)),
+            style: text.titleSmall,
           ),
+          Text(
+            plan.debtCount == 1
+                ? l.home_goalsDebt_owedOne(owed)
+                : l.home_goalsDebt_owed(
+                    owed,
+                    intl.NumberFormat.decimalPattern(context.localeName).format(plan.debtCount),
+                  ),
+            style: text.bodySmall?.copyWith(color: c.ink2),
+          ),
+          if (month != null && series.length >= 2) ...[
+            const SizedBox(height: SpaceTokens.s2),
+            Sparkline(
+              amounts: [for (final point in series) point.balance],
+              color: c.chart2,
+              fromZero: true,
+              label: l.home_goalsDebt_chart(
+                context.money(group.money(series.first.balance)),
+                monthText(month, context.localeName),
+              ),
+            ),
+            ExcludeSemantics(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(l.home_goalsDebt_now, style: axis),
+                  Text(
+                    intl.DateFormat.yMMM(context.localeName).format(
+                      DateTime.utc(int.parse(month.substring(0, 4)), int.parse(month.substring(5))),
+                    ),
+                    style: axis,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1093,13 +1204,16 @@ class _AccountsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     final base = ref.watch(signedInProvider)?.membership?.baseCurrency;
     final worth = ref.watch(netWorthProvider).data;
     final numbers = intl.NumberFormat.decimalPattern(context.localeName);
     String time(DateTime at) => intl.DateFormat.jm(context.localeName).format(at.toLocal());
+    final open = snapshot.data == null ? null : openAccounts(snapshot.data!);
+    final hasWorth = worth != null && worth.assetCount > 0;
+    final history = hasWorth ? ref.watch(netWorthHistoryProvider(HistoryRange.all)).data : null;
     return _HomeCard(
       title: l.home_accounts_heading,
+      trailing: open == null || open.isEmpty ? null : l.home_allCount(numbers.format(open.length)),
       onOpen: () => context.go('/accounts'),
       children: [
         _Read(
@@ -1110,61 +1224,197 @@ class _AccountsCard extends ConsumerWidget {
             if (open.isEmpty) return [Sentence(l.home_accounts_empty)];
             return [
               for (final account in open.take(accountLimit))
-                _Line(
-                  leading: PayeeAvatar(
-                    name: account.name,
-                    icon: account.type == 'CREDIT_CARD' ? BoIcons.card : BoIcons.wallet,
-                    size: AvatarSize.sm,
-                  ),
-                  start: [
-                    Text(accountTitle(context, account), style: text.titleSmall),
-                    if (account.bank case final bank?)
-                      StatusChip(
-                        tone: ChipTone.bank,
-                        label: bank.lastSyncedAt == null
-                            ? l.home_accounts_bank
-                            : l.home_accounts_bankAt(time(bank.lastSyncedAt!)),
-                      )
-                    else
-                      StatusChip(tone: ChipTone.byHand, label: l.home_accounts_byHand),
-                  ],
-                  end: [
+                _AccountRow(account: account, base: base, time: time),
+              if (hasWorth)
+                _RowLink(
+                  hint: l.home_openCard(l.home_netWorth_heading),
+                  onTap: () => context.go('/more/net-worth'),
+                  child: _NetWorthLine(worth: worth, history: history),
+                ),
+            ];
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// One account: its type's mark, name, balance and source chip; a card with a limit adds a bar of
+/// what it owes against it, and says so in words when it is past it.
+class _AccountRow extends StatelessWidget {
+  const _AccountRow({required this.account, required this.base, required this.time});
+
+  final Account account;
+  final String? base;
+  final String Function(DateTime at) time;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final limit = cardLimit(account);
+    String money(String wire) => context.money(Money.fromWire(wire, account.currency));
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SpaceTokens.s3,
+        children: [
+          PayeeAvatar(
+            name: account.name,
+            icon: account.type == 'CREDIT_CARD' ? BoIcons.card : BoIcons.wallet,
+            size: AvatarSize.sm,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpaceTokens.s1,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: SpaceTokens.s2,
+                  children: [
+                    Expanded(child: Text(accountTitle(context, account), style: text.titleSmall)),
                     Text(
                       account.currency == base
                           ? context.money(account.balance)
                           : '${context.money(account.balance)} ${account.currency}',
                       textDirection: context.amountDirection,
                       style: text.titleSmall?.copyWith(
+                        fontWeight: const FontWeight(WeightTokens.bold),
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
-              CardNote(l.home_accounts_all(numbers.format(open.length))),
-              if (worth != null && worth.assetCount > 0)
-                _RowLink(
-                  hint: l.home_openCard(l.home_netWorth_heading),
-                  onTap: () => context.go('/more/net-worth'),
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: SpaceTokens.s2,
-                    children: [
-                      Text(l.home_netWorth_heading, style: text.titleSmall),
-                      Text(
-                        context.money(Money.fromWire(worth.netWorth, worth.currency)),
-                        textDirection: context.amountDirection,
-                        style: text.titleSmall?.copyWith(
-                          fontWeight: const FontWeight(WeightTokens.bold),
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
+                if (account.bank case final bank?)
+                  StatusChip(
+                    tone: ChipTone.bank,
+                    label: bank.lastSyncedAt == null
+                        ? l.home_accounts_bank
+                        : l.home_accounts_bankAt(time(bank.lastSyncedAt!)),
+                  )
+                else
+                  StatusChip(tone: ChipTone.byHand, label: l.home_accounts_byHand),
+                if (limit != null) ...[
+                  const SizedBox(height: SpaceTokens.s1),
+                  ExcludeSemantics(
+                    child: Meter(
+                      fraction: limit.fraction,
+                      color: limit.over ? c.negative : c.chart2,
+                    ),
                   ),
-                ),
-            ];
-          },
+                  if (limit.over)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: SpaceTokens.s1,
+                      children: [
+                        BoIcon(BoIcons.alert, color: c.negative, size: TypeScaleTokens.small),
+                        Flexible(
+                          child: Text(
+                            l.home_accounts_overLimit(money(limit.limit)),
+                            style: text.bodySmall?.copyWith(
+                              color: c.negative,
+                              fontWeight: const FontWeight(WeightTokens.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      l.home_accounts_limit(money(limit.limit)),
+                      style: text.bodySmall?.copyWith(color: c.ink2),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Net worth under the accounts: the figure, and its line over time once the history answers.
+class _NetWorthLine extends StatelessWidget {
+  const _NetWorthLine({required this.worth, required this.history});
+
+  final NetWorth worth;
+  final NetWorthHistory? history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final points = history?.points ?? const <HistoryPoint>[];
+    final figure = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.home_netWorth_heading, style: text.bodySmall?.copyWith(color: c.ink2)),
+        Text(
+          context.money(Money.fromWire(worth.netWorth, worth.currency)),
+          textDirection: context.amountDirection,
+          style: text.titleLarge?.copyWith(
+            fontFamily: FontTokens.body,
+            fontWeight: const FontWeight(WeightTokens.bold),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
+    );
+    final h = history;
+    if (h == null || points.length < 2) return figure;
+    String money(String wire) => context.money(Money.fromWire(wire, h.currency));
+    final first = points.first;
+    final start = DateTime.parse(first.day);
+    final axis = text.labelSmall?.copyWith(color: c.ink3);
+    final line = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Sparkline(
+          amounts: [for (final p in points) p.netWorth],
+          color: c.chart1,
+          height: SpaceTokens.s10,
+          label: l.home_netWorth_chart(
+            money(first.netWorth),
+            intl.DateFormat.yMMMd(context.localeName).format(start),
+            money(points.last.netWorth),
+          ),
+        ),
+        ExcludeSemantics(
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: SpaceTokens.s2,
+            children: [
+              Text(intl.DateFormat.yMMM(context.localeName).format(start), style: axis),
+              Text(l.home_netWorth_today, style: axis),
+            ],
+          ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The line beside the figure while there is room; at large text, under it.
+        if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 300) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s2,
+            children: [figure, line],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: SpaceTokens.s5,
+          children: [
+            figure,
+            Expanded(child: line),
+          ],
+        );
+      },
     );
   }
 }

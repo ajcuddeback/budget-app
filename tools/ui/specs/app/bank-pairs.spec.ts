@@ -35,7 +35,7 @@ for (const dark of [false, true]) {
     test('Home says once what was matched, and Review opens Needs you', async ({ page, ui }) => {
       const calls = await start(page, 'owner', dark);
       await page.goto('/');
-      const line = page.getByText('Nightjar Budget matched 1 thing from your bank');
+      const line = page.getByText('1 matched from your bank');
       await expect(line).toBeVisible();
       await check(ui, `bank-pairs-home${theme}`);
 
@@ -46,7 +46,9 @@ for (const dark of [false, true]) {
         page.getByText('Paired the $500.00 card payment from Everyday Checking'),
       ).toBeVisible();
       await expect(page.getByText('Which account paid this?')).toBeVisible();
-      await expect(page.getByText("Paid from an account Nightjar Budget doesn't track?")).toBeVisible();
+      await expect(
+        page.getByText("Paid from an account Nightjar Budget doesn't track?"),
+      ).toBeVisible();
       await check(ui, `bank-pairs-needs-you${theme}`);
 
       await page.getByRole('button', { name: 'Choose the account' }).click();

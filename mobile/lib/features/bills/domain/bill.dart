@@ -739,6 +739,8 @@ final class PeriodSummary {
     this.overPlan,
     this.notInPlan,
     this.movedToInvestments,
+    this.billsExcludingDebts,
+    this.debtPayments,
   });
 
   factory PeriodSummary.fromJson(JsonMap json) => PeriodSummary(
@@ -769,7 +771,18 @@ final class PeriodSummary {
     notInPlan: json.amountOrNull('notInPlan'),
     // #161: absent from an older server.
     movedToInvestments: json.amountOrNull('movedToInvestments'),
+    // ADR-0049's parts of `committed`, sent beside it: absent from a server older than 0.5.0.
+    billsExcludingDebts: json.amountOrNull('billsExcludingDebts'),
+    debtPayments: json.amountOrNull('debtPayments'),
   );
+
+  /// `bills` less the bills that pay a debt's minimum: one part of `committed`; null from an older
+  /// server.
+  final String? billsExcludingDebts;
+
+  /// Every debt's payment this month, by its bill or at its minimum: one part of `committed`; null
+  /// from an older server.
+  final String? debtPayments;
 
   /// Envelopes spent past their allocation, and all spending from archived ones; null from an
   /// older server.

@@ -3103,11 +3103,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_home_matched(String count) {
-    return 'Nightjar Budget matched $count things from your bank';
+    return '$count matched from your bank';
   }
 
   @override
-  String get bank_home_matchedOne => 'Nightjar Budget matched 1 thing from your bank';
+  String get bank_home_matchedOne => '1 matched from your bank';
 
   @override
   String get bank_home_review => 'Review';
@@ -11597,11 +11597,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get health_yes => 'Yes';
 
   @override
-  String home_accounts_all(String count) {
-    return 'All accounts ($count)';
-  }
-
-  @override
   String get home_accounts_bank => 'Bank';
 
   @override
@@ -11619,9 +11614,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_accounts_heading => 'Accounts';
 
   @override
+  String home_accounts_limit(String limit) {
+    return 'of $limit limit';
+  }
+
+  @override
+  String home_accounts_overLimit(String limit) {
+    return 'Over the $limit limit';
+  }
+
+  @override
   String home_allCount(String count) {
     return 'All $count';
   }
+
+  @override
+  String get home_bar_bills => 'Bills';
+
+  @override
+  String home_bar_caption(String month) {
+    return '$month: what comes in and where it is planned';
+  }
+
+  @override
+  String home_bar_comingIn(String amount) {
+    return 'Coming in $amount';
+  }
+
+  @override
+  String get home_bar_debtPayments => 'Debt payments';
+
+  @override
+  String get home_bar_empty => 'Your paychecks and bills fill this bar';
+
+  @override
+  String get home_bar_envelopes => 'Envelopes';
+
+  @override
+  String get home_bar_goals => 'Goals';
+
+  @override
+  String get home_bar_investments => 'Moved to investments';
+
+  @override
+  String home_bar_left(String amount) {
+    return 'Left $amount';
+  }
+
+  @override
+  String get home_bar_leftHeading => 'Left';
+
+  @override
+  String get home_bar_notInPlan => 'Not in plan';
+
+  @override
+  String get home_bar_overspent => 'Overspent';
 
   @override
   String get home_checkIn_title => 'Weekly check-in · due Sunday';
@@ -11642,13 +11689,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_comingUp_heading => 'Coming up';
 
   @override
-  String home_comingUp_inDays(String count) {
-    return 'In $count days';
-  }
+  String get home_comingUp_list => 'Coming up in the next two weeks';
 
   @override
-  String home_comingUp_into(String whenValue, String account) {
-    return '$whenValue · into $account';
+  String get home_comingUp_moneyIn => 'Money in';
+
+  @override
+  String get home_comingUp_moneyOut => 'Money out';
+
+  @override
+  String home_comingUp_more(String count) {
+    return '+$count more';
   }
 
   @override
@@ -11656,14 +11707,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_comingUp_today => 'Today';
-
-  @override
-  String get home_comingUp_tomorrow => 'Tomorrow';
-
-  @override
-  String home_comingUp_wasDue(String date) {
-    return 'Was due $date';
-  }
 
   @override
   String get home_comingUp_window => 'Next 2 weeks';
@@ -11685,21 +11728,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_debt_seePlan => 'See the plan';
 
   @override
-  String home_envelopes_all(String count) {
-    return 'All envelopes ($count)';
-  }
-
-  @override
   String home_envelopes_empty(String month) {
     return 'No envelopes for $month';
   }
 
   @override
+  String get home_envelopes_foot => 'Bars show what\'s left in each envelope.';
+
+  @override
   String get home_envelopes_heading => 'Envelopes';
 
   @override
-  String home_envelopes_left(String amount) {
-    return '$amount left';
+  String home_envelopes_leftOf(String amount, String total) {
+    return '$amount left of $total';
   }
 
   @override
@@ -11717,6 +11758,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_goals_empty => 'No goals yet';
+
+  @override
+  String home_goalsDebt_chart(String owed, String month) {
+    return 'What\'s owed on the plan: $owed now, nothing by $month';
+  }
 
   @override
   String home_goalsDebt_debtFree(String month) {
@@ -11737,6 +11783,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_goalsDebt_heading => 'Goals and debt';
 
   @override
+  String get home_goalsDebt_now => 'Now';
+
+  @override
   String home_goalsDebt_owed(String owed, String count) {
     return '$owed owed across $count debts';
   }
@@ -11753,45 +11802,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_hero_addPaycheck => 'Add a paycheck';
 
   @override
-  String home_hero_afternoon(String name, String date) {
-    return 'Good afternoon, $name · $date';
-  }
-
-  @override
-  String home_hero_billsOf(String outstanding, String bills) {
-    return '$outstanding of $bills';
-  }
-
-  @override
-  String get home_hero_billsToPay => 'Bills still to pay';
+  String get home_hero_billsToPay => 'Bills to pay';
 
   @override
   String get home_hero_comingIn => 'Coming in';
 
   @override
-  String get home_hero_counted => 'Bills, envelopes, debt payments and goals are already counted.';
-
-  @override
-  String home_hero_covered(String month, String amount) {
-    return 'You\'re covered for $month, with $amount still free.';
-  }
-
-  @override
   String home_hero_daysLeft(String count) {
-    return '$count days to go.';
+    return '$count days to go';
   }
 
   @override
-  String get home_hero_daysLeftOne => '1 day to go.';
+  String get home_hero_daysLeftOne => '1 day to go';
 
   @override
   String home_hero_empty(String month) {
     return 'Nothing planned for $month yet.';
-  }
-
-  @override
-  String home_hero_evening(String name, String date) {
-    return 'Good evening, $name · $date';
   }
 
   @override
@@ -11801,30 +11827,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_hero_help =>
-      'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.';
+      'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals. The bar shows each part, and the empty end is what\'s left.';
 
   @override
   String home_hero_lastDay(String month) {
-    return 'Last day of $month.';
+    return 'Last day of $month';
   }
 
   @override
-  String home_hero_morning(String name, String date) {
-    return 'Good morning, $name · $date';
+  String home_hero_left(String amount, String month) {
+    return '$amount left for $month';
   }
 
   @override
-  String home_hero_over(String month, String amount) {
-    return '$month is over plan by $amount.';
-  }
-
-  @override
-  String home_hero_planned(String month) {
-    return 'Everything coming in for $month is planned.';
+  String home_hero_overPlan(String amount) {
+    return '$amount over plan';
   }
 
   @override
   String get home_hero_plannedOut => 'Planned out';
+
+  @override
+  String home_hero_when(String date, String days) {
+    return '$date · $days';
+  }
 
   @override
   String home_matched_namesMore(String first, String second, String count) {
@@ -11842,7 +11868,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String home_netWorth_chart(String from, String day, String to) {
+    return 'Net worth: $from on $day, $to today';
+  }
+
+  @override
   String get home_netWorth_heading => 'Net worth';
+
+  @override
+  String get home_netWorth_today => 'Today';
 
   @override
   String home_openCard(String name) {
@@ -13909,9 +13943,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String needsYou_home_checked(String time) {
     return 'Banks checked $time';
   }
-
-  @override
-  String get needsYou_home_lede => 'Only things Nightjar Budget couldn\'t be sure about.';
 
   @override
   String needsYou_home_next(String time) {

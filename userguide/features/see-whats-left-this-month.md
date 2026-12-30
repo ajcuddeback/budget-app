@@ -3,8 +3,8 @@
 Nightjar Budget takes the money you expect this month, subtracts what's committed — the bills that fall
 in it, the money you've set aside in envelopes, your debt payments and what you plan to put
 towards your goals — and shows you what's left. That one figure is what the **Budget**
-page is for. Home says the same figure in one sentence at the top, such as **You're covered for
-August, with $25.90 still free.** The sum behind it is on this page.
+page is for. Home shows the same figure at the top, such as **$25.90 left for August**, over a bar of
+where the month's money is planned to go. The sum behind it is on this page.
 
 > **This figure got smaller, and no money went missing.** Nightjar Budget used to leave your debt
 > minimums out of the sum, and then your goals, so the card showed more left than you really had.

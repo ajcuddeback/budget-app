@@ -380,17 +380,17 @@ initials, which open **Preferences**.
 - **The inbox** at the top opens **Needs you**: the questions Nightjar Budget couldn't settle on its own.
   Its count is how many are waiting, and it's gone when nothing is.
 
-**Home is where the app opens.** One sentence at the top says how this month is going, such as
-_"You're covered for August, with $857.10 still free."_, with what's **Coming in**, what's
-**Planned out** and the **Bills still to pay**. Under it come the weekly check-in, **Needs you**,
-the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
-left, **Spending by category**, **Goals and debt** and your **Accounts**, with **Net worth** as
-their last line once you have an asset. Select a card to open its screen. You change things on
+**Home is where the app opens.** The top says what's left this month, such as
+**$857.10 left for August**, with what's **Coming in**, what's **Planned out** and the
+**Bills to pay**, over a bar showing where the month's money is planned to go. Under it come the
+weekly check-in, **Needs you**, **Goals and debt**, the bills and paychecks **Coming up** in the
+next two weeks (overdue ones first), the **Envelopes** with least left, **Spending by category**
+and your **Accounts**, with **Net worth** as their last line once you have an asset. Select a card to open its screen. You change things on
 each card's own screen; Home only answers the questions under **Needs you**. While a weekly
 check-in is waiting, select **Start now** or **Continue** to do it. See
 [See how your month is going](see-how-your-month-is-going.md).
 
-![Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.](../images/use-nightjar-on-your-phone--home.png)
+![Home: $857.10 left for August, Coming in, Planned out and Bills to pay, the month bar split into Bills, Debt payments and Goals, then Set-up: 2 of 3 done.](../images/use-nightjar-on-your-phone--home.png)
 
 ![Transactions, with the round + button above the bar along the bottom.](../images/use-nightjar-on-your-phone--transactions.png)
 

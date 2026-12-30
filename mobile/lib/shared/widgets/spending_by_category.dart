@@ -30,7 +30,24 @@ class SpendingByCategoryView extends StatelessWidget {
     final group = spendingGroup(report);
     final rows = group == null ? const <CategorySpending>[] : spendingRows(group);
     if (group == null || (rows.isEmpty && group.uncategorisedCount == 0)) {
-      return Sentence(l.home_spending_empty(month));
+      // Empty tracks where the bars will be: the card says what will fill it, not a blank.
+      final ghost = Container(
+        height: SpaceTokens.s3,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(RadiusTokens.pill),
+          border: Border.all(color: context.colors.lineStrong),
+        ),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SpaceTokens.s4,
+        children: [
+          ExcludeSemantics(
+            child: Column(spacing: SpaceTokens.s4, children: [ghost, ghost]),
+          ),
+          Sentence(l.home_spending_empty(month)),
+        ],
+      );
     }
     final others = report.currencies.length - 1;
     return Column(
@@ -92,8 +109,8 @@ class SpendingByCategoryView extends StatelessWidget {
   }
 }
 
-/// *This month against last* (0.9.1): this month so far (`--chart-1`) and all of last month
-/// (`--chart-3`), two bars on one scale ([spendingVersus]), each beside its month's name. The
+/// *This month against last* (0.9.1): this month so far (`--chart-2`) and all of last month
+/// (`--chart-4`, a pair the dataviz validator passes in both themes), two bars on one scale ([spendingVersus]), each beside its month's name. The
 /// sentences above carry both figures, so the drawing is left out of semantics rather than read
 /// twice.
 class _Versus extends StatelessWidget {
@@ -125,8 +142,8 @@ class _Versus extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            bar(month, versus.now, c.chart1, const Key('versus-this')),
-            bar(lastMonth, versus.before, c.chart3, const Key('versus-last')),
+            bar(month, versus.now, c.chart2, const Key('versus-this')),
+            bar(lastMonth, versus.before, c.chart4, const Key('versus-last')),
           ],
         ),
       ),

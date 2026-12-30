@@ -101,6 +101,7 @@ function homeRoutes(over: Routes = {}): Routes {
       spendingGroup('GBP', '780.0000', [categoryRow('c1', 'Groceries', '400.0000')]),
     ),
     '/api/net-worth': worth(0),
+    '/api/net-worth/history': refuse(404, 'request-rejected'),
     '/api/bank-connections/status': refuse(404, 'request-rejected'),
     '/api/check-ins/current': WEEK,
     '/api/release-notes': { releases: [] },
@@ -128,7 +129,7 @@ const card = (root: HTMLElement, heading: string): HTMLElement | null =>
 const buttonNamed = (root: Element, name: string) =>
   Array.from(root.querySelectorAll('button')).find((one) => named(one) === name);
 
-const CARDS = ['Coming up', 'Envelopes', 'Goals and debt', 'Accounts', 'Spending by category'];
+const CARDS = ['Goals and debt', 'Coming up', 'Envelopes', 'Spending by category', 'Accounts'];
 
 describe('HomePage', () => {
   beforeEach(() => {
@@ -143,14 +144,12 @@ describe('HomePage', () => {
   });
 
   describe('the cards', () => {
-    it('greets by first name and says the month in one sentence', async () => {
+    it('says the date, not a greeting, and leads with what is left', async () => {
       const { root } = await render();
 
-      expect(root.textContent).toContain('Good morning, Alex · Sunday, November 29');
-      expect(named(root.querySelector('h1'))).toBe(
-        "You're covered for November, with £837.00 still free.",
-      );
-      expect(root.textContent).toContain('1 day to go.');
+      expect(root.textContent).toContain('Sunday, November 29 · 1 day to go');
+      expect(root.textContent).not.toContain('Good morning');
+      expect(named(root.querySelector('h1'))).toBe('£837.00 left for November');
     });
 
     it('reads every card for the device’s month', async () => {
@@ -253,7 +252,7 @@ describe('HomePage', () => {
       const reads = await serve(fixture, http, homeRoutes());
 
       expect(reads).toEqual(['/api/periods/2026-11/summary']);
-      expect(named(root.querySelector('h1'))).toContain("You're covered for November");
+      expect(named(root.querySelector('h1'))).toContain('£837.00 left for November');
     });
 
     it('has no debt line for a household with no debts', async () => {
@@ -270,6 +269,50 @@ describe('HomePage', () => {
 
       expect(card(root, 'Accounts')?.textContent).toContain('Net worth');
       expect(card(root, 'Accounts')?.textContent).toContain('£141,800.00');
+      // The history read 404s, as on a server a release behind: the figure stays, with no line.
+      expect(card(root, 'Accounts')?.querySelector('app-sparkline')).toBeNull();
+    });
+
+    it('draws net worth over time once the history answers, asking for all of it', async () => {
+      const { root, reads } = await render(
+        'OWNER',
+        homeRoutes({
+          '/api/net-worth': worth(1),
+          '/api/net-worth/history': {
+            currency: 'GBP',
+            startsOn: '2026-01-31',
+            startsWith: null,
+            points: [
+              {
+                day: '2026-01-31',
+                netWorth: '120000.0000',
+                assets: '0',
+                accounts: '0',
+                debts: '0',
+              },
+              {
+                day: '2026-11-29',
+                netWorth: '141800.0000',
+                assets: '0',
+                accounts: '0',
+                debts: '0',
+              },
+            ],
+            parts: [],
+          },
+        }),
+      );
+
+      expect(reads).toContain('/api/net-worth/history?range=all');
+      expect(
+        card(root, 'Accounts')?.querySelector('app-sparkline')?.getAttribute('aria-label'),
+      ).toBe('Net worth: £120,000.00 on Jan 31, 2026, £141,800.00 today');
+    });
+
+    it('never asks for net worth history while there is no figure to show', async () => {
+      const { reads } = await render();
+
+      expect(reads.some((url) => url.startsWith('/api/net-worth/history'))).toBe(false);
     });
 
     it('shows no net worth when it cannot be read', async () => {
@@ -524,7 +567,7 @@ describe('HomePage', () => {
       const { root } = await matched();
       const line = root.querySelector('.matched-line')!;
 
-      expect(named(line)).toContain('Nightjar Budget matched 2 things from your bank');
+      expect(named(line)).toContain('2 matched from your bank');
       expect(named(line)).toContain('Water is marked paid.');
       expect(line.querySelector('a')?.getAttribute('href')).toBe('/needs-you');
     });

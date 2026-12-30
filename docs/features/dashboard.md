@@ -4,7 +4,7 @@
   delegated its shape ("I'll leave it to you for the initial version and we can iterate"); this doc
   is the choice.
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-27 (Redesign (A) built, phase 2)
+- **Last updated:** 2026-12-30 (The month bar: Home chart-first, owner's pick of direction A)
 - **Related:** ADR-0040 (one "what you can spend" figure), ADR-0044, ADR-0022 (no cross-currency
   sums), `bills-and-income.md`, `envelopes.md`, `accounts.md`, `goals.md`, `debt-plan.md`,
   `weekly-check-in.md`, `money-flow.md`, `mobile-app.md`
@@ -201,6 +201,11 @@ caller's membership, and are what the linked pages already call. **No server cha
 
 ## Redesign (A), 0.9.0
 
+> **Superseded in part by [The month bar](#the-month-bar-chart-first-home), after 0.10.1.** Its
+> hero, layout, Coming up, Envelopes, Goals and debt and Accounts sections describe 0.9.0 to 0.10.1;
+> where the two disagree, *The month bar* is what is built. Needs you, the lines' rules, first run,
+> states and accessibility stand as written here unless *The month bar* says otherwise.
+
 Issue #180, ADR-0085. Phase 2 of `../plans/redesign-a.md`. Mockups: `../plans/redesign-a/home-*.png`.
 Tokens are `design/tokens/warm.css`; names below are its roles. This section **amends the Rules
 above**: Home now answers *Needs you* in place (ADR-0085), and Coming up lists paychecks. Every
@@ -317,7 +322,7 @@ tracks, `--jar-fill` bars and the category icon per row. The mockup moved it to 
 keeps it because the owner asked for it there (owner can move it).
 
 **This month against last (0.9.1).** Under *"July 2026: $1,943.10 in all"*, two bars on one scale:
-this month so far (`--chart-1`) and last month in all (`--chart-3`), each labelled with its month.
+this month so far (`--chart-2`) and last month in all (`--chart-4`; `--chart-1` and `--chart-3` until the month bar recoloured them), each labelled with its month.
 The longer is the full track; each is a ratio through `amountFraction` (`spending` and
 `comparedSpending`, both already in the response), so no money is summed. The words above carry
 both figures, so the bars are `aria-hidden`. Left out when last month had no spending. The card is
@@ -418,4 +423,189 @@ and *see-whats-left-this-month* are recaptured.
   being-set-up line and no buttons. Any write re-reads every live read, so balances, envelopes and
   spending follow *It's paid* and Undo. The app bar's inbox icon is the shell's: it reads
   `needsYouCountProvider`.
+
+## The month bar: chart-first Home
+
+The owner found Home too wordy and asked for graphics first, with some words. A design pass offered
+three directions; the owner chose **A, the month bar**. This section is what is built after 0.10.1,
+on the web and the phone. **No server change**: every chart is drawn from a field an endpoint Home
+(or the page a card opens) already reads, and every rule above stands: each card restates its own
+endpoint's figures, nothing is summed across cards or currencies, What's left leads, cards load and
+fail on their own, and Home writes only through *Needs you* (ADR-0085).
+
+### Order and layout
+
+Same cards, same order, on every width. Source order is reading order; nothing is moved with CSS.
+
+1. **Hero** (full width): the date, the headline, three figures, the month bar, the help toggle.
+2. **Set-up line**, while set-up is not done (unchanged).
+3. **Two compact lines**, side by side where there is room: the check-in line and the matched line.
+   Either one fills the row when the other has nothing to say.
+4. **Over by** and **Tips** (unchanged: kept by decision 10 of the redesign plan).
+5. **Needs you** (about 7/12) beside **Goals and debt** (about 5/12).
+6. **Coming up**, the full width.
+7. **Envelopes**, **Spending by category** and **Accounts**, a third each.
+
+The web lays each band out as a wrapping flex row: a card that is not drawn (no *Needs you*) lets
+its neighbour take the row, and a band's cards stretch to one height, so no band leaves a gap. The
+page keeps the shell's width (`.page`, 60 rem), like every other page. Below 48 rem, one column.
+The phone is one column in the same order.
+
+### The hero
+
+- **Date line** (`--text-small`, `--ink-2`): *"Thursday, August 20 · 11 days to go"*
+  (`home.hero.when`; *"1 day to go"*, *"Last day of August"*). It replaces the greeting.
+- **Headline** (the page's `h1`, Fraunces): `left` from the summary, the amount in its own element
+  at `--text-hero`, then the words at `--text-hero-sentence`.
+
+  | When | Headline | Amount |
+  | --- | --- | --- |
+  | `left` ≥ 0 | *{left} left for {Month}* (`home.hero.left`) | `--brand`; `--ink` at zero |
+  | `left` < 0 | *{−left} over plan* (`home.hero.overPlan`), alert icon before it | `--negative` |
+  | every term zero | *Nothing planned for {Month} yet.* | — |
+  | read failed | *Couldn't load {Month}.* and **Try again** | — |
+
+  The old sentences (*"You're covered…"*, *"Everything coming in… is planned."*, *"… is over plan
+  by …"*) and the *"already counted"* line are gone: the bar shows what is counted.
+- **Figures**, beside the headline from a 60 rem hero, under it otherwise (two to a row on a
+  phone): **Coming in** `income`; **Planned out** `committed` (left out from a server without it);
+  **Bills to pay** `billsOutstanding` alone, left out when `bills` is zero. (No *"of {bills}"*: that
+  total counts the bills that pay a debt, which the bar files under *Debt payments*, so it never
+  matched the bar's *Bills* and read like a mistake.)
+- **The month bar** (below).
+- **How is this worked out?** (`home.hero.help`), as before. With nothing planned, **Add a paycheck**
+  for a member instead.
+
+### The month bar
+
+One wide track of the month's income, filled by the parts of `committed` the summary already sends
+(ADR-0049, ADR-0064), each a ratio of the whole through `amountFraction` (web
+`features/home/data/month-bar.ts`, phone `monthBar` in `home_cards.dart`):
+
+| Part | Field | Drawn |
+| --- | --- | --- |
+| Bills | `billsExcludingDebts` | `--chart-3` (slate) |
+| Envelopes | `envelopesAllocated` | `--chart-4` (plum) |
+| Debt payments | `debtPayments` | `--chart-2` (apricot) |
+| Goals | `goalsSetAside` | `--chart-5` (teal) |
+| Moved to investments | `movedToInvestments` (#161), when above zero | `--chart-6` (navy) |
+| Overspent | `overPlan`, when above zero | `--negative`, hatched 135° |
+| Not in plan | `notInPlan`, when above zero | `--negative`, hatched 45° |
+
+**Colours (owner request after 0.10.1).** Each part has its own chart token, so neighbours can be
+told apart; `--chart-4/5/6` were added to the design system for it (`design/README.md`). The four
+common parts (`--chart-2/3/4/5`) pass the dataviz validator **all-pairs** in both themes (worst CVD
+ΔE 9.6 light, 9.9 dark; normal-vision ΔE 17.2 light, 17.6 dark), so a zero part dropping out never
+puts two hard-to-tell colours side by side. `--chart-6` (investments, rare) passes against goals,
+debt payments and the negative colour; `--chart-1` is not used, because beside `--chart-2` or
+`--chart-3` it falls under the floors in dark. Spending past the plan is the negative colour as a
+texture, so it can sit beside apricot (which it is close to in dark) and still read differently.
+The validator still flags the system's muted chroma and its dark lightness band; separation, 3:1
+contrast, the 2 px gaps and the words carry the meaning.
+
+- **Covered:** the track is `income` long; the empty end is `left`, pinned *"Left $25.90"* above it.
+- **Over plan:** the track is `committed` long. A 2 px `--ink` mark stands where `income` ends, with
+  the alert icon and *"Coming in $3,640.00"* in `--negative` above it, and everything past the mark
+  is hatched (`--negative` on `--negative-soft`, 45°).
+- Parts are split by 2 px surface gaps and named in words under the bar, each with a swatch in its
+  colour: on a wide hero each label sits under its part when every part is at least 7 % of the
+  track; otherwise (and on every phone) as a list, two to a row, each with its amount and a thin bar
+  of its share in the same colour. *Overspent* and *Not in plan* are worded in `--negative` and
+  hatched, so colour is never the only sign.
+- **Text equivalent.** The drawing is `aria-hidden`; a visually hidden table (web) or one semantics
+  label (phone) states *"August: what comes in and where it is planned"*, Coming in, each part and
+  Left, every figure as the summary sent it.
+- **Nothing planned:** a dashed outline saying *"Your paychecks and bills fill this bar"*.
+- **Older server** (no `committed`, `billsExcludingDebts` or `debtPayments`): no bar; the headline
+  and figures stand.
+- Nothing is summed: the parts add to `committed` on the server, which is why the bar and the
+  figures cannot disagree.
+
+### Compact lines
+
+- **Check-in line**: unchanged copy and rules, drawn as a compact row.
+- **Matched line**: *"2 matched from your bank"* (`bank.home.matched`, was *"Nightjar Budget matched
+  2 things from your bank"*), the names under it, **Review**, and **Hide** for a member.
+
+### The cards
+
+- **Needs you**: unchanged, less its lede line (*"Only things Nightjar Budget couldn't be sure
+  about."*): one short line per card at most, and the footer already says it. A `VIEWER` sees no
+  answer buttons.
+- **Goals and debt**: up to three goals (unchanged pick), each with the `target` avatar, its line and
+  its bar. Then the debt row (unchanged words) and **a payoff line**: the plan currency group's
+  selected strategy's `series` (balances, already in `GET /api/debt-plan`), drawn from its first
+  balance down to zero in `--chart-2` with a soft area, axis *"Now"* and the debt-free month. Named
+  *"What's owed on the plan: $26,480.00 now, nothing by April 2029"*. Drawn only when the plan has a
+  `debtFreeMonth` and at least two points. Empty: an outlined empty track and *"No goals yet"*.
+- **Coming up**: everything in today..today+13 (the five-row cap is gone: each day has a place), plus
+  overdue bills. *Money in* (`--chart-3`) and *Money out* (`--chart-2`) keyed above.
+  - **Web, from a 40 rem card:** a timeline. An *Overdue* stop (negative chip) at the start, then
+    fourteen day stops on one axis, *Today* as a dark pill, a month's first day as *"Sep 1"*.
+    Paychecks stand above the axis on a `--chart-3` stem, bills below on a `--chart-2` stem
+    (`--negative` for overdue); each shows its name and signed amount, a bill its **Pay at** link
+    (#49). At most three per side per day, then *"+2 more"*.
+  - **Narrower, and the phone:** the same stops as a rail of dates (*"Friday, Aug 21"*), each with
+    its items: a dot in the direction's colour, the name, the signed amount. Empty days are left out.
+  - The list is an `ol` named *"Coming up in the next two weeks"*; each stop's date is text (the
+    axis number is `aria-hidden` beside a full date). Direction is said by place and sign (+ / −),
+    never by colour alone.
+  - Empty: the axis with *Today* and fourteen ticks, and *"Nothing due in the next two weeks"*.
+- **Envelopes**: the same four, each a bar of what is left: name, *"$116.70 left of $400.00"*
+  (`home.envelopes.leftOf`), a `--jar-fill` bar (`--jar-low` under a fifth), and over budget an
+  outlined bar in `--jar-over` with the alert icon and *"Over by $11.20"*. Footer: *"Bars show what's
+  left in each envelope."* Empty: three outlined empty tracks and *"No envelopes for August"*. The
+  jars stay on Budget.
+- **Spending by category**: unchanged (#142 and 0.9.1's this month against last), except that the
+  this-month bar is `--chart-2` and last month's `--chart-4` (was `--chart-1` beside `--chart-3`,
+  under the normal-vision floor in dark). Budget's copy of the card changes with it.
+- **Accounts**: rows gain the account type's avatar, the balance on the name's row. A card with a
+  `creditLimit` adds a bar of what it owes (its balance below zero) against the limit, in
+  `--chart-2`, and *"of $5,000.00 limit"*; past it, the bar is full in `--negative` with the alert
+  icon and *"Over the $500.00 limit"*. Net worth (still only with an asset) gains a sparkline from
+  `GET /api/net-worth/history?range=all`, the endpoint the Net worth page reads, asked only once the
+  figure shows; named *"Net worth: {first} on {day}, {last} today"*; left out on a 404 (an older
+  server), on any failure, or with fewer than two points. Header **All {n}** on both clients.
+
+### Colour
+
+Money in is `--chart-3`, money out `--chart-2` (ΔE 12.7 or more between them in both themes by the
+dataviz validator, which also flags `--chart-3`'s low chroma: it stays because position, sign and
+words carry the meaning). `--chart-1` and `--chart-2` are never drawn side by side as series (ΔE 5.4
+in dark for deuteranopia), nor `--chart-1` and `--chart-3` (normal-vision ΔE 9.9 in dark). The
+month bar's colours are under *The month bar* above.
+
+### What the design had that is not built
+
+- **Rent on September 1 in the mock-up's timeline**: the web's UI fixtures answer no bill for that
+  day, so the web screenshots show none; the phone's recorded fixture has it, and its rail shows it.
+  Both draw whatever the bills reads return.
+- **Endpoint dots on the sparklines** (hollow start, filled end): left out; the SVG stretches to its
+  card, which would draw them as ellipses.
+- **The desktop width**: the mock-up's main column is the shell's page width, as built; Home does
+  not widen past it.
+- **Category icons on spending rows** stay as they were (shared with Budget's copy of the card).
+
+### Phone, as built
+
+`lib/features/home/presentation/home_screen.dart` and `home_charts.dart` (`MonthBarView`, `Meter`,
+`GhostTrack`, `Sparkline`, `EmptyAxis`), domain in `home_cards.dart` (`monthBar`, `comingUpStops`,
+`cardLimit`). `PeriodSummary` gains the optional `billsExcludingDebts` and `debtPayments`, and
+`Account` the optional `creditLimit`, all already sent by the server. The rail stacks the date over
+its items at large text. Pull to refresh also re-reads net worth history when it is shown.
+
+### Tests
+
+Web: `month-bar.spec.ts` (parts, over plan, older server), `home-cards.spec.ts` per card (figures,
+empty, over, text equivalents, limit bar, payoff and net worth lines), `home.page.spec.ts` (order,
+history read only with a figure, failures), and `tools/ui/specs/app/home.spec.ts` at 1440 and 390,
+light and dark, over plan, empty and first run. Phone: `home_cards_test.dart`, `home_test.dart`, and
+goldens `home`, `home-over`, `home-month-bar` (2× text), `home-coming-up`, `home-lower`, `home-envelopes`, `home-empty` and the
+rest of `home_golden_test.dart`.
+
+### Upgrade
+
+No migration and no API change. An existing install opens on the new Home. A phone a release behind
+keeps its old Home; a new phone on an older server draws no month bar where `committed` or its parts
+are missing, and no net worth line where the history endpoint answers 404.
 

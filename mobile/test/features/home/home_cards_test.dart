@@ -1,13 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/envelopes/domain/envelope.dart';
 import 'package:nightjar/features/home/domain/home_cards.dart';
 
 import '../needs_you/needs_you_shapes.dart';
 
-/// Home's selection (dashboard.md, *Redesign (A)*): the hero's case, the greeting, the days left,
-/// Coming up with paychecks, and the first-run steps.
+/// Home's selection (dashboard.md, *The month bar*): the hero's case, the month bar's parts, the
+/// days left, Coming up with paychecks and its rail, a card's limit, and the first-run steps.
 void main() {
   final today = CalendarDate.parse('2026-08-20');
 
@@ -58,14 +59,7 @@ void main() {
     });
   });
 
-  group('the greeting', () {
-    test('morning before noon, afternoon before six, evening after', () {
-      expect(greetingAt(DateTime(2026, 8, 20, 11, 59)), Greeting.morning);
-      expect(greetingAt(DateTime(2026, 8, 20, 12)), Greeting.afternoon);
-      expect(greetingAt(DateTime(2026, 8, 20, 17, 59)), Greeting.afternoon);
-      expect(greetingAt(DateTime(2026, 8, 20, 18)), Greeting.evening);
-    });
-
+  group('names', () {
     test('the first word of the display name', () {
       expect(firstName('Ada Lovelace'), 'Ada');
       expect(firstName('  Ada  '), 'Ada');
@@ -128,7 +122,7 @@ void main() {
       expect(rows[2], isA<PaycheckDue>());
     });
 
-    test('at most five, and nothing past the two weeks', () {
+    test('everything in the two weeks, and nothing past them', () {
       final rows = comingUp(
         [
           page([
@@ -145,7 +139,7 @@ void main() {
           income([paycheck('2026-08-24')]),
         ],
       );
-      expect(rows, hasLength(comingUpLimit));
+      expect(rows, hasLength(6));
       expect(rows.map(line), contains('Salary 2026-08-24'));
       expect(rows.map(line), isNot(contains('Phone 2026-09-03')));
     });
@@ -159,6 +153,118 @@ void main() {
         ],
       );
       expect(rows, isEmpty);
+    });
+
+    test('the rail: overdue first, then each day, paychecks above bills, the rest counted', () {
+      final rows = comingUp(
+        [
+          page([
+            bill(name: 'Gym', occurrences: [due('2026-08-17', overdue: true)]),
+            for (final n in ['A', 'B', 'C', 'D', 'E'])
+              bill(name: n, occurrences: [due('2026-08-24')]),
+          ]),
+        ],
+        today,
+        income: [
+          income([paycheck('2026-08-24'), paycheck('2026-08-28')]),
+        ],
+      );
+      final stops = comingUpStops(rows);
+      expect(stops.map((s) => s.date?.iso), [null, '2026-08-24', '2026-08-28']);
+      expect(stops[0].outs.map((r) => r.name), ['Gym']);
+      expect(stops[1].ins.single, isA<PaycheckDue>());
+      expect(stops[1].outs.map((r) => r.name), ['A', 'B', 'C']);
+      expect(stops[1].moreOuts, 2);
+      expect(stops[2].outs, isEmpty);
+    });
+  });
+
+  group('the month bar', () {
+    PeriodSummary summary({
+      String left = '837.0000',
+      String committed = '2363.0000',
+      String? overPlan,
+      String? notInPlan,
+      bool parts = true,
+    }) => PeriodSummary.fromJson({
+      'period': '2026-08',
+      'income': '3200.0000',
+      'bills': '1200.0000',
+      'billsOutstanding': '0',
+      'billsOverdue': '0',
+      'envelopesAllocated': '750.0000',
+      'owed': '0',
+      'debtCount': 0,
+      'debtMinimums': '0',
+      'debtMinimumsNotInBills': '0',
+      'goalsSetAside': '110.0000',
+      'goalsCounted': 1,
+      'debtPlanExtraExceedsLeft': false,
+      'left': left,
+      'currency': 'USD',
+      'committed': committed,
+      if (parts) 'billsExcludingDebts': '900.0000',
+      if (parts) 'debtPayments': '603.0000',
+      'overPlan': ?overPlan,
+      'notInPlan': ?notInPlan,
+    });
+
+    test('fills the income with each part the summary sends; the empty end is what is left', () {
+      final bar = monthBar(summary())!;
+      expect(bar.over, isFalse);
+      expect(bar.incomeMark, isNull);
+      expect(bar.parts.map((p) => (p.kind, p.amount)), [
+        (BarPartKind.bills, '900.0000'),
+        (BarPartKind.envelopes, '750.0000'),
+        (BarPartKind.debtPayments, '603.0000'),
+        (BarPartKind.goals, '110.0000'),
+      ]);
+      expect(bar.parts.first.fraction, closeTo(900 / 3200, 1e-5));
+      expect(bar.left, closeTo(837 / 3200, 1e-5));
+    });
+
+    test('over plan, measures against committed and marks where income ends', () {
+      final bar = monthBar(
+        summary(
+          left: '-180.0000',
+          committed: '3380.0000',
+          overPlan: '900.0000',
+          notInPlan: '117.0000',
+        ),
+      )!;
+      expect(bar.over, isTrue);
+      expect(bar.left, 0);
+      expect(bar.incomeMark, closeTo(3200 / 3380, 1e-5));
+      expect(bar.parts.where((p) => p.over).map((p) => p.kind), [
+        BarPartKind.overspent,
+        BarPartKind.notInPlan,
+      ]);
+    });
+
+    test('nothing to draw from a server that sends no parts', () {
+      expect(monthBar(summary(parts: false)), isNull);
+    });
+  });
+
+  group("a card's limit", () {
+    Account card(String balance, String? limit) => Account.fromJson({
+      'id': 'acc-card',
+      'name': 'Travel Card',
+      'type': 'CREDIT_CARD',
+      'currency': 'USD',
+      'openingBalance': '0.0000',
+      'balance': balance,
+      'archived': false,
+      'version': 0,
+      'creditLimit': ?limit,
+    });
+
+    test('what it owes as a share of the limit, past it, in credit, and with none', () {
+      expect(cardLimit(card('-1250.0000', '5000.0000'))?.fraction, closeTo(0.25, 1e-6));
+      expect(cardLimit(card('-600.0000', '500.0000'))?.over, isTrue);
+      expect(cardLimit(card('-600.0000', '500.0000'))?.fraction, 1);
+      expect(cardLimit(card('20.0000', '1000.0000'))?.fraction, 0);
+      expect(cardLimit(card('-10.0000', null)), isNull);
     });
   });
 

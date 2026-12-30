@@ -1,13 +1,14 @@
 /*
- * Full width: the hero, then its lines. Then two columns, about 3 : 2, from the tablet width.
- * The source order is the reading order at every width (dashboard.md), so no card is moved with
- * CSS order: what you see is what a keyboard or a screen reader reaches next.
+ * The month bar layout (dashboard.md): the hero, its two compact lines, then bands of cards that
+ * use the full width. A band wraps rather than leaving a gap: a card that is not drawn (no Needs
+ * you, no check-in this week) lets its neighbour take the row. The source order is the reading
+ * order at every width, so no card is moved with CSS order: what you see is what a keyboard or a
+ * screen reader reaches next.
  */
 .home {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  max-inline-size: var(--content-max);
 }
 
 .setup-line {
@@ -20,17 +21,39 @@
   background: var(--surface-sunk);
 }
 
-.columns {
-  display: grid;
+.lines,
+.band {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-5);
-  align-items: start;
 }
 
-.column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+/* A line with nothing to say renders nothing; it must not hold a place in the row either. */
+.lines > :empty {
+  display: none;
+}
+
+.lines > * {
+  flex: 1 1 22rem;
   min-inline-size: 0;
+}
+
+.lines:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+.band > * {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  display: flex;
+}
+
+.band > .wide {
+  flex: 7 1 24rem;
+}
+
+.band > .narrow {
+  flex: 5 1 20rem;
 }
 
 .badge {
@@ -41,10 +64,4 @@
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
   font-variant-numeric: var(--numeric);
-}
-
-@media (min-width: 48rem) {
-  .columns {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
 }

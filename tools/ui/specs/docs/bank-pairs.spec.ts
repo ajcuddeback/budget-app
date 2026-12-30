@@ -23,8 +23,8 @@ test('@doc bank pairs', async ({ page, doc }) => {
   doc.guide('how-card-payments-and-transfers-are-matched');
   await stage(page);
   await page.goto('/');
-  await expect(page.getByText('Nightjar Budget matched 1 thing from your bank')).toBeVisible();
-  await doc.capture('home', 'Home, with the line Nightjar Budget matched 1 thing from your bank.', {
+  await expect(page.getByText('1 matched from your bank')).toBeVisible();
+  await doc.capture('home', 'Home, with the line 1 matched from your bank.', {
     highlight: page.getByRole('link', { name: 'Review' }),
     step: 1,
   });

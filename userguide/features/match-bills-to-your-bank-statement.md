@@ -54,7 +54,7 @@ Nightjar Budget marks a bill paid only when all of these are true:
 - the money left the account the bill is paid from, if the bill names one.
 
 When that happens, it's counted in one line on **Home**, with anything your bank matched on its
-own: *"Nightjar Budget matched 2 things from your bank"*. Under it, the bills are named, such as
+own: *"2 matched from your bank"*. Under it, the bills are named, such as
 *"Rent and Cleaner are marked paid."*
 
 If the bill pays a loan, such as your mortgage or car loan, the loan's balance goes down by that
@@ -63,7 +63,7 @@ you already logged a payment on the loan for that bill date, the loan isn't paid
 time. A loan your bank can't sync works this way too: see
 [Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
 
-![Home, with one line under the check-in: Nightjar Budget matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
+![Home, with one line under the check-in: 2 matched from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
 1. Select **Review**. **Needs you** opens, with what was matched under **Done for you**:
    *"Matched from your bank. Undo if anything's wrong."*
@@ -132,7 +132,7 @@ is under **Create a rule**.
 
 ![Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.](../images/match-bills-to-your-bank-statement--phone-form.png)
 
-![The app's Home: the weekly check-in, then one line, Nightjar Budget matched 1 thing from your bank, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
+![The app's Home: the weekly check-in, then one line, 1 matched from your bank, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
 
 ![A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--phone-needs-you.png)
 

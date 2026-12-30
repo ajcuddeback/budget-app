@@ -13,7 +13,7 @@ use-nightjar-on-your-phone http-refused connect-cleartext-refused An http:// add
 use-nightjar-on-your-phone certificate-untrusted connect-certificate-untrusted The Connect screen saying this phone doesn't trust the server's certificate, so Nightjar Budget sends nothing to it.
 use-nightjar-on-your-phone trusted-through connect-choices-pinned Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.
 use-nightjar-on-your-phone authority-missing connect-choices-pin-missing The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.
-use-nightjar-on-your-phone home home Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.
+use-nightjar-on-your-phone home home Home: $857.10 left for August, Coming in, Planned out and Bills to pay, the month bar split into Bills, Debt payments and Goals, then Set-up: 2 of 3 done.
 use-nightjar-on-your-phone transactions transactions The Transactions tab, with the round + button for Add spending and the five tabs along the bottom.
 use-nightjar-on-your-phone envelope-labels transactions-chips Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.
 use-nightjar-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
@@ -88,10 +88,10 @@ move-money-to-and-from-an-investment phone investment-moves The Holdings screen 
 move-money-to-and-from-an-investment phone-sheet investment-move-sheet The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.
 move-money-to-and-from-an-investment phone-list investment-moves-list The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.
 match-bills-to-your-bank-statement phone-form bill-statement-name Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.
-match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: the weekly check-in, then one line, Nightjar Budget matched 1 thing from your bank, with Review.
+match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: the weekly check-in, then one line, 1 matched from your bank, with Review.
 match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
-how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Nightjar Budget matched 1 thing from your bank.
+how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line 1 matched from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
 see-and-change-your-rules phone-more more-rules More in the mobile app: Every week lists Check-in, Needs you with 2 questions, and Rules with 2 rules.
 see-and-change-your-rules phone rules-all The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with VOLTA PIONEER, which pays VOLTA, $60.00 to $80.00.

@@ -119,6 +119,9 @@ void main() {
       final phone = TestPhone(server: server)..signedIn(who);
       final container = await pumpApp(tester, phone);
       // Reached from Home's card and the place's tabs; the route is what matters here.
+      // Home asked for its own line (`all`) before the screen opened; what is pinned below is
+      // what this screen asks for.
+      server.historyRanges.clear();
       container.read(routerProvider).go('/more/net-worth');
       await settle(tester);
       return server;
@@ -233,10 +236,11 @@ void main() {
       // 92 days back from 20 August, at $1,427.58.
       expect(find.text(r'On May 20 it was $1,427.58.'), findsOneWidget);
       await press(tester, 'All');
-      expect(server.historyRanges, ['1y', '3m', 'all']);
+      // All is the copy Home's net worth line already holds (one provider, one cached copy).
+      expect(server.historyRanges, ['1y', '3m']);
       await press(tester, 'Year');
-      // Nothing else holds one year now Home draws no sparkline, so choosing it again asks again.
-      expect(server.historyRanges, ['1y', '3m', 'all', '1y']);
+      // Nothing else holds one year (Home's line reads All), so choosing it again asks again.
+      expect(server.historyRanges, ['1y', '3m', '1y']);
       expect(find.text(startSaid), findsOneWidget);
       expect(server.misses, isEmpty);
     });

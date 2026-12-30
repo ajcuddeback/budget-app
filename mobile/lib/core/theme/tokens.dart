@@ -50,6 +50,9 @@ final class ColorTokens {
     required this.chart1,
     required this.chart2,
     required this.chart3,
+    required this.chart4,
+    required this.chart5,
+    required this.chart6,
     required this.chartGrid,
     required this.focus,
     required this.mono1Bg,
@@ -113,6 +116,9 @@ final class ColorTokens {
   final Color chart1;
   final Color chart2;
   final Color chart3;
+  final Color chart4;
+  final Color chart5;
+  final Color chart6;
   final Color chartGrid;
   final Color focus;
   final Color mono1Bg;
@@ -180,6 +186,9 @@ const ColorTokens lightColors = ColorTokens(
   chart1: Color(0xFF56633F),
   chart2: Color(0xFFC77436),
   chart3: Color(0xFF6F8FA3),
+  chart4: Color(0xFF6D4494),
+  chart5: Color(0xFF22685E),
+  chart6: Color(0xFF0B3C67),
   chartGrid: Color(0xFFE9DFCD),
   focus: Color(0xFF3B5BDB),
   mono1Bg: Color(0xFFE3EBCF),
@@ -245,6 +254,9 @@ const ColorTokens darkColors = ColorTokens(
   chart1: Color(0xFFAEBF92),
   chart2: Color(0xFFF6A06B),
   chart3: Color(0xFF8FB3C8),
+  chart4: Color(0xFF966CB0),
+  chart5: Color(0xFF2D9570),
+  chart6: Color(0xFF4A94DB),
   chartGrid: Color(0xFF3A322A),
   focus: Color(0xFF9DB4FF),
   mono1Bg: Color(0xFF3A4529),

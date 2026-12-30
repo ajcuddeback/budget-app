@@ -3,14 +3,16 @@ import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
- * Home: `docs/features/dashboard.md`, *Redesign (A)*.
+ * Home: `docs/features/dashboard.md`, *The month bar*.
  *
  * The browser's clock is the demo instant, 20 August 2026, because the fixtures describe August
  * and Home reads the device's own month. What it pins:
  *
- * - `/` lands on Home, whose `h1` is the hero's one sentence restating What's left (ADR-0040);
+ * - `/` lands on Home, whose `h1` restates What's left (ADR-0040), over the month bar;
  * - each card restates its endpoint's own figures, in reading order, and opens its page;
- * - Coming up lists paychecks as well as bills;
+ * - every chart has its text equivalent: the bar's table, the lines' names, Coming up's list;
+ * - Coming up is a two-week timeline of paychecks as well as bills;
+ * - over plan, the headline and the bar say so in words and with the alert icon;
  * - a `VIEWER` sees the same cards and the questions, and nothing to press but help;
  * - a household with no accounts is welcomed with three steps, not empty cards;
  * - both themes, both viewports.
@@ -20,7 +22,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  */
 const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
 const DEMO_TODAY = '2026-08-20';
-const COVERED = "You're covered for August, with $25.90 still free.";
+const COVERED = '$25.90 left for August';
 
 async function open(page: Page, heading = COVERED): Promise<void> {
   await page.clock.setFixedTime(DEMO_NOW);
@@ -34,11 +36,11 @@ const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
 
 const CARDS = [
   'Needs you',
+  'Goals and debt',
   'Coming up',
   'Envelopes',
-  'Goals and debt',
-  'Accounts',
   'Spending by category',
+  'Accounts',
 ];
 
 test.describe('home, as an owner', () => {
@@ -49,31 +51,48 @@ test.describe('home, as an owner', () => {
   test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
     await open(page);
 
-    // The hero: the summary's own figures, and no other.
+    // The hero: the date, the summary's own figures, and no other.
     const main = page.getByRole('main');
-    await expect(main.getByText('Good afternoon, Alex · Thursday, August 20')).toBeVisible();
-    await expect(
-      main.getByText('Bills, envelopes, debt payments and goals are already counted.'),
-    ).toBeVisible();
-    await expect(main.getByText('11 days to go.')).toBeVisible();
+    await expect(main.getByText('Thursday, August 20 · 11 days to go')).toBeVisible();
+    await expect(main.getByText(/Good (morning|afternoon|evening)/)).toHaveCount(0);
     await expect(main.getByRole('definition').filter({ hasText: '$3,640.00' })).toBeVisible();
     await expect(
-      main.getByRole('definition').filter({ hasText: '$608.00 of $2,301.10' }),
+      main.getByRole('definition').filter({ hasText: /^\s*\$608\.00\s*$/ }),
     ).toBeVisible();
+    await expect(main.getByText('of $2,301.10')).toHaveCount(0);
+    // The month bar's text equivalent: every part it draws, from the same summary.
+    const bar = main.getByRole('table', { name: 'August: what comes in and where it is planned' });
+    for (const [part, amount] of [
+      ['Coming in', '$3,640.00'],
+      ['Bills', '$1,959.10'],
+      ['Envelopes', '$700.00'],
+      ['Debt payments', '$645.00'],
+      ['Goals', '$310.00'],
+      ['Left', '$25.90'],
+    ]) {
+      await expect(bar.getByRole('row', { name: `${part} ${amount}`, exact: true })).toHaveCount(1);
+    }
+    await expect(main.getByTestId('month-bar')).toBeVisible();
     await expect(
       page
         .getByRole('complementary', { name: 'Weekly check-in' })
         .getByRole('link', { name: 'Start now' }),
     ).toBeVisible();
 
-    // Overdue first, then the next two weeks; paychecks too, signed in.
-    const comingUp = card(page, 'Coming up').getByRole('listitem');
-    await expect(comingUp).toHaveCount(5);
-    await expect(comingUp.nth(0)).toContainText('Council tax');
-    await expect(comingUp.nth(0)).toContainText('Overdue');
-    await expect(comingUp.nth(1)).toContainText('Tomorrow');
-    await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('+$3,200.00');
-    await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('into Everyday Checking');
+    // Overdue at the start, then each of the fourteen days: paychecks above, bills below, signed.
+    const comingUp = card(page, 'Coming up').getByRole('list', {
+      name: 'Coming up in the next two weeks',
+    });
+    const overdue = comingUp.getByRole('listitem').first();
+    await expect(overdue).toContainText('Overdue');
+    await expect(overdue).toContainText('Council tax');
+    await expect(overdue).toContainText('\u2212$186.00');
+    await expect(comingUp).toContainText('+$3,200.00');
+    await expect(comingUp).toContainText('Weekend work');
+    // Every day of the window has its place, today first, so the line reads as two weeks.
+    await expect(comingUp).toContainText('Today');
+    await expect(comingUp).toContainText('Friday, Aug 21');
+    await expect(comingUp).toContainText('Wednesday, Sep 2');
     await expect(card(page, 'Coming up').getByText('Council tax', { exact: true })).toHaveAttribute(
       'dir',
       'auto',
@@ -82,6 +101,7 @@ test.describe('home, as an owner', () => {
     await expect(card(page, 'Envelopes').getByRole('listitem').first()).toContainText(
       'Over by $11.20',
     );
+    await expect(card(page, 'Envelopes')).toContainText('$116.70 left of $400.00');
     await expect(card(page, 'Envelopes').getByRole('link', { name: 'All 4' })).toHaveAttribute(
       'href',
       '/budget',
@@ -103,10 +123,18 @@ test.describe('home, as an owner', () => {
     await expect(goalsDebt).toContainText('Reached');
     await expect(goalsDebt).toContainText('Debt-free April 2029');
     await expect(goalsDebt).toContainText('$26,480.00 owed across 3 debts');
+    await expect(
+      goalsDebt.getByRole('img', {
+        name: "What's owed on the plan: $26,480.00 now, nothing by April 2029",
+      }),
+    ).toBeVisible();
 
     await expect(card(page, 'Accounts')).toContainText('$2,480.15');
     await expect(card(page, 'Accounts')).toContainText('By hand');
     await expect(card(page, 'Accounts')).not.toContainText(/total/i);
+    await expect(card(page, 'Accounts')).toContainText('of $5,000.00 limit');
+    await expect(card(page, 'Accounts')).toContainText('$8,585.12');
+    await expect(card(page, 'Accounts').getByRole('img', { name: /^Net worth: / })).toBeVisible();
 
     await ui.shot('home');
     expect(await ui.a11y('home')).toBe(0);
@@ -114,28 +142,36 @@ test.describe('home, as an owner', () => {
     ui.noErrors();
   });
 
-  test('reads in one order at every width: the hero, then the cards, left column first', async ({
-    page,
-  }) => {
+  test('reads in one order at every width, using the full width on a desktop', async ({ page }) => {
     await open(page);
     const box = async (name: string) => (await card(page, name).boundingBox())!;
     const hero = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-    const [needs, comingUp, spending, goals] = [
+    const [needs, goals, comingUp, envelopes, spending, accounts] = [
       await box('Needs you'),
-      await box('Coming up'),
-      await box('Spending by category'),
       await box('Goals and debt'),
+      await box('Coming up'),
+      await box('Envelopes'),
+      await box('Spending by category'),
+      await box('Accounts'),
     ];
     expect(hero.y).toBeLessThan(needs.y);
-    expect(needs.y).toBeLessThan(comingUp.y);
     if (wide(page)) {
+      // Needs you and Goals and debt share a band; Coming up spans it; three cards close the page.
+      expect(goals.y).toBe(needs.y);
       expect(goals.x).toBeGreaterThan(needs.x);
-      expect(goals.y).toBeLessThan(comingUp.y);
-      // Spending sits under Accounts in the right column (0.9.1), so the columns end together.
-      expect(spending.x).toBe(goals.x);
-      expect(spending.y).toBeGreaterThan(goals.y);
+      expect(comingUp.y).toBeGreaterThan(needs.y + needs.height - 1);
+      expect(Math.round(comingUp.width)).toBe(Math.round(goals.x + goals.width - needs.x));
+      expect(spending.y).toBe(envelopes.y);
+      expect(accounts.y).toBe(envelopes.y);
+      // No gap: the bottom band ends where Coming up does, and its cards end together.
+      expect(Math.round(accounts.x + accounts.width)).toBe(Math.round(comingUp.x + comingUp.width));
+      expect(Math.round(spending.height)).toBe(Math.round(envelopes.height));
     } else {
-      expect(comingUp.y).toBeLessThan(spending.y);
+      expect(needs.y).toBeLessThan(goals.y);
+      expect(goals.y).toBeLessThan(comingUp.y);
+      expect(comingUp.y).toBeLessThan(envelopes.y);
+      expect(envelopes.y).toBeLessThan(spending.y);
+      expect(spending.y).toBeLessThan(accounts.y);
     }
     // The DOM order is the visual order: no card is moved with CSS order.
     const headings = await page.locator('app-home-card h2').allTextContents();
@@ -245,6 +281,28 @@ test.describe('home, as an owner', () => {
   });
 });
 
+test.describe('home, over plan', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', today: DEMO_TODAY, advice: 'over' });
+  });
+
+  test('says how far over in words, and the bar runs past what comes in', async ({ page, ui }) => {
+    await open(page, '$177.50 over plan');
+    const main = page.getByRole('main');
+    await expect(page.getByRole('heading', { level: 1 }).locator('app-icon')).toHaveCount(1);
+    await expect(main.getByText('Coming in $3,640.00', { exact: true })).toBeVisible();
+    const bar = main.getByRole('table', { name: 'August: what comes in and where it is planned' });
+    await expect(bar.getByRole('row', { name: 'Overspent $60.00', exact: true })).toHaveCount(1);
+    await expect(bar.getByRole('row', { name: 'Not in plan $143.40', exact: true })).toHaveCount(1);
+    await expect(bar.getByRole('row', { name: 'Left -$177.50', exact: true })).toHaveCount(1);
+
+    await ui.shot('home-over-plan');
+    expect(await ui.a11y('home, over plan')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
 test.describe('home, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'viewer', today: DEMO_TODAY });
@@ -292,6 +350,28 @@ test.describe('home, in the dark theme', () => {
     await ui.noOverflow();
     ui.noErrors();
   });
+});
+
+test.describe("home, at a phone's width", () => {
+  for (const dark of [false, true]) {
+    test(`stacks every card in reading order${dark ? ', dark' : ''}`, async ({ page, ui }) => {
+      await mockApi(page, { session: 'owner', today: DEMO_TODAY });
+      if (dark) {
+        await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page);
+      // The rail of dates: each day with something on it, in words.
+      const comingUp = card(page, 'Coming up');
+      await expect(comingUp.getByText('Friday, Aug 21')).toBeVisible();
+      await expect(comingUp.getByText('Saturday, Aug 22')).toBeHidden();
+
+      await ui.shot(`home-390${dark ? '-dark' : ''}`);
+      expect(await ui.a11y(`home at 390${dark ? ', dark' : ''}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+  }
 });
 
 /** A household that has set nothing up: every read answers, and answers empty. */
@@ -423,6 +503,7 @@ test.describe('home, for a household that has set nothing up', () => {
         }),
     );
     await open(page, 'Nothing planned for August yet.');
+    await expect(page.getByText('Your paychecks and bills fill this bar')).toBeVisible();
 
     await expect(page.getByRole('link', { name: 'Add a paycheck' })).toBeVisible();
     await expect(card(page, 'Coming up')).toContainText('Nothing due in the next two weeks');
