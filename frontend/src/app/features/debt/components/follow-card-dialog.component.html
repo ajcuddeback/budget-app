@@ -35,6 +35,12 @@
     </p>
     <p>{{ 'debt.follow.keeps' | t }}</p>
     <p>{{ 'debt.follow.archives' | t }}</p>
+    <p class="follow-not-carried">{{ 'debt.follow.notCarried' | t }}</p>
+    <ul class="follow-not-carried-list">
+      <li>{{ 'debt.follow.notCarriedTerms' | t }}</li>
+      <li>{{ 'debt.follow.notCarriedExtra' | t }}</li>
+      <li>{{ 'debt.follow.notCarriedSplit' | t }}</li>
+    </ul>
 
     <div class="cluster dialog-actions">
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

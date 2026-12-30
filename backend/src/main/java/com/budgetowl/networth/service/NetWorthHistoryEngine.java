@@ -184,6 +184,30 @@ public class NetWorthHistoryEngine {
             List<DebtSeries> series,
             List<DebtPlanSweep.PlanDebt> planDebts) {
         DebtTimeline timeline = debtBalances.timeline(householdId);
+        // Each debt's first known day, first, so a debt a card-backed debt took over can stop being
+        // counted the day the card's ledger takes over from it (ADR-0092).
+        Map<UUID, LocalDate> firstKnownById = new HashMap<>();
+        for (Debt debt : timeline.debts()) {
+            Account linked = debt.accountId().map(accountsById::get).orElse(null);
+            boolean readsFromCard =
+                    debt.isBalanceFromAccount()
+                            && DebtBalanceService.readsFromItsCard(debt, linked);
+            LocalDate known =
+                    readsFromCard
+                            ? accountSeries.get(linked.id()).firstKnown()
+                            : timeline.firstKnownDay(debt);
+            if (known != null) {
+                firstKnownById.put(debt.id(), known);
+            }
+        }
+        Map<UUID, LocalDate> takenOverOn = new HashMap<>();
+        for (Debt debt : timeline.debts()) {
+            LocalDate known = firstKnownById.get(debt.id());
+            if (known != null) {
+                debt.replacesDebtId()
+                        .ifPresent(old -> takenOverOn.merge(old, known, DebtHistoryDays::sooner));
+            }
+        }
         for (Debt debt : timeline.debts()) {
             Account linked = debt.accountId().map(accountsById::get).orElse(null);
             boolean readsFromCard =
@@ -207,6 +231,16 @@ public class NetWorthHistoryEngine {
                     readsFromCard
                             ? null
                             : sameDayOnce(day -> debtBalances.balanceOn(timeline, debt, day));
+            // Removed from the plan: counted on the days before it left, and before the card-backed
+            // debt that took it over starts. One archived before V101 has no date, and keeps the
+            // behaviour it had.
+            LocalDate archivedOn =
+                    debt.isArchived()
+                            ? debt.archivedAt()
+                                    .map(instant -> LocalDate.ofInstant(instant, zone))
+                                    .orElse(null)
+                            : null;
+            LocalDate countsUntil = DebtHistoryDays.sooner(archivedOn, takenOverOn.get(debt.id()));
             series.add(
                     new DebtSeries(
                             debt.id(),
@@ -222,8 +256,9 @@ public class NetWorthHistoryEngine {
                                     && debt.currency().equals(base)
                                     && !carriedByAnOpenAccount,
                             reader,
-                            debt.isBalanceFromAccount() && linked != null));
-            if (!debt.isArchived()) {
+                            debt.isBalanceFromAccount() && linked != null,
+                            countsUntil));
+            if (!debt.isArchived() || archivedOn != null) {
                 planDebts.add(
                         new DebtPlanSweep.PlanDebt(
                                 debt.id(),
@@ -232,8 +267,9 @@ public class NetWorthHistoryEngine {
                                 readsFromCard ? accountSeries.get(linked.id()) : null,
                                 firstKnown,
                                 settledOn,
-                                !debt.isPaidOff(),
-                                reader));
+                                !debt.isPaidOff() && !debt.isArchived(),
+                                reader,
+                                countsUntil));
             }
         }
     }

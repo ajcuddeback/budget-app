@@ -450,7 +450,9 @@ public class DebtService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
 
-        Account card = links.requireAccount(accountId, household.id());
+        // Held until the transaction ends (L1): two adds, a follow or a put-back at one card queue
+        // here, cards before debts as every card path takes them.
+        Account card = links.lockAccount(accountId, household.id());
         if (!card.isCard()) {
             throw new NotFoundException("no such card");
         }
@@ -553,8 +555,13 @@ public class DebtService {
     public DebtDetailView followCard(UUID actorId, UUID debtId, UUID accountId, long version) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        // Locked as every payment write is: a payment logged on the old debt while it is archived
-        // would land on a debt that has just left the plan.
+        // The debt is read first, unlocked, so another household's debt is a 404 before any card is
+        // looked at. Then the card is held, and then the debt, in the order every card path takes
+        // them (cards, then debts): a payment logged on the old debt while it is archived would
+        // land
+        // on a debt that has just left the plan, and two follows of one card would both pass.
+        require(debtId, household.id());
+        Account card = links.lockAccount(accountId, household.id());
         Debt handKept = locks.lock(debtId, household.id());
         requireCurrentVersion(handKept.version(), version);
         if (handKept.isBalanceFromAccount()) {
@@ -573,7 +580,6 @@ public class DebtService {
                     Map.of("field", "accountId", "reason", "not-a-card-debt"));
         }
 
-        Account card = links.requireAccount(accountId, household.id());
         if (!card.isCard()) {
             throw new NotFoundException("no such card");
         }
@@ -626,7 +632,7 @@ public class DebtService {
         // The old debt leaves the plan first, and gives up its bill, so the bill's unique link is
         // free when the new debt takes it in the same flush.
         handKept.minimumPaidBy(null);
-        handKept.archive();
+        handKept.archive(balances.now());
         save(handKept);
 
         Debt followed = cardBacked(household, card, handKept.name(), owed, minimum);
@@ -1657,12 +1663,17 @@ public class DebtService {
     private DebtDetailView setArchived(UUID actorId, UUID debtId, boolean archived) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        Debt debt = require(debtId, household.id());
+        Debt read = require(debtId, household.id());
+        // A debt at a card holds the card first (L1), as every card path does, so a put-back and a
+        // follow or an Add to debt plan at the same card queue rather than both passing the checks.
+        read.accountId().ifPresent(account -> links.lockAccount(account, household.id()));
+        Debt debt = locks.lock(debtId, household.id());
         if (archived) {
-            debt.archive();
+            debt.archive(balances.now());
         } else {
             if (debt.isArchived()) {
                 requireAloneAtItsCard(household.id(), debt);
+                takeBackItsBill(household.id(), debt);
             }
             debt.unarchive();
         }
@@ -2118,6 +2129,27 @@ public class DebtService {
         }
     }
 
+    /**
+     * Putting back a debt that followed a card gives it back the bill the card-backed debt took
+     * (M1): that follower is out of the plan, so its bill link would otherwise leave the bill
+     * paying a debt nobody plans, and the old debt's minimum counted beside the bill. Only from an
+     * archived follower, and only when the old debt names no bill of its own.
+     */
+    private void takeBackItsBill(UUID householdId, Debt debt) {
+        if (debt.billId().isPresent()) {
+            return;
+        }
+        for (Debt follower : debts.findByHouseholdIdAndReplacesDebtId(householdId, debt.id())) {
+            Optional<UUID> bill = follower.billId();
+            if (follower.isArchived() && bill.isPresent()) {
+                follower.minimumPaidBy(null);
+                save(follower);
+                debt.minimumPaidBy(bill.get());
+                return;
+            }
+        }
+    }
+
     /** A card in the plan is paid, and its balance moved, from the card's own page. */
     static ConflictException fromItsCard() {
         return new ConflictException(
@@ -2146,6 +2178,12 @@ public class DebtService {
             if (mentions(violation, "ux_debts_bill_id")) {
                 throw new ConflictException(
                         ErrorCode.CONFLICT, "that bill already pays another debt's minimum");
+            }
+            if (mentions(violation, "ux_debts_replaces_debt")) {
+                // Two follows of one hand-kept debt at once: the second is told it already has one.
+                throw new ConflictException(
+                        ErrorCode.DEBT_FOLLOWS_CARD,
+                        "a card-backed debt in the plan already took this debt over");
             }
             if (mentions(violation, "ux_debts_account_balance_from_account")) {
                 // Two members pressing Add to debt plan at once both passed the look-up.

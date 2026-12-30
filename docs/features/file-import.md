@@ -1125,7 +1125,7 @@ those set expectations this doc has to meet or deliberately depart from:
 
 | Where in the canvas | What it shows |
 |---|---|
-| Admin · Connections · desktop | A **File import** card: "Always available · Drop statements exported from your bank. No provider, no keys, no approval", a dashed drop zone "Drop OFX, QFX, QIF or CSV · **Up to 25 MB** · **duplicates matched on date, amount and payee** · Choose files", **"Saved column mappings"** ("Northbank checking · CSV · 4 columns", "Sun Federal CU · QFX · native"), and **"Last import chase-aug.ofx · 118 rows, 3 duplicates skipped · yesterday 08:03"** |
+| Admin · Connections · desktop | A **File import** card: "Always available · Drop statements exported from your bank. No provider, no keys, no approval", a dashed drop zone "Drop OFX, QFX, QIF or CSV · **Up to 25 MB** · **duplicates matched on date, amount and payee** · Choose files", **"Saved column mappings"** ("Northbank checking · CSV · 4 columns", "Sun Federal CU · QFX · native"), and **"Last import northbank-aug.ofx · 118 rows, 3 duplicates skipped · yesterday 08:03"** |
 | Admin · Overview · desktop | An activity feed entry "Statement imported · **northbank-aug.ofx** · Yesterday, 08:03" |
 | Admin · Settings · desktop | A toggle "**Auto-categorize on import**" among the job-queue settings |
 | Admin · Storage | Raw provider payloads kept "for debugging a bad import" (slice 16, see rule 11) |

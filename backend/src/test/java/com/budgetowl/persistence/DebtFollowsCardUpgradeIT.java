@@ -101,7 +101,8 @@ class DebtFollowsCardUpgradeIT {
 
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT count(*) FROM debts WHERE replaces_debt_id IS NOT NULL",
+                                "SELECT count(*) FROM debts WHERE replaces_debt_id IS NOT NULL"
+                                        + " OR archived_at IS NOT NULL",
                                 Long.class))
                 .isZero();
         assertThat(

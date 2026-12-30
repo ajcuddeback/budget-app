@@ -2414,6 +2414,8 @@ describe('DebtDetailPage', () => {
       expect(dialog).toContain('Follow STORE CARD?');
       expect(dialog).toContain("The plan will use the bank's £4,812.40 instead of £4,790.00.");
       expect(dialog).toContain('archived with its history');
+      expect(dialog).toContain('Not carried over:');
+      expect(dialog).toContain("Your bill's split, if it has one. You'll confirm it again.");
     });
 
     it('follows the card in one confirm and opens the debt that took this one over', async () => {

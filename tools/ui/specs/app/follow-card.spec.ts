@@ -106,6 +106,7 @@ test.describe('follow the linked card, as an owner', () => {
       "The plan will use the card's $318.44 instead of $6,180.00.",
     );
     await expect(dialog).toContainText('archived with its history');
+    await expect(dialog).toContainText('Not carried over:');
     await ui.a11y('follow-card-dialog');
     await ui.shot('follow-card-dialog');
 

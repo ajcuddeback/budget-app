@@ -13862,6 +13862,30 @@ abstract class AppLocalizations {
   /// **'Its name, rate and minimum stay. Payments into the card count from now on.'**
   String get debt_follow_keeps;
 
+  /// Web en.json "debt.follow.notCarried".
+  ///
+  /// In en, this message translates to:
+  /// **'Not carried over:'**
+  String get debt_follow_notCarried;
+
+  /// Web en.json "debt.follow.notCarriedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'The unpaid rest of a planned extra you\'ve paid part of'**
+  String get debt_follow_notCarriedExtra;
+
+  /// Web en.json "debt.follow.notCarriedSplit".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bill\'s split, if it has one. You\'ll confirm it again.'**
+  String get debt_follow_notCarriedSplit;
+
+  /// Web en.json "debt.follow.notCarriedTerms".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of terms you set for later months'**
+  String get debt_follow_notCarriedTerms;
+
   /// Web en.json "debt.follow.offerBank".
   ///
   /// In en, this message translates to:

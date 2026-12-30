@@ -117,6 +117,7 @@ void main() {
         find.text('This debt is archived with its history, so the card counts once.'),
         findsOne,
       );
+      expect(find.text('Not carried over:'), findsOne);
       await p.press('Follow this card');
 
       expect(p.writes, contains('POST /api/debts/deb-0001/follow-card'));

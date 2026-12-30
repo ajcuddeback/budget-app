@@ -292,11 +292,16 @@ class DebtTest {
     void archiving_retires_a_debt_without_losing_it() {
         Debt debt = visa(household());
 
-        debt.archive();
+        java.time.Instant left = java.time.Instant.parse("2026-12-01T10:00:00Z");
+
+        debt.archive(left);
+        debt.archive(java.time.Instant.parse("2026-12-05T10:00:00Z"));
         assertThat(debt.isArchived()).isTrue();
+        assertThat(debt.archivedAt()).as("the first time it left").contains(left);
 
         debt.unarchive();
         assertThat(debt.isArchived()).isFalse();
+        assertThat(debt.archivedAt()).isEmpty();
     }
 
     @Test

@@ -3473,6 +3473,7 @@ What happens to each thing on the old debt:
 | The bill link (`minimumPaidBy`) | **Moves** to the new debt (a card-backed debt may name a bill, ADR-0058) and is cleared on the old one |
 | Its own credit limit | Not carried: a debt held at a card uses the card's |
 | Terms changes scheduled for a later month | Not carried; the new debt starts from this month's terms |
+| The bill's split (escrow, insurance, fees) | The bill link moves, unconfirmed: the split is confirmed again |
 
 Refused: a debt that already reads a card (`409 card-in-debt-plan`), is archived (`409
 debt-archived`) or paid off; a debt not of the revolving kind (`400 validation-failed`, `reason:
@@ -3508,6 +3509,8 @@ the plan, or the reverse (`409 card-has-debt`). Unarchiving had no such check be
   **Follow the linked card**; otherwise it is in **More**. One confirm names the card and both
   balances: *"The plan will use the bank's $4,812.40 instead of $4,790.00."* The look-alike is a
   suggestion the person confirms, never a link (*The minimum is counted once*).
+  Under it, *Not carried over:* terms changes set for later months, the unpaid rest of a part-paid
+  planned extra, and the bill's split, which is confirmed again.
 - **Accounts, Credit cards tab:** a card a hand-kept debt looks like says *"{name} in your debt plan
   is kept by hand."* with **Follow this card**, opening the debt's page with the dialog on that card
   (`?follow={accountId}`).
@@ -3522,13 +3525,37 @@ The rules are `data/follow-card.ts` (web) and `domain/follow_card.dart` (phone),
 it. A hand-kept debt **not** held at the card is counted beside the card's balance, so such a household's
 net worth counted Store Card twice (−$4,812.40 and −$4,790.00); `NetWorthHistoryEngine` applies the
 same rule to every past day. Nothing on such a debt says it is that card, and the plan never links by
-name, so the rule is not changed: following the card is the fix. After it the archived debt counts
-for nothing on any day (archived debts carry no archive date) and the card counts once, today and in
-the history; past points lose the double count when the history is rebuilt.
+name, so the rule is not changed: following the card is the fix. After it the card counts once
+today. In the histories the archived debt is counted on the days before the card's ledger starts
+(or before it was archived, whichever is sooner) and the card from then, so no day counts both and
+no earlier day loses the debt (`countsUntil` on the sweeps' debts, ADR-0092).
+
+### Removing a debt keeps its past (V101 `archived_at`)
+
+Archiving sets `debts.archived_at`; putting back clears it. Net worth's history and the plan's
+history count an archived debt on the days before that moment, so *Remove from plan* never rewrites
+the past and the confirm's *"Its history is kept"* is true of the charts too. A debt archived before
+V101 has no date and keeps the behaviour it had (net worth's history counted it; the plan's did not).
+
+### Putting back a followed debt (M1)
+
+Putting back a hand-kept debt whose card-backed follower has been removed from the plan moves the
+bill link back from the follower in the same transaction, when the old debt names none. The bill then
+pays the old debt's minimum again: the month's `debtMinimumsNotInBills` and `left` read as before the
+follow, and a payment logged on the old debt marks the bill (`DebtFollowsCardIT`).
+
+### Locks and races
+
+Add to debt plan, Follow the linked card and Remove from plan / Put back of a debt at a card hold the
+card account `FOR UPDATE` before the debt (cards, then debts, as every card path). Two follows of one
+debt at once meet `ux_debts_replaces_debt`, unique among debts in the plan, and the second is `409
+debt-follows-card`; an archived follower does not hold the place, so a debt put back can follow
+another card (its old card's debt is archived, not deleted, so following *that* card is `409
+card-in-debt-plan`: put its debt back instead).
 
 ### Upgrade
 
-V101 is additive: every existing debt reads `replaces_debt_id` NULL, and no balance, payment, plan or
+V101 is additive: every existing debt reads `replaces_debt_id` and `archived_at` NULL, and no balance, payment, plan or
 net-worth figure moves. An older phone ignores `replacesDebtId` and has no Follow or Remove from plan;
 the server needs nothing from it. Unarchiving gained the two refusals above.
 

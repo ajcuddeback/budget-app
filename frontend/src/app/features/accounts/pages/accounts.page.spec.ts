@@ -661,7 +661,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
     const rowNamed = (name: string) =>
       rows(fixture).find((row) => row.querySelector('.row-title')?.textContent?.includes(name))!;
-    const chase = rowNamed('Northbank');
+    const northbank = rowNamed('Northbank');
     const savings = rowNamed('Savings');
     for (const row of [northbank, savings]) {
       const menus = row.querySelectorAll('details');
@@ -973,7 +973,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
     service.archive.mockReturnValue(of({ ...NORTHBANK, archived: true, version: 4 }));
 
-    const chase = rows(fixture).find((row) => row.textContent?.includes('Northbank'))!;
+    const northbank = rows(fixture).find((row) => row.textContent?.includes('Northbank'))!;
     buttonNamed(northbank, 'Archive').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Archive Northbank?');

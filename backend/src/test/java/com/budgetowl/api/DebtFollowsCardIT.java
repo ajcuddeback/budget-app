@@ -160,6 +160,79 @@ class DebtFollowsCardIT extends ApiTestBase {
     }
 
     @Test
+    void putting_the_old_debt_back_takes_back_its_bill_and_the_month_counts_the_minimum_once() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Store Card", "-1000.00");
+        UUID checking = account(owner, "Checking", "CHECKING", "2000.00");
+        ApiResponse madeBill =
+                owner.post(
+                        "/api/bills",
+                        """
+                        {"name":"Store Card payment","expectedAmount":"96.00",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                        """);
+        UUID bill = UUID.fromString(madeBill.stringField("id"));
+        UUID handKept = createDebt(owner, "Store Card", "950.00", "24.99", "96.00", bill);
+        String period = YearMonth.now(ZoneOffset.UTC).toString();
+        ApiResponse before = owner.get("/api/periods/" + period + "/summary");
+
+        UUID now = UUID.fromString(follow(owner, handKept, card).stringField("id"));
+        assertThat(owner.post("/api/debts/" + now + "/archive", "").status()).isEqualTo(200);
+        ApiResponse back = owner.post("/api/debts/" + handKept + "/unarchive", "");
+
+        assertThat(back.status()).as(back.body()).isEqualTo(200);
+        assertThat(back.stringField("billId"))
+                .as("the bill pays the old debt's minimum again")
+                .isEqualTo(bill.toString());
+        assertThat(owner.get("/api/debts/" + now).body()).contains("\"billId\":null");
+        ApiResponse after = owner.get("/api/periods/" + period + "/summary");
+        assertThat(after.stringField("debtMinimumsNotInBills"))
+                .as("the minimum is the bill's, not counted beside it")
+                .isEqualTo(before.stringField("debtMinimumsNotInBills"));
+        assertThat(after.stringField("left")).isEqualTo(before.stringField("left"));
+
+        ApiResponse logged =
+                owner.post(
+                        "/api/debts/" + handKept + "/payments",
+                        """
+                        {"paidDate":"%s","amount":"96.00","paidFromAccountId":"%s",
+                         "recordTransaction":true}
+                        """
+                                .formatted(today(), checking));
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND status = 'PAID'",
+                                Long.class,
+                                bill))
+                .as("a payment on the old debt marks its bill again")
+                .isEqualTo(1L);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("1904.00");
+    }
+
+    @Test
+    void a_debt_put_back_can_follow_another_card_but_never_the_one_whose_debt_was_removed() {
+        ApiClient owner = seedHousehold().owner();
+        UUID first = card(owner, "Store Card", "-1000.00");
+        UUID second = card(owner, "Travel Card", "-500.00");
+        UUID handKept = handKept(owner, "Store Card", "950.00", null);
+        UUID now = UUID.fromString(follow(owner, handKept, first).stringField("id"));
+        owner.post("/api/debts/" + now + "/archive", "");
+        owner.post("/api/debts/" + handKept + "/unarchive", "");
+
+        ApiResponse same = follow(owner, handKept, first);
+        ApiResponse other = follow(owner, handKept, second);
+
+        assertThat(same.status()).isEqualTo(409);
+        assertThat(same.stringField("code"))
+                .as("the card's own debt is archived: put that back instead")
+                .isEqualTo("card-in-debt-plan");
+        assertThat(other.status()).as(other.body()).isEqualTo(201);
+        assertThat(other.stringField("replacesDebtId")).isEqualTo(handKept.toString());
+    }
+
+    @Test
     void unpaid_planned_extras_move_and_one_with_a_payment_stays_with_the_old_debt() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Store Card", "-5000.00");

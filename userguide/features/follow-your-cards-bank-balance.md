@@ -23,6 +23,8 @@ account, so the card is shown and counted once.
 
 3. Read what changes. The dialog sets the two balances side by side, for example *"The plan will use
    the bank's $4,812.40 instead of $4,790.00."* The debt keeps its name, rate and minimum.
+   It also lists what doesn't carry over: changes of terms you set for later months, the unpaid
+   rest of a planned extra you'd paid part of, and your bill's split, which you confirm again.
 
 4. Select **Follow this card**.
 

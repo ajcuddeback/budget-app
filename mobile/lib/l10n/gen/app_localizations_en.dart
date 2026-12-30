@@ -8381,6 +8381,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its name, rate and minimum stay. Payments into the card count from now on.';
 
   @override
+  String get debt_follow_notCarried => 'Not carried over:';
+
+  @override
+  String get debt_follow_notCarriedExtra =>
+      'The unpaid rest of a planned extra you\'ve paid part of';
+
+  @override
+  String get debt_follow_notCarriedSplit =>
+      'Your bill\'s split, if it has one. You\'ll confirm it again.';
+
+  @override
+  String get debt_follow_notCarriedTerms => 'Changes of terms you set for later months';
+
+  @override
   String debt_follow_offerBank(String card) {
     return '$card is linked to your bank. The plan can use its balance.';
   }

@@ -27,6 +27,15 @@ import { Debt } from '../data/debt.models';
   imports: [TranslatePipe, MoneyPipe, ModalDirective, ErrorAlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './follow-card-dialog.component.html',
+  styles: `
+    .follow-not-carried {
+      margin-block-end: var(--space-1);
+    }
+    .follow-not-carried-list {
+      margin: 0;
+      padding-inline-start: var(--space-5);
+    }
+  `,
 })
 export class FollowCardDialogComponent {
   readonly debt = input.required<Debt>();

@@ -171,6 +171,13 @@ public class Debt implements HouseholdOwned {
     private boolean archived;
 
     /**
+     * When it was removed from the plan; the histories count it on the days before (V101). Null
+     * while it is in the plan, and on a debt archived before the column existed.
+     */
+    @Column(name = "archived_at")
+    private Instant archivedAt;
+
+    /**
      * The hand-kept debt this card-backed debt took over from, by <b>Follow the linked card</b>
      * (ADR-0092). Set once, when this debt is created, and never changed.
      */
@@ -691,12 +698,27 @@ public class Debt implements HouseholdOwned {
         this.paidOffAt = null;
     }
 
-    public void archive() {
+    /**
+     * Removes it from the plan, as of {@code when}. Archiving an archived debt keeps the moment it
+     * first left.
+     */
+    public void archive(Instant when) {
+        if (!archived) {
+            this.archivedAt = Objects.requireNonNull(when, "when");
+        }
         this.archived = true;
     }
 
     public void unarchive() {
         this.archived = false;
+        this.archivedAt = null;
+    }
+
+    /**
+     * When it was removed from the plan, while it is out of it; empty for one archived before V101.
+     */
+    public Optional<Instant> archivedAt() {
+        return Optional.ofNullable(archivedAt);
     }
 
     private void requireSameCurrency(Money amount) {

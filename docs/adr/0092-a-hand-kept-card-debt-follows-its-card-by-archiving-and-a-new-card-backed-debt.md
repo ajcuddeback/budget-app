@@ -34,7 +34,8 @@ card-backed debt in its place.
    ledger, `CONFIRMED` today), with the old debt's name, type, servicer, pay address, custom place,
    roll-over choice, and the minimum, APR and extra per month in force this month (the card's APR
    when the debt has none). It names the old debt in a new nullable column, `debts.replaces_debt_id`
-   (V101, composite foreign key, unique, `ON DELETE SET NULL`). `balance_from_account` stays
+   (V101, composite foreign key, `ON DELETE SET NULL`, unique among debts in the plan: an archived
+   follower does not hold the place, and a race is answered `409 debt-follows-card`). `balance_from_account` stays
    `updatable = false`.
 4. **What moves, explicitly:**
    - the **bill link** moves to the new debt and is cleared on the old (a card-backed debt may name
@@ -52,7 +53,18 @@ card-backed debt in its place.
 6. **Putting back never makes two records of one card.** `POST /api/debts/{id}/unarchive` is
    refused with `409 debt-follows-card` while the other half of a follow is in the plan, and with
    `409 card-has-debt` for a hand-kept debt held at a card whose card-backed debt is in the plan (or
-   the reverse).
+   the reverse). Putting back a debt whose card-backed follower is out of the plan **moves the bill
+   link back** to it in the same transaction, so the bill pays its minimum again and the month counts
+   that minimum once.
+7. **Removing a debt from the plan keeps its past** (V101 `debts.archived_at`, set when archived,
+   cleared when put back). Net worth's history and the plan's history count an archived debt on the
+   days before it left. A debt a card-backed debt took over is counted until the sooner of that day
+   and the first day the card's ledger is known, so no day counts both. A debt archived before V101
+   has no date and keeps the behaviour it had.
+8. **Lock order.** Add to debt plan, Follow the linked card and Remove from plan / Put back of a debt
+   at a card hold the card account `FOR UPDATE` before the debt, as every card path does.
+9. **The confirm says what does not carry over:** terms changes set for later months, the unpaid
+   rest of a part-paid planned extra, and the bill's split, which is confirmed again.
 
 ## Alternatives considered
 
@@ -71,7 +83,8 @@ transaction; undo is Remove from plan on the new debt and Put back on the old.
 **Bad / costs:** the household has two debt rows for one card's life, joined by
 `replaces_debt_id`. A current-month planned extra that was partly paid stays with the archived debt,
 so its unpaid rest is no longer planned (the person can add it again). Future-month terms changes
-scheduled on the old debt are not carried. Unarchive gained refusals it did not have.
+scheduled on the old debt are not carried, and the bill's split is confirmed again; the confirm says
+all three. Unarchive gained refusals it did not have.
 
 **Follow-ups:** none required. A later release may show the old debt's history on the new debt's
 page through the link.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/cache/cached_resource.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/debt/data/debt_repository.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
@@ -100,6 +101,17 @@ class _FollowCardSheetState extends ConsumerState<FollowCardSheet> {
         Sentence(l.debt_follow_keeps),
         fieldGap,
         Sentence(l.debt_follow_archives),
+        fieldGap,
+        Sentence(l.debt_follow_notCarried),
+        for (final line in [
+          l.debt_follow_notCarriedTerms,
+          l.debt_follow_notCarriedExtra,
+          l.debt_follow_notCarriedSplit,
+        ])
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s3, top: SpaceTokens.s1),
+            child: Sentence('• $line'),
+          ),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : _follow,

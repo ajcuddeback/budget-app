@@ -12996,6 +12996,22 @@
   "@debt_follow_keeps": {
     "description": "Web en.json \"debt.follow.keeps\"."
   },
+  "debt_follow_notCarried": "Not carried over:",
+  "@debt_follow_notCarried": {
+    "description": "Web en.json \"debt.follow.notCarried\"."
+  },
+  "debt_follow_notCarriedExtra": "The unpaid rest of a planned extra you've paid part of",
+  "@debt_follow_notCarriedExtra": {
+    "description": "Web en.json \"debt.follow.notCarriedExtra\"."
+  },
+  "debt_follow_notCarriedSplit": "Your bill's split, if it has one. You'll confirm it again.",
+  "@debt_follow_notCarriedSplit": {
+    "description": "Web en.json \"debt.follow.notCarriedSplit\"."
+  },
+  "debt_follow_notCarriedTerms": "Changes of terms you set for later months",
+  "@debt_follow_notCarriedTerms": {
+    "description": "Web en.json \"debt.follow.notCarriedTerms\"."
+  },
   "debt_follow_offerBank": "{card} is linked to your bank. The plan can use its balance.",
   "@debt_follow_offerBank": {
     "description": "Web en.json \"debt.follow.offerBank\".",
