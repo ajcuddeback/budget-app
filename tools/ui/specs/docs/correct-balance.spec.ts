@@ -39,7 +39,7 @@ test('@doc correct an account balance', async ({ page, doc }) => {
     await dialog.getByLabel('Note (optional)').fill('Matches the August statement');
     await expect(dialog).toContainText('Correction:');
     await expect(dialog).toContainText('Entries after');
-    await doc.capture('figures', 'The window filled in, with the three figures: what Budget Owl has, the correction, and what today\'s balance will be.', {
+    await doc.capture('figures', 'The window filled in, with the three figures: what Nightjar Budget has, the correction, and what today\'s balance will be.', {
         highlight: dialog.getByRole('button', { name: 'Correct balance', exact: true }),
         step: 7,
     });

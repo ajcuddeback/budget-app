@@ -211,9 +211,9 @@ describe('AccountsPage', () => {
     }
   });
 
-  it('says the owl note in words, as a note, with both of its lines', async () => {
+  it('says the mascot note in words, as a note, with both of its lines', async () => {
     const fixture = await render({ accounts: [SAVINGS] });
-    const note = root(fixture).querySelector<HTMLElement>('app-owl-note[role="note"]');
+    const note = root(fixture).querySelector<HTMLElement>('app-mascot-note[role="note"]');
 
     expect(note?.textContent).toContain('Linked or by hand?');
     expect(note?.textContent).toContain('Linked accounts fill in for you.');
@@ -1162,7 +1162,7 @@ describe('AccountsPage', () => {
         asOf: '2026-12-10',
       });
       const shown = dialog(fixture).textContent ?? '';
-      expect(shown).toContain('Budget Owl has £1,000.00');
+      expect(shown).toContain('Nightjar Budget has £1,000.00');
       expect(shown).toContain('Correction: £234.56');
       expect(shown).not.toContain('still count');
 
@@ -1279,7 +1279,7 @@ describe('AccountsPage', () => {
           asOf: '2026-12-10',
         });
         const shown = dialog(fixture).textContent ?? '';
-        expect(shown).toContain('Budget Owl has £500.00 owed');
+        expect(shown).toContain('Nightjar Budget has £500.00 owed');
         expect(shown).toContain('Correction: £23.10 more owed');
 
         dialog(fixture).querySelector('form')?.dispatchEvent(new Event('submit'));

@@ -102,7 +102,7 @@
           />
         } @else {
           @if (raised(); as done) {
-            <app-owl-note role="status" tone="brand" mood="happy" [title]="raisedLine(done)">
+            <app-mascot-note role="status" tone="brand" mood="happy" [title]="raisedLine(done)">
               @if (canWrite()) {
                 <button
                   type="button"
@@ -113,9 +113,9 @@
                   {{ 'budget.fix.undo' | t }}
                 </button>
               }
-            </app-owl-note>
+            </app-mascot-note>
           } @else if (fix(); as over) {
-            <app-owl-note [title]="overLine(over)" [text]="'budget.fix.noMoneyMoves' | t">
+            <app-mascot-note [title]="overLine(over)" [text]="'budget.fix.noMoneyMoves' | t">
               @if (canWrite()) {
                 <button
                   type="button"
@@ -129,7 +129,7 @@
                   {{ 'budget.fix.leave' | t }}
                 </button>
               }
-            </app-owl-note>
+            </app-mascot-note>
           }
 
           <ul class="grid">
@@ -150,8 +150,8 @@
           </ul>
           <p class="jar-note">{{ 'budget.envelopes.jarNote' | t }}</p>
 
-          <!-- Last month's single envelopes, offered after the jars: the owl's fix is the one moment
-               above them (redesign-a.md, Owner decisions, 10). -->
+          <!-- Last month's single envelopes, offered after the jars: the mascot's fix is the one
+               moment above them (redesign-a.md, Owner decisions, 10). -->
           @if (canWrite() && couldRepeat().length > 0) {
             <section class="offer stack-tight" aria-labelledby="offer-heading">
               <h3 class="offer-heading" id="offer-heading">{{ 'envelopes.offerHeading' | t }}</h3>

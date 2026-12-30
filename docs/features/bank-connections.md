@@ -21,11 +21,11 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 ## User stories
 
-- As an owner, I want to link the accounts I already have in Budget Owl to my bank, without
+- As an owner, I want to link the accounts I already have in Nightjar Budget to my bank, without
   duplicating what I typed.
 - As a member, I want new purchases to appear on their own, and to be asked when one might be
   something I already entered.
-- As a household, I want to see when Budget Owl and the bank disagree, and decide what to do.
+- As a household, I want to see when Nightjar Budget and the bank disagree, and decide what to do.
 
 ## Rules and behavior
 
@@ -53,7 +53,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    no HTTP proxy is used, so the server needs direct egress to the bridge on port 443.
 3. **Acknowledgement first.** Each household `OWNER`, once, before their first connect or
    reconnect: you use your own SimpleFIN account under its terms; you are responsible for securing
-   your instance; access is read-only; Budget Owl's makers never see your data; **every household
+   your instance; access is read-only; Nightjar's makers never see your data; **every household
    member sees everything synced**. Who, when and which text version are recorded.
 3a. **The server keeps its own key** (ADR-0077). With no `BUDGETOWL_CONNECTIONS_KEY`, it reads
    `connections.key` in its key folder (`BUDGETOWL_KEY_DIR`, default `/var/lib/budgetowl/keys`, also when empty; in
@@ -108,7 +108,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 6. **Connecting creates and changes nothing.** It leads to **Link accounts**, which lists every
    account SimpleFIN returns: bank name, account name, last four (only if the name ends in them),
    bank balance. Each gets one of, chosen in one **Use it as** dropdown per account (0.8.0; its
-   follow-up fields appear under it, and an account in a currency Budget Owl does not hold shows
+   follow-up fields appear under it, and an account in a currency Nightjar Budget does not hold shows
    only that sentence, with no dropdown): **Don't sync** (the default), **An existing account**
    (`LINK`), **A new account** (`CREATE`), **An investment** (`INVEST`) or **A loan** (`LOAN`).
    - **Link to an existing account**: same currency, not archived;
@@ -126,8 +126,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
      transactions at all: each sync records the bank's balance as the investment's value, and its
      holdings when the bank sends them (rule 32a, [assets.md](assets.md#investments-99-070));
    - **Don't sync** (the default).
-7. **One to one.** A bank account has at most one link, and a Budget Owl account at most one.
-   An account whose currency is not an ISO 4217 code Budget Owl holds can only be "Don't sync";
+7. **One to one.** A bank account has at most one link, and a Nightjar Budget account at most one.
+   An account whose currency is not an ISO 4217 code Nightjar Budget holds can only be "Don't sync";
    SimpleFIN's custom currencies are URLs, and are never fetched.
 7a. **Saving uses the server's own list.** *Link accounts* asks SimpleFIN for the accounts and the
    server keeps that answer. A save is checked against it: an account id that is not in it, or a
@@ -170,9 +170,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     list again (with SimpleFIN's messages and *"From SimpleFIN at …"*) and spends nothing.
     **Refresh** asks again and spends one (`POST …/provider-accounts?refresh=true`). The list is the
     one already kept for rule 7a; nothing new is stored.
-15d. **A refusal says whose limit it is.** Ours is `429 bank-calls-limited`: *"Budget Owl asks
+15d. **A refusal says whose limit it is.** Ours is `429 bank-calls-limited`: *"Nightjar Budget asks
     SimpleFIN only so often, to keep your access safe. Try again at …"*. SimpleFIN's own 429 is
-    `429 provider-rate-limited`: *"SimpleFIN asked Budget Owl to slow down. Try again at …"*. Both
+    `429 provider-rate-limited`: *"SimpleFIN asked Nightjar Budget to slow down. Try again at …"*. Both
     carry `retryAfterSeconds` and `retryAt`. `syncNowBlockedReason` keeps `rate-limited` for both,
     as before.
 16. **One sync per connection at a time.** A sync claims a lease (owner token and expiry, longer
@@ -214,7 +214,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
 18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
 18d. **Pending at the bank, shown and never counted** (#184, ADR-0087). A bank's balance counts the
-    charges it still holds as pending; Budget Owl's never does. So each link keeps the bank's
+    charges it still holds as pending; Nightjar's never does. So each link keeps the bank's
     **current** pending rows in `bank_pending_rows`, outside the ledger: the transaction id's hash,
     the date (`posted` when the bank gives one, else `transacted_at`), the amount, and the payee and
     description, cleaned and cut as a synced row's are (rule 19). A pending row gets rule 18a's
@@ -228,7 +228,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     whole leaves it as it was. Unlink and disconnect delete it (the table cascades from the
     link). **Pending rows never move a balance, a budget, What's left, a bill, a debt, a goal or a
     report**: nothing that adds up money reads the table. Rule 13 of `CLAUDE.md` and ADR-0045 are
-    untouched, because no money has moved yet as far as Budget Owl records it. The account and card
+    untouched, because no money has moved yet as far as Nightjar Budget records it. The account and card
     page show them (rule 33g), and *Why they differ* counts them (rule 32b).
 
     **Which rows are pending.** SimpleFIN's `pending` flag is optional and false when left out, so:
@@ -264,12 +264,12 @@ household id in MDC.
     note are filled and normalised as in file import rule 8. A sync **never publishes
     `TransactionsCreated`**, so no plan link attaches itself.
 20. **Exact duplicate (tier 1): skipped silently.** A new `external_id` scheme,
-    `sfin1:<64 hex>`: SHA-256 over the length-prefixed tuple (Budget Owl account id, SimpleFIN
+    `sfin1:<64 hex>`: SHA-256 over the length-prefixed tuple (Nightjar Budget account id, SimpleFIN
     account id, SimpleFIN transaction id). Form and index as in
     [file-import.md rule 9](file-import.md#9-duplicate-detection).
 21. **A processed row is never written twice.** Every provider transaction that was written,
     adopted or answered is remembered as (household, provider account id hash, provider transaction
-    id), **independent of the Budget Owl account**, and survives unlink and disconnect. So relinking
+    id), **independent of the Nightjar Budget account**, and survives unlink and disconnect. So relinking
     never rewrites history, and a synced row someone deleted **does not come back** (file import
     offers a deleted row again; a sync has no preview in which to refuse it). To get it back, type
     it.
@@ -377,10 +377,10 @@ household id in MDC.
     - **None, on a card, reading as a payment** (*PAYMENT*, *PMT*, *AUTOPAY*, *THANK YOU*; not a
       refund, return, reward or cash back): the ledger row says *Card payment · waiting for your
       bank account* (0.9.1; *Waiting for the payment from your bank* before) instead of *Needs a
-      category* for 5 days (`PairMatcher.WINDOW_DAYS`), and its detail panel says *"Budget Owl pairs
+      category* for 5 days (`PairMatcher.WINDOW_DAYS`), and its detail panel says *"Nightjar Budget pairs
       it on its own when the payment leaving your bank account syncs. If nothing matches within 5
       days, it asks you on {askFrom}."*, then *Needs you* asks *"Paid from an account
-      Budget Owl doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
+      Nightjar Budget doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
       check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
       stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
       stay unpaid."*). **No** stops asking.
@@ -388,7 +388,7 @@ household id in MDC.
       G11): the other way round. *Needs you* asks *"Was this a payment to {card}?"*; **Yes** records
       it as Pay a card, with this row as the money that left, so the card is paid and the row is no
       longer spending; **No** stops asking. Never decided alone. money-flow.md has the rules.
-    - **Quiet:** automatic pairs are counted on Home in one line, *"Budget Owl matched 3 things from
+    - **Quiet:** automatic pairs are counted on Home in one line, *"Nightjar Budget matched 3 things from
       your bank · Review"*, with **Hide** for a member. Review is *Needs you*, which lists them
       under *Matched from your bank*, each *"Paired the $500.00 card payment from Checking (Nov 3 to
       Nov 5)"* with **Undo**. A pair the person chose is not listed. The matcher's questions are
@@ -513,20 +513,20 @@ on `POST /api/transfers`.
 ### Balances
 
 31. Each sync stores, per link, the bank's `balance` (not the available balance) and its as-of time.
-32. The account page compares it with Budget Owl's balance at the end of the as-of day, the figure
+32. The account page compares it with Nightjar's balance at the end of the as-of day, the figure
     [Correct balance](accounts.md#correct-balance-133-069) itself uses. When they differ, it shows
     both, the difference and the as-of time, and offers **Correct balance** prefilled with the
     bank's figure and date. **Nothing is ever corrected automatically.** While the account has
     unanswered questions, it says to answer those first.
-32b. **Why they differ (#166).** When the bank's balance and Budget Owl's differ, the account shows
-    one line, *"Bank says $1,240.10 · Budget Owl says $1,198.62"* (the same figures as rule 32),
+32b. **Why they differ (#166).** When the bank's balance and Nightjar's differ, the account shows
+    one line, *"Bank says $1,240.10 · Nightjar Budget says $1,198.62"* (the same figures as rule 32),
     in place of the bank-balance line. Opening it lists the likely reasons, read-only: rows somebody
     recorded that no bank line matches yet (no `external_id`, not from an import, not reconciled,
     not a balance correction), dated from the link's sync-from date on, or from 10 days before the
     bank's balance date when that is earlier: a charge still pending when the account was linked is
     dated before the sync-from (rule 8's default is the day after the newest entry), and is exactly
     what the bank has not posted yet. Those on or before the bank's
-    balance date are *"Not at the bank yet, often still pending"*: in Budget Owl's figure, not yet in
+    balance date are *"Not at the bank yet, often still pending"*: in Nightjar's figure, not yet in
     the bank's. The line says whether they are the whole difference or how much they leave
     unexplained. Those after the bank's date are listed under *"Entered after {date}"*: they are in
     neither figure, and are why today's balance is not the bank's. Each row opens in Transactions,
@@ -578,7 +578,7 @@ on `POST /api/transfers`.
 
 ### When it fails
 
-33b. **Every figure from the bank says when it is from, and when Budget Owl last checked** (#174).
+33b. **Every figure from the bank says when it is from, and when Nightjar Budget last checked** (#174).
     Two facts, a line each, on both clients, in the viewer's own time: *"Your bank's latest figure
     is from Dec 24"* (the bank's own date for the balance or value) and *"Checked with your bank
     today at 3:12 PM"* (the connection's last successful sync). The first is left out when it is the
@@ -623,7 +623,7 @@ on `POST /api/transfers`.
     until the next sync.
 33f. **A bank that has gone quiet says so** (#184). When a link's bank figure (its balance date, or
     the watermark when it sends none) is more than **36 hours** older than the connection's last
-    successful check, and that check is not failing (rule 33b), the bank is quiet: Budget Owl reaches
+    successful check, and that check is not failing (rule 33b), the bank is quiet: Nightjar Budget reaches
     SimpleFIN, but SimpleFIN has nothing newer from the bank, most often because its own connection
     to the bank needs signing in again. `BankCheck.quietSince` decides. It is **not a failure**: the
     state, the schedule and the link are untouched, and nothing is suspended. Shown on the account
@@ -713,7 +713,7 @@ Additive only. All tables carry the household and every query filters by it.
 | Table | Holds |
 |---|---|
 | `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, rate-limited until, last error, provider messages, account-list time, created by, created at |
-| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, whether this link created the account, flag, bank balance `NUMERIC(19,4)`, balance as-of, rows left out by sync-from (V97, rule 33e) |
+| `bank_account_links` | connection, provider account id hash, the bank's names, Nightjar Budget account (unique), sync-from date, cutoff instant, watermark, whether this link created the account, flag, bank balance `NUMERIC(19,4)`, balance as-of, rows left out by sync-from (V97, rule 33e) |
 | `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
 | `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
@@ -972,7 +972,7 @@ Web and phone ship every screen, with existing components and tokens.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
 - **Account page:** the bank's date and the last check (rule 33b), and the balance-difference prompt (rule 32):
-  one line, *Bank says … · Budget Owl says …*, that opens the reasons (rule 32b).
+  one line, *Bank says … · Nightjar Budget says …*, that opens the reasons (rule 32b).
 
 ### As built on the web
 
@@ -1297,7 +1297,7 @@ Each is answered by the owner's first real connection or SimpleFIN's current doc
   connection, #159): the WARN line's status, media type and length will say.
 - Does `posted` carry a usable time of day, or a UTC date that the instance time zone would shift
   by one (rule 19)?
-- Do card balances arrive negative when owed, as Budget Owl stores them (rule 32)?
+- Do card balances arrive negative when owed, as Nightjar Budget stores them (rule 32)?
 
 ## Testing notes
 
@@ -1348,7 +1348,7 @@ column of cards up to 48 rem wide. Phone: the app bar's inbox icon opens it; it 
 It is listed **whether or not bank connections are in use**, because bill suggestions and
 uncategorised rows need no bank.
 
-`h1` *"Needs you"*, then *"Only what Budget Owl couldn't be sure about. One tap each."* Then
+`h1` *"Needs you"*, then *"Only what Nightjar Budget couldn't be sure about. One tap each."* Then
 *"4 questions"* (`h2`) and the cards, in this order (the same order Home cuts to three):
 
 | # | Kind | Reads | Title · detail | Answers (primary first) | What the tap moves (the note) |
@@ -1356,7 +1356,7 @@ uncategorised rows need no bank.
 | 1 | A bill named by the statement (#163) | `GET /api/bill-matches` `asks` | *Is this your Phone bill?* · *$184.60 on Aug 19 · usually $98–$142* (`amount`, `date`, the choice's `low`–`high`) | **Yes, mark it paid** (`POST …/{id}/mark-paid`; two or more choices: **Choose the bill**) · **Not this bill** (`…/not-this-bill`) | *Marks Phone paid with this charge. No new money is recorded.* |
 | 2 | *Same one?* (rules 23, 28a) | `GET /api/bank-matches` | *Same one, or a new one?* · two compact boxes, *From your bank* and *You typed*, each payee · date · amount; the changed-amount line (rule 22a) when present | **Same one** · **New one** · *Skip for good* as a text button, which asks first (`POST /api/bank-matches/{id}/answer`) | *'Same one' keeps your row and adds the bank's details. Nothing is counted twice.* |
 | 3 | *Which account paid this?* (rule 28c) | `GET /api/bank-pairs` `questions` | the question · *$500.00 on Nov 5 in Visa* | **Choose the account** (opens the candidates) · **None of these** (`POST …/rows/{id}/answer`) | *Pairing makes it one transfer. No money is added.* |
-| 4 | *Paid from an account Budget Owl doesn't track?* (rule 28c) | `GET /api/bank-pairs` `waiting` past `askFrom` | the question · *$1,400.00 payment to Visa on Aug 2* | **Yes, mark it** · **No** | *Card charges stay unpaid.* (the existing words) |
+| 4 | *Paid from an account Nightjar Budget doesn't track?* (rule 28c) | `GET /api/bank-pairs` `waiting` past `askFrom` | the question · *$1,400.00 payment to Visa on Aug 2* | **Yes, mark it** · **No** | *Card charges stay unpaid.* (the existing words) |
 | 5 | **Kept by hand** (recommendation 1, owner can veto) | `GET /api/bills?period={M}` and `GET /api/accounts` | chip *Kept by hand · Student loan*; *Record this month's $118.00 payment?* · *Your bank can't see this loan. Due Aug 25.* | **It's paid** (`PUT /api/bills/{id}/occurrences/{dueDate}`, paid from the bill's account) · **Not yet** | *'It's paid' takes $118.00 from Everyday Checking.* |
 | 6 | *Looks like a bill* (#98) | `GET /api/bill-suggestions` | *Streambox looks like a monthly bill* · *$15.99 · next about Sep 15 · seen 3 times* (`payeeName`, `cadence`, `amount`, `nextDate`, `occurrences`) | **Add as a bill** (the bill form, filled in) · **It's a bill I have** (`POST …/links`) · *Not a bill* as a text button (`POST …/dismissals`, with Undo) | *Adding it plans $15.99 a month. No money moves.* |
 | 7 | Needs a category | `GET /api/transactions?uncategorised=true&size=3` | *3 charges need a category* · the three payees | **Sort them** (opens Transactions on that filter) | — |

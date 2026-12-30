@@ -160,7 +160,7 @@ describe('compared with the month before', () => {
 describe('the rest', () => {
   it('names a CSV from the report and the two periods only', () => {
     expect(csvFileName('income-and-spending', '2025-09', '2026-08')).toBe(
-      'budget-owl-income-and-spending-2025-09-2026-08.csv',
+      'nightjar-income-and-spending-2025-09-2026-08.csv',
     );
   });
 });

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/server/release_gate.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/server/release_gate.dart';
 
 /// Retry-safe money writes (#55, ADR-0063).
 ///

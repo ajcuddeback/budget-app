@@ -92,7 +92,7 @@ public class BankPairService {
         PAIR,
         /** None of these: stop asking about this row. */
         NONE,
-        /** A card payment from an account Budget Owl doesn't track. */
+        /** A card payment from an account Nightjar Budget doesn't track. */
         OUTSIDE
     }
 

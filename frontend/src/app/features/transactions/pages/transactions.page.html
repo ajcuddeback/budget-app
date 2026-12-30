@@ -286,7 +286,7 @@
     </form>
 
     @if (canWrite() && uncategorisedCount() > 0 && !filterUncategorised()) {
-      <app-owl-note
+      <app-mascot-note
         tone="brand"
         [title]="
           uncategorisedCount() === 1
@@ -297,12 +297,12 @@
       >
         <button
           type="button"
-          class="btn btn-secondary btn-small owl-note"
+          class="btn btn-secondary btn-small mascot-note"
           (click)="toggleUncategorised()"
         >
           {{ 'transactions.owl.show' | t }}
         </button>
-      </app-owl-note>
+      </app-mascot-note>
     }
 
     <div class="ledger-layout" [class.has-panel]="selected() !== null">

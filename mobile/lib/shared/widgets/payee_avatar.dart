@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/payee_look.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/payee_look.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 /// An avatar's size: in a card's list, on a transaction row, in a detail header.
 enum AvatarSize {

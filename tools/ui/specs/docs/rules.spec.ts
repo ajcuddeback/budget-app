@@ -174,7 +174,7 @@ test('@doc rules: every kind in one place, changed and taken back', async ({ pag
   await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
   await doc.capture(
     'page',
-    'The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.',
+    'The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Nightjar doesn’t track.',
     { fullPage: true },
   );
 
@@ -194,7 +194,7 @@ test('@doc rules: every kind in one place, changed and taken back', async ({ pag
   const ask = page.getByRole('dialog', { name: 'Ask about this row again?' });
   await doc.capture(
     'ask-again',
-    'The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.',
+    'The Ask about this row again? window, saying Nightjar tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.',
     { focus: ask },
   );
 });

@@ -52,7 +52,7 @@ test.describe('app shell, signed out', () => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Budget Owl' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Nightjar Budget' })).toBeVisible();
     await expect(main(page)).toHaveCount(0);
 
     await ui.shot('shell-light');

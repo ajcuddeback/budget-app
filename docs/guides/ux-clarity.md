@@ -1,6 +1,6 @@
 # UX clarity
 
-Every screen Budget Owl shows is read at a glance, often by someone tired, sometimes by someone who
+Every screen Nightjar Budget shows is read at a glance, often by someone tired, sometimes by someone who
 did not set the app up. The owner, on 0.8.0: *"The UX needs to be clear by default!"* and, before
 it, *"Please make it user friendly and not overly complicated."* These rules say what that means.
 They apply to the web and the phone alike, and to every change that adds or alters a line on a
@@ -37,7 +37,7 @@ Each rule has one bad and one good example, taken from this app.
      opens that form with the box ticked.
 
 5. **Every bank-derived figure says when it is from, and when we last checked.** Those are two
-   facts: the bank's own date for the figure, and Budget Owl's last successful sync. Show both only
+   facts: the bank's own date for the figure, and Nightjar's last successful sync. Show both only
    where they differ (a figure dated today and checked today needs one line). A check that is
    failing or stale says so in place of the time. The Banks page says when the next automatic check
    is. Times are the viewer's own.
@@ -54,7 +54,7 @@ Each rule has one bad and one good example, taken from this app.
      bank. Log each payment, or mark its bill paid."* [Log a payment].
 
 7. **Ask only when the evidence isn't certain.** What the app can tell for sure, it does, and says
-   so once ("Budget Owl matched 3 things from your bank · Review", with Undo). Anything it has to ask
+   so once ("Nightjar Budget matched 3 things from your bank · Review", with Undo). Anything it has to ask
    goes into the one *Needs you* list, never a feature's own banner, badge or toast. Home shows it as
    one line with a count.
    - Bad: a card per feature on Home, each asking about the same bank row.

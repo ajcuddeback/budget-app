@@ -122,7 +122,7 @@ public class BillMatchDecider {
      * checked by the caller, and every check runs as them.
      *
      * @param decidedBy who the decision is recorded as made by: the member who wrote or asked about
-     *     the row, or null for Budget Owl itself (a bank sync, which no member started)
+     *     the row, or null for Nightjar Budget itself (a bank sync, which no member started)
      */
     public Result decide(
             UUID actorId, Household household, UUID transactionId, Names known, UUID decidedBy) {

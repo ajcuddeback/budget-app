@@ -1,6 +1,6 @@
 # See what's new in each version
 
-Budget Owl lists what changed in every version, newest first, on the web and in the phone app. It
+Nightjar Budget lists what changed in every version, newest first, on the web and in the phone app. It
 is the same list in both, and any member of your household can read it, a viewer included.
 
 ## Steps
@@ -14,7 +14,7 @@ is the same list in both, and any member of your household can read it, a viewer
 
 ## The notice on Home
 
-After Budget Owl is updated, **Home** shows a line at the top: **Updated to 0.5.1 · See what's
+After Nightjar Budget is updated, **Home** shows a line at the top: **Updated to 0.5.1 · See what's
 new**.
 
 1. Select **See what's new** to read the list, or **Dismiss** to hide the line.

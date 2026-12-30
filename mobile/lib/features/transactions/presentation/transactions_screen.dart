@@ -1,52 +1,52 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/session/last_account.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsUnsupportedProvider;
-import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
-import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
-import 'package:budget_owl/features/assets/data/moves_repository.dart';
-import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/sync_summary.dart';
-import 'package:budget_owl/features/bank/presentation/bank_check_text.dart' show syncLineText;
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/tags/data/tags.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
-import 'package:budget_owl/features/transactions/domain/timeline.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/features/transactions/presentation/balance_correction_note_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/investment_move_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
-import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
-import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/plan_link_section.dart';
-import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
-import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/session/last_account.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/data/cards.dart' show cardPaymentsUnsupportedProvider;
+import 'package:nightjar/features/accounts/domain/card_payment.dart' show isOpenCard;
+import 'package:nightjar/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:nightjar/features/assets/data/moves_repository.dart';
+import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/sync_summary.dart';
+import 'package:nightjar/features/bank/presentation/bank_check_text.dart' show syncLineText;
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/tags/data/tags.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
+import 'package:nightjar/features/transactions/data/transactions_repository.dart';
+import 'package:nightjar/features/transactions/domain/timeline.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/presentation/balance_correction_note_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/investment_move_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/features/transactions/presentation/ledger_row.dart';
+import 'package:nightjar/features/transactions/presentation/pair_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/plan_link_section.dart';
+import 'package:nightjar/features/transactions/presentation/put_in_envelope_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/transaction_detail_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/transaction_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/transfer_sheet.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart' show openSheet;
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// The ledger: what actually happened to the household's money (transactions.md, transfers.md).
 ///
@@ -421,7 +421,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ref.watch(bankQuestionsProvider).data,
       ref.watch(bankPairsProvider).data,
     );
-    // The whole queue, whatever else is filtered: what the chip and the owl note count.
+    // The whole queue, whatever else is filtered: what the chip and the mascot note count.
     final unfiled = ref
         .watch(ledgerProvider(const LedgerQuery(uncategorised: true)))
         .data
@@ -651,7 +651,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           if (_actionError != null) Gutter(child: NoticeBanner(text: _actionError!)),
           // Spending with no category, said once above the list: the chip is the way in.
           if (canWrite && !_query.uncategorised && (unfiled ?? 0) > 0)
-            _OwlNote(count: unfiled!, onTap: () => _toggleUncategorised(true)),
+            _MascotNote(count: unfiled!, onTap: () => _toggleUncategorised(true)),
           // No standing "you're offline" banner: the stale label says the copy is old, and the
           // needs-a-connection sentence appears when a write is attempted (_actionError).
           SnapshotView<Ledger>(
@@ -769,9 +769,10 @@ class _MenuChip extends StatelessWidget {
   );
 }
 
-/// "N transactions need a category": the owl's one note on this screen, and the way into the queue.
-class _OwlNote extends StatelessWidget {
-  const _OwlNote({required this.count, required this.onTap});
+/// "N transactions need a category": the mascot's one note on this screen, and the way into the
+/// queue.
+class _MascotNote extends StatelessWidget {
+  const _MascotNote({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
@@ -786,8 +787,8 @@ class _OwlNote extends StatelessWidget {
         SpaceTokens.s4,
         0,
       ),
-      child: OwlNote(
-        tone: OwlNoteTone.brand,
+      child: MascotNote(
+        tone: MascotNoteTone.brand,
         title: count == 1 ? l.transactions_owl_titleOne : l.transactions_owl_title('$count'),
         text: l.transactions_owl_body,
         actions: [OutlinedButton(onPressed: onTap, child: Text(l.transactions_owl_show))],

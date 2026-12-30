@@ -1,6 +1,6 @@
 # Add an account
 
-Tell Budget Owl where your money sits — a current account, a savings pot, a credit card, cash in
+Tell Nightjar Budget where your money sits — a current account, a savings pot, a credit card, cash in
 a tin. You do this once for each account you have, and everything you record later belongs to one
 of them.
 
@@ -8,7 +8,7 @@ of them.
 
 - You need to be an **owner** or a **member** of your household. A **viewer** can read the
   accounts but not add or change one — see [What the roles mean](manage-members.md#what-the-three-roles-mean).
-- Have the account's current balance to hand, or the balance on the day you want Budget Owl to
+- Have the account's current balance to hand, or the balance on the day you want Nightjar Budget to
   start from.
 
 ## Steps
@@ -25,7 +25,7 @@ of them.
    - **Loans** shows each loan's balance, payment and rate, how much is paid off and when it will
      be gone, with a link to the **Debt plan**.
 
-   Budget Owl remembers the tab you chose until you close the browser.
+   Nightjar Budget remembers the tab you chose until you close the browser.
 
 2. Select **Add an account**.
 
@@ -97,7 +97,7 @@ a minus in front of it, like **-$420.50**.
 
 **Where it appears.** An account you type in yourself is under **Kept by hand**, in name order,
 marked **By hand**. Once it has a transaction, the mark also says the date of the newest one, like
-*"By hand · Aug 9"*. One that Budget Owl reads from your bank is under **Linked to your bank**. A
+*"By hand · Aug 9"*. One that Nightjar Budget reads from your bank is under **Linked to your bank**. A
 card also says what you owe on it, like *"Credit card · you owe $420.50"*.
 
 **Keeping it up to date.** Every account kept by hand has **Add spending** on its row. It opens
@@ -118,12 +118,12 @@ currency is counted on its own.
 
 ## What the opening balance really means
 
-It is the balance on the day you want Budget Owl to start from — usually today, and usually the
+It is the balance on the day you want Nightjar Budget to start from — usually today, and usually the
 balance your bank shows you right now.
 
 - A current account with 1,641.75 in it: type **1641.75**, with **Money in it** chosen.
 - A current account overdrawn by 80.00: type **80**, and choose **Below zero (overdrawn)**.
-- A credit card you owe 420.50 on: type **420.50**, with **I owe this** chosen. Budget Owl counts it as
+- A credit card you owe 420.50 on: type **420.50**, with **I owe this** chosen. Nightjar Budget counts it as
   money you owe, so the list shows it as **-$420.50**.
 - A brand-new account with nothing in it yet: type **0**.
 
@@ -179,7 +179,7 @@ owe. It brings the **Accounts in USD** figure down, which is what you owe doing 
 
 **My phone's keyboard has no minus key.**
 You don't need one. Choose **Below zero (overdrawn)**, or on a card **Card owes me**, beside the amount instead.
-If your keyboard has one and you type it, Budget Owl takes it off the amount and chooses
+If your keyboard has one and you type it, Nightjar Budget takes it off the amount and chooses
 **Below zero (overdrawn)**, or on a card **I owe this**, just as the accounts list shows money you owe.
 
 **The balance is out by the same amount on every account.**

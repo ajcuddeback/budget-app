@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The goal row — a name, an optional month, *saved of target*, and a bar under it (goals.md, UI).
 /// Shared and presentational only, so the home screen's Goals card can reuse it.

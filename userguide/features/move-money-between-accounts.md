@@ -1,7 +1,7 @@
 # Move money between your own accounts
 
 Money going from your current account into savings, or out of savings to pay off a card, hasn't
-been spent and hasn't been earned. It's the same money in a different place. Budget Owl calls that
+been spent and hasn't been earned. It's the same money in a different place. Nightjar Budget calls that
 a **transfer**, and writes it into both accounts at once so neither balance ends up wrong.
 
 **Recording a transfer doesn't move any money.** It writes down a move your bank has already made,
@@ -78,7 +78,7 @@ the same as every other thing you record here.
 
 ## Moving money into a credit card
 
-Moving money into a credit card is paying it. Budget Owl treats it exactly like
+Moving money into a credit card is paying it. Nightjar Budget treats it exactly like
 [Pay a card](pay-a-card.md): the card's oldest unpaid purchases are paid first, a debt you keep by
 hand for the card goes down, and the card's bill is marked paid. Delete the transfer and all of that
 is undone.
@@ -118,7 +118,7 @@ twice.
 
 ## When the two accounts are in different currencies
 
-$200.00 leaving a dollar account doesn't make €200.00 arrive in a euro one, and Budget Owl can't
+$200.00 leaving a dollar account doesn't make €200.00 arrive in a euro one, and Nightjar Budget can't
 tell you what did arrive. It doesn't know your bank's rate, and a published rate wouldn't be it —
 the bank's fee is usually buried inside the rate it used.
 

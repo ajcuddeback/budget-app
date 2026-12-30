@@ -1,17 +1,17 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// "just now", "3 minutes ago", "2 hours ago", "4 days ago".
 String agoText(AppLocalizations l, DateTime now, DateTime then, String locale) {

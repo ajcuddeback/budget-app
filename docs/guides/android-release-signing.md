@@ -16,14 +16,24 @@ on your own computer that is **not** the source checkout.
 
 ## Release certificate
 
-The certificate every Budget Owl APK on GitHub Releases is signed with. Compare it with what
-`apksigner` prints for a downloaded APK (step 8).
+The certificate every APK on GitHub Releases is signed with, Nightjar and Budget Owl alike: the
+key did not change when the app id did (ADR-0091). Compare it with what `apksigner` prints for a
+downloaded APK (step 8).
 
 | | |
 | --- | --- |
-| Package | `app.budgetowl.budget_owl` |
 | Certificate SHA-256 | `87:3B:E8:DB:F7:61:50:A3:A7:4C:85:23:68:79:73:4B:3F:AF:CD:D6:99:39:FE:37:B5:FD:C1:99:59:58:CB:D3` |
 | First signed release | 0.5.3 |
+
+The packages signed with it:
+
+| Package | Releases | Google developer verification |
+| --- | --- | --- |
+| `app.nightjar.night_jar` (Nightjar) | 0.10.0 and later | Registered with this certificate, limited-distribution account; **approved** by Google on 2026-12-29 |
+| `app.budgetowl.budget_owl` (Budget Owl) | 0.5.3 to 0.9.1; never again | Refused ("already seen"), which is why the id changed |
+
+`release-apk.yml` refuses an APK whose package is not `app.nightjar.night_jar`. Never change the
+package again: every phone would have to install the app afresh, as at 0.10.0.
 
 ## 1. Generate the key
 
@@ -179,8 +189,8 @@ you made the push, in this repository, with a plain `X.Y.Z`, agreeing copies, a 
 section and no existing tag.
 
 To publish by hand instead (a failed **Release** run that already made the tag), go to **Releases ›
-Draft a new release**, choose the tag, set the title to `Budget Owl 0.5.0`, paste that version's
-section of `CHANGELOG.md` as the notes (`tools/release-notes.sh 0.5.0` prints it), leave **Set as a
+Draft a new release**, choose the tag, set the title to `Nightjar Budget 0.10.0`, paste that version's
+section of `CHANGELOG.md` as the notes (`tools/release-notes.sh 0.10.0` prints it), leave **Set as a
 pre-release** unticked, and select **Publish release**; that starts **Release APK** too.
 
 **Release APK** refuses to build unless the repository is `ajcuddeback/budget-app`, the run is on a tag
@@ -190,8 +200,10 @@ that run must also be started by you or that bot). These checks are defence in d
 your approval of the run, after the checklist in step 4. It then builds with the pinned Flutter, signs with
 the key, checks the signature, certificate and version, and attaches two files to the Release:
 
-- `budget-owl-0.5.0.apk`
-- `budget-owl-0.5.0.apk.sha256`
+- `nightjar-0.10.0.apk`
+- `nightjar-0.10.0.apk.sha256`
+
+(Releases before 0.10.0 have `budget-owl-<version>.apk` instead.)
 
 The run waits for your approval first (**Review deployments** on the run), then takes about fifteen
 minutes. Its summary page shows the certificate SHA-256 it found.
@@ -205,12 +217,13 @@ it from the Release page first, and say why in the notes.
 Download both files from the Release, then, with the Android SDK's build tools:
 
 ```bash
-sha256sum --check budget-owl-0.5.0.apk.sha256
-apksigner verify --print-certs budget-owl-0.5.0.apk
+sha256sum --check nightjar-0.10.0.apk.sha256
+apksigner verify --print-certs nightjar-0.10.0.apk
 ```
 
 The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:` (build-tools 37 and later: `V2 Signer: certificate SHA-256 digest:`), which must be the
-fingerprint in the [Release certificate](#release-certificate) table. After the first install,
+fingerprint in the [Release certificate](#release-certificate) table. The run's log also prints
+the APK's `package: name=`, which must be `app.nightjar.night_jar`. After the first install,
 Android itself refuses any update signed by another key.
 
 ## 9. The one-time reinstall (0.5.0)
@@ -222,7 +235,7 @@ signed release cannot install over it. **Once**, on each Android phone:
 2. Uninstall Budget Owl. Android erases what the app kept on the phone: its cached copy of the
    household and its saved sign-in. Nothing on the server changes.
 3. Install it with Obtainium, as the user guide's
-   [phone page](../../userguide/features/use-budget-owl-on-your-phone.md#on-android) says.
+   [phone page](../../userguide/features/use-nightjar-on-your-phone.md#on-android) says.
 4. Connect to the server and sign in again.
 
 If a phone was uninstalled without signing out first, sign its old entry out from **Devices** on the
@@ -239,11 +252,38 @@ Store, country by country; it is due to reach the United States in 2027. Once it
 refuse or warn about an app whose developer and package are not registered. **Before 2027**:
 
 1. Register as a verified developer, following Google's current instructions at
-   <https://developer.android.com/developer-verification>.
-2. Register the package `app.budgetowl.budget_owl` with the release certificate's SHA-256 from the
-   table above. Google may ask you to prove you hold the key by signing a small file or APK with it:
-   do that on your own computer from the backup, never in CI.
-3. Note the date you registered here, and in `CHANGELOG.md` if anything changes for phones.
+   <https://developer.android.com/developer-verification>. **Done** (a limited-distribution
+   account).
+2. Register the package with the release certificate's SHA-256 from the table above. Google may ask
+   you to prove you hold the key by signing a small file or APK with it: do that on your own
+   computer from the backup, never in CI. Google refused `app.budgetowl.budget_owl` ("already
+   seen"), so `app.nightjar.night_jar` was registered instead, with the same certificate, in
+   December 2026 (ADR-0091). **Approved** by Google on 2026-12-29.
+3. When Google accepts it, put the date in the [Release certificate](#release-certificate) table,
+   and in `CHANGELOG.md` if anything changes for phones. If Google refuses it too, stop and decide
+   before the next release: an APK that cannot be registered may be refused by phones in 2027.
+
+## 11. The one-time move to Nightjar (0.10.0)
+
+0.10.0 is the first release with the new package, so it cannot install over Budget Owl: Android and
+Obtainium both treat it as a different app. Obtainium checks the package of each APK it downloads
+against the app it is tracking, so the existing **Budget Owl** entry fails on 0.10.0 with
+*"Downloaded package ID does not match existing app ID"* and never updates again. That is by design
+(it stops a release from swapping in a different app), so the switch is to track Nightjar as a new
+app. **Once**, on each Android phone:
+
+1. In Obtainium, add the same repository address again as a new app. Obtainium downloads 0.10.0,
+   reads its package, and adds **Nightjar** beside Budget Owl. Install it.
+2. Open Nightjar, connect to the same server and sign in. Nothing on the server changes; the phone's
+   own choices (theme, card reminders, **Leave it** answers) start fresh (`mobile-app.md`, *App
+   identity*).
+3. In Budget Owl, select **More**, then **Sign out**, so its sign-in ends on the server and its card
+   reminders are cancelled. Then uninstall Budget Owl, and remove it from Obtainium.
+
+Each release from 0.10.0 on carries only `nightjar-<version>.apk`: a release with both APKs would make
+Obtainium ask which to install. The household's steps are
+[Move to the Nightjar app](../../userguide/features/move-to-the-nightjar-app.md). A phone that was
+uninstalled without signing out first is signed out from **Devices** on the web.
 
 ## If the key is lost or leaked
 
@@ -251,5 +291,5 @@ refuse or warn about an app whose developer and package are not registered. **Be
   again. Put that in the next release's **Upgrading** notes.
 - **Leaked** (the file and password may be in someone else's hands): delete the four secrets at
   once so no further build uses them, then make a new key as above. Phones that already have the app
-  keep trusting the old key, so tell your household not to install a Budget Owl APK from anywhere
+  keep trusting the old key, so tell your household not to install a Nightjar APK from anywhere
   but Obtainium until every phone has reinstalled from the new one.

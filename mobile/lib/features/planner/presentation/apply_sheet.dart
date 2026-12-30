@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bills/presentation/schedule_fields.dart' show scheduleSaid;
-import 'package:budget_owl/features/planner/data/planner_repository.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/domain/requests.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/presentation/schedule_fields.dart' show scheduleSaid;
+import 'package:nightjar/features/planner/data/planner_repository.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/domain/requests.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// *Apply to my budget…*: what will be written to the **real** plan, each field's real value and
 /// then the new one, and one button (planner.md, "Apply one change back").

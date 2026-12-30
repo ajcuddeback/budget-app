@@ -23,7 +23,7 @@ import { AvatarComponent } from '../../../shared/components/avatar.component';
 import { ChipComponent, ChipTone } from '../../../shared/components/chip.component';
 import { IconComponent } from '../../../shared/components/icon.component';
 import { InboxItemComponent } from '../../../shared/components/inbox-item.component';
-import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { MascotNoteComponent } from '../../../shared/components/mascot-note.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
@@ -162,7 +162,7 @@ interface BillPick {
     AvatarComponent,
     ChipComponent,
     IconComponent,
-    OwlNoteComponent,
+    MascotNoteComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
     PaycheckDialogComponent,

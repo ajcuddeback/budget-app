@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
 
 /// What the envelope sheet holds. [categoryId] `''` is "No category", an ordinary choice.
 final class EnvelopeForm {

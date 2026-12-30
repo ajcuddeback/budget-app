@@ -21,7 +21,7 @@ on the web and the phone, how it is tested, and how each phase ships safely on i
 | Home, first run | `../features/dashboard.md` | 2 | `home-*`, `home-empty-*` |
 | Needs you | `../features/bank-connections.md` | 2 | `needs-you-*` |
 | Transactions: timeline, panel, match, split, add | `../features/transactions.md` | 3 | `transactions-*` |
-| Budget: still free, jars, the owl's fix | `../features/envelopes.md` | 4 | `budget-*` |
+| Budget: still free, jars, the nightjar's fix | `../features/envelopes.md` | 4 | `budget-*` |
 | Accounts | `../features/accounts.md` | 5 | `accounts-desktop-light` |
 | Bills & income | `../features/bills-and-income.md` | 5 | `bills-desktop-light` |
 | Debt plan | `../features/debt-plan.md` | 5 | `debt-desktop-light` |
@@ -67,8 +67,8 @@ about what is sent that was wrong, copy past 90 characters).
   | `app-place-tabs` | `PlaceTabs` | every place with tabs |
   | `app-icon` (inlines `design/icons/*.svg`) | `BoIcon` (`flutter_svg`, same files) | everywhere |
 
-  The phone draws icons and the owl from the same SVG files with `flutter_svg` (a new dependency for
-  the phone; owner can veto in favour of Material Symbols, at the cost of different glyphs). The owl
+  The phone draws icons and the nightjar from the same SVG files with `flutter_svg` (a new dependency for
+  the phone; owner can veto in favour of Material Symbols, at the cost of different glyphs). The nightjar
   files use `var(--brand)`, `var(--surface)`, `var(--accent)`, `var(--ink)`; the phone maps them to
   theme colours with a `ColorMapper`.
 
@@ -136,7 +136,7 @@ in the shell (client sum until the API gap lands).
 - **Tests:** `tools/ui/specs/app/shell.spec.ts` rewritten (every place, tab, redirect, badge, + button,
   jump-bar keyboard path, a `VIEWER` without +); Flutter widget tests for the bottom bar, More and the
   inbox badge; goldens of the shell on Home and of More, light and dark.
-- **Captures:** every guide, once (above). `use-budget-owl-on-your-phone` rewritten for the new bar.
+- **Captures:** every guide, once (above). `use-nightjar-on-your-phone` rewritten for the new bar.
 - **Risks:** deep links from notifications and the calendar feed (mitigation: every old route kept and
   tested); people used to More (mitigation: More still exists on the phone; the sidebar shows everything).
 - **Effort:** 4–5 days, of which the jump bar is 1.
@@ -196,7 +196,7 @@ lock, *Add spending* (`../features/transactions.md`, *Redesign (A)*).
 
 ### Phase 4 — Budget (0.9.0)
 
-**Scope.** The Budget place's *This month* tab: Still free, envelope jars, the owl's one fix, Spending
+**Scope.** The Budget place's *This month* tab: Still free, envelope jars, the nightjar's one fix, Spending
 by category and Bills this month; the fresh-month state (`../features/envelopes.md`, *Redesign (A)*).
 
 - **Web:** `features/envelopes/pages/envelopes.page.*` (becomes `/budget`), `components/envelope-dialog.component.*`,
@@ -313,10 +313,10 @@ Every string the mockups used that a section changed, so nobody copies it back f
 - **A misleading comparison:** Insights compared August-so-far with all of July → the latest
   completed month only.
 - **Tone:** *"No harm done."* (lecturing) → cut; *"Your data lives on this server, not with us"* →
-  *"Your data stays on this server."*; *"Pick one and Budget Owl remembers the shop next time"* →
-  *"Pick one. Budget Owl can remember the shop for next time."* (it remembers only when asked).
+  *"Your data stays on this server."*; *"Pick one and Nightjar Budget remembers the shop next time"* →
+  *"Pick one. Nightjar Budget can remember the shop for next time."* (it remembers only when asked).
 - **Over 90 characters, now split into one fact a line:** the panel's pending note (three lines), the
-  synced edit note, the owl fix note, the planned-extra note, the first-run mortgage note and privacy
+  synced edit note, the nightjar fix note, the planned-extra note, the first-run mortgage note and privacy
   footer, the *Looks like a bill* banner, the Bills *Phone* question.
 
 ## Owner decisions (2026-12-26)
@@ -330,7 +330,7 @@ Every string the mockups used that a section changed, so nobody copies it back f
 5. **Paychecks in Coming up:** included, as the spec says.
 6. **API gaps:** 1 and 2 with phase 2; 4, 5 and 6 with phase 3; the rest when their screens come up.
 7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
-8. **`flutter_svg`** on the phone for the shared icon and owl files.
+8. **`flutter_svg`** on the phone for the shared icon and nightjar files.
 9. **The jump bar is web only.**
 10. **Tips stay on Home** (decided by the lead on the owner's instruction, 2026-12-27). Phase 2
     asked whether to remove Home's Tips card, which the phone had shown only while the month was
@@ -340,7 +340,7 @@ Every string the mockups used that a section changed, so nobody copies it back f
 11. **Last month's envelopes in a month that already has some** (decided by the lead on the owner's
     instruction, 2026-12-27): both clients keep 0.8's per-envelope *Repeat this every month?* offer
     (ADR-0051), shown after the jars rather than above them. Why: it changes no behaviour and no
-    endpoint, and the owl's one fix stays the only thing between the summary and the jars.
+    endpoint, and the nightjar's one fix stays the only thing between the summary and the jars.
 12. **Budget's add buttons** (decided by the lead on the owner's instruction, 2026-12-27; settled
     at integration): Budget offers **New envelope** (the month on screen) and the *Add an envelope*
     card, on both clients. Home has no add button of its own: phase 2's Home dropped the *Add

@@ -1,4 +1,4 @@
-import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { MascotNoteComponent } from '../../../shared/components/mascot-note.component';
 import { SheetComponent } from '../../../shared/components/sheet.component';
 import { BankPairsService } from '../../bank/data/bank-pairs.service';
 import { syncSummary } from '../../bank/data/sync-summary';
@@ -159,7 +159,7 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
     ErrorAlertComponent,
     DetailPanelComponent,
     SheetComponent,
-    OwlNoteComponent,
+    MascotNoteComponent,
     NoHouseholdComponent,
     TransactionListComponent,
     TransactionDialogComponent,
@@ -213,7 +213,7 @@ export class TransactionsPage {
   /** Those pages' day totals, so a day header keeps its figure once the next page is read. */
   private readonly earlierDayTotals = signal<readonly DayTotal[]>([]);
   protected readonly loadingMore = signal(false);
-  /** How many rows the current filters leave with no category, for its chip and the owl note. */
+  /** How many rows the current filters leave with no category, for its chip and the mascot note. */
   protected readonly uncategorisedCount = signal(0);
   /** Nothing recorded at all, whatever the filters: the first-run sentence instead of a list. */
   protected readonly neverRecorded = signal(false);
@@ -837,7 +837,7 @@ export class TransactionsPage {
    * part out; none of them is the ledger.
    */
   private async afterRead(first: Ledger): Promise<void> {
-    // The whole queue, whatever else is filtered: it is what the chip and the owl note count.
+    // The whole queue, whatever else is filtered: it is what the chip and the mascot note count.
     const unfiled = firstValueFrom(this.service.list({ uncategorised: true, page: 0 })).then(
       (found) => found.totalElements,
       () => 0,

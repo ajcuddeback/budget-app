@@ -1,13 +1,13 @@
 # Check your server's health
 
-See whether your Budget Owl server is alright without opening a terminal: when the last backup
+See whether your Nightjar Budget server is alright without opening a terminal: when the last backup
 ran and how big it was, how full the disks are, how big the database has grown, and whether the
 jobs your server runs in the background are working. The page only shows things. Nothing on it
 changes anything.
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account that sees the **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md). Nobody else can open this page.
 
@@ -36,14 +36,14 @@ account that sees the **Admin** tab in **Settings**. See
 
 ## What you'll see
 
-- **Server**: the version of Budget Owl, how long the server has been running, its time zone, and
+- **Server**: the version of Nightjar Budget, how long the server has been running, its time zone, and
   which update to the database it has applied. **Connections key** says where the key that locks
   bank connections and reminder addresses comes from: **Kept by this server**, **From the server's
   settings file**, or **Unavailable**, when the server's log says why. The key itself is never
   shown. See [Turn on bank connections](turn-on-bank-connections.md).
 - **Backups**: when the last backup finished, how big it is, and whether it's encrypted. Under
   **Disk space**, how much room the database's disk and your backup folder's disk had at that
-  backup. Budget Owl can't see the database's disk directly, so these figures are always from the
+  backup. Nightjar can't see the database's disk directly, so these figures are always from the
   last backup.
 
   ![The Backups block: when the last backup finished, its size, that it is encrypted, and how much disk space was free.](../images/check-your-servers-health--backups.png)
@@ -70,7 +70,7 @@ A **Worth a look** note at the top lists anything that might need you:
   ![A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.](../images/check-your-servers-health--failed.png)
 
 - **The last backup is more than 2 days old.** Check that your nightly backup is still running,
-  or run one now with `deploy/backup.sh` (see [Installing Budget Owl](../installing.md)).
+  or run one now with `deploy/backup.sh` (see [Installing Nightjar Budget](../installing.md)).
 - **A disk had less than 10% free at the last backup.** Make room before it fills up: remove old
   backups you no longer need, or give the disk more space.
 - **A job did not finish its last run cleanly, or has not run when it should have.** The

@@ -12,7 +12,7 @@
 
 ## Purpose
 
-Budget Owl keeps several kinds of "do this on its own" rule, each written somewhere different: a
+Nightjar Budget keeps several kinds of "do this on its own" rule, each written somewhere different: a
 rule on a transaction, *Remember these shops next time* in a check-in, *Remember this payee* on a
 bill, *None of these* on a bank question. Until now the only obvious way to see them was to edit a
 transaction. **Rules** is one page, in More, that lists every kind in plain words, says what each
@@ -21,7 +21,7 @@ categorise-rules page is this page.
 
 ## User stories
 
-- As a member with a bank linked, I want one place to see everything Budget Owl does on its own,
+- As a member with a bank linked, I want one place to see everything Nightjar Budget does on its own,
   so I can tell whether it is doing the right thing.
 - As a member, I want to see what a rule matched lately, so a wrong rule is easy to spot.
 - As a member, I want to change or delete any rule from that one place.
@@ -45,7 +45,7 @@ categorise-rules page is this page.
      check-in's *Always*, "Looks like a bill") keeps a copy of itself as a statement name since
      V91, so listing the names lists them too; the line says *Remembered from a payment* for one.
    - **Bank rows** — the remembered answers to bank questions (`bank_row_answers`): *None of these*
-     (never paired automatically or asked again) and *Paid from an account Budget Owl doesn't
+     (never paired automatically or asked again) and *Paid from an account Nightjar doesn't
      track*. Each is one row of the ledger: payee, amount, date and account.
 2. **Put it in an envelope has no section.** No rule files a row into an envelope, and none may:
    envelopes.md, *"Assigning spending to an envelope is user-managed. A transaction never files

@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 /// What a chip says, by colour and by icon together: no meaning by colour alone. [accent] is the
 /// Needs-you colour, for a question waiting on a row (transactions.md).

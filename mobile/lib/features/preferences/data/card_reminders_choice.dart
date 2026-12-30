@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/storage/device_word.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/storage/device_word.dart';
 
 /// Whether this phone books card reminders (money-flow.md, "Card reminders"): on unless the person
 /// turned them off here, or refused notifications when first asked. Null until it has been read.

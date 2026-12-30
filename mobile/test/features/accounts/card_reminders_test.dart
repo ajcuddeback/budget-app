@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/platform/shared_file.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
-import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/card_reminder.dart';
+import 'package:nightjar/features/accounts/presentation/card_reminder_sync.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/features/preferences/data/card_reminders_choice.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -577,7 +577,9 @@ void main() {
 
         expect(tester.widget<Switch>(reminderSwitch()).value, isFalse);
         expect(
-          find.text("Notifications are off for Budget Owl. Turn them on in your phone's settings."),
+          find.text(
+            "Notifications are off for Nightjar Budget. Turn them on in your phone's settings.",
+          ),
           findsOneWidget,
         );
         expect(phone.reminders.bookedReminders, isEmpty);

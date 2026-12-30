@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart' show sameAmount;
-import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule;
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/year_month.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart' show sameAmount;
+import 'package:nightjar/features/bills/domain/bill.dart' show Schedule;
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The Planner's wire shapes (planner.md, API). Every amount is the server's string, checked by the
 /// strict lexer at the boundary and never parsed to a `double` (ADR-0006). Every difference is the

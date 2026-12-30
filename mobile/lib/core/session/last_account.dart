@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
+import 'package:nightjar/core/session/session.dart';
 
 /// The kinds of action that each remember their own account (money-flow.md), named as the web's
 /// `LastAccountService` names them.

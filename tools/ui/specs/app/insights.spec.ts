@@ -147,7 +147,7 @@ test.describe('insights, as an owner', () => {
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: /Download CSV of income and spending/ }).click();
     expect((await download).suggestedFilename()).toBe(
-      'budget-owl-income-and-spending-2025-09-2026-08.csv',
+      'nightjar-income-and-spending-2025-09-2026-08.csv',
     );
     ui.noErrors();
   });

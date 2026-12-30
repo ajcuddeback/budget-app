@@ -915,9 +915,10 @@ export class DebtDetailPage {
   });
 
   /**
-   * A loan the bank keeps, under Balance now: the day of the bank's figure and, apart, when Budget
-   * Owl last reached the bank, a line each (#174, bank-connections.md rule 33b). Empty for any
-   * other debt, and from a server a release behind, which then says "Updated from your bank".
+   * A loan the bank keeps, under Balance now: the day of the bank's figure and, apart, when
+   * Nightjar Budget last reached the bank, a line each (#174, bank-connections.md rule 33b). Empty
+   * for any other debt, and from a server a release behind, which then says "Updated from your
+   * bank".
    */
   protected readonly bankCheckLines = computed<readonly Said[]>(() => {
     const debt = this.debt();

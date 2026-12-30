@@ -500,7 +500,7 @@ export interface PaymentFormValue {
   /** `YYYY-MM-DD`. */
   paidDate: string;
   amount: string;
-  /** `''` means no account named — a payment from somewhere Budget Owl does not track. */
+  /** `''` means no account named — a payment from somewhere Nightjar Budget does not track. */
   paidFromAccountId: string;
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
+import 'package:nightjar/core/session/session.dart';
 
 /// The bills *Not yet* hid on this phone: `{billId}:{dueDate}` → the day it was said, hidden that
 /// day only. Per person, in a small file in Application Support as `LastAccountNotifier` keeps

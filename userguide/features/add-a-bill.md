@@ -1,10 +1,10 @@
 # Add a bill
 
 A bill leaves on a date — rent, a phone contract, a season ticket. Add it once
-and Budget Owl lists it in every month it falls in, before it's due, so nothing catches you out.
+and Nightjar Budget lists it in every month it falls in, before it's due, so nothing catches you out.
 
 **A bill is a plan, not a payment.** Adding one doesn't move any money and doesn't create a
-transaction. It tells Budget Owl what you expect to go out, so the page can say what's left.
+transaction. It tells Nightjar Budget what you expect to go out, so the page can say what's left.
 
 ## Before you start
 
@@ -117,7 +117,7 @@ browser).
 ![Where to pay, with a web address that starts https:// typed in.](../images/add-a-bill--pay-url.png)
 
 The address has to start with `https://`. The only exception is a computer on your own network,
-which may use `http://`. Budget Owl never visits the address itself — it only links to it. A bill
+which may use `http://`. Nightjar Budget never visits the address itself — it only links to it. A bill
 and the debt it pays share an address when only one of them has it.
 
 ## A bill that pays off a debt
@@ -153,7 +153,7 @@ now starts. That row is kept and still counts, and its **More** says **From befo
 started on** the date **· still counted**. A date you skipped says **Before this bill started · not
 counted**.
 
-Change the amount and Budget Owl asks **From when?** Earlier dates keep the old amount. See
+Change the amount and Nightjar Budget asks **From when?** Earlier dates keep the old amount. See
 [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).
 
 ## Retiring a bill you've stopped paying

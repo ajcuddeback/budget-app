@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/vehicle.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/assets/domain/vehicle.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes `AssetController` sends (assets.md, API). **Every amount is a string** beside its
 /// currency, checked at the boundary; quantities and purities are strings too, never a `double`.

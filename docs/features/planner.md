@@ -287,7 +287,7 @@ read, each change has a `status`:
 | `APPLIES` | the target is there, unchanged since | applied |
 | `TARGET_CHANGED` | the target's live `version` moved since | **still applied**: the scenario's values win for the fields it set, and the list says *"Rent changed in your real plan since you made this. The scenario still uses $1,450.00."* with **Use the real value** (delete the change) |
 | `TARGET_GONE` | the target was deleted live, or a referenced id (category, account, linked bill) no longer resolves in the household | skipped, listed with the reason, and offered **Remove** |
-| `UNREADABLE` | the payload no longer binds (only after a **rollback** to an older release, whose DTOs reject newer fields) | skipped, listed as *"Made by a newer version of Budget Owl"*, never a `500` |
+| `UNREADABLE` | the payload no longer binds (only after a **rollback** to an older release, whose DTOs reject newer fields) | skipped, listed as *"Made by a newer version of Nightjar Budget"*, never a `500` |
 
 ### The comparison
 `GET /api/scenarios/{id}/comparison?month=2027-03` computes, from **one** `load(household)`:

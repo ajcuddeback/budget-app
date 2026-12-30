@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/transactions/domain/requests.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/transactions/domain/requests.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
 
 import '../../support/splits_shape.dart';
 

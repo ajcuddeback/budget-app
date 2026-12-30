@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/server/idempotency.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/server/idempotency.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
 
 import '../../support/adapters.dart';
 import '../../support/bill_match_shape.dart';

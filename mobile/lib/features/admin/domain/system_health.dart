@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Admin → System health (system-health.md, ADR-0070): `GET /api/admin/health`.
 /// `HealthResponses.java` is the contract these mirror.

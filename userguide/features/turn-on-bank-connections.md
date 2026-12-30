@@ -12,7 +12,7 @@ The steps below are for the web app. In the mobile app, open **More**, then **Ad
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account with an **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
@@ -91,7 +91,7 @@ can't be turned on either until this is fixed.
 
 ![Bank connections in Admin with no button, saying the server couldn't make its key and that its log says why.](../images/turn-on-bank-connections--no-key.png)
 
-**You moved Budget Owl to a new machine, and every connection says the key is missing.**
+**You moved Nightjar Budget to a new machine, and every connection says the key is missing.**
 The key isn't in your backups, on purpose, so a restored server makes a new one. Either
 [reconnect each bank](pause-reconnect-or-disconnect-your-bank.md#reconnect), or put the old key in
 the new machine's settings file. See

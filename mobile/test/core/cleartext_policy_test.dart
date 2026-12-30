@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/core/http/cleartext_policy.dart';
-import 'package:budget_owl/core/http/http_adapter.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/http/cleartext_policy.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
 
 /// The socket-level half of "HTTPS only": Flutter's engine refuses an `http://` connection inside
 /// the release zone, through the app's own adapter, before any byte is sent.

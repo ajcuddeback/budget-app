@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Budget Owl is software somebody runs on their own hardware. Everything else in this app is about
+Nightjar Budget is software somebody runs on their own hardware. Everything else in this app is about
 a household's money; this is about **the instance** — who may sign in, how they sign in, and what
 the operator needs to see to know their server is healthy.
 
@@ -352,7 +352,7 @@ As of the frontend half of slice 9:
 
 Issue #180, ADR-0085. Phase 7 of `../plans/redesign-a.md` (0.9.x), the fourth tab of the **Settings**
 place, shown only to an instance administrator. Mockup: `../plans/redesign-a/admin-desktop-light.png`.
-Tokens from `design/tokens/warm.css`. **Plain on purpose**: no owl, no hero sentence, no jars. **No
+Tokens from `design/tokens/warm.css`. **Plain on purpose**: no nightjar, no hero sentence, no jars. **No
 rule above changes**: the console holds no financial data, the OIDC secret is write-only, every
 change is audited.
 

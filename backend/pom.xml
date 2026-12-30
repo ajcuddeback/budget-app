@@ -13,8 +13,8 @@
 
   <groupId>com.budgetowl</groupId>
   <artifactId>budget-owl-api</artifactId>
-  <version>0.9.2</version>
-  <name>Budget Owl API</name>
+  <version>0.10.0</version>
+  <name>Nightjar Budget API</name>
   <description>Self-hosted budgeting for your household</description>
 
   <properties>

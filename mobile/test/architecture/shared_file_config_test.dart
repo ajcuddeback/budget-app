@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The native half of "share a statement to Budget Owl" (#119), read from the files a build uses:
-/// there is no Kotlin or Swift test harness here, so what the native code promises is pinned by
-/// reading it, as platform_config_test.dart does for the rest.
+/// The native half of "share a statement to Nightjar Budget" (#119), read from the files a build
+/// uses: there is no Kotlin or Swift test harness here, so what the native code promises is pinned
+/// by reading it, as platform_config_test.dart does for the rest.
 void main() {
   const types = [
     'text/csv',
@@ -20,7 +20,7 @@ void main() {
     'application/x-qif',
     'text/x-qif',
   ];
-  const kotlin = 'android/app/src/main/kotlin/app/budgetowl/budget_owl';
+  const kotlin = 'android/app/src/main/kotlin/app/nightjar/night_jar';
 
   String code(String path) =>
       File(path)
@@ -110,7 +110,7 @@ void main() {
       expect(activity, contains('savedInstanceState == null'));
       expect(activity, contains('SharedFile.readAsync('));
       expect(activity, contains('newSingleThreadExecutor()'));
-      expect(activity, contains('SHARED_FILE_CHANNEL = "app.budgetowl/shared_file"'));
+      expect(activity, contains('SHARED_FILE_CHANNEL = "app.nightjar/shared_file"'));
     });
   });
 
@@ -169,7 +169,7 @@ void main() {
     });
 
     test('the copy is read capped, deleted, and the Inbox swept; only the Inbox is trusted', () {
-      expect(delegate, contains('app.budgetowl/shared_file'));
+      expect(delegate, contains('app.nightjar/shared_file'));
       expect(delegate, contains('static let maxBytes = 5 * 1024 * 1024'));
       expect(delegate, contains('upToCount: maxBytes + 1'));
       expect(delegate, contains('try? FileManager.default.removeItem(at: newest)'));
@@ -187,7 +187,7 @@ void main() {
   test('Dart and both native sides name the same channel', () {
     expect(
       File('lib/core/platform/shared_file.dart').readAsStringSync(),
-      contains("MethodChannel('app.budgetowl/shared_file')"),
+      contains("MethodChannel('app.nightjar/shared_file')"),
     );
   });
 }

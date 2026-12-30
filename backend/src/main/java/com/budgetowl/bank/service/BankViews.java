@@ -271,7 +271,9 @@ public final class BankViews {
         }
     }
 
-    /** A Budget Owl account that may be linked, and the sync-from date it would get (rule 8). */
+    /**
+     * A Nightjar Budget account that may be linked, and the sync-from date it would get (rule 8).
+     */
     public record LinkableAccount(
             UUID accountId,
             String name,

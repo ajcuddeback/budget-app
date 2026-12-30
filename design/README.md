@@ -1,6 +1,6 @@
 # Design
 
-The visual source of truth for Budget Owl.
+The visual source of truth for Nightjar Budget.
 
 > **From 0.9.0, direction A ("Warm & friendly") is the visual intent** (issue #180, ADR-0085). Its
 > token sheet, `tokens/warm.css`, and the per-screen *Redesign (A), 0.9.0* sections of the feature
@@ -17,10 +17,14 @@ tokens/
   warm.css                      Direction A's token sheet: THE SOURCE from 0.9.0 (see below)
 fonts/                          Self-hosted webfonts — see Fonts below
 icons/                          Direction A's icon set: 72 SVGs, 24-unit grid, 2-unit round stroke
-owl/                            The owl in four moods (calm, happy, sleepy, wink), from the logo's shapes
+mascot/                         The nightjar in four moods (calm, happy, sleepy, wink), from the logo's shapes
 logo/
-  budget-owl-mark.svg           The app icon: the owl on olive. Source of every icon
-  budget-owl-mark-small.svg     Heavier lines for 16–48 px (browser tab)
+  nightjar-mark.svg             The app icon: the half-moon nightjar on olive. Source of every icon
+  nightjar-mark-small.svg       Heavier shapes for 16–48 px (browser tab, the smallest app icons)
+  nightjar-wordmark-light.svg   The name, Fraunces 600 outlined to paths, for a light surface
+  nightjar-wordmark-dark.svg    The same for a dark surface
+  nightjar-lockup-light.svg     The small mark beside the full name, light surface
+  nightjar-lockup-dark.svg      The same for a dark surface
 canvas/
   Budget Owl.dc.html            The canvas — 26 artboards across three sections
   support.js                    Canvas runtime (needed to open the file in a browser)
@@ -33,10 +37,18 @@ canvas/
     _ds_manifest.json           Card index for the Design System pane
 ```
 
-The logo is not from the canvas, which has none; the owner picked it on 2026-11-28. Every icon
-the web app, Android and iOS ship is rendered from `logo/` by `tools/ui/make-icons.ts`, except
-Android's adaptive icon (`res/drawable/ic_launcher_foreground.xml`), which redraws the same shapes
-as a vector. Change the SVG, run the script, and redraw the vector if the shapes moved.
+The logo is not from the canvas, which has none. The owner picked direction C, *Half-moon*, for
+0.10.0: a geometric nightjar, a half-disc with a flat head and round eyes, on a straight branch
+under a coin for a moon. Every shape is a circle, whole or cut. Every icon the web app, Android
+and iOS ship is rendered from `logo/` by `tools/ui/make-icons.ts` (the full mark from 49 px up,
+the small mark at 48 px and under), except Android's adaptive icon, which redraws the same shapes
+as two vectors: `res/drawable/ic_launcher_foreground.xml` (scaled so the moon stays inside the
+66 dp safe circle) and `ic_launcher_monochrome.xml` (the themed icon: one colour, the face cut
+out of the body). Change the SVG, run the script, and redraw the vectors if the shapes moved.
+
+The wordmark and lockup files are outlined, so they draw without the font. Their apricot dot is
+decoration: the name reads without it. The app's own screens set the name in text, not from
+these files.
 
 Open `canvas/Budget Owl.dc.html` in a browser to look at the designs. The relative paths inside
 it are why the export's directory structure is preserved verbatim.
@@ -103,8 +115,8 @@ Ratios are WCAG 2.x relative-luminance contrast, measured with the sheet's own v
 | `--line` | decorative dividers only | `#e9dfcd` | 1.3 (never an edge) | `#3a322a` | — |
 | `--brand` | links, primary fill, active nav | `#56633f` | 6.3 | `#aebf92` | 8.5 |
 | `--on-brand` | text on a brand fill | `#fffcf7` | 6.3 on brand | `#1b1f14` | 8.5 on brand |
-| `--accent` | the owl's beak: decoration only | `#f6a06b` | 2.0 (never text) | `#f6a06b` | 8.1 |
-| `--accent-ink` on `--accent-soft` | the Needs-you count, owl notes | `#8e4318` on `#fde8d7` | 6.0 | `#f7b58a` on `#3e2a1e` | 7.7 |
+| `--accent` | the mascot's beak, feet and moon: decoration only | `#f6a06b` | 2.0 (never text) | `#f6a06b` | 8.1 |
+| `--accent-ink` on `--accent-soft` | the Needs-you count, mascot notes | `#8e4318` on `#fde8d7` | 6.0 | `#f7b58a` on `#3e2a1e` | 7.7 |
 | `--positive` on `--positive-soft` | Paid, Reached, Matches your bank | `#46522f` on `#e7edd8` | 7.0 | `#c3d1ab` on `#333b27` | 7.3 |
 | `--negative` | Over by, Overdue, errors | `#a23b1f` | 6.4 on surface, 5.4 on its soft | `#f4a38c` | 8.3 / 6.9 |
 | `--warning` | Estimate, Pending, Waiting | `#7a5200` | 6.8 on surface, 6.0 on its soft | `#ecc66e` | 10.2 / 8.1 |
@@ -129,8 +141,8 @@ Ratios are WCAG 2.x relative-luminance contrast, measured with the sheet's own v
 - **Negatives differ by sign and style, not colour only.** A money-out figure carries a true minus
   (U+2212); money in carries a plus and `--weight-bold`. Only *Over by* and *Overdue* use
   `--negative`; ordinary spending is `--ink`.
-- **`--accent` is never text.** It is 2.0:1 on a light card. It fills the beak, the owl's feet
-  and nothing that carries meaning.
+- **`--accent` is never text.** It is 2.0:1 on a light card. It fills the beak, the mascot's feet
+  and moon, and nothing that carries meaning.
 
 ### Type
 
@@ -191,7 +203,7 @@ the hero sentence's amount, *Still free*, a detail panel's amount.
 | `--jar-lg-w` × `--jar-lg-h` | 5 × 7.5 rem | a Budget envelope card |
 | `--jar-edge` | 2 px | the over-budget outline; an amount-less jar's dashed edge |
 | `--bar-h` | 8 px | a progress bar |
-| `--owl-sm` / `--owl-lg` | 2.5 / 7.5 rem | the owl in a note / on the Home hero or an empty state |
+| `--mascot-sm` / `--mascot-lg` | 2.5 / 7.5 rem | the mascot in a note / on the Home hero or an empty state |
 
 Breakpoints are constants (a custom property cannot sit in a media query): **phone** below 48 rem
 (one column, app bar, bottom bar, sheets rise from the bottom), **tablet** 48–64 rem (two columns,
@@ -252,16 +264,21 @@ The table is English, so another language falls back to monograms until a catego
 icon. A transfer row always shows `repeat`; a balance correction `pencil`; an account its type's icon
 (`bank` checking, `piggy` savings, `card` credit card, `wallet` cash, `chart` investment).
 
-### Icons and the owl
+### Icons and the mascot
 
-`icons/` and `owl/` are drawn by both clients from these same files. `tools/icons.mjs` turns them
+`icons/` and `mascot/` are drawn by both clients from these same files. `tools/icons.mjs` turns them
 into `frontend/src/app/shared/components/icons.generated.ts` (typed shape data the web's `app-icon`
 builds as SVG elements, never innerHTML) and copies them to `mobile/assets/` with a Dart enum,
 `BoIcons`, for `flutter_svg`. Change a file here, run `node tools/icons.mjs`; `tools/verify.sh`
-fails while the copies are stale. Icon strokes are `currentColor`. The owl names four roles,
-`var(--brand)`, `var(--surface)`, `var(--accent)` and `var(--ink)`: the web sets them as styles,
-and the phone writes the theme's colours into the text before parsing (`flutter_svg` reads `var()`
-as no colour). The phone hashes monograms without the NFC step (Dart has no normaliser); bank sync
+fails while the copies are stale. Icon strokes are `currentColor`. The mascot names roles, each with
+its light value as a fallback so a file opened on its own still draws: `var(--brand,#56633f)` for
+the body, `var(--on-brand,…)` for closed eyes (cream in light, near-black on the lighter dark-theme
+olive), `var(--accent,…)` for beak, feet, cheeks and moon, `var(--line-strong,…)` for the branch and
+`var(--ink-2,…)` for the sleepy *z*. The open eyes (cream `#fffcf7`, pupil `#2b2722`) and the moon's
+rim (`#c77436`) are fixed, so the face reads the same in both themes. The web sets the roles as
+styles; the phone writes the theme's colours into the text before parsing (`flutter_svg` reads
+`var()` as no colour), and a test there fails on a role it does not know. The mascot is 160 × 128,
+not square: it sits centred in the 1em (web) or `size` (phone) box. The phone hashes monograms without the NFC step (Dart has no normaliser); bank sync
 and import store names in NFC and keyboards type composed letters, so the two agree.
 
 ### Shared components
@@ -271,7 +288,7 @@ Every redesigned screen is built from these, one per client under the same name
 Phone: `mobile/lib/shared/widgets/`. They are presentational: the screen passes words and figures
 already translated and formatted, and owns every request. Use them rather than restyling a copy.
 
-- **`app-icon` / `BoIcon`**: `name` (`IconName`, the file's name: `'cart'`, `'owl-calm'`) /
+- **`app-icon` / `BoIcon`**: `name` (`IconName`, the file's name: `'cart'`, `'mascot-calm'`) /
   `BoIcon(BoIcons.cart, size:, color:)`. Always decorative (`aria-hidden`, excluded from
   semantics): put the meaning in words beside it. Web: 1em square, takes the text colour; size it
   with `font-size`. Phone: `size` defaults to the ambient icon size, `color` to the icon colour.
@@ -293,11 +310,11 @@ already translated and formatted, and owns every request. Use them rather than r
   `empty`, `over` (outline and alert, no liquid), `unset` (amount zero: dashed glass; the card says
   *"No amount set"*). Rises once when first drawn; never under reduced motion. Decorative: the
   figure beside it is the meaning. `<app-jar [remaining]="e.remaining" [amount]="e.amount" size="sm" />`
-- **`app-owl-note` / `OwlNote`**: `title`, `text` (one line, optional), `mood` `calm | happy |
+- **`app-mascot-note` / `MascotNote`**: `title`, `text` (one line, optional), `mood` `calm | happy |
   sleepy | wink`, `tone` `accent` (something to act on, default) `| brand` (a quiet pointer); buttons
   as content / `actions`. One per screen at most.
-  `<app-owl-note [title]="…" [text]="…"><button class="btn btn-primary">…</button></app-owl-note>`
-- **`app-hero` / `HeroCard`**: the screen's own content inside; `owl` (a mood, default `calm`;
+  `<app-mascot-note [title]="…" [text]="…"><button class="btn btn-primary">…</button></app-mascot-note>`
+- **`app-hero` / `HeroCard`**: the screen's own content inside; `mascot` (a mood, default `calm`;
   `null` for none) shown from 48 rem (phone: a 768-wide screen). `--radius-xl`, `--shadow-2`,
   `--ring-card`; padding `--space-8`, `--space-5` on a phone. The `h1` is the screen's.
   `<app-hero><h1>…</h1></app-hero>` · `HeroCard(child: …)`
@@ -364,7 +381,7 @@ app's `tokens.css`, so phase 0 teaches its generator the role names and the new 
 
 ## Copy
 
-Budget Owl is read at a glance, usually by someone tired. The page carries numbers; words are
+Nightjar Budget is read at a glance, usually by someone tired. The page carries numbers; words are
 there to label them. These rules apply to every string on the web and the phone (issue #60).
 
 - **A hint is one sentence of about 10 words or fewer.** No string on the page is over 90
@@ -440,7 +457,7 @@ The Claude Design project had a spreadsheet of **real personal finances** attach
 household bills, loan balances, real names. It came down inside the export and was deliberately
 **not** committed.
 
-This is not a small thing. Budget Owl's entire premise is that a person's financial data stays on
+This is not a small thing. Nightjar's entire premise is that a person's financial data stays on
 their own machine (ADR-0016); shipping the maintainer's own budget in a public repository would
 be an unusually direct contradiction, and git history is permanent.
 

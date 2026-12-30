@@ -140,7 +140,7 @@ public final class PairMatcher {
     public enum Waiting {
         /** The window has not passed: the bank's side may still arrive. */
         WAITING,
-        /** It has: ask whether it was paid from an account Budget Owl doesn't track. */
+        /** It has: ask whether it was paid from an account Nightjar Budget doesn't track. */
         ASK
     }
 

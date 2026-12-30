@@ -506,7 +506,7 @@ describe('HomePage', () => {
 
       expect(needsYou.textContent).toContain('Was your £1,800.00 payment');
       expect(needsYou.textContent).toContain('Which account paid this?');
-      expect(needsYou.textContent).toContain("Paid from an account Budget Owl doesn't track?");
+      expect(needsYou.textContent).toContain("Paid from an account Nightjar Budget doesn't track?");
     });
   });
 
@@ -524,7 +524,7 @@ describe('HomePage', () => {
       const { root } = await matched();
       const line = root.querySelector('.matched-line')!;
 
-      expect(named(line)).toContain('Budget Owl matched 2 things from your bank');
+      expect(named(line)).toContain('Nightjar Budget matched 2 things from your bank');
       expect(named(line)).toContain('Water is marked paid.');
       expect(line.querySelector('a')?.getAttribute('href')).toBe('/needs-you');
     });

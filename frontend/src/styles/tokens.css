@@ -1,4 +1,4 @@
-/* Budget Owl — design tokens, direction A "Warm & friendly" (issue #180, ADR-0085).
+/* Nightjar Budget — design tokens, direction A "Warm & friendly" (issue #180, ADR-0085).
  *
  * DERIVED from design/tokens/warm.css, which is the source of truth (design/README.md). Do not
  * hand-edit a value here: change warm.css and copy it in again, or the two drift. The phone's
@@ -70,9 +70,9 @@
   --brand-softer: var(--olive-50);
   --on-brand: var(--cream-50); /* text on a brand fill: 6.3:1 */
 
-  /* ── Accent: apricot, the owl's beak. DECORATION ONLY, never text, never the only cue ── */
+  /* ── Accent: apricot, the mascot's beak. DECORATION ONLY, never text, never the only cue */
   --accent: var(--apricot-400);
-  --accent-soft: var(--apricot-100); /* the Needs-you count badge, the owl note's ground */
+  --accent-soft: var(--apricot-100); /* the Needs-you count badge, the mascot note's ground */
   --accent-ink: var(--apricot-800); /* text on --accent-soft: 6.0:1 */
 
   /* ── Meaning. Each is always paired with an icon and words (no meaning by colour alone) ─ */
@@ -190,8 +190,8 @@
   --jar-edge: 2px; /* the over-budget outline and the empty jar's dashed edge */
 
   --bar-h: var(--space-2); /* a progress bar */
-  --owl-sm: 2.5rem; /* the owl in a note */
-  --owl-lg: 7.5rem; /* the owl on the Home hero and an empty state */
+  --mascot-sm: 2.5rem; /* the mascot in a note */
+  --mascot-lg: 7.5rem; /* the mascot on the Home hero and an empty state */
 }
 
 /* Breakpoints are constants, not tokens: custom properties cannot be used in a media query.

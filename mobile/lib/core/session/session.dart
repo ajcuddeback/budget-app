@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/storage/install_marker.dart';
-import 'package:budget_owl/core/storage/sign_out_marker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/storage/install_marker.dart';
+import 'package:nightjar/core/storage/sign_out_marker.dart';
 
 /// Why the sign-in screen is showing, when it is not the first time.
 enum SignInNotice { expired, created, joined, passwordChanged }
@@ -348,7 +348,7 @@ final class SessionController extends Notifier<SessionState> {
     }
   }
 
-  /// Checks [address] with `GET /api/meta` and, if it is a Budget Owl server this app can talk
+  /// Checks [address] with `GET /api/meta` and, if it is a Nightjar Budget server this app can talk
   /// to, makes it the server. Nothing else is sent to it first (attack 4).
   ///
   /// Everything the phone held for the previous server is wiped first, so no token, cache or

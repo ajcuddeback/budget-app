@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/http/transport_failure.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/server/idempotency.dart';
-import 'package:budget_owl/core/server/server_address.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/http/transport_failure.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/server/idempotency.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 /// The one HTTP client the app talks to its server through.
 ///

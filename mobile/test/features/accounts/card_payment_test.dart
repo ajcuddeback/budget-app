@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/card_payment.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/card_payment.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 /// The Pay a card models and the sentences said after it (docs/features/money-flow.md, "Pay a
 /// card", #66), without a widget: what the server sends, what is worked out from it, what is said.

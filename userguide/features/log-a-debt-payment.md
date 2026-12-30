@@ -1,17 +1,17 @@
 # Log a payment against a debt
 
-When you've paid a lender, write it down here. Budget Owl works out how much of it went on interest
+When you've paid a lender, write it down here. Nightjar Budget works out how much of it went on interest
 and how much actually came off the balance, and shows you that before you record it. It keeps a row
 for every payment, so the balance has a history rather than being a figure somebody typed.
 
-**You choose whether it touches your accounts.** If you say which account the money left, Budget
-Owl can take the payment out of that account for you, so you don't enter it twice. If you leave
+**You choose whether it touches your accounts.** If you say which account the money left, Nightjar
+Budget can take the payment out of that account for you, so you don't enter it twice. If you leave
 that out, the payment is only written down against the debt and no account changes.
 
 A debt your bank doesn't keep for you says so under its balance: _"Kept by you, not your bank.
 Log each payment, or mark its bill paid."_, with **Log a payment** beside it. Logging each payment,
 or marking its [bill paid](mark-a-bill-paid.md), is what keeps its balance right. A debt your bank
-keeps says when Budget Owl last checked with your bank instead; see
+keeps says when Nightjar Budget last checked with your bank instead; see
 [Track a loan from your bank](track-a-loan-from-your-bank.md).
 
 ## Before you start
@@ -45,7 +45,7 @@ keeps says when Budget Owl last checked with your bank instead; see
 
    ![The Log a payment window with 445 in Amount paid, and the line $0.00 interest · $445.00 principal · balance after $5,735.00 circled, just under the two buttons, with the note underneath that August 2026's interest was charged on an earlier payment.](../images/log-a-debt-payment--preview.png)
 
-   Before you record anything, Budget Owl shows what this amount would do: how much goes on
+   Before you record anything, Nightjar Budget shows what this amount would do: how much goes on
    interest, how much comes off the balance, and what the balance will be afterwards. Interest and
    principal always add up to exactly the amount in the box.
 
@@ -73,7 +73,7 @@ keeps says when Budget Owl last checked with your bank instead; see
 
    If the debt has a bill that's due more than once near this date, such as a weekly bill when
    last week's is still unpaid, the window asks **Which bill date is this for?** Choose the date
-   this payment was for. Budget Owl keeps your answer and doesn't change it later. If you leave it
+   this payment was for. Nightjar Budget keeps your answer and doesn't change it later. If you leave it
    on **None of them**, Needs you may ask about it when the bank's payment for one of those dates
    comes in.
 
@@ -131,10 +131,10 @@ keeps says when Budget Owl last checked with your bank instead; see
 ## What you'll see
 
 **The split you see before recording is the split that gets recorded.** Both come from the same sum,
-worked out by Budget Owl on your server, so the figures in the window and in the banner afterwards
+worked out by Nightjar Budget on your server, so the figures in the window and in the banner afterwards
 are always the same.
 
-**If the split can't be shown, you can still record the payment.** Sometimes Budget Owl can't work
+**If the split can't be shown, you can still record the payment.** Sometimes Nightjar Budget can't work
 the split out in time — for example, if the connection to your server drops for a moment. The
 window then says so in place of the figures:
 
@@ -149,8 +149,8 @@ Open the **Payments** tab to see it. A payment you took out of an account says s
 
 ![The Payment history table with one August payment marked Taken out of Everyday Checking.](../images/log-a-debt-payment--history-taken-out.png)
 
-Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
-Owl worked out:
+Every row says **how it got here**, so a figure a person entered is never mixed up with one Nightjar
+Budget worked out:
 
 - **You logged it** — somebody in your household recorded this.
 - **Statement correction** — the balance was put right from a statement, and the difference was
@@ -167,7 +167,7 @@ your lender will charge to the penny."_
 ## Recording a payment you made a while ago
 
 Open the **Payments** tab. **Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
-to the day it went, and Budget Owl works the split out against the balance as it stood then.
+to the day it went, and Nightjar Budget works the split out against the balance as it stood then.
 
 Below **Payment history** is **Kept balances**, the balances your history is built from. See
 [Add an old statement](add-an-old-statement.md).
@@ -190,7 +190,7 @@ Open the **Terms** tab for **Loan terms**.
 said it:
 
 - **No tag** — you entered it. The balance, the rate and the minimum are yours.
-- **Estimated** — Budget Owl worked it out. **Months left** and **Interest still to come** are
+- **Estimated** — Nightjar Budget worked it out. **Months left** and **Interest still to come** are
   arithmetic, not promises. The month it's gone is in the line at the top of the page.
 - **From your plan** — **What you are paying** is what the ladder on the
   [debt plan](choose-how-to-clear-your-debts.md) allocates to this debt.
@@ -208,7 +208,7 @@ On **Overview**, **Balance now** comes first.
 ![The Balance now card: $6,180.00 owed now, and $4,470.00 paid off, 42% of $10,650.00.](../images/log-a-debt-payment--balance.png)
 
 **Balance now** leads with what you owe and, underneath, how far you've come. That second line only
-appears if you told Budget Owl what the debt started at.
+appears if you told Nightjar Budget what the debt started at.
 
 ![The Balance over time card: a solid line for what you are paying and a dashed one for the minimum, with the sentence that paying $260.00 extra is buying you 37 months.](../images/log-a-debt-payment--over-time.png)
 
@@ -250,7 +250,7 @@ nothing is recorded and the window says **Tick this to record a second payment t
 
 **"I logged a payment on my card's debt and the card was paid too."**
 That's right. When a debt is held at a credit card and you take the payment out of an account, the
-money went into the card. Budget Owl records it as [Pay a card](pay-a-card.md) does: the card's
+money went into the card. Nightjar Budget records it as [Pay a card](pay-a-card.md) does: the card's
 purchases are paid oldest first, the debt goes down and its bill is marked paid.
 
 **"The balance went down by less than I paid."**
@@ -277,7 +277,7 @@ Record the payment anyway. The split is worked out when it's recorded, and you'l
 banner and in **Payment history**.
 
 **"The interest figure isn't what my lender charged."**
-It may be close, but don't expect it to match exactly. Budget Owl uses the balance times the annual
+It may be close, but don't expect it to match exactly. Nightjar Budget uses the balance times the annual
 rate divided by twelve, rounded to the cent as a statement is. That's simple enough to check with a
 calculator; real lenders work it out daily and bill on
 statement cycles. When a statement disagrees, the statement wins —

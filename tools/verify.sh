@@ -161,7 +161,7 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
-# Nothing that builds Budget Owl reports usage anywhere (ADR-0016): every script here that runs
+# Nothing that builds Nightjar Budget reports usage anywhere (ADR-0016): every script here that runs
 # flutter or dart turns their analytics off, and the Angular CLI's is off in angular.json. CI sets
 # the same in its workflows' env.
 quiet_tools=$(git grep -lE '^[^#]*\b(flutter|dart) (test|run|pub|analyze|format|build|gen-l10n|--)' \
@@ -212,7 +212,7 @@ run "every test lands in exactly one shard, and the guard refuses a lost one (to
   node tools/ci/shards.mjs --selfcheck
 run "changed paths map to the tests they touch (tools/changed.sh --selfcheck)" tools/changed.sh --selfcheck
 
-# The icons and the owl each client draws are copies of design/icons and design/owl, made by
+# The icons and the mascot each client draws are copies of design/icons and design/mascot, made by
 # tools/icons.mjs: the web's typed module and the phone's assets and enum (design/README.md).
 run "icons: both clients draw the design's current files (tools/icons.mjs --check)" node tools/icons.mjs --check
 

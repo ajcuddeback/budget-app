@@ -1,6 +1,6 @@
 # Confirm what you owe
 
-A debt's balance is a figure **you** give Budget Owl, off a statement. Between statements it
+A debt's balance is a figure **you** give Nightjar Budget, off a statement. Between statements it
 estimates, and it always tells you when a figure is an estimate rather than something you said. When
 your next statement arrives, this is how you put the real number in.
 
@@ -16,14 +16,14 @@ your next statement arrives, this is how you put the real number in.
 ![The Balance now card: $1,196.64 in large type, labelled estimated — not confirmed, the line No starting balance recorded, and a Confirm the balance button.](../images/confirm-what-you-owe--balance.png)
 
 The label under the figure is the whole story. **owed now** means you confirmed it. **estimated —
-not confirmed** means Budget Owl rolled your last figure forward, and **last confirmed over a year
+not confirmed** means Nightjar Budget rolled your last figure forward, and **last confirmed over a year
 ago** means it stopped doing that.
 
 The sentence explaining the estimate sits at the foot of **Loan terms**, on the **Terms** tab:
 
 ![The Loan terms card, with Balance now $1,196.64, and ending with: Estimate: 3 months on from the $1,240.00 confirmed May 20, 2026, with an ⓘ that explains how it is worked out.](../images/confirm-what-you-owe--estimate-line.png)
 
-**An estimate is usually lower than the figure it started from**, not higher. Budget Owl assumes the
+**An estimate is usually lower than the figure it started from**, not higher. Nightjar Budget assumes the
 minimum was paid each month and adds the interest in between, so here $1,240.00 becomes $1,196.64.
 It's an assumption, which is exactly why it asks.
 
@@ -66,18 +66,18 @@ It's an assumption, which is exactly why it asks.
 
 9. Select **Save the balance**.
 
-   Your figure becomes the balance, and the difference between it and Budget Owl's arithmetic is
+   Your figure becomes the balance, and the difference between it and Nightjar's arithmetic is
    written into **Payment history** as a **Statement correction**. Open the **Payments** tab to see it.
 
 **Nothing already recorded is quietly changed.** A correction is a row of its own, so next month you
-can still see what was assumed, what was true, and the gap between them. Budget Owl never edits
+can still see what was assumed, what was true, and the gap between them. Nightjar Budget never edits
 history to agree with the present.
 
 ## When it's been more than a year
 
 ![The Balance now card: $860.00, labelled last confirmed over a year ago, with a Confirm the balance button.](../images/confirm-what-you-owe--stale-balance.png)
 
-Past twelve months, Budget Owl **stops estimating**. Rather than carry a year of guesses forward it
+Past twelve months, Nightjar Budget **stops estimating**. Rather than carry a year of guesses forward it
 shows the last figure you actually gave it, and asks for a statement.
 
 ![The Time for a statement window: $860.00 labelled the last figure you confirmed, a line saying it has been 14 months with nothing confirmed, and the buttons Confirm $860.00, Correct it and Cancel.](../images/confirm-what-you-owe--stale-sheet.png)
@@ -93,7 +93,7 @@ Under the main buttons:
 
 - **Stop estimating; use the last confirmed figure** — puts the balance back to the number you
   last gave and dates it today. Use it when the estimate has wandered and you'd rather have a figure
-  you recognise than one Budget Owl worked out.
+  you recognise than one Nightjar Budget worked out.
 - **Log a payment instead** — if what's actually missing is a payment nobody wrote down, this takes
   you straight to [logging it](log-a-debt-payment.md). The balance follows from the payments.
 
@@ -103,7 +103,7 @@ On the **Overview** tab:
 
 ![The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest this balance builds up, so it grows.](../images/confirm-what-you-owe--no-line.png)
 
-A debt whose payment doesn't cover its monthly interest has no date to show, so Budget Owl writes a
+A debt whose payment doesn't cover its monthly interest has no date to show, so Nightjar Budget writes a
 sentence where the picture would be rather than drawing an empty box. It's arithmetic about that
 balance at that rate, not a judgement — and it's a good reason to move that debt to the top of
 [your plan](choose-how-to-clear-your-debts.md).
@@ -111,7 +111,7 @@ balance at that rate, not a judgement — and it's a good reason to move that de
 ## Things that can go wrong
 
 **"The estimate is lower than my last statement. Has it paid itself off?"**
-No. Budget Owl assumes you kept paying the minimum, so the estimate falls a little each month. If
+No. Nightjar Budget assumes you kept paying the minimum, so the estimate falls a little each month. If
 you haven't been paying it, the real balance will be higher — put the statement figure in.
 
 **"I confirmed the wrong number."**

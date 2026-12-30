@@ -1,6 +1,6 @@
 # Read your server's logs
 
-Your Budget Owl server keeps a log: a running list of what it did, one line each time, such as
+Your Nightjar Budget server keeps a log: a running list of what it did, one line each time, such as
 "bank sync started" or "an import was refused". When something goes wrong, the log usually says
 why. **Logs** lets you read it, search it, and download it to share when you ask someone for help,
 without opening a terminal.
@@ -9,7 +9,7 @@ The log stays on your server. Nothing on this page sends it anywhere.
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account with an **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md). Nobody else can open Logs, including
 the owners of a household.
@@ -29,7 +29,7 @@ the owners of a household.
 
    ![The whole Logs page: Filters, the list of entries newest first, Download, and Log settings.](../images/read-your-servers-logs--page.png)
 
-Each line in **Entries** shows when it happened, how serious it is, which part of Budget Owl it
+Each line in **Entries** shows when it happened, how serious it is, which part of Nightjar Budget it
 came from, and the start of the message:
 
 - **Error**: something failed.
@@ -53,11 +53,11 @@ Use the four boxes under **Filters**. The list changes as soon as you pick somet
 
    You can also choose **Errors only**, **Info and above**, **Debug and above**, or **Everything**.
 
-3. In **Area**, choose the part of Budget Owl you're asking about, such as **Bank sync**,
+3. In **Area**, choose the part of Nightjar Budget you're asking about, such as **Bank sync**,
    **Imports** or **Sign-in and accounts**.
 
-   **Server software** is the programs Budget Owl runs on, such as its web server. **Other
-   Budget Owl** is anything that doesn't belong to a named area.
+   **Server software** is the programs Nightjar Budget runs on, such as its web server. **Other
+   Nightjar Budget** is anything that doesn't belong to a named area.
 
 4. In **Search**, type a word from the message, such as `refused` or `timeout`.
 
@@ -118,7 +118,7 @@ When you ask someone for help, for example in a bug report, they'll often want t
 **Text file** is easy to read and paste into a message. **JSON file** is for someone who wants to
 search the file with their own tools. Choose **Text file** if you're not sure.
 
-**What's in the file.** Budget Owl writes its log so that it holds no names, email addresses,
+**What's in the file.** Nightjar Budget writes its log so that it holds no names, email addresses,
 amounts, payees or account names, and it removes passwords and keys before anything is saved. It
 can still show how your server is set up, when things happened, and the address of your bank
 connection service. **Only share it with people you trust**, and look through it before you send it.
@@ -126,7 +126,7 @@ connection service. **Only share it with people you trust**, and look through it
 ## Turn on more detail for a while
 
 Normally the log keeps ordinary events, warnings and errors. When you're chasing a problem, for
-example a bank sync that keeps leaving something out, you can ask one part of Budget Owl to say
+example a bank sync that keeps leaving something out, you can ask one part of Nightjar Budget to say
 more. It switches itself back off, so you don't have to remember.
 
 1. Under **Log settings**, find **Detail**.
@@ -192,8 +192,8 @@ Each line says what changed, such as **Bank sync set to Debug** or **Logs kept f
 under it who did it and when. **You** means you. **A removed account** means the person who did it
 no longer has an account on this server.
 
-Budget Owl keeps this list for a year, apart from the log itself, so it's still there after the
-log's own lines are deleted. Nobody can change or clear it from Budget Owl. If nobody has changed
+Nightjar Budget keeps this list for a year, apart from the log itself, so it's still there after the
+log's own lines are deleted. Nobody can change or clear it from Nightjar. If nobody has changed
 anything yet, it says _"No changes yet."_
 
 ## In the mobile app
@@ -215,7 +215,7 @@ The mobile app has the same page: select **More**, then **Admin**, then **Open L
 - Pull the list down to check for new lines.
 
 If the app says _"This server doesn't have Logs yet. Update it to the latest release."_, your
-server is older than your app. Update the server (see [Installing Budget Owl](../installing.md)).
+server is older than your app. Update the server (see [Installing Nightjar Budget](../installing.md)).
 
 ## Things that can go wrong
 
@@ -224,7 +224,7 @@ Only the server's administrator can. Being the owner of a household isn't enough
 [See who can sign in to your server](see-who-can-sign-in.md).
 
 **The log starts only a few minutes ago.**
-The log keeps lines from when Budget Owl started on this version. The first seconds of every start,
+The log keeps lines from when Nightjar Budget started on this version. The first seconds of every start,
 and anything from before you updated, are only in the server's own log:
 `docker compose logs api`.
 
@@ -240,7 +240,7 @@ Someone changed the number of days on another screen at the same time. The box n
 Type your number again and select **Save**.
 
 **I turned on Debug and nothing new appeared.**
-Debug only adds lines when that part of Budget Owl runs. Do the thing again, such as a bank sync
+Debug only adds lines when that part of Nightjar Budget runs. Do the thing again, such as a bank sync
 or an import, then look in **Entries** with **Level** set to **Everything**.
 
 ## Related

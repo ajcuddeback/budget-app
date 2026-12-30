@@ -1,6 +1,6 @@
 # Track your investments
 
-Keep a brokerage, retirement or other investment account in Budget Owl by what it holds: each fund
+Keep a brokerage, retirement or other investment account in Nightjar Budget by what it holds: each fund
 or share, how many you have, and its price. Its value follows the prices, counts towards your net
 worth, and shows what's in it by type.
 
@@ -119,13 +119,13 @@ on every sync. Under the value, one line each:
 
 - _"Your bank's latest figure is from"_ a date: the day your brokerage last valued the account.
   Markets close at weekends and on holidays, so this can be a day or two back.
-- _"Checked with your bank today at"_ a time: when Budget Owl last heard from your bank. If it
+- _"Checked with your bank today at"_ a time: when Nightjar Budget last heard from your bank. If it
   can't reach your bank, this line says _"Couldn't reach your bank since"_ a date instead.
 
 When both are the same day, you see only the second. See
 [Link your bank accounts](link-your-bank-accounts.md#an-investment).
 
-![The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
+![The value of an investment the bank sets: the day of the bank’s latest figure, when Nightjar Budget last checked with the bank, and a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
 
 If the bank also sends what the account holds, those holdings appear here marked **From your
 bank**, and change when the bank says they did. You can still add your own.

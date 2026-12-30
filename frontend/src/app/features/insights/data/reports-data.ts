@@ -110,7 +110,7 @@ export function comparedRows(
 
 /** The file name the server would give, built from the report and the two periods only. */
 export function csvFileName(report: ReportName, from: string, to: string): string {
-  return `budget-owl-${report}-${from}-${to}.csv`;
+  return `nightjar-${report}-${from}-${to}.csv`;
 }
 
 /** How many category rows show before "Show all". Six fit a phone. */

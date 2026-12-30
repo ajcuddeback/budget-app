@@ -5,23 +5,23 @@
 # <golden-scenario> is a file in mobile/test/goldens/png/ without "__light.png". The image lands at
 # userguide/images/<guide-slug>--<name>.png. Read every golden before you list it.
 
-use-budget-owl-on-your-phone connect connect The Connect to your server screen, with an empty Server address box and a Connect button.
-use-budget-owl-on-your-phone choices connect-choices Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.
-use-budget-owl-on-your-phone sign-in sign-in The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.
-use-budget-owl-on-your-phone join join-disclosure Join a household: who can see your finances, then Your name, Choose a password and Accept and join.
-use-budget-owl-on-your-phone http-refused connect-cleartext-refused An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.
-use-budget-owl-on-your-phone certificate-untrusted connect-certificate-untrusted The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.
-use-budget-owl-on-your-phone trusted-through connect-choices-pinned Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.
-use-budget-owl-on-your-phone authority-missing connect-choices-pin-missing The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.
-use-budget-owl-on-your-phone home home Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.
-use-budget-owl-on-your-phone transactions transactions The Transactions tab, with the round + button for Add spending and the five tabs along the bottom.
-use-budget-owl-on-your-phone envelope-labels transactions-chips Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.
-use-budget-owl-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
-use-budget-owl-on-your-phone offline-write preferences-offline Your preferences with Save greyed out and the note You're offline — this needs a connection.
-use-budget-owl-on-your-phone more more The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.
-use-budget-owl-on-your-phone more-server more-pinned The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.
-use-budget-owl-on-your-phone devices devices The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.
-use-budget-owl-on-your-phone household-devices devices-household Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.
+use-nightjar-on-your-phone connect connect The Connect to your server screen, with an empty Server address box and a Connect button.
+use-nightjar-on-your-phone choices connect-choices Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.
+use-nightjar-on-your-phone sign-in sign-in The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.
+use-nightjar-on-your-phone join join-disclosure Join a household: who can see your finances, then Your name, Choose a password and Accept and join.
+use-nightjar-on-your-phone http-refused connect-cleartext-refused An http:// address refused, saying Nightjar Budget connects only over HTTPS and naming the page Give your server an HTTPS address.
+use-nightjar-on-your-phone certificate-untrusted connect-certificate-untrusted The Connect screen saying this phone doesn't trust the server's certificate, so Nightjar Budget sends nothing to it.
+use-nightjar-on-your-phone trusted-through connect-choices-pinned Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.
+use-nightjar-on-your-phone authority-missing connect-choices-pin-missing The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.
+use-nightjar-on-your-phone home home Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.
+use-nightjar-on-your-phone transactions transactions The Transactions tab, with the round + button for Add spending and the five tabs along the bottom.
+use-nightjar-on-your-phone envelope-labels transactions-chips Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.
+use-nightjar-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
+use-nightjar-on-your-phone offline-write preferences-offline Your preferences with Save greyed out and the note You're offline — this needs a connection.
+use-nightjar-on-your-phone more more The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.
+use-nightjar-on-your-phone more-server more-pinned The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.
+use-nightjar-on-your-phone devices devices The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.
+use-nightjar-on-your-phone household-devices devices-household Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.
 track-what-you-own phone assets The Assets screen in the app: a tab for each kind you hold, the total for that kind, and gold folded into one row with its colour, how many holdings and a total.
 see-your-net-worth phone net-worth-history Net worth over time in the app: the 3 months, 1 year and All switch, a line that crosses a dashed $0.00 line, and the month-end figures underneath.
 see-your-net-worth phone-home home-net-worth The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.
@@ -39,18 +39,18 @@ add-a-one-time-income-or-bill phone-income-form income-add-one-time The Add an i
 add-a-one-time-income-or-bill phone-bill-form bill-add-one-time The Add a bill screen in the app with How often set to One time and a single Date.
 add-a-one-time-income-or-bill phone-budget bills-one-time The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.
 import-a-bank-statement phone-shared import-shared The Import a statement screen on the phone after a file was shared in: Selected: 1 kB, and the note Received from another app. Choose the account, then preview before anything is imported.
-import-a-bank-statement phone-shared-too-large import-shared-too-large The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.
+import-a-bank-statement phone-shared-too-large import-shared-too-large The Import a statement screen on the phone saying That file is larger than 5 MB, the most Nightjar Budget reads at once.
 plan-an-extra-payment phone-budget planned-extras-budget The Budget page on the phone: under Debt payments, each planned extra row has an Edit and a Delete button, including the one set to Let the plan decide.
 plan-an-extra-payment phone-debt-chart debt-detail-in-your-plan The debt's page in the app: the Balance over time chart with three lines, including In your plan, with planned extras, and a note that Gone by uses your regular $445.00 a month.
 mark-a-bill-paid phone-debt-box mark-paid-debt-sheet The Mark paid sheet on the phone for a bill that pays a debt, with the box Also record this against Car loan ticked.
 plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planned extra screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month, and a box below shows Visa in August 2026 before this extra, from $1,800.00 owed at the start down to $1,500.00 still owed.
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
-correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
+correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Nightjar Budget worked out.
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
 connect-your-bank phone-notice bank-acknowledgement Bank connections in the app: the Before you connect notice with an I understand button.
 connect-your-bank phone-token bank-setup-token The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.
 link-your-bank-accounts phone bank-link-choices Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.
-sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.
+sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Nightjar Budget says $3,603.40 under Everyday Checking.
 sync-your-bank-and-check-balances phone-gap bank-account-gap The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.
 sync-your-bank-and-check-balances phone-pending-warning bank-pending-warning The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank with Cancel and Correct anyway.
 sync-your-bank-and-check-balances phone-new bank-ledger-new The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.
@@ -88,10 +88,10 @@ move-money-to-and-from-an-investment phone investment-moves The Holdings screen 
 move-money-to-and-from-an-investment phone-sheet investment-move-sheet The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.
 move-money-to-and-from-an-investment phone-list investment-moves-list The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.
 match-bills-to-your-bank-statement phone-form bill-statement-name Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.
-match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: the weekly check-in, then one line, Budget Owl matched 1 thing from your bank, with Review.
+match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: the weekly check-in, then one line, Nightjar Budget matched 1 thing from your bank, with Review.
 match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
-how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.
+how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Nightjar Budget matched 1 thing from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
 see-and-change-your-rules phone-more more-rules More in the mobile app: Every week lists Check-in, Needs you with 2 questions, and Rules with 2 rules.
 see-and-change-your-rules phone rules-all The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.

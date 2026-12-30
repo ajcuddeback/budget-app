@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/admin/data/admin_repository.dart';
-import 'package:budget_owl/features/admin/domain/system_health.dart';
-import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/admin/data/admin_repository.dart';
+import 'package:nightjar/features/admin/domain/system_health.dart';
+import 'package:nightjar/features/admin/presentation/system_health_screen.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

@@ -1,19 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/check_in/domain/requests.dart';
-import 'package:budget_owl/features/check_in/presentation/check_in_steps.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/features/check_in/data/check_in_repository.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/check_in/domain/requests.dart';
+import 'package:nightjar/features/check_in/presentation/check_in_steps.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -418,7 +418,7 @@ void main() {
       expect(find.text(r'$8.99 over your weekly figure.'), findsOneWidget);
     });
 
-    testWidgets('nothing to ask is said by the sleepy owl, and Finish is still offered', (
+    testWidgets('nothing to ask is said by the sleepy mascot, and Finish is still offered', (
       tester,
     ) async {
       final server = FixtureServer.load('check-in', state: 'started');
@@ -442,9 +442,9 @@ void main() {
           : null;
       await openCheckInOn(tester, server);
 
-      final owl = tester.widget<OwlNote>(find.byType(OwlNote).first);
-      expect(owl.title, 'Nothing new this week.');
-      expect(owl.mood, OwlMood.sleepy);
+      final mascot = tester.widget<MascotNote>(find.byType(MascotNote).first);
+      expect(mascot.title, 'Nothing new this week.');
+      expect(mascot.mood, MascotMood.sleepy);
       for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
         await tapText(tester, next);
       }

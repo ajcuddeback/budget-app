@@ -1,26 +1,26 @@
-import 'package:budget_owl/core/config/environment.dart' show clockProvider;
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/presentation/bank_check_text.dart' show syncedFromText;
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
-import 'package:budget_owl/features/transactions/domain/payee_history.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/sheet.dart';
-import 'package:budget_owl/shared/widgets/status.dart' show OfflineNote;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart' show clockProvider;
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/presentation/bank_check_text.dart' show syncedFromText;
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/envelopes/data/envelopes.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
+import 'package:nightjar/features/transactions/data/transactions_repository.dart';
+import 'package:nightjar/features/transactions/domain/payee_history.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/presentation/ledger_row.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/sheet.dart';
+import 'package:nightjar/shared/widgets/status.dart' show OfflineNote;
 
 /// What the person asked the detail sheet for. The screen does it, through the same endpoints the
 /// row's actions used before.
@@ -111,7 +111,7 @@ class TransactionDetailSheet extends ConsumerStatefulWidget {
   final bool planLinks;
 
   /// The row is a card payment waiting for the bank account's side (`GET /api/bank-pairs`
-  /// `waiting`): the day Budget Owl asks about it if nothing matches. Null otherwise.
+  /// `waiting`): the day Nightjar Budget asks about it if nothing matches. Null otherwise.
   final CalendarDate? waitingAskFrom;
   final ScrollController? scroll;
 

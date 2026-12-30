@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/domain/bank_status.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/status.dart' show isolated;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/domain/bank_status.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/status.dart' show isolated;
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';
@@ -202,7 +202,7 @@ void main() {
     );
 
     await openRow(tester, 'Greenfield Market');
-    // Named: which bank it was synced from, and when Budget Owl last checked (0.9.1).
+    // Named: which bank it was synced from, and when Nightjar Budget last checked (0.9.1).
     expect(inDetail(find.textContaining('Synced from ')), findsOneWidget);
     expect(inDetail(find.textContaining(' · checked today at ')), findsOneWidget);
     expect(inDetail(find.textContaining('From your bank')), findsNothing);

@@ -123,8 +123,8 @@ const List<String> sizes = [
   'jar-lg-h',
   'jar-edge',
   'bar-h',
-  'owl-sm',
-  'owl-lg',
+  'mascot-sm',
+  'mascot-lg',
 ];
 
 /// The at-rule whose `:root` carries the phone's type sizes (the sheet's "phone" breakpoint).

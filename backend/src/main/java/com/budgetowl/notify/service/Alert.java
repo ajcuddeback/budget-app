@@ -17,7 +17,7 @@ import java.util.Objects;
  * @param dueDate for a bill or a debt payment: the occurrence's due date
  * @param name the bill's name or the job's label; null when there is none
  * @param amount a bill's expected amount; null for anything else. Never a balance
- * @param accounts a bank connection's Budget Owl account names; empty otherwise
+ * @param accounts a bank connection's Nightjar Budget account names; empty otherwise
  * @param trouble for a bank connection: what is wrong with it
  */
 public record Alert(

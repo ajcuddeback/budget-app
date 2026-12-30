@@ -1,49 +1,49 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/data/credit_usage.dart';
-import 'package:budget_owl/features/accounts/domain/accounts_overview.dart';
-import 'package:budget_owl/features/accounts/domain/requests.dart';
-import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
-import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
-import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
-import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
-import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
-import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart'
-    show clearsOf, progressFraction, progressShortOf;
-import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/data/credit_usage.dart';
+import 'package:nightjar/features/accounts/domain/accounts_overview.dart';
+import 'package:nightjar/features/accounts/domain/requests.dart';
+import 'package:nightjar/features/accounts/presentation/account_sheet.dart';
+import 'package:nightjar/features/accounts/presentation/card_screen.dart';
+import 'package:nightjar/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:nightjar/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/presentation/bank_balance_note.dart';
+import 'package:nightjar/features/bank/presentation/bank_check_text.dart';
+import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart'
+    show clearsOf, progressFraction, progressShortOf;
+import 'package:nightjar/features/debt/presentation/debt_formats.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/credit_usage_view.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// Where the household's money lives (accounts.md, *Redesign (A)* and *Tabs by type*): one column
 /// on the phone — the currency card, then the type tabs (**Cash & savings**, **Credit cards**,
@@ -316,8 +316,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   }
 }
 
-/// The narrowest screen the owl note is shown on: a tablet's, as the hero card's owl (design/README.md).
-const double _owlWidth = 768;
+/// The narrowest screen the mascot note is shown on: a tablet's, as the hero card's mascot
+/// (design/README.md).
+const double _mascotWidth = 768;
 
 /// "Travel Card •8820" through the web's translated template, so a right-to-left language can
 /// order the two (ADR-0023, ADR-0028).
@@ -503,12 +504,12 @@ class _AccountsBody extends ConsumerWidget {
               ],
             ),
         ],
-        // The owl's pointer, where there is room for it (accounts.md: desktop only, so a phone
+        // The mascot's pointer, where there is room for it (accounts.md: desktop only, so a phone
         // leaves it out; a tablet held upright has the width).
-        if (active.isNotEmpty && MediaQuery.sizeOf(context).width >= _owlWidth)
+        if (active.isNotEmpty && MediaQuery.sizeOf(context).width >= _mascotWidth)
           Gutter(
-            child: OwlNote(
-              tone: OwlNoteTone.brand,
+            child: MascotNote(
+              tone: MascotNoteTone.brand,
               title: l.accounts_owl_title,
               text: '${l.accounts_owl_linked} ${l.accounts_owl_hand}',
             ),

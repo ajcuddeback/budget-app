@@ -5,11 +5,12 @@
 - **Last updated:** 2026-12-29
 - **Related:** ADR-0006 (money), ADR-0016 (self-hosted), ADR-0017 (households and roles),
   ADR-0018 (bearer tokens), ADR-0019 (Flutter), ADR-0022 (currency), ADR-0023 (i18n),
-  ADR-0042 (how the app reaches a server and what it keeps), every other feature doc
+  ADR-0042 (how the app reaches a server and what it keeps), ADR-0091 (the Nightjar app id),
+  every other feature doc
 
 ## Purpose
 
-Budget Owl on the phone in your pocket, talking to **your** server. Everything the web app does,
+Nightjar Budget on the phone in your pocket, talking to **your** server. Everything the web app does,
 the app does — log a coffee at the till, file the week's charges on the bus, do Sunday's check-in
 on the sofa — with the same household, the same figures and the same rules, because it is the
 same API. When there is no signal, the app still shows what it last knew, clearly labelled as
@@ -91,7 +92,7 @@ such, and says plainly that changes have to wait.
   name are always verified, and a store that cannot be read means the system roots only (fails
   closed). This **needs checking on a device** (Known gaps). The error screen distinguishes, in its
   own words: host not found, connection refused or timed out, certificate not trusted,
-  certificate for a different name, "this is not a Budget Owl server", and "this server's API is
+  certificate for a different name, "this is not a Nightjar Budget server", and "this server's API is
   version N, this app needs M".
 - Changing the server signs the user out first (revokes the token on the old server if it is
   reachable, then wipes local state — below).
@@ -105,7 +106,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 ```
 
 - No build number, commit, hostname, Java version or user count — nothing that fingerprints an
-  instance beyond "this is Budget Owl, API 1".
+  instance beyond "this is Nightjar Budget, API 1".
 - Rate-limited like the other public routes; `Cache-Control: no-store`.
 - `apiVersion` is a single integer bumped when a change would break an older client.
 
@@ -130,7 +131,7 @@ The one new API route. Public, so the app can identify a server before anyone si
   that list and `AuthorizationEndpoints`' public-route set are updated with it.
 - *Wipe local state* means: the token, the Drift database file and its key, the cached user and
   household, the accounts each person last paid with (`budget_owl.last_account`), what the app or a plugin left in the temporary directory (an exported CSV in
-  `budget-owl-export/`, share_plus's copies of our exports, file_selector_android's
+  `nightjar-export/`, share_plus's copies of our exports, file_selector_android's
   `<uuid>/<name>` copy of a picked statement, file_selector_ios's `tmp/<bundle id>-Inbox/`:
   `core/storage/temp_files.dart`), and any in-memory state. The temporary-directory sweep also
   runs once at every start-up, for an app that was killed mid-share; it never fails a wipe (a
@@ -143,7 +144,7 @@ The one new API route. Public, so the app can identify a server before anyone si
   delete that failed. A token whose delete failed is still revoked on the server. Then the token
   is checked to be gone from secure storage. If it is, sign-out, a `401` and a change of server
   reach sign-in or the connect screen. **If it is not** — the next launch would resume with it —
-  the phone says *"This phone couldn't finish signing out. Try again, or remove Budget Owl from
+  the phone says *"This phone couldn't finish signing out. Try again, or remove Nightjar Budget from
   the phone."* with *Try again* (`SessionSignOutIncomplete`), never the plain signed-out screen.
   A failed sign-in's clean-up and a failed start-up's recovery do the same (round 7, W1).
   Nothing of the session is in memory either way. **The unfinished state survives a relaunch**
@@ -273,7 +274,7 @@ app support      budget_owl.last_account: per signed-in user id, the account id 
 
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| `GET` | `/api/meta` | Identify a Budget Owl server and its API version | public, rate-limited |
+| `GET` | `/api/meta` | Identify a Nightjar Budget server and its API version | public, rate-limited |
 
 Every other route is the existing API, called exactly as the web client calls it, over the bearer
 transport.
@@ -347,7 +348,7 @@ been removed; someone reading a bug report or crash log.
 |---|---|
 | Token only in secure storage | `lib/core/auth/token_store.dart`; test + architecture test |
 | HTTPS only, debug-only local exception | `ServerAddress.parse`; the API client's origin guard; no redirects; release zone `#flutter.io.allow_http: false` (`cleartext_policy.dart`, around `runApp`); tests. Android `network_security_config.xml` and iOS `Info.plist` declare the same policy but do not govern Dart's sockets |
-| Certificates verified; a private CA trusted only once installed on the phone, and only for the server it was connected through | No `badCertificateCallback` (guards); Android: `MainActivity`'s read-only `app.budgetowl/trust` channel (`AndroidCAStore`, `user:` aliases); `PhoneTrustAdapter.checkAndPin` at connect (system roots alone first, then each user CA alone), the fingerprint stored by `ServerStore` with the address and applied by `resume()` before the first request; the transport trusts `SecurityContext(withTrustedRoots: true)` plus that one CA while it is on the phone, re-read on every return to the foreground (`reloadTrustOnResume`), the inner client swapped, never the shared adapter closed; system roots only on any failure; `platform_config_test` pins `<certificates src="user" />` and the channel; `user_trust_test` (real sockets, three test CAs), `pin_session_test` |
+| Certificates verified; a private CA trusted only once installed on the phone, and only for the server it was connected through | No `badCertificateCallback` (guards); Android: `MainActivity`'s read-only `app.nightjar/trust` channel (`AndroidCAStore`, `user:` aliases); `PhoneTrustAdapter.checkAndPin` at connect (system roots alone first, then each user CA alone), the fingerprint stored by `ServerStore` with the address and applied by `resume()` before the first request; the transport trusts `SecurityContext(withTrustedRoots: true)` plus that one CA while it is on the phone, re-read on every return to the foreground (`reloadTrustOnResume`), the inner client swapped, never the shared adapter closed; system roots only on any failure; `platform_config_test` pins `<certificates src="user" />` and the channel; `user_trust_test` (real sockets, three test CAs), `pin_session_test` |
 | No write before this launch's version check | `Reachability.unconfirmed` (`canWriteNow`, every writer's `reachabilityProvider.canWrite`); `ApiClient` refuses any non-`GET` but the revocation until `/api/meta` has passed; `signIn` re-checks first; `version_gate_test`, `api_client_test` |
 | A start-up never leaves a session behind it, or hangs | `SessionController.resume`: no token or no server → full wipe; a malformed stored origin is another origin's (`TokenStore.originOf`); any error → best-effort wipe and sign-in with a notice; `start_up_test` |
 | No redirects on API calls | Dio `followRedirects: false`; test |
@@ -391,6 +392,35 @@ been removed; someone reading a bug report or crash log.
   the Mac). App Store and Play Store listings are paperwork, not code. Since 0.5.0 the Android app
   is distributed through GitHub Releases and Obtainium instead (issue #38, ADR-0048): see
   *Release builds* under Known gaps.
+
+## App identity
+
+Since 0.10.0 the product is **Nightjar Budget** (ADR-0091). What the phone is known by:
+
+| | Android | iOS |
+| --- | --- | --- |
+| App id | `app.nightjar.night_jar` (`applicationId` and `namespace`; Kotlin in `kotlin/app/nightjar/night_jar/`) | `app.nightjar.nightjar` (iOS allows no underscore) |
+| Name under the icon | **Nightjar** (`android:label`) | **Nightjar** (`CFBundleDisplayName`, `CFBundleName`) |
+| Release file | `nightjar-<version>.apk` and its `.sha256` | built by the owner in Xcode |
+
+- **The app id is permanent.** Android updates an installed app only from an APK with the same id
+  and certificate. Before 0.10.0 it was `app.budgetowl.budget_owl`; Google's developer
+  verification refused to register that name, so 0.10.0 installs as a **new app** beside the old
+  one, signed with the same key. Budget Owl 0.9.1 on a phone never updates again. The switch for
+  each phone is `userguide/features/move-to-the-nightjar-app.md`.
+- The Dart package is `nightjar` (`package:nightjar/...`), and the app's own method channels are
+  `app.nightjar/trust`, `/clipboard`, `/files`, `/shared_file` and `/time`. Both sides of each
+  channel ship in the same build, so the rename changes no behaviour.
+- **What deliberately keeps the old name:** the secure-storage keys and Application Support file
+  names (`budget_owl.server`, `budget_owl.theme`, `budget_owl_cache.db` and the rest). They are
+  private to each installation, so a new name would buy nothing, and keeping them leaves the code
+  and its tests unchanged. Same for `BUDGET_OWL_REQUIRE_RELEASE_KEY`, the server's problem-type
+  URIs and everything on the server side (ADR-0091).
+- **What a phone loses in the switch** is only what it kept for itself: the server address and
+  sign-in, the cached household, the theme choice, the **Card reminders** switch and its booked
+  reminders, the **Leave it** and **Not yet** answers, the accounts last paid from and the
+  dismissed "Updated to" notice. Everything else is on the server. The old app's booked card
+  reminders keep firing until it is signed out (which cancels them) or uninstalled.
 
 ## Testing notes
 
@@ -488,7 +518,7 @@ confirmed clean (`git diff` empty, the sabotage absent).
 | No amount in a `double` | `parseWireAmount` went through `double.parse` | Only `guards_test` at first, so a test was **added**: the largest `NUMERIC(19,4)` amount keeps all 19 digits. It then failed too |
 | App-switcher privacy | The cover reacted to `paused` only; separately, `PrivacyCover` removed from `app.dart` | `core_rules_test`: the cover on `inactive`; `screens_test`: the running app is covered (added: the widget test alone would not notice the unwiring) |
 | `/api/meta` reveals nothing extra | A fourth field on `MetaResponse`; the limiter removed; `Cache-Control` removed; the permit path changed | `MetaIT` (exact body ×3, rate limit, no-store); `AuthorizationIT` public routes |
-| The phone talks only to Budget Owl | The `app` name check removed | **Nothing failed**: "another app's JSON" lacked `minimumClientApiVersion` and was refused for that. Fixed, then it failed. Ignoring `minimumClientApiVersion`: the version-mismatch test failed |
+| The phone talks only to Nightjar Budget | The `app` name check removed | **Nothing failed**: "another app's JSON" lacked `minimumClientApiVersion` and was refused for that. Fixed, then it failed. Ignoring `minimumClientApiVersion`: the version-mismatch test failed |
 | Invitation for another host | The host comparison removed | `invitation_link_test`; `screens_test`: refused and nothing sent |
 | `VIEWER` sees no write control | `Role.canWrite` returned `true` | `core_rules_test` roles; `screens_test`: a VIEWER sees no write control |
 
@@ -504,7 +534,7 @@ same way:
 | L4 revoke before wipe | Revocation limited to the signed-in state (the old behaviour) | `session_test` L4: unsupported-version screen, and a failed sign-in follow-up |
 | L5 Keychain after reinstall | The wipe on a missing marker removed | `session_test` L5 |
 | L6 recents screenshot | `setRecentsScreenshotEnabled(false)` removed | `platform_config_test` |
-| L7 rate-limited check | The `429` branch removed | `server_check_test`: busy, not "not Budget Owl" |
+| L7 rate-limited check | The `429` branch removed | `server_check_test`: busy, not "not Nightjar Budget" |
 | G1 separator | The ledger row back on the web's arrow key | 13 goldens (transactions, viewer, account, offline-stale, row actions) |
 | G2 standing banner | The `OfflineNote` put back on Transactions | `screens_test` offline; 4 offline-stale goldens |
 | G3 translucent button | The button's background back on the divider token | `screens_test` offline (alpha 0.16, expected 1.0); 4 offline-stale goldens |
@@ -528,7 +558,7 @@ After the re-audit:
 | R1 no token, no cache | Start-up wipes the cache file and its key whenever there is no token (and no readable server); once on a fresh install. `LocalState.wipe` attempts every step even when one fails | The no-token wipe narrowed back to a foreign token only; separately, the no-server wipe removed; separately, the token step no longer best effort | `start_up_test` R1: a sign-out killed between `take()` and its wipe left the cache file and key (and the relaunch idempotence test); the unreadable-server test; "storage that cannot delete the token still loses the cache file and its key" |
 | R2 version gate fails closed | `Reachability.unconfirmed` until `/api/meta` passes this launch; `ApiClient` refuses non-`GET` before sending; a failure keeps writes off and reads on; retried, one at a time, on the next request that reaches the server; `signIn` re-checks; `OfflineNote` says why | `_publish` ignored the confirmation; separately, the transport refusal removed; a failed check confirmed (the old fail-open); the retry removed; the sign-in re-check removed | `version_gate_test` (8 of 11); `version_gate_test` (5) and `api_client_test` R2; 6; 4; `version_gate_test` sign-in ×2 **and** two existing `session_test` sign-ins, whose `POST` the transport then refused because they sign in before the launch check has answered |
 | R3 malformed origin, any start-up error | `TokenStore.originOf` (scheme and host checked): a bad origin is a foreign token, full wipe. `resume()` catches everything: best-effort wipe, then sign-in with "Your session ended", or Connect with no server | `Uri.parse(stored).origin` put back; separately, the `try`/`catch` in `resume()` removed | `start_up_test` R3 origin ×3 (the session-level pair because the notice showed the catch-all, not the foreign-token path, had cleaned up); the four catch-all tests, including the widget test that saw the spinner |
-| AND1 user CAs on Android | `MainActivity` channel `app.budgetowl/trust` → `user_trust.dart` → `platformHttpAdapter` on Android only | See the AND1 rows below | |
+| AND1 user CAs on Android | `MainActivity` channel `app.nightjar/trust` → `user_trust.dart` → `platformHttpAdapter` on Android only | See the AND1 rows below | |
 
 | AND1 control | Broken how | Failed |
 | ------------ | ---------- | ------ |
@@ -568,7 +598,7 @@ After the round-4 audit:
 | DER bounds | Tests: indefinite length, a length field over 4 bytes, a child past its parent, an odd BMPString, a UniversalString above U+10FFFF, a multi-byte tag — each falls back to the fingerprint | A child bounded by the buffer, not its parent; length fields of up to 8 bytes | The child-past-parent test; the over-4-bytes test |
 | T2 nothing closes the transport | `PhoneTrustAdapter.close()` refuses as `SharedTransport.close()` does; the guard's regex sees `?.close`, `..close` and tear-offs, with a self-test; `_inner` left the allow-list; `Icons` is allowed anywhere (`Icons.close` is an icon) | `close()` closing `_inner` again; `ref.onDispose(adapter.close)` in `httpAdapterProvider`; the regex back to called closes only | The T2 unit test and `guards_test`; `guards_test`; the regex self-test |
 | T3 a lost CA is said | `ServerTrust.pinnedCaInstalled` (null until the store has been read since the pin was set); `pinnedCaInstalledProvider`; the note's missing-CA lines; goldens `connect-choices-pin-missing` (light, dark, RTL, text 2×) and `more-pin-missing` (light, dark, text 2×), read | Always "installed"; claimed before the store is read; the note ignoring it; the provider not following changes | The T3 unit test; the same; 3 widget tests and 7 goldens; the "removed while the screen is open" test |
-| M1 exports swept | `core/storage/temp_files.dart`: `sweepExports` (all of `budget-owl-export/`, our names in `share_plus/`), run by every wipe and once at start-up | The wipe step removed; the start-up sweep removed; `budget-owl-export/` not swept; any file in `share_plus/` swept | The wipe tests and the insights share-then-401 test; the killed-mid-share start-up test; the sweep, iOS and start-up tests; the sweep test and insights' "only ours" |
+| M1 exports swept | `core/storage/temp_files.dart`: `sweepExports` (all of `nightjar-export/`, our names in `share_plus/`), run by every wipe and once at start-up | The wipe step removed; the start-up sweep removed; `nightjar-export/` not swept; any file in `share_plus/` swept | The wipe tests and the insights share-then-401 test; the killed-mid-share start-up test; the sweep, iOS and start-up tests; the sweep test and insights' "only ours" |
 | L1 picker copies swept | `sweepPickerCopies` (Android): a real UUID-named directory under temp with exactly one regular file; `isInsideDirectory` shared with the picker | Any folder name; any number of files; links followed (listing and type check both); on iOS too; the inside check always true | The picker-copies test (and start-up); the picker-copies test; the link test; the iOS test; the temp_files and import_test outside-file tests. Following links in only one of the two places fails nothing: each alone still refuses a link |
 | L2 the invitation link on the clipboard | `SensitiveClipboard` over `ClipboardPlatform`; MainActivity's `setSensitive` and `clear`; the sheet takes the link back on revoke and close, if still held | Android through the plain clipboard; cleared whatever it holds; close not clearing; revoke not clearing; the Kotlin flag removed | 3 channel tests and `platform_config_test`; 3 tests; the household copy test; the revoke test; `platform_config_test` |
 
@@ -697,13 +727,14 @@ through (now opaque).
   the warning printed and `apksigner` showed `CN=Android Debug`). With
   `BUDGET_OWL_REQUIRE_RELEASE_KEY=true` the fallback is a failure. Publishing a GitHub Release (the owner's merge of a
   version bump does it, ADR-0054) runs `.github/workflows/release-apk.yml`, which builds on the pinned Flutter, checks the certificate
-  against the `ANDROID_CERT_SHA256` variable and attaches `budget-owl-<version>.apk` with its
+  against the `ANDROID_CERT_SHA256` variable and attaches `nightjar-<version>.apk` (`budget-owl-<version>.apk` before 0.10.0) with its
   SHA-256; `tools/workflow-check.sh` keeps the signing secrets in that one job. Every Android build
   checks its Gradle artifacts against `android/gradle/verification-metadata.xml` (refreshing it:
   `docs/guides/releasing.md`). The owner's
-  procedure is `docs/guides/android-release-signing.md`. Still open: phones with a debug-signed
-  APK reinstall once at 0.5.0, and the owner registers for Google's developer verification before
-  2027. Release signing is not exercised by `tools/verify.sh` (it has no key); CI's first run is
+  procedure is `docs/guides/android-release-signing.md`. Phones with a debug-signed APK
+  reinstalled once at 0.5.0. Google's developer verification refused the old package name, so
+  0.10.0 moved to `app.nightjar.night_jar`, registered with the same certificate (*App identity*
+  above, ADR-0091); the APK step also checks the package. Release signing is not exercised by `tools/verify.sh` (it has no key); CI's first run is
   the 0.5.0 Release itself.
 - **`PlatformSecureStore` is not exercised by tests** (2 of its 8 lines): it is the platform
   channel itself. Its `first_unlock_this_device` option is asserted by `guards_test`.
@@ -822,7 +853,7 @@ was needed (the invite sheet is a full-screen dialog on the root navigator).
   `acceptPath`, refused unless it stays on that origin and is exactly `/join/<token>`
   (`buildInviteLink`). It is shown once, selectable, left to right in every layout, with the web's
   *"treat this link like a password"* warning, role and expiry; **Copy link** is the only thing
-  that puts it on the clipboard, through the native `app.budgetowl/clipboard` channel: on
+  that puts it on the clipboard, through the native `app.nightjar/clipboard` channel: on
   Android 13+ **marked sensitive** (`ClipDescription.EXTRA_IS_SENSITIVE`; below 13 nothing can
   mark it, so it is a plain clip); on iOS **`localOnly`** (never carried to the person's other
   devices by Universal Clipboard) and **expiring after ten minutes**. **Revoke link**
@@ -1136,7 +1167,7 @@ network calls of its own.
   UUID, holding exactly one regular file (Android only; links are never followed). On iOS the
   copy is in `tmp/<bundle id>-Inbox/` — the real `tmp/`, not Dart's temporary directory, which on
   iOS is `Library/Caches` — so the picker deletes it against that root, and the start-up and wipe
-  sweep empties the Inbox (AppDelegate's `app.budgetowl/files` channel says where both are; round
+  sweep empties the Inbox (AppDelegate's `app.nightjar/files` channel says where both are; round
   5, U2). Before round 5 an iOS pick's copy was never deleted. The copy's folder and the root
   are compared with their links resolved (`/var` is a link to `/private/var` on iOS), and the
   inside-the-temporary-directory check is made after resolving, so a folder that links outside
@@ -1149,7 +1180,7 @@ network calls of its own.
   dismissed or failed share's copy is deleted at once. After a successful share the copy is left
   for the receiving app and swept, only files named like our exports, on the next export, when
   Insights opens, at the next start-up and at every wipe (sign-out, `401`, change of server).
-  `budget-owl-export/` is swept whole at the same times, so an export the app was killed holding
+  `nightjar-export/` is swept whole at the same times, so an export the app was killed holding
   does not outlive the session. iOS shares the original.
 - **Permissions.** The merged manifest holds only `INTERNET` and AndroidX's app-private
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `AndroidManifest.xml` strips every storage and media
@@ -1160,7 +1191,7 @@ network calls of its own.
 **What stays off disk.** Statement bytes live in `ChosenFile`, in memory, and are sent as base64.
 `import_test` finishes an import, then scans the cache, support and system temporary directories
 for text from the statement, raw and base64, and finds none. CSV text is written only to
-`<temp>/budget-owl-export/<name>` and deleted in `finally`, whatever the share's outcome.
+`<temp>/nightjar-export/<name>` and deleted in `finally`, whatever the share's outcome.
 Import previews, CSV text and the bodies of answers sent never pass through `CachedResource`.
 Only the normal read responses are cached: the week (which shows its answers, as the web's read
 does), the two reports and import history. Nothing in these areas logs anything.
@@ -1204,7 +1235,7 @@ empty).
 ## As built (#119): share a statement from your bank app
 
 On the phone, a bank's own export step (Android's share sheet or "Open with", iOS's "Open in")
-lists Budget Owl for a CSV, OFX, QFX or QIF file. It opens **Import** with the file loaded. The
+lists Nightjar Budget for a CSV, OFX, QFX or QIF file. It opens **Import** with the file loaded. The
 person still chooses the account and goes through the format, preview and confirm: **nothing is
 imported automatically**. The same screen and the same 5 MiB cap; no second import path.
 
@@ -1219,7 +1250,7 @@ imported automatically**. The same screen and the same 5 MiB cap; no second impo
   `public.comma-separated-values-text`, `org.ofx.statement`, `com.intuit.qfx`, `com.intuit.qif`
   (the last three declared in `UTImportedTypeDeclarations`, extensions `ofx`, `qfx`, `qif`);
   `LSSupportsOpeningDocumentsInPlace` is **NO**, so iOS hands over a copy, in `Documents/Inbox` or in `tmp/<bundle id>-Inbox` (current iOS may use either, as for the picker's copies): both are trusted with the same canonical-prefix check, deleted after reading, and swept at launch. `FlutterDeepLinkingEnabled` / `flutter_deeplinking_enabled` are **false** on both platforms: the app has no OS deep links, so a shared file's URL is never treated as a route.
-- **One channel of our own**, `app.budgetowl/shared_file`, no sharing plugin. Dart calls `take`
+- **One channel of our own**, `app.nightjar/shared_file`, no sharing plugin. Dart calls `take`
   (cold start, and again whenever native calls `arrived`); the answer is `{name, bytes}`, `{error}`
   (`tooLarge`, `unreadable`, `unsupported`) or null.
 - **Dart** (`core/platform/shared_file.dart`, `core/routing/shared_file_route.dart`): a one-slot
@@ -1294,7 +1325,7 @@ with `aria-current="page"` (separate routes, so not an ARIA tab widget), the cur
 
 `--sidebar-w`, on `--bg` (no card), padding `--space-5`, full height, its own scroll.
 
-1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Budget Owl"*
+1. The logo mark (`design/logo/nightjar-mark.svg`, 40 px, `--radius-sm`) and *"Nightjar Budget"*
    (`--font-display`, `--text-heading`).
 2. The **jump bar** button (recommendation 4, owner can veto): *"Search or jump to…"* with `⌘K` (or
    `Ctrl K`) at its end. Below.
@@ -1365,7 +1396,7 @@ Web: `shell.spec.ts` covers every place and tab, the redirects, the badges, the 
 member menu, the + button's pages and its absence for a `VIEWER`, the jump bar's keyboard path.
 Phone: `destinations.dart` gains the tab model; widget tests for the bottom bar, the inbox badge and
 More's groups; goldens of the shell on Home, light and dark, and More. User guide:
-*use-budget-owl-on-your-phone* and every guide whose first step names a menu are recaptured.
+*use-nightjar-on-your-phone* and every guide whose first step names a menu are recaptured.
 
 ### As built (phase 1, 2026-12-27)
 
@@ -1403,6 +1434,10 @@ More's groups; goldens of the shell on Home, light and dark, and More. User guid
   needs a read More does not make yet); the check-in's *"4 waiting"*.
 
 ## Moving to Nightjar (0.9.2, the last Budget Owl phone build)
+
+> **Budget Owl builds only.** The notice ships in the Budget Owl phone app 0.9.2 and was removed in
+> 0.10.0: the Nightjar app is the destination, so it must never tell its own user to install
+> Nightjar. The code below lives on in the 0.9.2 tag, not in this tree.
 
 In 0.10.0 the product is renamed **Nightjar Budget**, and the Android app gets a new package id,
 `app.nightjar.night_jar`, because Google refused the old one. A phone cannot update from one

@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/last_account.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/last_account.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/presentation/account_choice.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// How an overdue bill was paid, as the check-in's *Mark paid* needs it (#115): an account to
 /// record the payment from, or a transaction already recorded. Exactly one is set.

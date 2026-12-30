@@ -1194,7 +1194,7 @@ both would count the brokerage twice).
 ### The bank (SimpleFIN)
 
 - **Link accounts gains a fourth choice, *Track as an investment*** (`INVEST`), for a bank account in a
-  currency Budget Owl holds: link it to an investment asset of that currency that is not sold and not
+  currency Nightjar Budget holds: link it to an investment asset of that currency that is not sold and not
   linked, or create one (named, prefilled with the bank's account name). Owner only, under the
   connection lock, all or nothing with the other choices, as every link (bank-connections.md rules
   6 to 9). A bank account is linked once, to an account **or** to an investment: choosing one removes
@@ -1207,7 +1207,7 @@ both would count the brokerage twice).
 - **This is a valuation, not a correction.** Rule 32 (*nothing is ever corrected automatically*) is about
   the ledger, and is unchanged: an investment link writes no ledger row at all, and the bank's balance
   for a brokerage is its market value. It is shown as *Your bank's latest figure is from {date}*
-  and, on a line of its own, when Budget Owl last reached the bank (`bankCheck`, #174;
+  and, on a line of its own, when Nightjar Budget last reached the bank (`bankCheck`, #174;
   bank-connections.md rules 32a and 33b).
 - **Linking an investment valued from its holdings** switches it to `MANUAL`: its value comes from the
   bank from then on. Positions already there stay and say what it holds. Unlinking keeps every value
@@ -2228,7 +2228,7 @@ and the per-kind *Value over time* charts. What both clients show now:
   *Buy and sell* page; anything else: the Sell form, on a server that has Sell), and **Delete**.
 - **Sold**: one list at the foot, newest sale first, each name the way to its history, **Undo sale**
   for a non-metal.
-- **Empty**: the calm owl, *"Nothing here yet"*, *"A home, a car, gold or anything you'd sell."*,
+- **Empty**: the calm nightjar, *"Nothing here yet"*, *"A home, a car, gold or anything you'd sell."*,
   **Add something** for a writer.
 - **Disclosures**, word for word on both clients: the house price index, *"Downloads a public price
   index. Sends nothing about your home."*; the VIN decoder, only while the Admin switch is on, *"Sends
@@ -2244,7 +2244,7 @@ and the per-kind *Value over time* charts. What both clients show now:
 - **Home** has the **Net worth** card, shown only once the household has an asset.
 
 Both viewports, light and dark, design tokens only. The shared components are the redesign's own
-(`app-icon`/`BoIcon`, `app-chip`/`StatusChip`, `app-owl-note`/`OwlNote`).
+(`app-icon`/`BoIcon`, `app-chip`/`StatusChip`, `app-mascot-note`/`MascotNote`).
 
 ## Security considerations
 
@@ -2398,7 +2398,7 @@ line (*"Vehicle · tied to the Car loan"* from `debtName`; *"79.88 g of gold"* f
   to the US government's free decoder."* The mockup's *"Sends the VIN, mileage and ZIP"* is wrong
   and cut; mileage and ZIP are not asked for.
 
-**States, phone, tests.** Empty: `owl-calm.svg`, *"Nothing here yet"*, *"A home, a car, gold or
+**States, phone, tests.** Empty: `mascot-calm.svg`, *"Nothing here yet"*, *"A home, a car, gold or
 anything you'd sell."*, **Add something**. Loading and error per group. `assets_screen.dart` matches. Tests: every source line has words; Estimate chips; the two disclosures' exact words;
 `VIEWER`. User guide: *track-what-you-own*, *estimate-your-cars-value*,
 *follow-house-prices-for-your-home*, *see-your-metals-over-time*.

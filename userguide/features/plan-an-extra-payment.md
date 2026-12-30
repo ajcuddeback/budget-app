@@ -384,7 +384,7 @@ payment**.
 ## Things that can go wrong
 
 **"I don't see Planned extra payments."**
-Your server may be a version behind. Upgrade it, as in [Installing Budget Owl](../installing.md).
+Your server may be a version behind. Upgrade it, as in [Installing Nightjar Budget](../installing.md).
 A viewer sees the card but no buttons.
 
 **"A debt I own isn't in Which debt."**

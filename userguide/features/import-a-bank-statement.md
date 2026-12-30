@@ -1,10 +1,10 @@
 # Import a bank statement
 
 Instead of typing in every transaction, you can export a statement from your bank's website and
-bring it into Budget Owl. You see exactly what will be added, and what will be left out, before
+bring it into Nightjar Budget. You see exactly what will be added, and what will be left out, before
 anything is.
 
-**The file is read by your own Budget Owl server and isn't kept.** Once the import is done, the
+**The file is read by your own Nightjar Budget server and isn't kept.** Once the import is done, the
 transactions are in your ledger and the file itself is gone. Its name isn't kept either.
 
 ## Before you start
@@ -13,7 +13,7 @@ transactions are in your ledger and the file itself is gone. Its name isn't kept
   account you've archived can't take an import.
 - You need to be an **owner** or a **member**. A **viewer** can't import — see
   [What the roles mean](manage-members.md#what-the-three-roles-mean).
-- You need the statement as a file. Budget Owl reads **OFX**, **QFX**, **QIF** and **CSV**, up to
+- You need the statement as a file. Nightjar Budget reads **OFX**, **QFX**, **QIF** and **CSV**, up to
   5 MB and 10,000 transactions.
 
 ### Getting the file from your bank
@@ -23,7 +23,7 @@ Sign in to your bank's website, open the account, and look for **Download**, **E
 
 - **OFX** or **QFX** (sometimes called "Quicken", "Microsoft Money" or "Web Connect") is the best
   choice when it's offered. It carries the bank's own reference for each transaction and the
-  balance the bank has on record, so Budget Owl can check its figures against the bank's.
+  balance the bank has on record, so Nightjar Budget can check its figures against the bank's.
 - **QIF** is an older Quicken format. It works, but has no references and no balance.
 - **CSV** ("spreadsheet", "Excel" or "comma-separated") works from almost any bank. Every bank lays
   it out differently, so you'll be asked which column is which the first time.
@@ -56,25 +56,25 @@ first, or download it again without a password.
 
 4. Select **Preview the import**.
 
-   Nothing is added yet. Budget Owl reads the file and shows you what _would_ be added, in a new
+   Nothing is added yet. Nightjar Budget reads the file and shows you what _would_ be added, in a new
    section called **What will be added**. If it's a CSV file, you'll be asked how to read it first
    — see [A CSV file](#a-csv-file) below.
 
 5. Read the **Summary**.
 
-   ![The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Budget Owl now and $4,449.10 after this import; and "Your bank says the balance is $4,449.10. After this import, Budget Owl will say $4,449.10. They match."](../images/import-a-bank-statement--summary.png)
+   ![The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Nightjar Budget now and $4,449.10 after this import; and "Your bank says the balance is $4,449.10. After this import, Nightjar Budget will say $4,449.10. They match."](../images/import-a-bank-statement--summary.png)
 
    - **New** is how many transactions will be added.
    - **Already in your ledger** were brought in by an earlier import, so they're skipped. You can
      import overlapping statements without getting anything twice.
    - **Look like ones you typed** might be something you, or someone in your household, already
      recorded by hand. They're left out unless you tick them (see the next step).
-   - **Couldn't be read** are lines in the file Budget Owl couldn't make sense of.
-   - **Balance in Budget Owl now** and **After this import** are this account's balance before and
+   - **Couldn't be read** are lines in the file Nightjar Budget couldn't make sense of.
+   - **Balance in Nightjar Budget now** and **After this import** are this account's balance before and
      after.
 
    For an OFX or QFX file, a box underneath compares the balance **your bank** has on record with
-   the one Budget Owl will have after the import. If they match, you're in step with your bank. If
+   the one Nightjar Budget will have after the import. If they match, you're in step with your bank. If
    they don't, see [The balances don't match](#the-balances-dont-match).
 
 6. Look through **Needs a look**.
@@ -107,17 +107,17 @@ first, or download it again without a password.
 ## Send a file from your bank app
 
 **This works on your phone only.** If your bank's app lets you export or share a statement, you can
-send the file straight to Budget Owl instead of saving it and hunting for it later. On the web, you
+send the file straight to Nightjar Budget instead of saving it and hunting for it later. On the web, you
 choose the file in **Import**, as in the steps above.
 
 1. In your bank's app, open the statement or the list of transactions.
 
 2. Select **Share** or **Export**, depending on the app.
-   - On Android, choose **Budget Owl** from the list.
-   - On an iPhone, choose **Budget Owl** from the share sheet. If you don't see it, swipe to the
+   - On Android, choose **Nightjar Budget** from the list.
+   - On an iPhone, choose **Nightjar Budget** from the share sheet. If you don't see it, swipe to the
      end of the row of apps and select **More**.
 
-   Budget Owl opens. If you aren't signed in on this phone, sign in first; the file waits for you.
+   Nightjar Budget opens. If you aren't signed in on this phone, sign in first; the file waits for you.
 
 3. Choose the account in **Account**.
 
@@ -130,12 +130,12 @@ choose the file in **Import**, as in the steps above.
 
 Nothing is imported until you confirm at the end. Sharing a file only loads it.
 
-Budget Owl only appears in the list for statement files: **CSV**, **OFX**, **QFX** and **QIF**.
+Nightjar Budget only appears in the list for statement files: **CSV**, **OFX**, **QFX** and **QIF**.
 Files over 5 MB are refused:
 
-![The Import a statement screen on the phone: That file is larger than 5 MB, the most Budget Owl reads at once. Export a shorter date range from your bank and import it in parts.](../images/import-a-bank-statement--phone-shared-too-large.png)
+![The Import a statement screen on the phone: That file is larger than 5 MB, the most Nightjar Budget reads at once. Export a shorter date range from your bank and import it in parts.](../images/import-a-bank-statement--phone-shared-too-large.png)
 
-Export a shorter date range from your bank and share each part. If the message says Budget Owl
+Export a shorter date range from your bank and share each part. If the message says Nightjar Budget
 couldn't use what was shared, share a CSV, OFX, QFX or QIF statement file.
 
 ## What you'll see
@@ -170,12 +170,12 @@ transactions, that link goes with it. A row you'd paired into a transfer stays �
 
 ## A CSV file
 
-A CSV file is a table, and every bank lays it out differently. So the first time, Budget Owl shows
+A CSV file is a table, and every bank lays it out differently. So the first time, Nightjar Budget shows
 you **How to read it** before the preview.
 
-![How to read it, for a CSV file: Budget Owl's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.](../images/import-a-bank-statement--csv-mapping.png)
+![How to read it, for a CSV file: Nightjar's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.](../images/import-a-bank-statement--csv-mapping.png)
 
-Budget Owl has guessed every setting from the file. Check them against the table of the first
+Nightjar Budget has guessed every setting from the file. Check them against the table of the first
 rows underneath:
 
 - **Date format** — how your bank writes dates. `08/03/2026` is 3 August in the US and 8 March
@@ -188,11 +188,11 @@ rows underneath:
 
 Then select **Update preview**. Nothing changes until you do. Once the preview looks right, tick
 **Remember these settings for this account** before importing, and the next CSV from that bank
-won't need setting up. If your bank later changes its layout, Budget Owl tells you the columns
+won't need setting up. If your bank later changes its layout, Nightjar Budget tells you the columns
 aren't the same as last time.
 
 **"Does this text look right?"** Some files don't say how their letters are stored. If names with
-accents come out garbled, Budget Owl shows the text read a few different ways under **Character
+accents come out garbled, Nightjar Budget shows the text read a few different ways under **Character
 set**. Choose the one where the names look right, and select **Update preview**.
 
 ## Things that can go wrong
@@ -219,17 +219,17 @@ preview**. If you've already imported it, undo the import and import it again.
 
 **"Your ledger changed since this preview, so nothing was imported."**
 Somebody else in your household imported or recorded something in this account between your
-preview and your import. Nothing was added. Budget Owl shows the preview again with what's there
+preview and your import. Nothing was added. Nightjar Budget shows the preview again with what's there
 now — check it, then import.
 
 **"That file is larger than 5 MB…" or "That file has more than 10,000 transactions…"**
 Download a shorter date range from your bank — a few months at a time — and import each file. The
 overlap between them is skipped as **Already in your ledger**.
 
-**"That file is larger than Budget Owl reads at once (5 MB)…" for a file smaller than that.**
-The message comes from whatever sits in front of Budget Owl on your network — usually a reverse
+**"That file is larger than Nightjar Budget reads at once (5 MB)…" for a file smaller than that.**
+The message comes from whatever sits in front of Nightjar on your network — usually a reverse
 proxy such as nginx, Caddy or Traefik — which has its own, lower upload limit. Whoever runs your
-Budget Owl server needs to raise it to at least 7 MB for imports. Until then, import shorter date
+Nightjar server needs to raise it to at least 7 MB for imports. Until then, import shorter date
 ranges.
 
 **"That file isn't in the format you chose."**
@@ -247,7 +247,7 @@ Some banks put every account in one file. Download one account at a time.
 The file is for an account in another currency. Choose the matching account.
 
 **A transaction I deleted came back.**
-Importing an overlapping statement adds back a transaction you'd deleted, because Budget Owl
+Importing an overlapping statement adds back a transaction you'd deleted, because Nightjar Budget
 doesn't keep a list of things you removed. It shows under **New** in the preview; delete it again
 after importing.
 

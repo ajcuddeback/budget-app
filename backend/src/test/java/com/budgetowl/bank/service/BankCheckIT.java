@@ -13,9 +13,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Every figure from the bank says when Budget Owl last reached it, apart from the bank's own date
- * for the figure, and the Banks page says when it will try next (#174, bank-connections.md rule
- * 33b). Against the in-process fake bridge.
+ * Every figure from the bank says when Nightjar Budget last reached it, apart from the bank's own
+ * date for the figure, and the Banks page says when it will try next (#174, bank-connections.md
+ * rule 33b). Against the in-process fake bridge.
  */
 class BankCheckIT extends BankTestBase {
 

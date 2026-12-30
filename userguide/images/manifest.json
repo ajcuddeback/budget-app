@@ -1596,7 +1596,7 @@
     "name": "correct-an-account-balance--figures",
     "file": "userguide/images/correct-an-account-balance--figures.png",
     "guide": "correct-an-account-balance",
-    "caption": "The window filled in, with the three figures: what Budget Owl has, the correction, and what today's balance will be.",
+    "caption": "The window filled in, with the three figures: what Nightjar Budget has, the correction, and what today's balance will be.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -1652,7 +1652,7 @@
     "name": "correct-an-account-balance--phone-sheet",
     "file": "userguide/images/correct-an-account-balance--phone-sheet.png",
     "guide": "correct-an-account-balance",
-    "caption": "The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.",
+    "caption": "The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Nightjar Budget worked out.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
@@ -2090,7 +2090,7 @@
     "name": "how-card-payments-and-transfers-are-matched--home",
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--home.png",
     "guide": "how-card-payments-and-transfers-are-matched",
-    "caption": "Home, with the line Budget Owl matched 1 thing from your bank.",
+    "caption": "Home, with the line Nightjar Budget matched 1 thing from your bank.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -2099,7 +2099,7 @@
     "name": "how-card-payments-and-transfers-are-matched--outside",
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--outside.png",
     "guide": "how-card-payments-and-transfers-are-matched",
-    "caption": "Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.",
+    "caption": "Paid from an account Nightjar Budget doesn't track?, with Yes, mark it and No.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -2118,7 +2118,7 @@
     "name": "how-card-payments-and-transfers-are-matched--phone-home",
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--phone-home.png",
     "guide": "how-card-payments-and-transfers-are-matched",
-    "caption": "Home in the app, with the line Budget Owl matched 1 thing from your bank.",
+    "caption": "Home in the app, with the line Nightjar Budget matched 1 thing from your bank.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
@@ -2164,7 +2164,7 @@
     "name": "import-a-bank-statement--csv-mapping",
     "file": "userguide/images/import-a-bank-statement--csv-mapping.png",
     "guide": "import-a-bank-statement",
-    "caption": "How to read it, for a CSV file: Budget Owl's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.",
+    "caption": "How to read it, for a CSV file: Nightjar's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -2237,7 +2237,7 @@
     "name": "import-a-bank-statement--phone-shared-too-large",
     "file": "userguide/images/import-a-bank-statement--phone-shared-too-large.png",
     "guide": "import-a-bank-statement",
-    "caption": "The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.",
+    "caption": "The Import a statement screen on the phone saying That file is larger than 5 MB, the most Nightjar Budget reads at once.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
@@ -2256,7 +2256,7 @@
     "name": "import-a-bank-statement--summary",
     "file": "userguide/images/import-a-bank-statement--summary.png",
     "guide": "import-a-bank-statement",
-    "caption": "The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Budget Owl now and $4,449.10 after this import; and \"Your bank says the balance is $4,449.10. After this import, Budget Owl will say $4,449.10. They match.\"",
+    "caption": "The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Nightjar Budget now and $4,449.10 after this import; and \"Your bank says the balance is $4,449.10. After this import, Nightjar Budget will say $4,449.10. They match.\"",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -2889,7 +2889,7 @@
     "name": "link-your-bank-accounts--nocurrency",
     "file": "userguide/images/link-your-bank-accounts--nocurrency.png",
     "guide": "link-your-bank-accounts",
-    "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
+    "caption": "A bank account in a currency Nightjar Budget does not hold, and Save links.",
     "capturedAt": "2026-12-28",
     "commit": "96bf6434",
     "viewport": "1280x720"
@@ -2945,7 +2945,7 @@
     "name": "link-your-bank-accounts--unreadable",
     "file": "userguide/images/link-your-bank-accounts--unreadable.png",
     "guide": "link-your-bank-accounts",
-    "caption": "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
+    "caption": "Link accounts saying Nightjar couldn't read SimpleFIN's answer, with a Try again button.",
     "capturedAt": "2026-12-28",
     "commit": "96bf6434",
     "viewport": "1280x720"
@@ -3550,7 +3550,7 @@
     "name": "match-bills-to-your-bank-statement--home-line",
     "file": "userguide/images/match-bills-to-your-bank-statement--home-line.png",
     "guide": "match-bills-to-your-bank-statement",
-    "caption": "Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.",
+    "caption": "Home, with one line under the check-in: Nightjar Budget matched 2 things from your bank, and Review.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -3587,7 +3587,7 @@
     "name": "match-bills-to-your-bank-statement--phone-home",
     "file": "userguide/images/match-bills-to-your-bank-statement--phone-home.png",
     "guide": "match-bills-to-your-bank-statement",
-    "caption": "The app's Home: the weekly check-in, then one line, Budget Owl matched 1 thing from your bank, with Review.",
+    "caption": "The app's Home: the weekly check-in, then one line, Nightjar Budget matched 1 thing from your bank, with Review.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
@@ -4781,7 +4781,7 @@
     "name": "see-and-change-your-rules--ask-again",
     "file": "userguide/images/see-and-change-your-rules--ask-again.png",
     "guide": "see-and-change-your-rules",
-    "caption": "The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.",
+    "caption": "The Ask about this row again? window, saying Nightjar tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.",
     "capturedAt": "2026-12-29",
     "commit": "2c45a5c3",
     "viewport": "1280x720"
@@ -4808,7 +4808,7 @@
     "name": "see-and-change-your-rules--page",
     "file": "userguide/images/see-and-change-your-rules--page.png",
     "guide": "see-and-change-your-rules",
-    "caption": "The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.",
+    "caption": "The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Nightjar doesn’t track.",
     "capturedAt": "2026-12-29",
     "commit": "2c45a5c3",
     "viewport": "1280x720"
@@ -5825,7 +5825,7 @@
     "name": "sync-your-bank-and-check-balances--phone",
     "file": "userguide/images/sync-your-bank-and-check-balances--phone.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.",
+    "caption": "The app's Accounts tab, with Bank says $3,650.00 · Nightjar Budget says $3,603.40 under Everyday Checking.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
@@ -6082,7 +6082,7 @@
     "name": "track-your-investments--bank",
     "file": "userguide/images/track-your-investments--bank.png",
     "guide": "track-your-investments",
-    "caption": "The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.",
+    "caption": "The value of an investment the bank sets: the day of the bank’s latest figure, when Nightjar Budget last checked with the bank, and a note that the bank sets this value on every sync.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x900"
@@ -6497,9 +6497,9 @@
     "source": "mobile/test/goldens/png/bills-suggestions__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--authority-missing",
-    "file": "userguide/images/use-budget-owl-on-your-phone--authority-missing.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--authority-missing",
+    "file": "userguide/images/use-nightjar-on-your-phone--authority-missing.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6507,19 +6507,19 @@
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--certificate-untrusted",
-    "file": "userguide/images/use-budget-owl-on-your-phone--certificate-untrusted.png",
-    "guide": "use-budget-owl-on-your-phone",
-    "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
+    "name": "use-nightjar-on-your-phone--certificate-untrusted",
+    "file": "userguide/images/use-nightjar-on-your-phone--certificate-untrusted.png",
+    "guide": "use-nightjar-on-your-phone",
+    "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Nightjar Budget sends nothing to it.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--choices",
-    "file": "userguide/images/use-budget-owl-on-your-phone--choices.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--choices",
+    "file": "userguide/images/use-nightjar-on-your-phone--choices.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6527,9 +6527,9 @@
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--connect",
-    "file": "userguide/images/use-budget-owl-on-your-phone--connect.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--connect",
+    "file": "userguide/images/use-nightjar-on-your-phone--connect.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6537,9 +6537,9 @@
     "source": "mobile/test/goldens/png/connect__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--devices",
-    "file": "userguide/images/use-budget-owl-on-your-phone--devices.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--devices",
+    "file": "userguide/images/use-nightjar-on-your-phone--devices.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6547,9 +6547,9 @@
     "source": "mobile/test/goldens/png/devices__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--envelope-labels",
-    "file": "userguide/images/use-budget-owl-on-your-phone--envelope-labels.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--envelope-labels",
+    "file": "userguide/images/use-nightjar-on-your-phone--envelope-labels.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6557,9 +6557,9 @@
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--home",
-    "file": "userguide/images/use-budget-owl-on-your-phone--home.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--home",
+    "file": "userguide/images/use-nightjar-on-your-phone--home.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6567,9 +6567,9 @@
     "source": "mobile/test/goldens/png/home__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--household-devices",
-    "file": "userguide/images/use-budget-owl-on-your-phone--household-devices.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--household-devices",
+    "file": "userguide/images/use-nightjar-on-your-phone--household-devices.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6577,19 +6577,19 @@
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--http-refused",
-    "file": "userguide/images/use-budget-owl-on-your-phone--http-refused.png",
-    "guide": "use-budget-owl-on-your-phone",
-    "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
+    "name": "use-nightjar-on-your-phone--http-refused",
+    "file": "userguide/images/use-nightjar-on-your-phone--http-refused.png",
+    "guide": "use-nightjar-on-your-phone",
+    "caption": "An http:// address refused, saying Nightjar Budget connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--join",
-    "file": "userguide/images/use-budget-owl-on-your-phone--join.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--join",
+    "file": "userguide/images/use-nightjar-on-your-phone--join.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6597,9 +6597,9 @@
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--more",
-    "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--more",
+    "file": "userguide/images/use-nightjar-on-your-phone--more.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6607,9 +6607,9 @@
     "source": "mobile/test/goldens/png/more__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--more-server",
-    "file": "userguide/images/use-budget-owl-on-your-phone--more-server.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--more-server",
+    "file": "userguide/images/use-nightjar-on-your-phone--more-server.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6617,9 +6617,9 @@
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--offline-stale",
-    "file": "userguide/images/use-budget-owl-on-your-phone--offline-stale.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--offline-stale",
+    "file": "userguide/images/use-nightjar-on-your-phone--offline-stale.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6627,9 +6627,9 @@
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--offline-write",
-    "file": "userguide/images/use-budget-owl-on-your-phone--offline-write.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--offline-write",
+    "file": "userguide/images/use-nightjar-on-your-phone--offline-write.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6637,9 +6637,9 @@
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--sign-in",
-    "file": "userguide/images/use-budget-owl-on-your-phone--sign-in.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--sign-in",
+    "file": "userguide/images/use-nightjar-on-your-phone--sign-in.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6647,9 +6647,9 @@
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--transactions",
-    "file": "userguide/images/use-budget-owl-on-your-phone--transactions.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--transactions",
+    "file": "userguide/images/use-nightjar-on-your-phone--transactions.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "The Transactions tab, with the round + button for Add spending and the five tabs along the bottom.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",
@@ -6657,9 +6657,9 @@
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--trusted-through",
-    "file": "userguide/images/use-budget-owl-on-your-phone--trusted-through.png",
-    "guide": "use-budget-owl-on-your-phone",
+    "name": "use-nightjar-on-your-phone--trusted-through",
+    "file": "userguide/images/use-nightjar-on-your-phone--trusted-through.png",
+    "guide": "use-nightjar-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-12-29",
     "commit": "82bab9be",

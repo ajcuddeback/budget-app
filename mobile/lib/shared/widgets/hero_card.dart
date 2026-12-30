@@ -1,27 +1,27 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
 
-/// The screen width from which the hero shows the owl: the web's tablet breakpoint, 48 rem.
-const double heroOwlFrom = 768;
+/// The screen width from which the hero shows the mascot: the web's tablet breakpoint, 48 rem.
+const double heroMascotFrom = 768;
 
 /// The one big card at the top of a place (Home, Budget, Debt plan, Net worth): the largest
-/// radius, the card's ground, and the owl at its lower right on a tablet-wide screen and up. Its
+/// radius, the card's ground, and the mascot at its lower right on a tablet-wide screen and up. Its
 /// [child] is the screen's own: the sentence, its lines and figures. The web's `app-hero`.
 class HeroCard extends StatelessWidget {
-  const HeroCard({required this.child, this.owl = OwlMood.calm, super.key});
+  const HeroCard({required this.child, this.mascot = MascotMood.calm, super.key});
 
   final Widget child;
 
-  /// The owl in a mood, or null for none.
-  final OwlMood? owl;
+  /// The mascot in a mood, or null for none.
+  final MascotMood? mascot;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final wide = MediaQuery.sizeOf(context).width >= heroOwlFrom;
+    final wide = MediaQuery.sizeOf(context).width >= heroMascotFrom;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surface,
@@ -34,7 +34,7 @@ class HeroCard extends StatelessWidget {
           spacing: SpaceTokens.s6,
           children: [
             Expanded(child: child),
-            if (owl case final mood? when wide) BoIcon(mood.icon, size: SizeTokens.owlLg),
+            if (mascot case final mood? when wide) BoIcon(mood.icon, size: SizeTokens.mascotLg),
           ],
         ),
       ),

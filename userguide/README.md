@@ -1,9 +1,9 @@
-# Budget Owl — Help
+# Nightjar Budget — Help
 
-Everything you can do in Budget Owl, one task at a time — on the web and on your phone.
+Everything you can do in Nightjar Budget, one task at a time — on the web and on your phone.
 
-**Budget Owl runs on your own hardware.** If you have not installed it yet, start with
-[Installing Budget Owl](installing.md); everything else assumes it is running.
+**Nightjar Budget runs on your own hardware.** If you have not installed it yet, start with
+[Installing Nightjar Budget](installing.md); everything else assumes it is running.
 
 **New here?** Start with [Getting started](getting-started.md) — it walks you from creating an
 account to seeing your first month's budget.
@@ -12,8 +12,8 @@ account to seeing your first month's budget.
 
 | Guide                                                                           | What it covers                                                                                                   |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [Installing Budget Owl](installing.md)                                          | Get it running on your own server, back it up, restore it, and keep it up to date                                |
-| [Run it on Proxmox](run-it-on-proxmox.md)                                       | One script that makes a locked-down Debian VM and installs Budget Owl in it on first boot                        |
+| [Installing Nightjar Budget](installing.md)                                          | Get it running on your own server, back it up, restore it, and keep it up to date                                |
+| [Run it on Proxmox](run-it-on-proxmox.md)                                       | One script that makes a locked-down Debian VM and installs Nightjar Budget in it on first boot                        |
 | [Getting started](getting-started.md)                                           | Set up your household and see your first budget                                                                  |
 | [Create your account and household](features/create-your-account.md)            | The first account on a new server, and the household that comes with it                                          |
 | [Sign in](features/sign-in.md)                                                  | Sign in and out, and what to do when it will not let you                                                         |
@@ -29,9 +29,10 @@ account to seeing your first month's budget.
 | [Read your server's logs](features/read-your-servers-logs.md)                  | For the administrator: what the server did, finding a problem, downloading the log to share, and more detail for a while |
 | [Get reminders on your phone](features/get-reminders-on-your-phone.md)          | Bills and debt payments due, bank sync trouble, through your own ntfy server or a webhook                         |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
-| [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
+| [Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
+| [Move to the Nightjar app on your phone](features/move-to-the-nightjar-app.md)   | Once, at 0.10.0: install Nightjar as a new app, sign in, then remove Budget Owl                                   |
 | [See how your month is going](features/see-how-your-month-is-going.md)          | Home: what's left, bills coming up, envelopes running low, balances, goals and debt on one page                  |
-| [Add an account](features/add-an-account.md)                                    | Tell Budget Owl where your money sits, and what an opening balance is                                            |
+| [Add an account](features/add-an-account.md)                                    | Tell Nightjar Budget where your money sits, and what an opening balance is                                            |
 | [Correct an account balance](features/correct-an-account-balance.md)        | Make an account match your bank in one step, see what changed, and undo it                                      |
 | [Archive or delete an account](features/archive-or-delete-an-account.md)        | Put away an account you have closed, bring it back, or remove one for good                                       |
 | [Record a transaction](features/record-a-transaction.md)                        | Write down what you spent or received, and fix it if you get it wrong                                            |
@@ -71,8 +72,8 @@ account to seeing your first month's budget.
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
 | [Answer the questions an import asks](features/import-card-payments.md) | Same one, New one or Skip for a line that looks like one you typed; which card a payment went to; a card's Import rules; undo |
-| [How card payments and transfers are matched](features/how-card-payments-and-transfers-are-matched.md) | What Budget Owl pairs on its own after a bank sync, how to answer when it asks, and how to undo a match |
-| [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
+| [How card payments and transfers are matched](features/how-card-payments-and-transfers-are-matched.md) | What Nightjar Budget pairs on its own after a bank sync, how to answer when it asks, and how to undo a match |
+| [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Nightjar Budget that money out of one account and into another was one move, and split it again |
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |
 | [Choose how to clear your debts](features/choose-how-to-clear-your-debts.md)    | The order of attack, setting your own order, what you put in each month, and what the cards compare              |
 | [Log a payment against a debt](features/log-a-debt-payment.md)                  | Write down what you paid, see the split before you record it, and why your account balance doesn't move          |
@@ -86,7 +87,7 @@ account to seeing your first month's budget.
 | [See your metals over time](features/see-your-metals-over-time.md) | The Precious metals group: a card for each holding, a chart for each metal in its own colour, and the range and table |
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | Open a thing's Value history from its card, see its value over time, add a past value or delete one |
 | [Follow house prices for your home](features/follow-house-prices-for-your-home.md) | Let a home's value follow house prices in its state or city, from what you paid, and type a value to stop |
-| [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
+| [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Nightjar Budget estimate what it's worth now |
 | [Move money to and from an investment](features/move-money-to-and-from-an-investment.md) | File money sent to a brokerage or retirement account, or taken back out, so it is not spending or income; add or take out money on the investment |
 | [Sell an asset or part of a holding](features/sell-an-asset-or-part-of-a-holding.md) | Sell some or all of a metal, or a whole home or car, into an account or not; add more; say what you paid; undo |
 | [Track your investments](features/track-your-investments.md) | A brokerage or retirement account by what it holds: each fund or share, buying and selling, prices, and its split by type |

@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 import 'bank_shape.dart' show connection;
 import 'fixture_server.dart';

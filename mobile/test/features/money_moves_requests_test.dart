@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/check_in/domain/requests.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/check_in/domain/requests.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
 
 /// The request bodies of #88 and #89: each new field is optional, sent only when chosen, and its
 /// absence is the body an older phone sent. Amounts stay strings.

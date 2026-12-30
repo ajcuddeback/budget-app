@@ -19,7 +19,7 @@ public final class BankKeys {
 
     private BankKeys() {}
 
-    /** {@code sfin1:<64 hex>} over (Budget Owl account, provider account, provider row). */
+    /** {@code sfin1:<64 hex>} over (Nightjar Budget account, provider account, provider row). */
     public static String externalId(
             UUID accountId, String providerAccountId, String providerTxnId) {
         return SCHEME + sha256(accountId.toString(), providerAccountId, providerTxnId);

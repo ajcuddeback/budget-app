@@ -23,7 +23,7 @@ backups features, not afterthoughts. This is that feature.
 
 ## User stories
 
-- As the **operator**, I want to install Budget Owl from the repository with one password to
+- As the **operator**, I want to install Nightjar Budget from the repository with one password to
   choose, so that a first start works with nothing else configured.
 - As the operator, I want to **back up** on a schedule into a folder I choose, optionally
   encrypted to a key only I hold, so that a stolen backup drive does not give away our finances.
@@ -258,7 +258,7 @@ backups features, not afterthoughts. This is that feature.
     `public` is refused** without `--replace` (exit 4), before anything is stopped.
 20. It restores into `budgetowl_restore_scratch` (a fixed name) with `--single-transaction
     --exit-on-error --no-owner --no-privileges`, while the api and web are stopped. A failure drops
-    the scratch database and starts what was running. If that start fails, it says Budget Owl is
+    the scratch database and starts what was running. If that start fails, it says Nightjar Budget is
     **STOPPED**.
 21. **What came back is checked before it is used**:
     - a Flyway history must exist, with no failed migration;
@@ -276,7 +276,7 @@ backups features, not afterthoughts. This is that feature.
 23. **The swap is one transaction**: `ALTER DATABASE <live> RENAME TO budgetowl_restore_previous;
     ALTER DATABASE budgetowl_restore_scratch RENAME TO <live>`.
     - **Why it is safe:** PostgreSQL runs both renames in one `BEGIN … COMMIT` (checked), so there
-      is never a moment with no database under Budget Owl's name.
+      is never a moment with no database under Nightjar's name.
     - **Dropping the old one:** `…_previous` is dropped **only once the api is healthy** on the
       restored data. Until then it is kept, and the exact commands to go back to it are printed.
 24. Grants are re-applied by `deploy/db-init/10-create-app-role.sh` (ADR-0030). The counts of

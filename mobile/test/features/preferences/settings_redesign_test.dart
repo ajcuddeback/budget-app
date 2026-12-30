@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -264,7 +264,7 @@ void main() {
       await tapVisible(tester, find.text('Sign in with my account'));
 
       expect(find.text('Welcome back'), findsOneWidget);
-      expect(find.textContaining('Sign in to Budget Owl on '), findsOneWidget);
+      expect(find.textContaining('Sign in to Nightjar Budget on '), findsOneWidget);
       expect(find.text('Your data stays on this server.'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
       // Neither client has an OIDC sign-in: nothing offers one.

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/bank/domain/bank_pairs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/bank/domain/bank_pairs.dart';
 
 /// `GET /api/bank-pairs` (ADR-0082). A server a release behind answers `404`: no data, and nothing
 /// is drawn.

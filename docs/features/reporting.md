@@ -28,7 +28,7 @@
 ## Purpose
 
 Reports answer the questions a household asks looking back. Where did the money go? Did we keep
-any? Is this month unusual? Every other screen in Budget Owl looks at **this month's plan**: what
+any? Is this month unusual? Every other screen in Nightjar Budget looks at **this month's plan**: what
 is left, what is due, which envelope is nearly empty. This one looks at **what actually happened**
 in the ledger across months.
 
@@ -100,7 +100,7 @@ null`). The report states the predicate once, on the base query, rather than rel
 ### A balance correction is excluded too (#133)
 
 Every report query also carries **`t.balance_correction = false`**. A correction is the difference
-between what Budget Owl held and what the bank said, recorded by *Correct balance*
+between what Nightjar Budget held and what the bank said, recorded by *Correct balance*
 (`accounts.md`, ADR-0065). It is neither income nor spending and has no category by design, so it
 would otherwise appear as an uncategorised outflow or inflow every time someone fixed a drifted
 account. `income`, `spending`, `kept`, the uncategorised bucket and its count do not move when one is
@@ -336,7 +336,7 @@ It ships in the first cut (*decision 8*). This is the shape:
   the server from typed values and must match `^-?\d+\.\d{4}$`, `^\d{4}-\d{2}$` or `^[A-Z]{3}$`.
   They are exempt, so a negative amount stays a number. The exemption is by **column type**, never
   by sniffing the value: a category named `-5` is a text cell and is escaped.
-- `Content-Disposition: attachment; filename="budget-owl-income-and-spending-2025-09-2026-08.csv"`.
+- `Content-Disposition: attachment; filename="nightjar-income-and-spending-2025-09-2026-08.csv"`.
   The filename is built from the validated periods only. No household or category name goes into a
   header.
 - `Cache-Control: no-store`, as on every authenticated response (`security-model.md`). The CSV is

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/goals/data/goals_repository.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
-import 'package:budget_owl/features/goals/presentation/goals_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/goals/data/goals_repository.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/features/goals/presentation/goals_screen.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show settlePreview;
 import '../../support/fixture_server.dart';

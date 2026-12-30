@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/assets/data/investment_repository.dart';
-import 'package:budget_owl/features/assets/domain/moves.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/assets/data/investment_repository.dart';
+import 'package:nightjar/features/assets/domain/moves.dart';
 
 String _moves(String assetId) => '/api/assets/${Uri.encodeComponent(assetId)}/moves';
 

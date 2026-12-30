@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/admin/data/logs_repository.dart';
-import 'package:budget_owl/features/admin/domain/logs.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/insights/data/csv_export.dart' show ShareOutcome;
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/admin/data/logs_repository.dart';
+import 'package:nightjar/features/admin/domain/logs.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/features/insights/data/csv_export.dart' show ShareOutcome;
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// Where the list lives; its entry and settings screens are children of it.
 const String logsPath = '/more/admin/logs';

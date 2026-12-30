@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/transactions/domain/timeline.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
-import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/transactions/domain/timeline.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/presentation/ledger_row.dart';
+import 'package:nightjar/features/transactions/presentation/transaction_detail_sheet.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 import '../../shared/widgets/component_harness.dart';
 import '../../support/balance_correction_shape.dart';
@@ -541,7 +541,7 @@ void main() {
       expect(server.served, contains('GET $month'));
     });
 
-    testWidgets('the owl note counts the queue, and Show them stands in it', (tester) async {
+    testWidgets('the mascot note counts the queue, and Show them stands in it', (tester) async {
       final server = await ledger(tester);
 
       expect(find.text(l.transactions_owl_titleOne), findsOneWidget);

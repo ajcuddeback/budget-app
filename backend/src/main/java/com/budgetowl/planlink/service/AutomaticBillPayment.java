@@ -20,14 +20,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * A bill marked paid by Budget Owl itself, by a statement name (ADR-0083) or a charge rule (#112):
- * <b>the one path both automations go through</b>, so what follows from the mark is decided once
- * (#176).
+ * A bill marked paid by Nightjar Budget itself, by a statement name (ADR-0083) or a charge rule
+ * (#112): <b>the one path both automations go through</b>, so what follows from the mark is decided
+ * once (#176).
  *
  * <p>The bill is marked with the row through {@link BillService#autoAttached}, as before. When the
- * bill pays a debt Budget Owl can be sure about ({@link PlanLinkDebts#paidByItsBill}), the one rule
- * finds nothing on the loan for this row ({@link BillClaims#verdict}, as every hand link asks it)
- * and the mark paid a due occurrence, the payment on the debt is logged too, exactly as <i>Mark
+ * bill pays a debt Nightjar Budget can be sure about ({@link PlanLinkDebts#paidByItsBill}), the one
+ * rule finds nothing on the loan for this row ({@link BillClaims#verdict}, as every hand link asks
+ * it) and the mark paid a due occurrence, the payment on the debt is logged too, exactly as <i>Mark
  * paid</i>'s ticked box logs it: linked to the occurrence and naming the row, writing no
  * transaction, so no account moves twice (ADR-0045). Undoing the mark, or detaching the row, takes
  * that payment back and nothing else ({@code PlanLinkService#detach}).

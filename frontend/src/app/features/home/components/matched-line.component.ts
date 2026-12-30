@@ -18,7 +18,7 @@ import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
   template: `
     @if (count() > 0) {
       <div class="matched-line" role="status">
-        <app-icon class="owl" name="owl-wink" />
+        <app-icon class="mascot" name="mascot-wink" />
         <div class="text">
           <p class="title">{{ title() }}</p>
           @if (names(); as said) {
@@ -54,9 +54,9 @@ import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
       background: var(--surface);
       box-shadow: var(--shadow-1), var(--ring-card);
     }
-    .owl {
+    .mascot {
       flex: none;
-      font-size: var(--owl-sm);
+      font-size: var(--mascot-sm);
     }
     .text {
       flex: 1 1 12rem;

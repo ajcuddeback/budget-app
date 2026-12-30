@@ -1,6 +1,6 @@
 # See who can sign in to your server
 
-The **Admin** screen is the one screen in Budget Owl that is about your server rather than about
+The **Admin** screen is the one screen in Nightjar Budget that is about your server rather than about
 your money. It tells you what version is running, who looks after this server, and everybody who
 has an account on it.
 
@@ -8,8 +8,8 @@ Nobody's transactions, balances or budgets appear here, whoever you are.
 
 ## Before you start
 
-You need to be the person who looks after this server — the one who filled in **Set up Budget
-Owl** and created the very first account on it. That person, and only that person, has an
+You need to be the person who looks after this server — the one who filled in **Set up Nightjar
+Budget** and created the very first account on it. That person, and only that person, has an
 **Admin** tab in **Settings**. Being an owner of a household is not the same thing and does not give you one.
 
 ## Open the Admin screen
@@ -31,7 +31,7 @@ Owl** and created the very first account on it. That person, and only that perso
 
 ## What This server tells you
 
-**This server** is four facts about this installation of Budget Owl, the one running on your
+**This server** is four facts about this installation of Nightjar Budget, the one running on your
 hardware.
 
 ![The This server card: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Time zone.](../images/see-who-can-sign-in--instance.png)
@@ -44,7 +44,7 @@ server would send and where. See
 
 | What it says      | What it means                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| **Version**       | Which version of Budget Owl this server is running. Worth quoting if you ever ask for help.            |
+| **Version**       | Which version of Nightjar Budget this server is running. Worth quoting if you ever ask for help.            |
 | **Set up**        | When the first account was created here. If it has never been recorded, it says **Not recorded**.      |
 | **Administrator** | Who looks after this server — the name and email address of the one account that can open this screen. |
 | **Accounts**      | How many people can sign in. This is a count of accounts, not of money.                                |
@@ -52,7 +52,7 @@ server would send and where. See
 ## Your time zone
 
 **Time zone**, also in **This server**, is the zone "today" and "this month" follow everywhere in
-Budget Owl, for everybody on this server. The first time you open **Admin**, Budget Owl fills it
+Nightjar Budget, for everybody on this server. The first time you open **Admin**, Nightjar fills it
 in from your device's time zone and says so under the list. If that isn't where your household is,
 or you move, open the **Time zone** list, pick another one, such as **Europe/Paris** (zones are
 grouped by region), and select **Set time zone**. It takes effect straight away.
@@ -62,7 +62,7 @@ grouped by region), and select **Set time zone**. It takes effect straight away.
 On the phone, **More**, then **Admin**, has the same **Time zone** row under **This server**.
 Tap it, type to search the list, and tap the zone you want; it is saved at once.
 
-Until a zone is chosen, Budget Owl uses UTC, so after about 7 p.m. in New York it is already
+Until a zone is chosen, Nightjar Budget uses UTC, so after about 7 p.m. in New York it is already
 tomorrow.
 
 ## Who can sign in
@@ -93,12 +93,12 @@ refused, so this is what everybody else's screen looks like:
 
 ![The Settings tabs as somebody who is not the administrator: Preferences and Household, and no Admin.](../images/see-who-can-sign-in--no-admin-link.png)
 
-Typing the address in by hand does not get you there either: Budget Owl sends you to **Home**
+Typing the address in by hand does not get you there either: Nightjar Budget sends you to **Home**
 instead. Ask whoever set the server up; their name is the one you will find under
 **Administrator** if they show you their screen.
 
 **I want somebody else to look after this server.**
-Budget Owl has no screen for handing that over. It stays with the account that created the
+Nightjar Budget has no screen for handing that over. It stays with the account that created the
 server, and changing it is something done on the machine itself.
 
 **Nobody can sign in at all.**

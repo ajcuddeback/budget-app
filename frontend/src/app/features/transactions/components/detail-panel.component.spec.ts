@@ -393,7 +393,7 @@ describe('DetailPanelComponent: where the row came from', () => {
     expect(
       root.querySelector('[data-testid="waiting-how"]')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Budget Owl pairs it on its own when the payment leaving your bank account syncs. ' +
+      'Nightjar Budget pairs it on its own when the payment leaving your bank account syncs. ' +
         `If nothing matches within 5 days, it asks you on ${day}.`,
     );
   });

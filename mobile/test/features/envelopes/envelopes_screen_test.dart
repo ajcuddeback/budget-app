@@ -1,20 +1,20 @@
 import 'dart:io';
 
-import 'package:budget_owl/app.dart' show noRetry;
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/fix_left.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/domain/requests.dart';
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart' show noRetry;
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/fix_left.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/envelopes/data/envelopes.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/domain/requests.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/budget_shape.dart';
 import '../../support/fixture_server.dart';
@@ -286,7 +286,7 @@ void main() {
     expect(writes(server), isEmpty);
   });
 
-  group("the owl's one fix", () {
+  group("the mascot's one fix", () {
     testWidgets('picks the envelope furthest over, and says no money moves', (tester) async {
       const overspent = {'spent': '250.0000', 'remaining': '-50.0000'};
       await open(
@@ -488,7 +488,7 @@ void main() {
 
       expect(find.text(l.budget_newEnvelope), findsNothing);
       expect(find.text(l.envelopes_add), findsNothing, reason: 'no Add an envelope card');
-      // The owl's two lines, and no buttons.
+      // The mascot's two lines, and no buttons.
       expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsOneWidget);
       expect(find.text(l.budget_fix_noMoneyMoves), findsOneWidget);
       expect(find.text(l.budget_fix_raise(r'$161.20')), findsNothing);
@@ -564,7 +564,7 @@ void main() {
 
     final offer = find.text(l.envelopes_offerAction('Gifts'));
     await revealIn(tester, offer);
-    // After the jars: the owl's fix is the one thing between Still free and the envelopes.
+    // After the jars: the mascot's fix is the one thing between Still free and the envelopes.
     final jarNote = find.text(l.budget_envelopes_jarNote);
     expect(jarNote, findsOneWidget);
     expect(tester.getTopLeft(offer).dy, greaterThan(tester.getTopLeft(jarNote).dy));

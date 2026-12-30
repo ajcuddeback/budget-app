@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test a backup by restoring it into a SEPARATE copy of Budget Owl, beside the real one.
+# Test a backup by restoring it into a SEPARATE copy of Nightjar Budget, beside the real one.
 #
 #   deploy/test-restore.sh BACKUP                         # restore into the test copy
 #   deploy/test-restore.sh BACKUP.age --age-identity KEY  # an encrypted backup

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/bills/data/bills_repository.dart';
-import 'package:budget_owl/features/bills/presentation/bills_month_widgets.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/bills/data/bills_repository.dart';
+import 'package:nightjar/features/bills/presentation/bills_month_widgets.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/bill_match_shape.dart';

@@ -7,7 +7,7 @@ turn it on.
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account that sees **Admin** in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
@@ -68,7 +68,7 @@ give an asset a value by hand.
 **Holdings still say "No value yet" after a few minutes.**
 Your server couldn't reach the price service, or it's blocked by a firewall. Your server tries
 again 4 hours later: it never asks more often than that, even after a failure. Everything else in
-Budget Owl works as before in the meantime, and you can give the holding a value by hand.
+Nightjar Budget works as before in the meantime, and you can give the holding a value by hand.
 
 **A price hasn't changed for days.**
 If the price service sends something that isn't a sensible price, such as zero or more than double

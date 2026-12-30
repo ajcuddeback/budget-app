@@ -63,7 +63,7 @@ export class DetailPanelComponent {
   readonly payeeCategories = input<readonly PayeeCategory[]>([]);
   /**
    * The row is a card payment waiting for the bank account's side (`GET /api/bank-pairs`
-   * `waiting`): the day Budget Owl asks about it if nothing matches. `null` otherwise.
+   * `waiting`): the day Nightjar Budget asks about it if nothing matches. `null` otherwise.
    */
   readonly waitingAskFrom = input<string | null>(null);
 

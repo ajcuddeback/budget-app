@@ -14,7 +14,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { IconComponent } from '../../../shared/components/icon.component';
 import { IconName } from '../../../shared/components/icons.generated';
-import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { MascotNoteComponent } from '../../../shared/components/mascot-note.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -132,7 +132,7 @@ const STALE_CODES: readonly string[] = ['asset-already-sold', 'asset-not-sold', 
     LineChartComponent,
     ChipComponent,
     IconComponent,
-    OwlNoteComponent,
+    MascotNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assets.page.html',

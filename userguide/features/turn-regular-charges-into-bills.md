@@ -1,6 +1,6 @@
 # Turn regular charges into bills
 
-Budget Owl looks through your own transactions for charges that come regularly and aren't a bill
+Nightjar Budget looks through your own transactions for charges that come regularly and aren't a bill
 yet, such as a streaming service or a gym. It suggests adding them on **Budget** and on
 **Needs you**, with the name, amount, how often and the next date already filled in.
 

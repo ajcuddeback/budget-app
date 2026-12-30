@@ -141,7 +141,7 @@ jobs:
         run: |
           # Published, not a draft and not a pre-release: Obtainium skips pre-releases.
           gh release create "v$VERSION" --verify-tag --repo "$GITHUB_REPOSITORY" \
-            --title "Budget Owl $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+            --title "Nightjar Budget $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
 
       - name: Build the APK from the tag
         if: steps.tag.outputs.create == 'true'

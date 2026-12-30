@@ -6,8 +6,8 @@ import java.util.List;
 /**
  * What a level can be set for: the app overall, or one named area (docs/features/logs.md rule 5).
  *
- * <p>Each maps to <b>Budget Owl packages only</b>. Nothing here names a third-party logger, and
- * {@code LogLevelControl} refuses one even if a later edit added it: raising Apache HttpClient,
+ * <p>Each maps to <b>Nightjar Budget packages only</b>. Nothing here names a third-party logger,
+ * and {@code LogLevelControl} refuses one even if a later edit added it: raising Apache HttpClient,
  * Hibernate or Spring Security would print credentials (ADR-0090).
  *
  * <p><b>The audit trail is in none of them</b>, {@code APP} included: {@link AuditLog#NAME} has a

@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
 
 import '../support/budget_shape.dart';
 import '../support/fixture_server.dart';
@@ -161,7 +161,7 @@ final List<Scenario> scenarios = [
 
   Scenario('transactions-chips', _sheet, (tester, v) async {
     final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
-    // Large type pushes the rows below the owl note: bring the chips into view.
+    // Large type pushes the rows below the mascot note: bring the chips into view.
     if (v.textScale > 1) await revealIn(tester, find.text('Corner Kitchen').first);
     return phone;
   }),

@@ -18,7 +18,7 @@ import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
 
 /**
- * The only code that changes a level at run time: Budget Owl's packages only, and never the loggers
+ * The only code that changes a level at run time: Nightjar's packages only, and never the loggers
  * that print credentials (docs/features/logs.md rule 5, ADR-0090).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)

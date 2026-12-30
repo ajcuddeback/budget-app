@@ -103,7 +103,8 @@ public class SecurityConfig {
                                         // The six public routes. A fresh instance has nobody to
                                         // authenticate as; a login cannot require being logged in;
                                         // an invited person has no account until they accept; and
-                                        // a phone must know it is talking to Budget Owl before it
+                                        // a phone must know it is talking to Nightjar Budget before
+                                        // it
                                         // sends anybody's password (ADR-0042). GET only: a write
                                         // to /api/meta is an ordinary authenticated request.
                                         .requestMatchers(

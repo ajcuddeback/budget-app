@@ -25,7 +25,7 @@ a new one, track a brokerage as an investment or a loan as a debt, or leave it o
 
 ### An existing account
 
-Use this for an account you already keep in Budget Owl. It stops you ending up with two copies.
+Use this for an account you already keep in Nightjar Budget. It stops you ending up with two copies.
 
 4. In **Use it as**, choose **An existing account**.
 
@@ -52,12 +52,12 @@ Use this for an account you already keep in Budget Owl. It stops you ending up w
 
 ### A new account
 
-Use this for a bank account that isn't in Budget Owl yet.
+Use this for a bank account that isn't in Nightjar Budget yet.
 
 7. In **Use it as**, choose **A new account**.
 
    **Name** and **Opening balance** are filled in from the bank. Pick a **Type** yourself, for
-   example Savings. Budget Owl doesn't guess whether it is checking or savings.
+   example Savings. Nightjar Budget doesn't guess whether it is checking or savings.
 
    The **Opening balance** is the bank's balance on the date shown under it. Only transactions
    after that are brought in, so nothing is counted twice.
@@ -108,15 +108,15 @@ changes the debt's balance to what the bank says you owe. See
 ### Don't sync
 
 Leave **Use it as** on **Don't sync** for anything you don't want here. An account in a currency
-Budget Owl doesn't hold has no list: it only says so, and is left out.
+Nightjar Budget doesn't hold has no list: it only says so, and is left out.
 
 ## Save
 
 8. Select **Save links**.
 
-   Budget Owl syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
+   Nightjar Budget syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
 
-   ![The end of Link accounts: a points account saying Budget Owl doesn't hold this currency, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+   ![The end of Link accounts: a points account saying Nightjar Budget doesn't hold this currency, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
 
 ## On the phone
 
@@ -205,12 +205,12 @@ line, starting **SimpleFIN says:**.
 
 ![Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.](../images/link-your-bank-accounts--empty.png)
 
-**"Budget Owl couldn't read SimpleFIN's answer."**
+**"Nightjar couldn't read SimpleFIN's answer."**
 SimpleFIN answered, but not with your accounts. The most likely reason is the same: no bank is
 connected at SimpleFIN yet. Connect one, then select **Try again**. If it keeps happening, whoever
 looks after your server can find the reason in the server's log.
 
-![Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.](../images/link-your-bank-accounts--unreadable.png)
+![Link accounts saying Nightjar couldn't read SimpleFIN's answer, with a Try again button.](../images/link-your-bank-accounts--unreadable.png)
 
 The other messages say what SimpleFIN did, and what to do:
 
@@ -218,10 +218,10 @@ The other messages say what SimpleFIN did, and what to do:
 |---|---|
 | **"SimpleFIN refused this connection."** | Make a new setup token at SimpleFIN and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
 | **"SimpleFIN says your subscription needs attention."** | Sign in at SimpleFIN and check your subscription. Then select **Try again**. |
-| **"SimpleFIN sent Budget Owl elsewhere."** | Make a new setup token at beta-bridge.simplefin.org and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **"SimpleFIN sent Nightjar elsewhere."** | Make a new setup token at beta-bridge.simplefin.org and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
 | **"SimpleFIN answered with an error."** | A problem at SimpleFIN. Try again later. |
 | **"SimpleFIN could not be reached."** | SimpleFIN didn't answer, or your server can't reach the internet. Try again later. |
-| **"Budget Owl asks SimpleFIN only so often…"** | Wait until the time it shows. See [how often it syncs](sync-your-bank-and-check-balances.md#how-often-it-syncs). |
+| **"Nightjar asks SimpleFIN only so often…"** | Wait until the time it shows. See [how often it syncs](sync-your-bank-and-check-balances.md#how-often-it-syncs). |
 
 ## Related
 

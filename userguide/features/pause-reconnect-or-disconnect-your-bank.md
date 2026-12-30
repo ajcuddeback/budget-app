@@ -86,7 +86,7 @@ The first time you connect or reconnect, you're asked to read the notice and tic
 
 5. On SimpleFIN's website, disable the token too.
 
-   That is the sure way to end Budget Owl's access. An old backup restored later could otherwise
+   That is the sure way to end Nightjar's access. An old backup restored later could otherwise
    bring the connection back, paused.
 
 ## Deleting a linked account

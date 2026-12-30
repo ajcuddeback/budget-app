@@ -1,7 +1,8 @@
-// Renders the Budget Owl mark (design/logo/*.svg) into every icon the web app, Android and iOS
-// ship. Run after changing a mark:  cd tools/ui && npx tsx make-icons.ts
-// Android's adaptive icon (mipmap-anydpi-v26, drawable/ic_launcher_foreground.xml) is a vector
-// drawn by hand from the same shapes, so it is not generated here.
+// Renders the app's mark (design/logo/nightjar-mark*.svg) into every icon the web app, Android and
+// iOS ship. Run after changing a mark:  cd tools/ui && npx tsx make-icons.ts
+// Android's adaptive icon (mipmap-anydpi-v26: drawable/ic_launcher_foreground.xml and
+// drawable/ic_launcher_monochrome.xml) is a pair of vectors drawn by hand from the same shapes,
+// so it is not generated here.
 import { chromium } from 'playwright';
 import { chromiumExecutable } from './helpers/browser.js';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -9,12 +10,19 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const mark = readFileSync(join(root, 'design/logo/budget-owl-mark.svg'), 'utf8');
-const small = readFileSync(join(root, 'design/logo/budget-owl-mark-small.svg'), 'utf8');
+const mark = readFileSync(join(root, 'design/logo/nightjar-mark.svg'), 'utf8');
+const small = readFileSync(join(root, 'design/logo/nightjar-mark-small.svg'), 'utf8');
+// Android before 8 shows the PNG as it is, so it gets the corners iOS and the launchers add.
 const rounded = mark.replace(
-  '<rect width="100" height="100"',
-  '<rect width="100" height="100" rx="22"',
+  '<rect width="512" height="512"',
+  '<rect width="512" height="512" rx="112"',
 );
+if (rounded === mark) throw new Error('nightjar-mark.svg: no 512 background rect to round');
+// At 48 px and under the full mark's details blur, so those sizes take the heavier small mark;
+// iOS wants it square, without the corners the browser tab's copy carries.
+const smallSquare = small.replace(' rx="96"', '');
+if (smallSquare === small) throw new Error('nightjar-mark-small.svg: no rounded rect to square');
+const SMALL_UP_TO = 48;
 
 const browser = await chromium.launch({ executablePath: chromiumExecutable() });
 const page = await browser.newPage();
@@ -63,8 +71,9 @@ for (const [density, size] of [
   ['xhdpi', 96],
   ['xxhdpi', 144],
   ['xxxhdpi', 192],
-]) {
-  writeFileSync(join(res, `mipmap-${density}`, 'ic_launcher.png'), await png(rounded, size, true));
+] as [string, number][]) {
+  const art = size <= SMALL_UP_TO ? small : rounded;
+  writeFileSync(join(res, `mipmap-${density}`, 'ic_launcher.png'), await png(art, size, true));
 }
 
 // iOS draws its own rounded corners, and wants the square full-bleed and opaque.
@@ -76,7 +85,7 @@ const done = new Set<string>();
 for (const { size, scale, filename } of images) {
   if (!filename || done.has(filename)) continue;
   const px = Math.round(parseFloat(size) * parseInt(scale, 10));
-  writeFileSync(join(iconset, filename), await png(mark, px));
+  writeFileSync(join(iconset, filename), await png(px <= SMALL_UP_TO ? smallSquare : mark, px));
   done.add(filename);
 }
 

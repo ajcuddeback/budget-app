@@ -25,8 +25,8 @@ import java.util.Set;
  * docker0}'s {@code 172.17.0.1}). A notification is never sent to either, even to a listed host.
  *
  * <p><b>Fails closed.</b> A routing table that cannot be read is treated as hiding a gateway at
- * every private address of its family. Budget Owl runs in a Linux container, where both files exist
- * whenever the family is enabled.
+ * every private address of its family. Nightjar Budget runs in a Linux container, where both files
+ * exist whenever the family is enabled.
  */
 final class HostNetwork {
 

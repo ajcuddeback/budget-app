@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
 
 /// Which sentence each figure on the debt screens gets — the web pages' view logic, as plain
 /// functions so every wording rule has a unit test.

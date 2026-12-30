@@ -1,12 +1,12 @@
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

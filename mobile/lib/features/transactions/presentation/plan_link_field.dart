@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
-import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
-import 'package:budget_owl/shared/debt_box.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/features/transactions/presentation/plan_candidate_options.dart';
+import 'package:nightjar/features/transactions/presentation/suggested_by_words.dart';
+import 'package:nightjar/shared/debt_box.dart';
 
 /// "Pays a bill" (money out) or "Paycheck" (money in), on the entry form (#115).
 ///

@@ -54,7 +54,7 @@ Every route is the **instance administrator's** (ADR-0029), checked by
 
 ### 2. What is stored
 
-The server's own log events, as they happen, at the levels the loggers are set to: Budget Owl's own
+The server's own log events, as they happen, at the levels the loggers are set to: Nightjar's own
 at every level they log at, **anyone else's from `INFO` up only**, and Hibernate's SQL and bind
 loggers (`org.hibernate.SQL`, `org.hibernate.orm.jdbc.bind`, `org.hibernate.type`) never, whatever
 they are set to. Root at `TRACE` stores no SQL and no bound value. One row per event:
@@ -97,7 +97,7 @@ worth a request waiting. A third-party event below `INFO` (rule 2) is not stored
 
 Raw logger names are not the interface. The page and the level settings speak in areas:
 
-| Area | Label | Budget Owl packages |
+| Area | Label | Nightjar Budget packages |
 | --- | --- | --- |
 | `BANK_SYNC` | Bank sync | `com.budgetowl.bank`, `.bankmatch`, `.bankpair` |
 | `IMPORTS` | Imports | `com.budgetowl.imports` |
@@ -105,7 +105,7 @@ Raw logger names are not the interface. The page and the level settings speak in
 | `DEBT` | Debt | `com.budgetowl.debt` |
 | `PLANNER` | Planner | `com.budgetowl.planner` |
 | `WEB_REQUESTS` | Web requests | `com.budgetowl.common.web` |
-| `OTHER` | Other Budget Owl | Any other `com.budgetowl` logger |
+| `OTHER` | Other Nightjar Budget | Any other `com.budgetowl` logger |
 | `FRAMEWORK` | Server software | Everything else (Spring, the database pool, Flyway) |
 
 `OTHER` and `FRAMEWORK` are filters only; levels are set for the app overall (`APP`, every
@@ -117,7 +117,7 @@ Raw logger names are not the interface. The page and the level settings speak in
   quieter than `INFO`**: `WARN` and `ERROR` are refused `400 validation-failed` naming `level`, the
   CHECK on `log_levels` allows only `DEBUG` and `TRACE`, and `LogLevelControl` puts any other level
   back to start-up. Otherwise the person the log records could quieten it, act, and put it back.
-- Applied at once through Spring's `LoggingSystem`, to the area's Budget Owl packages and nothing
+- Applied at once through Spring's `LoggingSystem`, to the area's Nightjar Budget packages and nothing
   else, and stored (`log_levels`) so it survives a restart. Every instance reapplies the stored
   levels every minute, so a second instance follows within a minute.
 - **`DEBUG` and `TRACE` expire by themselves**: the request names a duration of 1 to 72 hours
@@ -241,7 +241,7 @@ The administrator tunes the stored log; the record of what they did is kept wher
   source IP), phone token issued, device signed out, log level changed and expired, retention
   changed, logs downloaded (format, row count, cut short or not; never the filters). Pinned at
   `INFO` in `application.yml`, so no level set on `com.budgetowl` reaches it; in no `LevelScope`;
-  refused by `LogLevelControl`. Its lines are stored like any other (area "Other Budget Owl") and
+  refused by `LogLevelControl`. Its lines are stored like any other (area "Other Nightjar Budget") and
   the row cap never evicts them.
 - **Its own table, `admin_audit_events`** (V99): a row for every level change, retention change and
   download, in the same transaction as the change — id, when, the actor's user id, the action, and a

@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * A {@code 429} that says whose limit it is (rule 15): Budget Owl's own budget of requests ({@code
+ * A {@code 429} that says whose limit it is (rule 15): Nightjar's own budget of requests ({@code
  * bank-calls-limited}), or SimpleFIN's answer ({@code provider-rate-limited}). Both carry the wait
  * and the instant it ends, so a screen can say when to try again.
  */
@@ -18,12 +18,12 @@ public final class BankLimitException extends RateLimitedException {
         super(code, wait, until);
     }
 
-    /** Budget Owl's own budget, until {@code until}. */
+    /** Nightjar's own budget, until {@code until}. */
     public static BankLimitException ours(Instant until, Instant now) {
         return of(ErrorCode.BANK_CALLS_LIMITED, until, now);
     }
 
-    /** SimpleFIN answered 429; Budget Owl waits until {@code until}. */
+    /** SimpleFIN answered 429; Nightjar Budget waits until {@code until}. */
     public static BankLimitException provider(Instant until, Instant now) {
         return of(ErrorCode.PROVIDER_RATE_LIMITED, until, now);
     }

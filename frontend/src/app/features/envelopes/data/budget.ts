@@ -10,8 +10,8 @@ import { Envelope } from './envelope.models';
 export const FIX_LEFT_KEY = 'budget-owl.budget.fix-left';
 
 /**
- * The envelope the owl offers to fix: the one furthest over (the most negative `remaining`), ties
- * broken by name so the same month always shows the same note. `null` when none is over.
+ * The envelope the mascot offers to fix: the one furthest over (the most negative `remaining`),
+ * ties broken by name so the same month always shows the same note. `null` when none is over.
  */
 export function furthestOver(envelopes: readonly Envelope[]): Envelope | null {
   let worst: Envelope | null = null;

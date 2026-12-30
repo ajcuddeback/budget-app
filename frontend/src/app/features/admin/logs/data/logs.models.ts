@@ -278,11 +278,11 @@ export function levelIsLoud(level: string): boolean {
   return level === 'ERROR' || level === 'WARN';
 }
 
-/** `budget-owl-logs-2026-12-27T09-00-00Z.txt` — built here, never taken from a response header. */
+/** `nightjar-logs-2026-12-27T09-00-00Z.txt` — built here, never taken from a response header. */
 export function exportFileName(format: 'TEXT' | 'JSON', now: Date): string {
   const stamp = now
     .toISOString()
     .replace(/\.\d{3}Z$/, 'Z')
     .replace(/:/g, '-');
-  return `budget-owl-logs-${stamp}.${format === 'JSON' ? 'json' : 'txt'}`;
+  return `nightjar-logs-${stamp}.${format === 'JSON' ? 'json' : 'txt'}`;
 }

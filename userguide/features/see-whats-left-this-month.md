@@ -1,12 +1,12 @@
 # See what's left this month
 
-Budget Owl takes the money you expect this month, subtracts what's committed — the bills that fall
+Nightjar Budget takes the money you expect this month, subtracts what's committed — the bills that fall
 in it, the money you've set aside in envelopes, your debt payments and what you plan to put
 towards your goals — and shows you what's left. That one figure is what the **Budget**
 page is for. Home says the same figure in one sentence at the top, such as **You're covered for
 August, with $25.90 still free.** The sum behind it is on this page.
 
-> **This figure got smaller, and no money went missing.** Budget Owl used to leave your debt
+> **This figure got smaller, and no money went missing.** Nightjar Budget used to leave your debt
 > minimums out of the sum, and then your goals, so the card showed more left than you really had.
 > It now counts both. See [What changed, and why](#what-changed-and-why) below.
 
@@ -16,7 +16,7 @@ August, with $25.90 still free.** The sum behind it is on this page.
 
 ## Before you start
 
-The figure is only as good as what you've told Budget Owl. If the page looks empty, start with
+The figure is only as good as what you've told Nightjar Budget. If the page looks empty, start with
 [Add your income](add-your-income.md) and [Add a bill](add-a-bill.md).
 
 Everyone in your household can read this page, whatever their role.
@@ -64,7 +64,7 @@ Everyone in your household can read this page, whatever their role.
 
 ![The What's left this month card after overspending: Spent past envelopes $60.00 and Spent outside your plan $143.40 under the usual four parts, the figure at -$177.50 short this month, and the note "You've spent past your plan this month." at the foot.](../images/see-whats-left-this-month--overspent.png)
 
-**What's left can go down when you spend, even if you haven't touched a bill.** Budget Owl takes
+**What's left can go down when you spend, even if you haven't touched a bill.** Nightjar Budget takes
 off the plan first. Money you spend beyond that plan is gone too, so it comes off as well. Two
 extra lines appear under the usual four, but only in a month when they apply. If you've stayed
 inside your plan, you won't see them and your figure is what it was.
@@ -250,7 +250,7 @@ linked the two when it added the debt.
 All three are under **Debt payments: $645.00**, and **Bills** leaves the car payment out.
 
 That link is what keeps a minimum from being counted twice, and it's yours to make — when you add
-a debt, you choose the bill that pays it, as [Add a debt](add-a-debt.md) shows. Budget Owl won't
+a debt, you choose the bill that pays it, as [Add a debt](add-a-debt.md) shows. Nightjar Budget won't
 guess it from a name or an amount, because a wrong guess would quietly change this figure.
 
 ## What you owe in all
@@ -267,7 +267,7 @@ says which part of it actually comes off: _"$303.00 of those minimums is not alr
 month, and that is the part taken off what is left. The rest is already counted in your bills."_
 
 The two totals and the count are **as they stand today**, not as they stood in the month you're
-looking at — a balance for a past month would need a day-by-day history Budget Owl doesn't keep.
+looking at — a balance for a past month would need a day-by-day history Nightjar Budget doesn't keep.
 
 **Open the debt plan** takes you to [the order you're paying them in](choose-how-to-clear-your-debts.md).
 
@@ -286,7 +286,7 @@ $2,301.10 in this month's bills hasn't gone yet.
 ![The same card with income expected $1,800.00, showing -$1,814.10, picked out in a warning colour and labelled short this month, with a note underneath.](../images/see-whats-left-this-month--short.png)
 
 When what's committed comes to more than the income, the figure goes
-**negative** and the label changes to **short this month**. Budget Owl doesn't round it up to zero or hide it, and it
+**negative** and the label changes to **short this month**. Nightjar Budget doesn't round it up to zero or hide it, and it
 says so in words: _"Income doesn't cover your bills and set-asides this month."_
 
 It's a number to act on, not an error. You can set less aside in an envelope or for a goal, move a
@@ -317,11 +317,11 @@ that's the one that drops when you tick something off.
 
 **"Something looks counted twice."**
 It can be. If you've set rent up as a bill _and_ given it an envelope, it is subtracted twice —
-once as a bill, once as money set aside. Budget Owl can't tell the two apart, which is why each
+once as a bill, once as money set aside. Nightjar Budget can't tell the two apart, which is why each
 part opens to show what's in it. Pick one home for anything with a fixed date, and let envelopes
 handle the rest.
 
-A **debt minimum** is the one case Budget Owl does keep straight, and only because you tell it how:
+A **debt minimum** is the one case Nightjar Budget does keep straight, and only because you tell it how:
 name the bill that pays the minimum when you [add the debt](add-a-debt.md), and it is counted
 once, under **Debt payments**. Leave that blank and the bill is under **Bills** and the minimum
 under **Debt payments** as well.
@@ -333,7 +333,7 @@ the month. It only goes down if you set aside **more** than the plan, and then b
 **"One of my goals isn't counted."**
 Open **Goals** on the card: anything not counted is listed with the reason. A goal in another
 currency, such as a trip saved for in yen, can't be added to a figure in dollars without an
-exchange rate Budget Owl doesn't have, so it is left out. A goal with no monthly amount for this
+exchange rate Nightjar Budget doesn't have, so it is left out. A goal with no monthly amount for this
 month takes nothing off — give it one on its own page. Its own page still shows its progress and
 its plan.
 

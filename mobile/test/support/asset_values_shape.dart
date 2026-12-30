@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/json/json.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/json/json.dart';
 
 import 'fixture_server.dart';
 import 'net_worth_history_shape.dart' show shapeToday;

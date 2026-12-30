@@ -1,7 +1,7 @@
 # Record a payment your bank has already brought in
 
 Your bank often delivers a payment before you get round to ticking it off. When that happens,
-Budget Owl offers the bank's transaction, so you count the money once.
+Nightjar Budget offers the bank's transaction, so you count the money once.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ The box called **Use the bank's row** appears when you:
    different one.
 
    **Record a new one** adds a second transaction and changes the balance again. Because you've
-   said they're different, Budget Owl doesn't ask you about that bank row afterwards.
+   said they're different, Nightjar Budget doesn't ask you about that bank row afterwards.
 
 5. Save with the usual button, such as **Record it**, **Received**, **Set aside** or
    **Record payment**.
@@ -85,7 +85,7 @@ A bank transaction keeps the amount and date the bank gave it.
 ## Undo keeps the bank's row
 
 Undoing the payment, paycheck, debt payment or goal entry takes it off the bill, debt or goal. The
-bank's transaction stays in your account. Anything Budget Owl recorded itself, such as the other
+bank's transaction stays in your account. Anything Nightjar Budget recorded itself, such as the other
 side of a transfer, is removed.
 
 Deleting a transfer says so before you confirm:
@@ -95,7 +95,7 @@ Deleting a transfer says so before you confirm:
 ## Things that can go wrong
 
 **There is no Use the bank's row box.**
-Budget Owl offers a bank transaction only when all of these are true:
+Nightjar Budget offers a bank transaction only when all of these are true:
 
 - it is in the account you chose
 - the amount is exactly the same
@@ -111,7 +111,7 @@ Check **Transactions** for it before you record a new one. A transaction from yo
 mark the bill paid on **Budget** instead. **Mark received** and **Pay a card** in the check-in do
 offer it.
 
-If you mark it paid in the check-in anyway, Budget Owl asks afterwards whether the two are the
+If you mark it paid in the check-in anyway, Nightjar Budget asks afterwards whether the two are the
 same. See [When you recorded it after the bank](answer-bank-questions.md#when-you-recorded-it-after-the-bank).
 
 **"The bank rows changed. Check your choice and try again."**

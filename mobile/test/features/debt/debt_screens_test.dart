@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart'
-    show DebtTab, debtTabsOf;
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/features/debt/presentation/debt_detail_screen.dart'
+    show DebtTab, debtTabsOf;
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show settlePreview, withInYourPlan;
 import '../../support/harness.dart';

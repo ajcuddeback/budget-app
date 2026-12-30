@@ -1,6 +1,6 @@
 # See where you went over, and tips to avoid card interest
 
-When you spend more in a month than your plan and your income allow, Budget Owl tells you which
+When you spend more in a month than your plan and your income allow, Nightjar Budget tells you which
 account the extra came out of, and which card it is sitting on. It also gives you a few tips, such
 as paying a card before its due date to avoid interest. Each tip shows its sums, so you can check
 them.

@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 /// What a pasted invitation link turned out to be.
 sealed class InvitationLink {

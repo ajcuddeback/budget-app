@@ -100,7 +100,7 @@ class BankBillMatchIT extends BankTestBase {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM bill_match_outcomes WHERE decided_by IS NULL",
                                 Long.class))
-                .as("a sync's decision is Budget Owl's own, not the owner's")
+                .as("a sync's decision is Nightjar's own, not the owner's")
                 .isEqualTo(1);
     }
 

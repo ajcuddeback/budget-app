@@ -104,17 +104,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accounts_correctBalance_have(String amount) {
-    return 'Budget Owl has $amount';
+    return 'Nightjar Budget has $amount';
   }
 
   @override
   String accounts_correctBalance_haveInCredit(String amount) {
-    return 'Budget Owl has $amount in credit';
+    return 'Nightjar Budget has $amount in credit';
   }
 
   @override
   String accounts_correctBalance_haveOwed(String amount) {
-    return 'Budget Owl has $amount owed';
+    return 'Nightjar Budget has $amount owed';
   }
 
   @override
@@ -881,7 +881,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_oidcClientId => 'Client ID';
 
   @override
-  String get admin_oidcClientIdHint => 'The identifier your provider issued for Budget Owl.';
+  String get admin_oidcClientIdHint => 'The identifier your provider issued for Nightjar Budget.';
 
   @override
   String get admin_oidcIssuer => 'Issuer URL';
@@ -940,7 +940,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_passwordHint =>
-      'Always available in Budget Owl. You can stop offering it once another way in works.';
+      'Always available in Nightjar Budget. You can stop offering it once another way in works.';
 
   @override
   String get admin_passwordLegend => 'Email and password';
@@ -1328,7 +1328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get app_name => 'Budget Owl';
+  String get app_name => 'Nightjar Budget';
 
   @override
   String get app_skipToContent => 'Skip to main content';
@@ -2877,7 +2877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_error_bank_calls_limited(String whenValue) {
-    return 'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at $whenValue.';
+    return 'Nightjar asks SimpleFIN only so often, to keep your access safe. Try again at $whenValue.';
   }
 
   @override
@@ -2925,12 +2925,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_error_provider_rate_limited(String whenValue) {
-    return 'SimpleFIN asked Budget Owl to slow down. Try again at $whenValue.';
+    return 'SimpleFIN asked Nightjar Budget to slow down. Try again at $whenValue.';
   }
 
   @override
   String get bank_error_provider_redirected =>
-      'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.';
+      'SimpleFIN sent Nightjar elsewhere. Get a new setup token at beta-bridge.simplefin.org.';
 
   @override
   String get bank_error_provider_refused =>
@@ -2941,7 +2941,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_error_provider_unreadable =>
-      'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.';
+      'Nightjar couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.';
 
   @override
   String get bank_error_setup_token_rejected =>
@@ -3095,11 +3095,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_home_matched(String count) {
-    return 'Budget Owl matched $count things from your bank';
+    return 'Nightjar Budget matched $count things from your bank';
   }
 
   @override
-  String get bank_home_matchedOne => 'Budget Owl matched 1 thing from your bank';
+  String get bank_home_matchedOne => 'Nightjar Budget matched 1 thing from your bank';
 
   @override
   String get bank_home_review => 'Review';
@@ -3150,7 +3150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_lastFailure_REDIRECTED =>
-      'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.';
+      'Last attempt failed: SimpleFIN sent Nightjar Budget elsewhere.';
 
   @override
   String get bank_lastFailure_REFUSED => 'Last attempt failed: SimpleFIN refused this connection.';
@@ -3160,7 +3160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_lastFailure_UNREADABLE =>
-      'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.';
+      'Last attempt failed: Nightjar Budget couldn\'t read SimpleFIN\'s answer.';
 
   @override
   String get bank_lastFailure_unknown => 'Last attempt failed.';
@@ -3255,7 +3255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_noAnswer => 'No answer yet. Check the list before saving again.';
 
   @override
-  String get bank_link_noCurrency => 'Budget Owl doesn\'t hold this currency.';
+  String get bank_link_noCurrency => 'Nightjar Budget doesn\'t hold this currency.';
 
   @override
   String get bank_link_noneToLink => 'No free account in this currency.';
@@ -3449,16 +3449,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_notice_heading => 'Before you connect';
 
   @override
-  String get bank_notice_makers => 'Budget Owl\'s makers never see your data.';
+  String get bank_notice_makers => 'Nightjar\'s makers never see your data.';
 
   @override
   String get bank_notice_own => 'You use your own SimpleFIN account, under SimpleFIN\'s terms.';
 
   @override
-  String get bank_notice_readOnly => 'Access is read-only. Budget Owl cannot move money.';
+  String get bank_notice_readOnly => 'Access is read-only. Nightjar Budget cannot move money.';
 
   @override
-  String get bank_notice_secure => 'You are responsible for keeping your Budget Owl server secure.';
+  String get bank_notice_secure =>
+      'You are responsible for keeping your Nightjar Budget server secure.';
 
   @override
   String get bank_off_admin => 'Bank connections are off until you turn them on in Admin.';
@@ -3472,7 +3473,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bank connections can’t be used until this server can make its key; its log says why.';
 
   @override
-  String get bank_oldServer => 'Update your Budget Owl server to use bank connections.';
+  String get bank_oldServer => 'Update your Nightjar Budget server to use bank connections.';
 
   @override
   String get bank_openPage => 'Open Bank connections';
@@ -3491,7 +3492,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_ask_no => 'No';
 
   @override
-  String get bank_pairs_ask_title => 'Paid from an account Budget Owl doesn\'t track?';
+  String get bank_pairs_ask_title => 'Paid from an account Nightjar Budget doesn\'t track?';
 
   @override
   String get bank_pairs_ask_yes => 'Yes, mark it';
@@ -4009,7 +4010,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billMatch_held_undone => 'Undone. Budget Owl won\'t ask about this payment again.';
+  String get billMatch_held_undone =>
+      'Undone. Nightjar Budget won\'t ask about this payment again.';
 
   @override
   String get billMatch_kind_CONTAINS => 'Contains this';
@@ -4884,7 +4886,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_owed_help =>
-      'What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year\'s wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Budget Owl keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.';
+      'What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year\'s wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Nightjar Budget keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.';
 
   @override
   String get bills_owed_minimums => 'Minimums a month';
@@ -4978,7 +4980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_payUrlHint =>
-      'Where you pay it, starting https://. Budget Owl only links to it.';
+      'Where you pay it, starting https://. Nightjar Budget only links to it.';
 
   @override
   String get bills_payUrlInvalid => 'Use an address that starts with https://';
@@ -6548,7 +6550,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_categorize_headingPlaced => 'Placed by your rules';
 
   @override
-  String get checkIn_categorize_lede => 'Pick one. Budget Owl can remember the shop.';
+  String get checkIn_categorize_lede => 'Pick one. Nightjar Budget can remember the shop.';
 
   @override
   String checkIn_categorize_more(String count) {
@@ -6646,7 +6648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String checkIn_choice_debtNeverMoves(String amount, String debt) {
-    return 'Records $amount paid to $debt today. Pay at your bank; Budget Owl moves no money.';
+    return 'Records $amount paid to $debt today. Pay at your bank; Nightjar Budget moves no money.';
   }
 
   @override
@@ -6923,7 +6925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_odd_noOffer =>
-      'Budget Owl can\'t tell which bill this is, so there\'s nothing to record.';
+      'Nightjar Budget can\'t tell which bill this is, so there\'s nothing to record.';
 
   @override
   String checkIn_odd_prepaid(String multiple, String bill, String skips) {
@@ -7364,7 +7366,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connect_checking => 'Checking the server…';
 
   @override
-  String get connect_connectedLede => 'This is a Budget Owl server. What would you like to do?';
+  String get connect_connectedLede =>
+      'This is a Nightjar Budget server. What would you like to do?';
 
   @override
   String connect_connectedTo(String host) {
@@ -7391,7 +7394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connect_error_notBudgetOwl =>
-      'Something answered at that address, but it isn\'t a Budget Owl server.';
+      'Something answered at that address, but it isn\'t a Nightjar Budget server.';
 
   @override
   String get connect_error_phoneNotCleared =>
@@ -7414,11 +7417,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connect_lede =>
-      'Budget Owl runs on your household\'s server. Enter the address you open it at in a browser.';
+      'Nightjar Budget runs on your household\'s server. Enter the address you use in a browser.';
 
   @override
   String get connect_problem_cleartext =>
-      'That address starts with http://. Budget Owl only connects over HTTPS.';
+      'That address starts with http://. Nightjar Budget only connects over HTTPS.';
 
   @override
   String get connect_problem_cleartextHelp =>
@@ -8113,7 +8116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_extras_note(String amount, String name) {
-    return 'When a $amount payment reaches $name, Budget Owl asks if it\'s this one.';
+    return 'When a $amount payment reaches $name, Nightjar Budget asks if it\'s this one.';
   }
 
   @override
@@ -8173,7 +8176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_field_aprSolvedHint =>
-      'Let Budget Owl estimate the rate from your other figures. Your own figure is removed.';
+      'Let Nightjar Budget estimate the rate from your other figures. Your own figure is removed.';
 
   @override
   String get debt_field_balance => 'Balance now';
@@ -9293,7 +9296,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_terms_help =>
-      'Budget Owl works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.';
+      'Nightjar Budget works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.';
 
   @override
   String get debt_terms_promise =>
@@ -9382,7 +9385,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devices_confirmMessagePhone =>
-      'This is this phone. You\'ll be signed out and its Budget Owl data erased.';
+      'This is this phone. You\'ll be signed out and its Nightjar Budget data erased.';
 
   @override
   String get devices_empty => 'Nothing is signed in.';
@@ -9941,7 +9944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_content_encoding_refused =>
-      'That upload was compressed on the way, which Budget Owl doesn\'t accept. Reload the page and try again.';
+      'That upload was compressed on the way, which Nightjar Budget doesn\'t accept. Reload the page and try again.';
 
   @override
   String get error_import_currency_mismatch =>
@@ -9949,7 +9952,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_encoding_unsupported =>
-      'Budget Owl can\'t read that character set. Choose another one.';
+      'Nightjar Budget can\'t read that character set. Choose another one.';
 
   @override
   String get error_import_file_empty => 'That file is empty.';
@@ -9967,7 +9970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_file_malformed_dtd =>
-      'That file contains a document type declaration. Bank statements don\'t need one, and Budget Owl doesn\'t read them.';
+      'That file contains a document type declaration. Bank statements don\'t need one, and Nightjar Budget doesn\'t read them.';
 
   @override
   String get error_import_file_malformed_element_too_long =>
@@ -9987,7 +9990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_file_malformed_not_a_statement =>
-      'That file doesn\'t contain a statement Budget Owl can read.';
+      'That file doesn\'t contain a statement Nightjar Budget can read.';
 
   @override
   String get error_import_file_malformed_too_deep =>
@@ -9995,11 +9998,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_file_malformed_too_many_columns =>
-      'That file has more columns than any statement Budget Owl reads.';
+      'That file has more columns than any statement Nightjar Budget reads.';
 
   @override
   String get error_import_file_malformed_too_many_elements =>
-      'That file has more parts than any statement Budget Owl reads.';
+      'That file has more parts than any statement Nightjar Budget reads.';
 
   @override
   String get error_import_file_malformed_unclosed_quote =>
@@ -10011,7 +10014,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_file_too_large =>
-      'That file is larger than Budget Owl reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Budget Owl has a lower limit; ask whoever runs it.';
+      'That file is larger than Nightjar Budget reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Nightjar Budget has a lower limit; ask whoever runs it.';
 
   @override
   String get error_import_format_mismatch =>
@@ -10027,7 +10030,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_import_too_many_rows =>
-      'That file has more than 10,000 transactions, the most Budget Owl reads at once. Export a shorter date range and import it in parts.';
+      'That file has more than 10,000 transactions, the most Nightjar Budget reads at once. Export a shorter date range and import it in parts.';
 
   @override
   String get error_income_deposit_linked =>
@@ -10113,7 +10116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_network =>
-      'Budget Owl couldn\'t be reached. Check the server and your connection, then retry.';
+      'Nightjar Budget couldn\'t be reached. Check the server and your connection, then retry.';
 
   @override
   String get error_not_a_member => 'You are not a member of this household.';
@@ -10220,7 +10223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_planned_extra_limit_reached =>
-      'You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.';
+      'You have the most planned extras Nightjar Budget keeps (600). Delete old ones to add more.';
 
   @override
   String get error_planned_extra_link_invalid =>
@@ -10293,7 +10296,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_scenario_limit_reached =>
-      'You have 10 scenarios, the most Budget Owl keeps. Delete one first.';
+      'You have 10 scenarios, the most Nightjar Budget keeps. Delete one first.';
 
   @override
   String get error_scenario_name_taken => 'You already have a scenario with that name.';
@@ -11896,17 +11899,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_balanceDiffers =>
-      'Those two differ. That\'s usual when your opening balance or older transactions in Budget Owl don\'t match the bank\'s. Worth checking before you rely on either.';
+      'Those two differ. That\'s usual when your opening balance or older transactions in Nightjar Budget don\'t match the bank\'s. Worth checking before you rely on either.';
 
   @override
   String get import_balanceMatches => 'They match.';
 
   @override
-  String get import_balanceNow => 'Balance in Budget Owl now';
+  String get import_balanceNow => 'Balance in Nightjar Budget now';
 
   @override
   String import_bankSays(String bank, String after) {
-    return 'Your bank says the balance is $bank. After this import, Budget Owl will say $after.';
+    return 'Your bank says the balance is $bank. After this import, Nightjar Budget will say $after.';
   }
 
   @override
@@ -12175,7 +12178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_fileHint =>
-      'OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Budget Owl server and isn\'t kept after the import.';
+      'OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Nightjar Budget server and isn\'t kept after the import.';
 
   @override
   String get import_format => 'Format';
@@ -12299,7 +12302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_mappingSuggested =>
-      'Budget Owl guessed these settings from the file. Check them, then update the preview.';
+      'Nightjar Budget guessed these settings from the file. Check them, then update the preview.';
 
   @override
   String get import_moneyIn => 'Money in';
@@ -12343,7 +12346,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_phone_sharedUnsupported =>
-      'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.';
+      'Nightjar Budget couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.';
 
   @override
   String get import_preview => 'Preview the import';
@@ -12365,7 +12368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_reusedIdentifier =>
-      'Your bank\'s file used the same reference for more than one transaction, so Budget Owl told them apart by date, amount and payee instead.';
+      'Your bank\'s file used the same reference for more than one transaction, so Nightjar Budget told them apart by date, amount and payee instead.';
 
   @override
   String get import_role_AMOUNT => 'Amount';
@@ -12398,7 +12401,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_role_none => 'Not used';
 
   @override
-  String get import_row_row_amount_too_large => 'The amount is larger than Budget Owl records.';
+  String get import_row_row_amount_too_large =>
+      'The amount is larger than Nightjar Budget records.';
 
   @override
   String get import_row_row_amount_too_precise => 'The amount has more than four decimal places.';
@@ -12423,7 +12427,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_row_row_entity_unknown =>
-      'It contains a character code Budget Owl doesn\'t recognise.';
+      'It contains a character code Nightjar Budget doesn\'t recognise.';
 
   @override
   String get import_row_row_missing_field => 'It\'s missing a date or an amount.';
@@ -12532,14 +12536,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_textCut =>
-      'Some payees or notes were longer than Budget Owl keeps, so they\'ve been shortened.';
+      'Some payees or notes were longer than Nightjar Budget keeps, so they\'ve been shortened.';
 
   @override
   String get import_title => 'Import a statement';
 
   @override
   String get import_tooLarge =>
-      'That file is larger than 5 MB, the most Budget Owl reads at once. Export a shorter date range from your bank and import it in parts.';
+      'That file is larger than 5 MB, the most Nightjar Budget reads at once. Export a shorter date range from your bank and import it in parts.';
 
   @override
   String get import_undo => 'Undo this import';
@@ -12877,7 +12881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get join_disclosure_nothingHidden =>
-      'Budget Owl doesn\'t hide it from them, and the rest of the household sees it too.';
+      'Nightjar Budget doesn\'t hide it from them, and the rest of the household sees it too.';
 
   @override
   String get join_disclosure_operator =>
@@ -12916,7 +12920,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get join_lede =>
-      'Someone has invited you to share a household\'s budget on this Budget Owl instance.';
+      'Someone has invited you to share a household\'s budget on this Nightjar Budget instance.';
 
   @override
   String get join_name => 'Your name';
@@ -13059,7 +13063,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logs_area_IMPORTS => 'Imports';
 
   @override
-  String get logs_area_OTHER => 'Other Budget Owl';
+  String get logs_area_OTHER => 'Other Nightjar Budget';
 
   @override
   String get logs_area_PLANNER => 'Planner';
@@ -13535,7 +13539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more_signOutMessage =>
-      'This phone\'s Budget Owl data is erased. Household data stays on the server.';
+      'This phone\'s Nightjar Budget data is erased. Household data stays on the server.';
 
   @override
   String get more_thisServer => 'This server';
@@ -13781,7 +13785,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get needsYou_home_lede => 'Only things Budget Owl couldn\'t be sure about.';
+  String get needsYou_home_lede => 'Only things Nightjar Budget couldn\'t be sure about.';
 
   @override
   String needsYou_home_next(String time) {
@@ -13831,7 +13835,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get needsYou_lede => 'Only what Budget Owl couldn\'t be sure about. One tap each.';
+  String get needsYou_lede => 'Only what Nightjar Budget couldn\'t be sure about. One tap each.';
 
   @override
   String needsYou_nextCheck(String time) {
@@ -14069,7 +14073,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String netWorth_notInWhy(String amount, String currency) {
-    return 'It\'s $amount in $currency. Budget Owl never mixes currencies.';
+    return 'It\'s $amount in $currency. Nightjar Budget never mixes currencies.';
   }
 
   @override
@@ -14098,56 +14102,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netWorth_whatYouOwe => 'What you owe';
-
-  @override
-  String get nightjar_fresh =>
-      'Only this phone\'s settings start fresh: the theme, card reminders, Leave it and Not yet.';
-
-  @override
-  String get nightjar_howToSwitch => 'How to switch';
-
-  @override
-  String get nightjar_notNow => 'Not now';
-
-  @override
-  String get nightjar_noticeBody =>
-      'Install the Nightjar app, sign in to this server, then remove this one.';
-
-  @override
-  String get nightjar_noticeTitle => 'Budget Owl is now Nightjar Budget';
-
-  @override
-  String get nightjar_sheetLede =>
-      'Nightjar is a new app, so this one can\'t update into it. It takes four steps.';
-
-  @override
-  String get nightjar_sheetTitle => 'Switch to Nightjar Budget';
-
-  @override
-  String get nightjar_stepInstallAndroid =>
-      'In Obtainium, add the same GitHub link again and install Nightjar.';
-
-  @override
-  String get nightjar_stepInstallIos =>
-      'Ask whoever runs your server to put Nightjar on this phone.';
-
-  @override
-  String get nightjar_stepRemoveAndroid => 'Uninstall Budget Owl and remove it from Obtainium.';
-
-  @override
-  String get nightjar_stepRemoveIos => 'Uninstall Budget Owl.';
-
-  @override
-  String nightjar_stepSignIn(String server) {
-    return 'Open Nightjar and sign in to $server.';
-  }
-
-  @override
-  String get nightjar_stepSignInHere => 'Open Nightjar and sign in to this server.';
-
-  @override
-  String get nightjar_stepSignOut =>
-      'Sign out of Budget Owl. This also cancels its card reminders.';
 
   @override
   String get noHousehold_body =>
@@ -14325,7 +14279,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifications_webhookHint =>
-      'Budget Owl posts a small JSON message here. Starts with https://.';
+      'Nightjar Budget posts a small JSON message here. Starts with https://.';
 
   @override
   String get offline_dayAgo => '1 day ago';
@@ -15565,7 +15519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planner_status_UNREADABLE => 'Made by a newer version of Budget Owl.';
+  String get planner_status_UNREADABLE => 'Made by a newer version of Nightjar Budget.';
 
   @override
   String get planner_title => 'What if…';
@@ -15597,7 +15551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferences_cardRemindersBlocked =>
-      'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.';
+      'Notifications are off for Nightjar Budget. Turn them on in your phone\'s settings.';
 
   @override
   String get preferences_cardRemindersHint =>
@@ -15703,7 +15657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String preferences_version(String version) {
-    return 'Budget Owl $version';
+    return 'Nightjar Budget $version';
   }
 
   @override
@@ -15713,7 +15667,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferences_yourDataHint => 'Stored on your server only.';
 
   @override
-  String get privacy_hidden => 'Budget Owl is hidden while the app is in the background.';
+  String get privacy_hidden => 'Nightjar Budget is hidden while the app is in the background.';
 
   @override
   String reminders_cardBodyHiddenOne(String days) {
@@ -15848,7 +15802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_bank_NONE => 'Never paired with another account, or asked about again.';
 
   @override
-  String get rules_bank_OUTSIDE => 'Paid from an account Budget Owl doesn\'t track.';
+  String get rules_bank_OUTSIDE => 'Paid from an account Nightjar doesn\'t track.';
 
   @override
   String get rules_bank_askAgain => 'Ask again';
@@ -15858,7 +15812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_bank_askAgainMessage =>
-      'Budget Owl tries to match it again, and asks in Needs you if it can\'t.';
+      'Nightjar tries to match it again, and asks in Needs you if it can\'t.';
 
   @override
   String get rules_bank_asked => 'It will be matched, and asked about, again.';
@@ -16007,7 +15961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_lede =>
-      'What Budget Owl does on its own with rows from your bank and imported files.';
+      'What Nightjar Budget does on its own with rows from your bank and imported files.';
 
   @override
   String get rules_manage => 'Manage rules';
@@ -16240,12 +16194,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String signIn_where(String host) {
-    return 'Sign in to Budget Owl on $host';
+    return 'Sign in to Nightjar Budget on $host';
   }
 
   @override
   String get signOut_incomplete =>
-      'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.';
+      'This phone couldn\'t finish signing out. Try again, or remove Nightjar from the phone.';
 
   @override
   String get tab_accounts => 'Accounts';
@@ -16981,7 +16935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transactions_matchedByOwl => 'Matched by Budget Owl';
+  String get transactions_matchedByOwl => 'Matched by Nightjar Budget';
 
   @override
   String transactions_minus(String amount) {
@@ -17039,7 +16993,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_nothingMatches => 'Nothing matches these filters.';
 
   @override
-  String get transactions_owl_body => 'Pick one. Budget Owl can remember the shop for next time.';
+  String get transactions_owl_body =>
+      'Pick one. Nightjar Budget can remember the shop for next time.';
 
   @override
   String get transactions_owl_show => 'Show them';
@@ -17143,7 +17098,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_panel_waitingHow =>
-      'Budget Owl pairs it on its own when the payment leaving your bank account syncs.';
+      'Nightjar Budget pairs it on its own when the payment leaving your bank account syncs.';
 
   @override
   String get transactions_panel_whatWasIt => 'What was it?';
@@ -17626,7 +17581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNew_fixed => 'Fixed';
 
   @override
-  String get whatsNew_lede => 'What changed in each version of Budget Owl.';
+  String get whatsNew_lede => 'What changed in each version of Nightjar Budget.';
 
   @override
   String get whatsNew_new => 'New';

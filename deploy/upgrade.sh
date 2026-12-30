@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Upgrade Budget Owl: back up, get the new version, rebuild, start, and wait until it is healthy.
+# Upgrade Nightjar Budget: back up, get the new version, rebuild, start, and wait until it is
+# healthy.
 #
 #   deploy/upgrade.sh --backup-dir /mnt/backups/budgetowl
 #   deploy/upgrade.sh --backup-dir DIR --ref v0.2.0      # a specific tag, branch or commit
@@ -114,7 +115,7 @@ log "Code: $old_rev -> $new_rev"
 # Again with the new code's compose file. The version you had is still the one running.
 check_bcrypt_strength "the new code is checked out, but the version you had is still running; fix it, then run this again with --no-pull"
 
-# 3. Images. Budget Owl's images are built here from the checkout; they are not published to a
+# 3. Images. Nightjar's images are built here from the checkout; they are not published to a
 #    registry yet. --pull fetches patched base images (postgres, nginx, the JRE) as it goes.
 if [ "$build" -eq 1 ]; then
   # The version the app will report: VERSION, plus the commit when this is not a tagged release.

@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  * sync-from date on, or from {@value #PENDING_DAYS} days before the bank's balance date when that
  * is earlier: a charge still pending when the account was linked is dated before its sync-from, and
  * is exactly what the bank has not posted yet. Those on or before the bank's balance date count in
- * Budget Owl's figure and not, yet, in the bank's; those after it count in neither figure, and are
+ * Nightjar's figure and not, yet, in the bank's; those after it count in neither figure, and are
  * why today's balance is not the bank's either.
  */
 @Service

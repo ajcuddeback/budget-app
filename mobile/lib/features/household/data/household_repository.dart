@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/household/domain/household.dart';
-import 'package:budget_owl/features/household/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/household/domain/household.dart';
+import 'package:nightjar/features/household/domain/requests.dart';
 
 /// `GET /api/households/current`. No id anywhere: an instance holds one household and the server
 /// resolves it from the caller's verified membership (ADR-0017, ADR-0026).

@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show ApiClient, debugLogFailure;
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/platform/reminders.dart';
-import 'package:budget_owl/core/platform/shared_file.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
-import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
-import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
-import 'package:budget_owl/features/preferences/domain/notification_settings.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show ApiClient, debugLogFailure;
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/platform/reminders.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/card_reminder.dart';
+import 'package:nightjar/features/accounts/presentation/card_screen.dart';
+import 'package:nightjar/features/preferences/data/card_reminders_choice.dart';
+import 'package:nightjar/features/preferences/domain/notification_settings.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Keeps this phone's card reminders in step with the server (money-flow.md, "Card reminders").
 ///

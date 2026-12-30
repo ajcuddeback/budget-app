@@ -182,7 +182,7 @@ public class ReportController {
      * security configuration, because the global rule is described in terms of JSON.
      */
     private static ResponseEntity<byte[]> csv(String report, String from, String to, byte[] body) {
-        String filename = "budget-owl-" + report + "-" + from + "-" + to + ".csv";
+        String filename = "nightjar-" + report + "-" + from + "-" + to + ".csv";
         return ResponseEntity.ok()
                 .contentType(CSV_UTF8)
                 .cacheControl(CacheControl.noStore())

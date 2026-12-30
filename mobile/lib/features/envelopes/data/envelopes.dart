@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/domain/requests.dart';
 
 /// `GET /api/envelopes?period=…` for one month, archived included so the screen can show them
 /// apart — cache-first, one page of 200, the web's request. No household id: the server resolves
@@ -121,7 +121,7 @@ final class EnvelopesWriter {
   }
 
   /// Sets this month's amount alone (`applyTo: THIS_MONTH`, so a repeat's later months keep
-  /// theirs): the owl's *Raise to {spent}* and its Undo. A planning figure: it moves no money.
+  /// theirs): the mascot's *Raise to {spent}* and its Undo. A planning figure: it moves no money.
   /// Returns the envelope as the server now has it, whose version the Undo sends.
   Future<Envelope> setThisMonth(Envelope envelope, String amount) async {
     final answer = await _write('PATCH', _one(envelope.id), {

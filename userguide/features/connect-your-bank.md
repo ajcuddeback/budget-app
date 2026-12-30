@@ -1,19 +1,19 @@
 # Connect your bank
 
-Connect your bank once, and your bank transactions arrive in Budget Owl without you typing them.
-Budget Owl can only read. It can't move money.
+Connect your bank once, and your bank transactions arrive in Nightjar Budget without you typing them.
+Nightjar can only read. It can't move money.
 
 The steps below are for the web app. [On the phone](#on-the-phone) says what differs.
 
 ## What SimpleFIN is
 
-Budget Owl doesn't talk to your bank itself. It uses **SimpleFIN Bridge**, a separate service run
+Nightjar Budget doesn't talk to your bank itself. It uses **SimpleFIN Bridge**, a separate service run
 by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
 - **It costs money.** You sign up for it and pay SimpleFIN yourself. Check their site for the price
   and whether your bank is supported before you start.
 - **It is your own account.** You sign in to your bank through SimpleFIN, under SimpleFIN's terms.
-  Your Budget Owl server then fetches your transactions from SimpleFIN directly.
+  Your Nightjar Budget server then fetches your transactions from SimpleFIN directly.
 - **It is optional.** Without it, you can still [type transactions](record-a-transaction.md) or
   [import a statement](import-a-bank-statement.md).
 
@@ -44,7 +44,7 @@ by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
 4. On SimpleFIN's own website, make a new **setup token** and copy it.
 
-   A setup token is a long code that lets Budget Owl connect to your SimpleFIN account. It works
+   A setup token is a long code that lets Nightjar Budget connect to your SimpleFIN account. It works
    once. Treat it like a password.
 
 5. Paste the token into **SimpleFIN setup token**.
@@ -113,7 +113,7 @@ directly, not through a proxy.
 **It says there were too many attempts.**
 A household can try about five setup tokens an hour. Wait for the time the message gives.
 
-**You see "Update your Budget Owl server to use bank connections."**
+**You see "Update your Nightjar Budget server to use bank connections."**
 Your server is older than this feature. Ask whoever looks after it to
 [upgrade](../installing.md#upgrade).
 

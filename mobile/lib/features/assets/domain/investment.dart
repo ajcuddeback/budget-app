@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// An investment's holdings (#99, assets.md "Investments"), the shapes `InvestmentResponses.java`
 /// sends. **Every quantity, price and amount is a string**, checked at the boundary and never a

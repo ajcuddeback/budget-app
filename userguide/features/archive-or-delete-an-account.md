@@ -1,7 +1,7 @@
 # Archive or delete an account
 
 When you stop using an account, you have two ways to get it off your screen. **Archiving** puts
-it away and keeps everything recorded in it. **Deleting** removes it for good, and Budget Owl
+it away and keeps everything recorded in it. **Deleting** removes it for good, and Nightjar Budget
 only allows that while the account has nothing recorded in it.
 
 ## Which one you want
@@ -114,7 +114,7 @@ Archive it instead. You keep every transaction, and the account stops appearing 
 ## Things that can go wrong
 
 **I selected Delete and got a message instead of the account disappearing.**
-The account has transactions in it, so Budget Owl will not delete it. You'll see: *This account
+The account has transactions in it, so Nightjar Budget will not delete it. You'll see: *This account
 has transactions recorded against it, so it cannot be deleted. Archive it instead — it keeps its
 history and disappears from your lists.* Nothing was changed. The message appears at the top of
 the list and does not name the account — it is about the one you just tried.

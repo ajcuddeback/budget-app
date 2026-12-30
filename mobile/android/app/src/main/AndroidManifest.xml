@@ -31,7 +31,7 @@
       - usesCleartextTraffic is false as well, for anything that reads only the manifest.
     -->
     <application
-        android:label="Budget Owl"
+        android:label="Nightjar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -73,7 +73,7 @@
             <!--
               A statement shared or opened from another app (a bank's CSV, OFX, QFX or QIF export):
               issue #119. Only statement MIME types: never text/plain, */* or octet-stream, so
-              Budget Owl is not offered for every file. MainActivity.kt and SharedFile.kt accept
+              Nightjar Budget is not offered for every file. MainActivity.kt and SharedFile.kt accept
               only content:// URIs, not our own, and read at most 5 MiB.
             -->
             <intent-filter>

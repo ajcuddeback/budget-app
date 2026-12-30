@@ -34,7 +34,7 @@
     <p role="status">{{ 'common.loading' | t }}</p>
   } @else {
     @let w = worth.value();
-    <app-hero [owl]="null" role="region" aria-labelledby="net-worth-today">
+    <app-hero [mascot]="null" role="region" aria-labelledby="net-worth-today">
       <h2 class="hero-label" id="net-worth-today">
         {{ 'netWorth.today' | t: { currency: currencyWords(w.currency) } }}
       </h2>

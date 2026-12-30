@@ -42,7 +42,7 @@ Read this before you make a link:
 3. Select **Make a calendar link**.
 
    Your link appears, with _"Here is your link. It's shown only now, so copy it before you
-   leave."_ Budget Owl can't show it to you again.
+   leave."_ Nightjar Budget can't show it to you again.
 
    ![A new calendar link, shown once with a Copy link button and how to add it to Google, Apple, Outlook or an iPhone.](../images/add-your-bills-to-your-calendar--made.png)
 
@@ -83,7 +83,7 @@ household or being removed from it: make a new one and add it again.
 
 ## Turn on calendar links for everyone
 
-This is for whoever runs your Budget Owl server, the one account with an **Admin** tab in **Settings**.
+This is for whoever runs your Nightjar Budget server, the one account with an **Admin** tab in **Settings**.
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 

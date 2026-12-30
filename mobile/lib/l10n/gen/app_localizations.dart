@@ -251,19 +251,19 @@ abstract class AppLocalizations {
   /// Web en.json "accounts.correctBalance.have".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl has {amount}'**
+  /// **'Nightjar Budget has {amount}'**
   String accounts_correctBalance_have(String amount);
 
   /// Web en.json "accounts.correctBalance.haveInCredit".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl has {amount} in credit'**
+  /// **'Nightjar Budget has {amount} in credit'**
   String accounts_correctBalance_haveInCredit(String amount);
 
   /// Web en.json "accounts.correctBalance.haveOwed".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl has {amount} owed'**
+  /// **'Nightjar Budget has {amount} owed'**
   String accounts_correctBalance_haveOwed(String amount);
 
   /// Web en.json "accounts.correctBalance.heading".
@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.oidcClientIdHint".
   ///
   /// In en, this message translates to:
-  /// **'The identifier your provider issued for Budget Owl.'**
+  /// **'The identifier your provider issued for Nightjar Budget.'**
   String get admin_oidcClientIdHint;
 
   /// Web en.json "admin.oidcIssuer".
@@ -1679,7 +1679,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.passwordHint".
   ///
   /// In en, this message translates to:
-  /// **'Always available in Budget Owl. You can stop offering it once another way in works.'**
+  /// **'Always available in Nightjar Budget. You can stop offering it once another way in works.'**
   String get admin_passwordHint;
 
   /// Web en.json "admin.passwordLegend".
@@ -2309,7 +2309,7 @@ abstract class AppLocalizations {
   /// Web en.json "app.name".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl'**
+  /// **'Nightjar Budget'**
   String get app_name;
 
   /// Web en.json "app.skipToContent".
@@ -4919,7 +4919,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.error.bank-calls-limited".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.'**
+  /// **'Nightjar asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.'**
   String bank_error_bank_calls_limited(String whenValue);
 
   /// Web en.json "bank.error.bank-match-stale".
@@ -4997,13 +4997,13 @@ abstract class AppLocalizations {
   /// Web en.json "bank.error.provider-rate-limited".
   ///
   /// In en, this message translates to:
-  /// **'SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.'**
+  /// **'SimpleFIN asked Nightjar Budget to slow down. Try again at {whenValue}.'**
   String bank_error_provider_rate_limited(String whenValue);
 
   /// Web en.json "bank.error.provider-redirected".
   ///
   /// In en, this message translates to:
-  /// **'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.'**
+  /// **'SimpleFIN sent Nightjar elsewhere. Get a new setup token at beta-bridge.simplefin.org.'**
   String get bank_error_provider_redirected;
 
   /// Web en.json "bank.error.provider-refused".
@@ -5021,7 +5021,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.error.provider-unreadable".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.'**
+  /// **'Nightjar couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.'**
   String get bank_error_provider_unreadable;
 
   /// Web en.json "bank.error.setup-token-rejected".
@@ -5267,13 +5267,13 @@ abstract class AppLocalizations {
   /// Web en.json "bank.home.matched".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl matched {count} things from your bank'**
+  /// **'Nightjar Budget matched {count} things from your bank'**
   String bank_home_matched(String count);
 
   /// Web en.json "bank.home.matchedOne".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl matched 1 thing from your bank'**
+  /// **'Nightjar Budget matched 1 thing from your bank'**
   String get bank_home_matchedOne;
 
   /// Web en.json "bank.home.review".
@@ -5351,7 +5351,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.lastFailure.REDIRECTED".
   ///
   /// In en, this message translates to:
-  /// **'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.'**
+  /// **'Last attempt failed: SimpleFIN sent Nightjar Budget elsewhere.'**
   String get bank_lastFailure_REDIRECTED;
 
   /// Web en.json "bank.lastFailure.REFUSED".
@@ -5369,7 +5369,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.lastFailure.UNREADABLE".
   ///
   /// In en, this message translates to:
-  /// **'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.'**
+  /// **'Last attempt failed: Nightjar Budget couldn\'t read SimpleFIN\'s answer.'**
   String get bank_lastFailure_UNREADABLE;
 
   /// Web en.json "bank.lastFailure.unknown".
@@ -5537,7 +5537,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.noCurrency".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl doesn\'t hold this currency.'**
+  /// **'Nightjar Budget doesn\'t hold this currency.'**
   String get bank_link_noCurrency;
 
   /// Web en.json "bank.link.noneToLink".
@@ -5879,7 +5879,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.notice.makers".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl\'s makers never see your data.'**
+  /// **'Nightjar\'s makers never see your data.'**
   String get bank_notice_makers;
 
   /// Web en.json "bank.notice.own".
@@ -5891,13 +5891,13 @@ abstract class AppLocalizations {
   /// Web en.json "bank.notice.readOnly".
   ///
   /// In en, this message translates to:
-  /// **'Access is read-only. Budget Owl cannot move money.'**
+  /// **'Access is read-only. Nightjar Budget cannot move money.'**
   String get bank_notice_readOnly;
 
   /// Web en.json "bank.notice.secure".
   ///
   /// In en, this message translates to:
-  /// **'You are responsible for keeping your Budget Owl server secure.'**
+  /// **'You are responsible for keeping your Nightjar Budget server secure.'**
   String get bank_notice_secure;
 
   /// Web en.json "bank.off.admin".
@@ -5921,7 +5921,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.oldServer".
   ///
   /// In en, this message translates to:
-  /// **'Update your Budget Owl server to use bank connections.'**
+  /// **'Update your Nightjar Budget server to use bank connections.'**
   String get bank_oldServer;
 
   /// Web en.json "bank.openPage".
@@ -5957,7 +5957,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.ask.title".
   ///
   /// In en, this message translates to:
-  /// **'Paid from an account Budget Owl doesn\'t track?'**
+  /// **'Paid from an account Nightjar Budget doesn\'t track?'**
   String get bank_pairs_ask_title;
 
   /// Web en.json "bank.pairs.ask.yes".
@@ -6773,7 +6773,7 @@ abstract class AppLocalizations {
   /// Web en.json "billMatch.held.undone".
   ///
   /// In en, this message translates to:
-  /// **'Undone. Budget Owl won\'t ask about this payment again.'**
+  /// **'Undone. Nightjar Budget won\'t ask about this payment again.'**
   String get billMatch_held_undone;
 
   /// Web en.json "billMatch.kind.CONTAINS".
@@ -8249,7 +8249,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.owed.help".
   ///
   /// In en, this message translates to:
-  /// **'What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year\'s wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Budget Owl keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.'**
+  /// **'What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year\'s wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Nightjar Budget keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.'**
   String get bills_owed_help;
 
   /// Web en.json "bills.owed.minimums".
@@ -8399,7 +8399,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.payUrlHint".
   ///
   /// In en, this message translates to:
-  /// **'Where you pay it, starting https://. Budget Owl only links to it.'**
+  /// **'Where you pay it, starting https://. Nightjar Budget only links to it.'**
   String get bills_payUrlHint;
 
   /// Web en.json "bills.payUrlInvalid".
@@ -10955,7 +10955,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.categorize.lede".
   ///
   /// In en, this message translates to:
-  /// **'Pick one. Budget Owl can remember the shop.'**
+  /// **'Pick one. Nightjar Budget can remember the shop.'**
   String get checkIn_categorize_lede;
 
   /// Web en.json "checkIn.categorize.more".
@@ -11105,7 +11105,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.choice.debtNeverMoves".
   ///
   /// In en, this message translates to:
-  /// **'Records {amount} paid to {debt} today. Pay at your bank; Budget Owl moves no money.'**
+  /// **'Records {amount} paid to {debt} today. Pay at your bank; Nightjar Budget moves no money.'**
   String checkIn_choice_debtNeverMoves(String amount, String debt);
 
   /// Web en.json "checkIn.choice.debtNoDate".
@@ -11543,7 +11543,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.odd.noOffer".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl can\'t tell which bill this is, so there\'s nothing to record.'**
+  /// **'Nightjar Budget can\'t tell which bill this is, so there\'s nothing to record.'**
   String get checkIn_odd_noOffer;
 
   /// Web en.json "checkIn.odd.prepaid".
@@ -12257,7 +12257,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "connect.connectedLede").
   ///
   /// In en, this message translates to:
-  /// **'This is a Budget Owl server. What would you like to do?'**
+  /// **'This is a Nightjar Budget server. What would you like to do?'**
   String get connect_connectedLede;
 
   /// Mobile only (l10n/mobile.en.json "connect.connectedTo").
@@ -12299,7 +12299,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "connect.error.notBudgetOwl").
   ///
   /// In en, this message translates to:
-  /// **'Something answered at that address, but it isn\'t a Budget Owl server.'**
+  /// **'Something answered at that address, but it isn\'t a Nightjar Budget server.'**
   String get connect_error_notBudgetOwl;
 
   /// Mobile only (l10n/mobile.en.json "connect.error.phoneNotCleared").
@@ -12335,13 +12335,13 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "connect.lede").
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl runs on your household\'s server. Enter the address you open it at in a browser.'**
+  /// **'Nightjar Budget runs on your household\'s server. Enter the address you use in a browser.'**
   String get connect_lede;
 
   /// Mobile only (l10n/mobile.en.json "connect.problem.cleartext").
   ///
   /// In en, this message translates to:
-  /// **'That address starts with http://. Budget Owl only connects over HTTPS.'**
+  /// **'That address starts with http://. Nightjar Budget only connects over HTTPS.'**
   String get connect_problem_cleartext;
 
   /// Mobile only (l10n/mobile.en.json "connect.problem.cleartextHelp").
@@ -13427,7 +13427,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.extras.note".
   ///
   /// In en, this message translates to:
-  /// **'When a {amount} payment reaches {name}, Budget Owl asks if it\'s this one.'**
+  /// **'When a {amount} payment reaches {name}, Nightjar Budget asks if it\'s this one.'**
   String debt_extras_note(String amount, String name);
 
   /// Web en.json "debt.extras.paid".
@@ -13517,7 +13517,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.field.aprSolvedHint".
   ///
   /// In en, this message translates to:
-  /// **'Let Budget Owl estimate the rate from your other figures. Your own figure is removed.'**
+  /// **'Let Nightjar Budget estimate the rate from your other figures. Your own figure is removed.'**
   String get debt_field_aprSolvedHint;
 
   /// Web en.json "debt.field.balance".
@@ -15263,7 +15263,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.terms.help".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.'**
+  /// **'Nightjar Budget works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.'**
   String get debt_terms_help;
 
   /// Web en.json "debt.terms.promise".
@@ -15413,7 +15413,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "devices.confirmMessagePhone").
   ///
   /// In en, this message translates to:
-  /// **'This is this phone. You\'ll be signed out and its Budget Owl data erased.'**
+  /// **'This is this phone. You\'ll be signed out and its Nightjar Budget data erased.'**
   String get devices_confirmMessagePhone;
 
   /// Web en.json "devices.empty".
@@ -16331,7 +16331,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-content-encoding-refused".
   ///
   /// In en, this message translates to:
-  /// **'That upload was compressed on the way, which Budget Owl doesn\'t accept. Reload the page and try again.'**
+  /// **'That upload was compressed on the way, which Nightjar Budget doesn\'t accept. Reload the page and try again.'**
   String get error_import_content_encoding_refused;
 
   /// Web en.json "error.import-currency-mismatch".
@@ -16343,7 +16343,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-encoding-unsupported".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl can\'t read that character set. Choose another one.'**
+  /// **'Nightjar Budget can\'t read that character set. Choose another one.'**
   String get error_import_encoding_unsupported;
 
   /// Web en.json "error.import-file-empty".
@@ -16373,7 +16373,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-file-malformed.dtd".
   ///
   /// In en, this message translates to:
-  /// **'That file contains a document type declaration. Bank statements don\'t need one, and Budget Owl doesn\'t read them.'**
+  /// **'That file contains a document type declaration. Bank statements don\'t need one, and Nightjar Budget doesn\'t read them.'**
   String get error_import_file_malformed_dtd;
 
   /// Web en.json "error.import-file-malformed.element-too-long".
@@ -16403,7 +16403,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-file-malformed.not-a-statement".
   ///
   /// In en, this message translates to:
-  /// **'That file doesn\'t contain a statement Budget Owl can read.'**
+  /// **'That file doesn\'t contain a statement Nightjar Budget can read.'**
   String get error_import_file_malformed_not_a_statement;
 
   /// Web en.json "error.import-file-malformed.too-deep".
@@ -16415,13 +16415,13 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-file-malformed.too-many-columns".
   ///
   /// In en, this message translates to:
-  /// **'That file has more columns than any statement Budget Owl reads.'**
+  /// **'That file has more columns than any statement Nightjar Budget reads.'**
   String get error_import_file_malformed_too_many_columns;
 
   /// Web en.json "error.import-file-malformed.too-many-elements".
   ///
   /// In en, this message translates to:
-  /// **'That file has more parts than any statement Budget Owl reads.'**
+  /// **'That file has more parts than any statement Nightjar Budget reads.'**
   String get error_import_file_malformed_too_many_elements;
 
   /// Web en.json "error.import-file-malformed.unclosed-quote".
@@ -16439,7 +16439,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-file-too-large".
   ///
   /// In en, this message translates to:
-  /// **'That file is larger than Budget Owl reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Budget Owl has a lower limit; ask whoever runs it.'**
+  /// **'That file is larger than Nightjar Budget reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Nightjar Budget has a lower limit; ask whoever runs it.'**
   String get error_import_file_too_large;
 
   /// Web en.json "error.import-format-mismatch".
@@ -16463,7 +16463,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.import-too-many-rows".
   ///
   /// In en, this message translates to:
-  /// **'That file has more than 10,000 transactions, the most Budget Owl reads at once. Export a shorter date range and import it in parts.'**
+  /// **'That file has more than 10,000 transactions, the most Nightjar Budget reads at once. Export a shorter date range and import it in parts.'**
   String get error_import_too_many_rows;
 
   /// Web en.json "error.income-deposit-linked".
@@ -16589,7 +16589,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.network".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl couldn\'t be reached. Check the server and your connection, then retry.'**
+  /// **'Nightjar Budget couldn\'t be reached. Check the server and your connection, then retry.'**
   String get error_network;
 
   /// Web en.json "error.not-a-member".
@@ -16763,7 +16763,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.planned-extra-limit-reached".
   ///
   /// In en, this message translates to:
-  /// **'You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.'**
+  /// **'You have the most planned extras Nightjar Budget keeps (600). Delete old ones to add more.'**
   String get error_planned_extra_limit_reached;
 
   /// Web en.json "error.planned-extra-link-invalid".
@@ -16871,7 +16871,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.scenario-limit-reached".
   ///
   /// In en, this message translates to:
-  /// **'You have 10 scenarios, the most Budget Owl keeps. Delete one first.'**
+  /// **'You have 10 scenarios, the most Nightjar Budget keeps. Delete one first.'**
   String get error_scenario_limit_reached;
 
   /// Web en.json "error.scenario-name-taken".
@@ -19427,7 +19427,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.balanceDiffers".
   ///
   /// In en, this message translates to:
-  /// **'Those two differ. That\'s usual when your opening balance or older transactions in Budget Owl don\'t match the bank\'s. Worth checking before you rely on either.'**
+  /// **'Those two differ. That\'s usual when your opening balance or older transactions in Nightjar Budget don\'t match the bank\'s. Worth checking before you rely on either.'**
   String get import_balanceDiffers;
 
   /// Web en.json "import.balanceMatches".
@@ -19439,13 +19439,13 @@ abstract class AppLocalizations {
   /// Web en.json "import.balanceNow".
   ///
   /// In en, this message translates to:
-  /// **'Balance in Budget Owl now'**
+  /// **'Balance in Nightjar Budget now'**
   String get import_balanceNow;
 
   /// Web en.json "import.bankSays".
   ///
   /// In en, this message translates to:
-  /// **'Your bank says the balance is {bank}. After this import, Budget Owl will say {after}.'**
+  /// **'Your bank says the balance is {bank}. After this import, Nightjar Budget will say {after}.'**
   String import_bankSays(String bank, String after);
 
   /// Web en.json "import.card.addPart".
@@ -19901,7 +19901,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.fileHint".
   ///
   /// In en, this message translates to:
-  /// **'OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Budget Owl server and isn\'t kept after the import.'**
+  /// **'OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Nightjar Budget server and isn\'t kept after the import.'**
   String get import_fileHint;
 
   /// Web en.json "import.format".
@@ -20110,7 +20110,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.mappingSuggested".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl guessed these settings from the file. Check them, then update the preview.'**
+  /// **'Nightjar Budget guessed these settings from the file. Check them, then update the preview.'**
   String get import_mappingSuggested;
 
   /// Web en.json "import.moneyIn".
@@ -20188,7 +20188,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "import.phone.sharedUnsupported").
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.'**
+  /// **'Nightjar Budget couldn\'t use what was shared. Share a CSV, OFX, QFX or QIF statement file.'**
   String get import_phone_sharedUnsupported;
 
   /// Web en.json "import.preview".
@@ -20224,7 +20224,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.reusedIdentifier".
   ///
   /// In en, this message translates to:
-  /// **'Your bank\'s file used the same reference for more than one transaction, so Budget Owl told them apart by date, amount and payee instead.'**
+  /// **'Your bank\'s file used the same reference for more than one transaction, so Nightjar Budget told them apart by date, amount and payee instead.'**
   String get import_reusedIdentifier;
 
   /// Web en.json "import.role.AMOUNT".
@@ -20290,7 +20290,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.row.row-amount-too-large".
   ///
   /// In en, this message translates to:
-  /// **'The amount is larger than Budget Owl records.'**
+  /// **'The amount is larger than Nightjar Budget records.'**
   String get import_row_row_amount_too_large;
 
   /// Web en.json "import.row.row-amount-too-precise".
@@ -20338,7 +20338,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.row.row-entity-unknown".
   ///
   /// In en, this message translates to:
-  /// **'It contains a character code Budget Owl doesn\'t recognise.'**
+  /// **'It contains a character code Nightjar Budget doesn\'t recognise.'**
   String get import_row_row_entity_unknown;
 
   /// Web en.json "import.row.row-missing-field".
@@ -20524,7 +20524,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.textCut".
   ///
   /// In en, this message translates to:
-  /// **'Some payees or notes were longer than Budget Owl keeps, so they\'ve been shortened.'**
+  /// **'Some payees or notes were longer than Nightjar Budget keeps, so they\'ve been shortened.'**
   String get import_textCut;
 
   /// Web en.json "import.title".
@@ -20536,7 +20536,7 @@ abstract class AppLocalizations {
   /// Web en.json "import.tooLarge".
   ///
   /// In en, this message translates to:
-  /// **'That file is larger than 5 MB, the most Budget Owl reads at once. Export a shorter date range from your bank and import it in parts.'**
+  /// **'That file is larger than 5 MB, the most Nightjar Budget reads at once. Export a shorter date range from your bank and import it in parts.'**
   String get import_tooLarge;
 
   /// Web en.json "import.undo".
@@ -21082,7 +21082,7 @@ abstract class AppLocalizations {
   /// Web en.json "join.disclosure.nothingHidden".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl doesn\'t hide it from them, and the rest of the household sees it too.'**
+  /// **'Nightjar Budget doesn\'t hide it from them, and the rest of the household sees it too.'**
   String get join_disclosure_nothingHidden;
 
   /// Web en.json "join.disclosure.operator".
@@ -21142,7 +21142,7 @@ abstract class AppLocalizations {
   /// Web en.json "join.lede".
   ///
   /// In en, this message translates to:
-  /// **'Someone has invited you to share a household\'s budget on this Budget Owl instance.'**
+  /// **'Someone has invited you to share a household\'s budget on this Nightjar Budget instance.'**
   String get join_lede;
 
   /// Web en.json "join.name".
@@ -21406,7 +21406,7 @@ abstract class AppLocalizations {
   /// Web en.json "logs.area.OTHER".
   ///
   /// In en, this message translates to:
-  /// **'Other Budget Owl'**
+  /// **'Other Nightjar Budget'**
   String get logs_area_OTHER;
 
   /// Web en.json "logs.area.PLANNER".
@@ -22234,7 +22234,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "more.signOutMessage").
   ///
   /// In en, this message translates to:
-  /// **'This phone\'s Budget Owl data is erased. Household data stays on the server.'**
+  /// **'This phone\'s Nightjar Budget data is erased. Household data stays on the server.'**
   String get more_signOutMessage;
 
   /// Mobile only (l10n/mobile.en.json "more.thisServer").
@@ -22642,7 +22642,7 @@ abstract class AppLocalizations {
   /// Web en.json "needsYou.home.lede".
   ///
   /// In en, this message translates to:
-  /// **'Only things Budget Owl couldn\'t be sure about.'**
+  /// **'Only things Nightjar Budget couldn\'t be sure about.'**
   String get needsYou_home_lede;
 
   /// Web en.json "needsYou.home.next".
@@ -22714,7 +22714,7 @@ abstract class AppLocalizations {
   /// Web en.json "needsYou.lede".
   ///
   /// In en, this message translates to:
-  /// **'Only what Budget Owl couldn\'t be sure about. One tap each.'**
+  /// **'Only what Nightjar Budget couldn\'t be sure about. One tap each.'**
   String get needsYou_lede;
 
   /// Web en.json "needsYou.nextCheck".
@@ -23074,7 +23074,7 @@ abstract class AppLocalizations {
   /// Web en.json "netWorth.notInWhy".
   ///
   /// In en, this message translates to:
-  /// **'It\'s {amount} in {currency}. Budget Owl never mixes currencies.'**
+  /// **'It\'s {amount} in {currency}. Nightjar Budget never mixes currencies.'**
   String netWorth_notInWhy(String amount, String currency);
 
   /// Web en.json "netWorth.showTable".
@@ -23118,90 +23118,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you owe'**
   String get netWorth_whatYouOwe;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.fresh").
-  ///
-  /// In en, this message translates to:
-  /// **'Only this phone\'s settings start fresh: the theme, card reminders, Leave it and Not yet.'**
-  String get nightjar_fresh;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.howToSwitch").
-  ///
-  /// In en, this message translates to:
-  /// **'How to switch'**
-  String get nightjar_howToSwitch;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.notNow").
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get nightjar_notNow;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.noticeBody").
-  ///
-  /// In en, this message translates to:
-  /// **'Install the Nightjar app, sign in to this server, then remove this one.'**
-  String get nightjar_noticeBody;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.noticeTitle").
-  ///
-  /// In en, this message translates to:
-  /// **'Budget Owl is now Nightjar Budget'**
-  String get nightjar_noticeTitle;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.sheetLede").
-  ///
-  /// In en, this message translates to:
-  /// **'Nightjar is a new app, so this one can\'t update into it. It takes four steps.'**
-  String get nightjar_sheetLede;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.sheetTitle").
-  ///
-  /// In en, this message translates to:
-  /// **'Switch to Nightjar Budget'**
-  String get nightjar_sheetTitle;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallAndroid").
-  ///
-  /// In en, this message translates to:
-  /// **'In Obtainium, add the same GitHub link again and install Nightjar.'**
-  String get nightjar_stepInstallAndroid;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallIos").
-  ///
-  /// In en, this message translates to:
-  /// **'Ask whoever runs your server to put Nightjar on this phone.'**
-  String get nightjar_stepInstallIos;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveAndroid").
-  ///
-  /// In en, this message translates to:
-  /// **'Uninstall Budget Owl and remove it from Obtainium.'**
-  String get nightjar_stepRemoveAndroid;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveIos").
-  ///
-  /// In en, this message translates to:
-  /// **'Uninstall Budget Owl.'**
-  String get nightjar_stepRemoveIos;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignIn").
-  ///
-  /// In en, this message translates to:
-  /// **'Open Nightjar and sign in to {server}.'**
-  String nightjar_stepSignIn(String server);
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignInHere").
-  ///
-  /// In en, this message translates to:
-  /// **'Open Nightjar and sign in to this server.'**
-  String get nightjar_stepSignInHere;
-
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignOut").
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out of Budget Owl. This also cancels its card reminders.'**
-  String get nightjar_stepSignOut;
 
   /// Web en.json "noHousehold.body".
   ///
@@ -23506,7 +23422,7 @@ abstract class AppLocalizations {
   /// Web en.json "notifications.webhookHint".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl posts a small JSON message here. Starts with https://.'**
+  /// **'Nightjar Budget posts a small JSON message here. Starts with https://.'**
   String get notifications_webhookHint;
 
   /// Mobile only (l10n/mobile.en.json "offline.dayAgo").
@@ -25504,7 +25420,7 @@ abstract class AppLocalizations {
   /// Web en.json "planner.status.UNREADABLE".
   ///
   /// In en, this message translates to:
-  /// **'Made by a newer version of Budget Owl.'**
+  /// **'Made by a newer version of Nightjar Budget.'**
   String get planner_status_UNREADABLE;
 
   /// Web en.json "planner.title".
@@ -25564,7 +25480,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersBlocked").
   ///
   /// In en, this message translates to:
-  /// **'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.'**
+  /// **'Notifications are off for Nightjar Budget. Turn them on in your phone\'s settings.'**
   String get preferences_cardRemindersBlocked;
 
   /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
@@ -25750,7 +25666,7 @@ abstract class AppLocalizations {
   /// Web en.json "preferences.version".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl {version}'**
+  /// **'Nightjar Budget {version}'**
   String preferences_version(String version);
 
   /// Web en.json "preferences.yourData".
@@ -25768,7 +25684,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "privacy.hidden").
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl is hidden while the app is in the background.'**
+  /// **'Nightjar Budget is hidden while the app is in the background.'**
   String get privacy_hidden;
 
   /// Mobile only (l10n/mobile.en.json "reminders.cardBodyHiddenOne").
@@ -25990,7 +25906,7 @@ abstract class AppLocalizations {
   /// Web en.json "rules.bank.OUTSIDE".
   ///
   /// In en, this message translates to:
-  /// **'Paid from an account Budget Owl doesn\'t track.'**
+  /// **'Paid from an account Nightjar doesn\'t track.'**
   String get rules_bank_OUTSIDE;
 
   /// Web en.json "rules.bank.askAgain".
@@ -26008,7 +25924,7 @@ abstract class AppLocalizations {
   /// Web en.json "rules.bank.askAgainMessage".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl tries to match it again, and asks in Needs you if it can\'t.'**
+  /// **'Nightjar tries to match it again, and asks in Needs you if it can\'t.'**
   String get rules_bank_askAgainMessage;
 
   /// Web en.json "rules.bank.asked".
@@ -26248,7 +26164,7 @@ abstract class AppLocalizations {
   /// Web en.json "rules.lede".
   ///
   /// In en, this message translates to:
-  /// **'What Budget Owl does on its own with rows from your bank and imported files.'**
+  /// **'What Nightjar Budget does on its own with rows from your bank and imported files.'**
   String get rules_lede;
 
   /// Web en.json "rules.manage".
@@ -26644,13 +26560,13 @@ abstract class AppLocalizations {
   /// Web en.json "signIn.where".
   ///
   /// In en, this message translates to:
-  /// **'Sign in to Budget Owl on {host}'**
+  /// **'Sign in to Nightjar Budget on {host}'**
   String signIn_where(String host);
 
   /// Mobile only (l10n/mobile.en.json "signOut.incomplete").
   ///
   /// In en, this message translates to:
-  /// **'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.'**
+  /// **'This phone couldn\'t finish signing out. Try again, or remove Nightjar from the phone.'**
   String get signOut_incomplete;
 
   /// Web en.json "tab.accounts".
@@ -27916,7 +27832,7 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.matchedByOwl".
   ///
   /// In en, this message translates to:
-  /// **'Matched by Budget Owl'**
+  /// **'Matched by Nightjar Budget'**
   String get transactions_matchedByOwl;
 
   /// Web en.json "transactions.minus".
@@ -28018,7 +27934,7 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.owl.body".
   ///
   /// In en, this message translates to:
-  /// **'Pick one. Budget Owl can remember the shop for next time.'**
+  /// **'Pick one. Nightjar Budget can remember the shop for next time.'**
   String get transactions_owl_body;
 
   /// Web en.json "transactions.owl.show".
@@ -28186,7 +28102,7 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.panel.waitingHow".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl pairs it on its own when the payment leaving your bank account syncs.'**
+  /// **'Nightjar Budget pairs it on its own when the payment leaving your bank account syncs.'**
   String get transactions_panel_waitingHow;
 
   /// Web en.json "transactions.panel.whatWasIt".
@@ -28966,7 +28882,7 @@ abstract class AppLocalizations {
   /// Web en.json "whatsNew.lede".
   ///
   /// In en, this message translates to:
-  /// **'What changed in each version of Budget Owl.'**
+  /// **'What changed in each version of Nightjar Budget.'**
   String get whatsNew_lede;
 
   /// Web en.json "whatsNew.new".

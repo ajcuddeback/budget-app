@@ -2,12 +2,12 @@
 
 When you move money between two of your own accounts, each bank shows its own half: money out of
 one statement, money into the other, often a day or two apart. Imported, that's two ordinary
-transactions, and Budget Owl would count one as spending and the other as income.
+transactions, and Nightjar Budget would count one as spending and the other as income.
 
-Pairing tells Budget Owl the two rows are one transfer. They stop counting as spending or income,
+Pairing tells Nightjar Budget the two rows are one transfer. They stop counting as spending or income,
 and each keeps the date its own bank gave it.
 
-Budget Owl never pairs rows for you, and never suggests which rows go together. You choose.
+Nightjar Budget never pairs rows for you, and never suggests which rows go together. You choose.
 
 ## Before you start
 

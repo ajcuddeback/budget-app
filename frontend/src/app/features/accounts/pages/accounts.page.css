@@ -5,7 +5,7 @@
   align-items: flex-end;
 }
 
-/* Desktop: the groups on the left, about 2 : 1 with the currency card and the owl note. */
+/* Desktop: the groups on the left, about 2 : 1 with the currency card and the mascot note. */
 .layout {
   display: grid;
   gap: var(--space-5);
@@ -31,12 +31,12 @@
   }
 }
 
-/* Phone and tablet: the currency card first, and no owl note. */
+/* Phone and tablet: the currency card first, and no mascot note. */
 @media (max-width: 63.99rem) {
   .side {
     order: -1;
   }
-  .owl-note {
+  .mascot-note {
     display: none;
   }
 }
@@ -58,7 +58,7 @@
 
 /* The note's second line, set as its first (the note's own text style). The slot it rides in
    starts a step lower; pulled up so the two lines read as one paragraph pair. */
-.owl-more {
+.mascot-more {
   margin: calc(-1 * var(--space-1)) 0 0;
   color: var(--ink-2);
   font-size: var(--text-small);

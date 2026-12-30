@@ -165,8 +165,8 @@
   margin: 0;
 }
 
-.empty-owl {
-  font-size: var(--owl-lg);
+.empty-mascot {
+  font-size: var(--mascot-lg);
 }
 
 .goal-chip {

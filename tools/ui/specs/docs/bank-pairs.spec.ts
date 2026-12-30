@@ -23,8 +23,8 @@ test('@doc bank pairs', async ({ page, doc }) => {
   doc.guide('how-card-payments-and-transfers-are-matched');
   await stage(page);
   await page.goto('/');
-  await expect(page.getByText('Budget Owl matched 1 thing from your bank')).toBeVisible();
-  await doc.capture('home', 'Home, with the line Budget Owl matched 1 thing from your bank.', {
+  await expect(page.getByText('Nightjar Budget matched 1 thing from your bank')).toBeVisible();
+  await doc.capture('home', 'Home, with the line Nightjar Budget matched 1 thing from your bank.', {
     highlight: page.getByRole('link', { name: 'Review' }),
     step: 1,
   });
@@ -46,7 +46,7 @@ test('@doc bank pairs', async ({ page, doc }) => {
 
   await doc.capture(
     'outside',
-    "Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.",
+    "Paid from an account Nightjar Budget doesn't track?, with Yes, mark it and No.",
     { highlight: page.getByRole('button', { name: 'Yes, mark it' }), step: 1 },
   );
 });

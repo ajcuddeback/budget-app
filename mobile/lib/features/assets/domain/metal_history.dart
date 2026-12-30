@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes `GET /api/assets/metals/history` and the `metal-entries` routes send (assets.md,
 /// *Value history*). **Every amount and quantity is a string**, checked at the boundary and never

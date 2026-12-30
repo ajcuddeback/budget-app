@@ -1,16 +1,16 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart' show PlanStepPage;
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/domain/requests.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/goals/domain/goal.dart' show PlanStepPage;
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/domain/requests.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The household's scenarios. No household id anywhere: the server resolves it from the caller's
 /// membership (ADR-0017). The list, one scenario and a comparison share one rate limit (30 reads a

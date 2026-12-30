@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/credit_usage.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/credit_usage.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The wire shapes of the debt API, as `DebtResponses.java` sends them (debt-plan.md).
 ///
@@ -338,7 +338,7 @@ final class Debt {
   /// The balance against the limit in force, with the household's level; null without one.
   final CreditUsage? creditUsage;
 
-  /// For a loan the bank keeps (#165), when Budget Owl last reached the bank and whether it is
+  /// For a loan the bank keeps (#165), when Nightjar Budget last reached the bank and whether it is
   /// failing to now (#174, bank-connections.md rule 33b); null for any other debt.
   final BankCheck? bankCheck;
 

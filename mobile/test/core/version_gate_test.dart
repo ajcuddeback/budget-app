@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';
@@ -121,7 +121,7 @@ void main() {
         requestOptions: o,
       ),
     ),
-    ('not answering as Budget Owl', (_) async => text(503, 'Bad gateway')),
+    ('not answering as Nightjar Budget', (_) async => text(503, 'Bad gateway')),
   ]) {
     test(
       'a check that is $name keeps writes off, reads on, and is retried on the next refresh',

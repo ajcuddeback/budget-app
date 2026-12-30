@@ -584,6 +584,11 @@ class BankReverseMatchIT extends BankTestBase {
                 first,
                 "12.00",
                 ",\"recordTransaction\":true,\"paidFromAccountId\":\"" + account + "\"");
+        // A payment today keeps the balance a logged one on every day of the month. Without it, the
+        // answer moves the last payment to the last day of last month, and from the same day this
+        // month (Dec 30 for Nov 30) a whole month has passed: the balance rightly assumes this
+        // month's minimum, and the exact figure below would hold only early in the month.
+        pay(owner, debt, LocalDate.parse(day(0)), "7.00", "");
         String interest = "SELECT interest FROM debt_payments WHERE amount = 12";
         assertThat(jdbc.queryForObject(interest, BigDecimal.class)).isPositive();
         BigDecimal owed = owed(owner, debt);

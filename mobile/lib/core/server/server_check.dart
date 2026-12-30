@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:budget_owl/core/http/transport_failure.dart';
-import 'package:budget_owl/core/server/server_address.dart';
 import 'package:dio/dio.dart';
+import 'package:nightjar/core/http/transport_failure.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 /// The API version this app was written against (`GET /api/meta`, ADR-0042).
 const int clientApiVersion = 1;
@@ -15,7 +15,8 @@ enum ConnectProblem {
   certificateWrongName,
   notBudgetOwl,
 
-  /// The server's rate limit (`429`): it is Budget Owl, asked too often. Not "not Budget Owl".
+  /// The server's rate limit (`429`): it is Nightjar Budget, asked too often. Not "not Nightjar
+  /// Budget".
   busy,
   versionMismatch,
   transport,
@@ -37,7 +38,7 @@ final class ConnectFailure implements Exception {
   String toString() => 'ConnectFailure(${problem.name})';
 }
 
-/// A server that answered `/api/meta` as Budget Owl, in a version this app can talk to.
+/// A server that answered `/api/meta` as Nightjar Budget, in a version this app can talk to.
 final class ServerIdentity {
   const ServerIdentity({required this.apiVersion});
   final int apiVersion;
@@ -47,7 +48,7 @@ final class ServerIdentity {
 ///
 /// The password goes only to an address that answered this over TLS the platform verified
 /// (mobile-app.md, attack 4). No bearer, no cookie, no redirect followed, and at most a few
-/// kilobytes read: a server that is not Budget Owl gets nothing and costs nothing.
+/// kilobytes read: a server that is not Nightjar Budget gets nothing and costs nothing.
 final class ServerCheck {
   ServerCheck(this._adapter);
 
@@ -104,7 +105,7 @@ final class ServerCheck {
     return identify(bytes);
   }
 
-  /// Whether [bytes] are a Budget Owl meta body this app can work with.
+  /// Whether [bytes] are a Nightjar Budget meta body this app can work with.
   static ServerIdentity identify(List<int> bytes) {
     final Object? decoded;
     try {

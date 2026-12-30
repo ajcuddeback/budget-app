@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * {@code GET /api/meta}: identifies a Budget Owl server and its API version (ADR-0042).
+ * {@code GET /api/meta}: identifies a Nightjar Budget server and its API version (ADR-0042).
  *
  * <p><b>The sixth public route</b>, after setup status, first user, login, token issue and
  * invitation acceptance — listed by name in {@code SecurityConfig} and in the public set of {@code
@@ -45,8 +45,8 @@ public class MetaController {
     }
 
     /**
-     * The body, in exactly this order. Nothing that fingerprints an instance beyond "this is Budget
-     * Owl, API N" — see {@link InstanceMetaService}.
+     * The body, in exactly this order. Nothing that fingerprints an instance beyond "this is
+     * Nightjar Budget, API N" — see {@link InstanceMetaService}.
      */
     public record MetaResponse(String app, int apiVersion, int minimumClientApiVersion) {}
 }

@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart'
-    show cardRing, cardShadow;
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart'
+    show cardRing, cardShadow;
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 /// The widest the card grows: the web's 26 rem.
 const double authCardMaxWidth = 416;
 
 /// The screens before anybody is signed in — connect, sign in, set up, join, starting — as one
-/// centred `--surface` card on `--bg`, `--radius-xl` and `--shadow-2`, with the owl mark above it
+/// centred `--surface` card on `--bg`, `--radius-xl` and `--shadow-2`, with the mascot mark above it
 /// (Redesign (A), Sign in). Only the frame: each screen's fields, words and behaviour are its own.
 class AuthCard extends StatelessWidget {
   const AuthCard({
@@ -68,7 +68,9 @@ class AuthCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Center(child: BoIcon(BoIcons.owlCalm, size: SizeTokens.owlSm * 1.6)),
+                        const Center(
+                          child: BoIcon(BoIcons.mascotCalm, size: SizeTokens.mascotSm * 1.6),
+                        ),
                         const SizedBox(height: SpaceTokens.s4),
                         DecoratedBox(
                           decoration: BoxDecoration(

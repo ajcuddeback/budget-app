@@ -134,7 +134,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       // No blank band above the first question: the lede, then the first card.
       const lede = await page
-        .getByText("Only what Budget Owl couldn't be sure about. One tap each.")
+        .getByText("Only what Nightjar Budget couldn't be sure about. One tap each.")
         .boundingBox();
       const first = await page.locator('section.card').first().boundingBox();
       expect((first?.y ?? 999) - ((lede?.y ?? 0) + (lede?.height ?? 0))).toBeLessThan(50);
@@ -192,7 +192,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(
         page
           .getByRole('status')
-          .filter({ hasText: "Undone. Budget Owl won't ask about this payment again." }),
+          .filter({ hasText: "Undone. Nightjar Budget won't ask about this payment again." }),
       ).toBeVisible();
       await expect(held).toHaveCount(0);
       ui.noErrors();

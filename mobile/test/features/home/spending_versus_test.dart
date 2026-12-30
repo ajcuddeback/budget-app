@@ -1,9 +1,9 @@
-import 'package:budget_owl/features/home/domain/home_cards.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
-import 'package:budget_owl/shared/widgets/spending_by_category.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/home/domain/home_cards.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
+import 'package:nightjar/shared/widgets/spending_by_category.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 import '../../shared/widgets/component_harness.dart';
 

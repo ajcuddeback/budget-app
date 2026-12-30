@@ -1,28 +1,28 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
-import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/check_in/domain/requests.dart';
-import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/pay_link.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/presentation/bank_pair_inbox.dart';
+import 'package:nightjar/features/bank/presentation/bank_questions.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/bills/presentation/bill_questions.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/check_in/domain/requests.dart';
+import 'package:nightjar/features/check_in/presentation/check_in_text.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/pay_link.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 /// What a step may do. Every write goes back to the screen, which holds the one write in flight
 /// and decides what a refusal means.
@@ -107,7 +107,7 @@ class StepSection extends StatelessWidget {
     this.billQuestions = 0,
     this.surplus,
     this.progress = '',
-    this.owl = true,
+    this.mascot = true,
     super.key,
   });
 
@@ -134,8 +134,9 @@ class StepSection extends StatelessWidget {
   /// "2 of 3 answered", beside Finish.
   final String progress;
 
-  /// Whether the streak may be the owl's moment; not when the owl already says nothing is new.
-  final bool owl;
+  /// Whether the streak may be the mascot's moment; not when the mascot already says nothing is
+  /// new.
+  final bool mascot;
 
   int get _extra => step.step == StepName.whatsNew ? billQuestions : 0;
 
@@ -556,8 +557,8 @@ class StepSection extends StatelessWidget {
                   ),
                 ),
               if (due != null) Muted(due),
-              if (streak != null && owl)
-                OwlNote(title: streak, mood: OwlMood.happy, tone: OwlNoteTone.brand)
+              if (streak != null && mascot)
+                MascotNote(title: streak, mood: MascotMood.happy, tone: MascotNoteTone.brand)
               else if (streak != null)
                 Text(streak, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
               if (actions.editable) ...[

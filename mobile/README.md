@@ -1,4 +1,4 @@
-# Budget Owl for phones
+# Nightjar Budget for phones
 
 The Flutter app for iOS and Android (ADR-0019). It talks only to the server its user types in,
 over HTTPS, with a bearer token, and keeps an encrypted cache of what it last read (ADR-0042).
@@ -185,7 +185,7 @@ exchanges, fails the test on anything else, and refuses a file that answers one 
 - **Riverpod 3 retries a failed provider by default** (up to ten times with backoff). The app's
   `ProviderScope` passes `retry: noRetry`; a test container must too, or a 401 becomes a burst.
 - **`dart:io` on Android ignores user-installed CAs by itself**, whatever the network security
-  config says. `MainActivity`'s `app.budgetowl/trust` channel reads them; **a server is trusted
+  config says. `MainActivity`'s `app.nightjar/trust` channel reads them; **a server is trusted
   through at most one**, pinned at connect (`PhoneTrustAdapter.checkAndPin`: none if the system
   roots verify it) and stored with the address (`budget_owl.server_ca_pin`). Never trust the whole
   user store — a device-management CA is in it — and never add a `badCertificateCallback`. The

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
 
 /// The native clipboard methods: MainActivity.kt on Android, AppDelegate.swift on iOS.
-const MethodChannel clipboardChannel = MethodChannel('app.budgetowl/clipboard');
+const MethodChannel clipboardChannel = MethodChannel('app.nightjar/clipboard');
 
 /// What the native side decided when asked to take a copy back.
 enum ClearOutcome {

@@ -26,7 +26,7 @@ class NotificationContentTest {
     void saysABillIsDueWithoutItsNameOrAmountByDefault() {
         NotificationMessage message = NotificationContent.of(List.of(rent(1)), false, TODAY);
 
-        assertThat(message.text()).isEqualTo("A bill is due tomorrow. Open Budget Owl to see it.");
+        assertThat(message.text()).isEqualTo("A bill is due tomorrow. Open Nightjar to see it.");
         assertThat(message.text())
                 .doesNotContain("Rent")
                 .doesNotContain("1200")
@@ -62,7 +62,7 @@ class NotificationContentTest {
 
         assertThat(message.count()).isEqualTo(2);
         assertThat(message.text())
-                .isEqualTo("2 bills are due in the next 3 days. Open Budget Owl to see them.");
+                .isEqualTo("2 bills are due in the next 3 days. Open Nightjar to see them.");
     }
 
     @Test
@@ -95,7 +95,7 @@ class NotificationContentTest {
                         Money.of("45", "USD"));
 
         assertThat(NotificationContent.of(List.of(visa), false, TODAY).text())
-                .isEqualTo("A debt payment is due tomorrow. Open Budget Owl to see it.");
+                .isEqualTo("A debt payment is due tomorrow. Open Nightjar to see it.");
         assertThat(NotificationContent.of(List.of(visa), true, TODAY).text())
                 .isEqualTo("Visa is due tomorrow: 45.00 USD.");
     }
@@ -109,7 +109,7 @@ class NotificationContentTest {
                         Alert.BankTrouble.NEEDS_RELINKING);
 
         assertThat(NotificationContent.of(List.of(bank), false, TODAY).text())
-                .isEqualTo("A bank connection needs attention. Open Budget Owl to see it.");
+                .isEqualTo("A bank connection needs attention. Open Nightjar to see it.");
         assertThat(NotificationContent.of(List.of(bank), true, TODAY).text())
                 .isEqualTo("The bank connection for Joint checking, Savings needs re-linking.");
     }
@@ -121,7 +121,7 @@ class NotificationContentTest {
         assertThat(NotificationContent.of(List.of(job), false, TODAY).text())
                 .doesNotContain("bank");
         assertThat(NotificationContent.of(List.of(job), true, TODAY).text())
-                .isEqualTo("The bank sync job on your Budget Owl server failed.");
+                .isEqualTo("The bank sync job on your Nightjar Budget server failed.");
     }
 
     @Test
@@ -139,6 +139,6 @@ class NotificationContentTest {
     @Test
     void theTestMessageSaysNothingAboutTheHousehold() {
         assertThat(NotificationContent.test().text())
-                .isEqualTo("This is a test from Budget Owl. Notifications are working.");
+                .isEqualTo("This is a test from Nightjar Budget. Notifications are working.");
     }
 }

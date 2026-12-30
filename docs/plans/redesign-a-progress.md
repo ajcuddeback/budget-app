@@ -34,7 +34,7 @@ regenerated from the merged code and read.
 - Tests: `tools/ui/specs/app/shell.spec.ts` rewritten; `app.spec.ts`, `places.spec.ts`,
   `jump-bar.component.spec.ts`, `page-action.spec.ts`; `mobile/test/core/shell_test.dart`; the
   phone goldens that draw the shell (every screen's, Home and More among them) rebaselined.
-- Guides: `use-budget-owl-on-your-phone` rewritten for the new bar; every "More in the menu across
+- Guides: `use-nightjar-on-your-phone` rewritten for the new bar; every "More in the menu across
   the top" step rewritten for the place it now lives in.
 
 **Deferred, and why:**
@@ -107,7 +107,7 @@ integration (`redesign-a.md`, *Integration decisions*, 5 and 6).
 
 - Budget's *This month* tab at `/budget` (web) and the Budget tab's first page (phone): Still free
   with its bar, legend and *How is this worked out?*; the envelopes as jars on cards that open the
-  envelope's log in the shared sheet; the owl's one fix (**Raise to** the envelope's `spent`, this
+  envelope's log in the shared sheet; the nightjar's one fix (**Raise to** the envelope's `spent`, this
   month only, with **Undo**, and **Leave it** kept per device); the fresh month with **Repeat
   August's N envelopes** stopping at the first refusal; Spending by category (one shared card with
   Home) and Bills this month. Each card loads and fails on its own; a `VIEWER` gets no write control.
@@ -139,7 +139,7 @@ kept). What each screen built, and where it reads its section differently, is un
 built (phase 5a)* in `docs/features/accounts.md` and `docs/features/bills-and-income.md`.
 
 - **Accounts:** the three groups (*Linked to your bank*, *Kept by hand*, *What you owe*), the
-  currency card and the owl note, from one grouping rule on both clients. Kept by hand is fully
+  currency card and the nightjar note, from one grouping rule on both clients. Kept by hand is fully
   usable by hand: **Add spending** on every hand-kept row, the type's pill (*Pay this card*,
   *Import a statement*, *Update the balance*), *By hand · Aug 9* from the new `lastActivityOn`, and
   **Update the balance** on a debt no bank sends.
@@ -191,7 +191,7 @@ A kept-by-hand row has no bank slot, so none of it can crowd out the hand-kept p
 
 **Done, both clients**, on `claude/redesign-a-p5b` (`goals.md`, *As built (Redesign (A))*;
 `debt-plan.md`, *As built (web and phone, 0.9.0)*; `planner.md`): Goals as cards with the shared
-avatar, chip and owl; the Debt plan's hero, rungs and planned-extras card; What if… with its
+avatar, chip and nightjar; the Debt plan's hero, rungs and planned-extras card; What if… with its
 scenarios. No server change. Two bugs found in review were fixed at integration: *I've paid it*
 now counts toward the planned extra it was tapped on (#186), and What if… acts on the scenario it
 started with even after a quick switch.

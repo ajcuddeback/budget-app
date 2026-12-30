@@ -393,7 +393,7 @@ describe('EnvelopesPage', () => {
     expect(billsService.list).toHaveBeenLastCalledWith(now, false);
   });
 
-  describe("the owl's one fix", () => {
+  describe("the mascot's one fix", () => {
     const FUEL: Envelope = {
       ...OVERSPENT,
       id: 'e3',
@@ -407,7 +407,7 @@ describe('EnvelopesPage', () => {
     it('picks the envelope furthest over and says raising the plan moves no money', async () => {
       const fixture = await render({ envelopes: [GROCERIES, OVERSPENT, FUEL] });
 
-      const note = root(fixture).querySelector('app-owl-note')!.textContent!;
+      const note = root(fixture).querySelector('app-mascot-note')!.textContent!;
       expect(note).toContain('Fuel went £40.00 over.');
       expect(note).toContain('Raising the plan moves no money. Still free stays the same.');
       expect(buttonNamed(root(fixture), 'Raise to £90.00')).toBeTruthy();
@@ -465,7 +465,7 @@ describe('EnvelopesPage', () => {
       buttonNamed(root(fixture), 'Raise to £90.00').click();
       await settle(fixture);
 
-      expect(root(fixture).querySelector('app-owl-note')?.textContent).toContain(
+      expect(root(fixture).querySelector('app-mascot-note')?.textContent).toContain(
         'Fuel went £40.00 over.',
       );
       expect(root(fixture).querySelector('app-error-alert')?.textContent?.trim()).not.toBe('');
@@ -476,17 +476,17 @@ describe('EnvelopesPage', () => {
 
       buttonNamed(root(fixture), 'Leave it').click();
       await settle(fixture);
-      expect(root(fixture).querySelector('app-owl-note')).toBeNull();
+      expect(root(fixture).querySelector('app-mascot-note')).toBeNull();
 
       TestBed.resetTestingModule();
       const again = await render({ envelopes: [FUEL] });
-      expect(root(again).querySelector('app-owl-note')).toBeNull();
+      expect(root(again).querySelector('app-mascot-note')).toBeNull();
     });
 
     it('shows a viewer the two lines and no buttons', async () => {
       const fixture = await render({ role: 'VIEWER', envelopes: [FUEL] });
 
-      const note = root(fixture).querySelector('app-owl-note')!;
+      const note = root(fixture).querySelector('app-mascot-note')!;
       expect(note.textContent).toContain('Fuel went £40.00 over.');
       expect(note.querySelectorAll('button').length).toBe(0);
     });
@@ -551,7 +551,7 @@ describe('EnvelopesPage', () => {
     await settle(fixture);
 
     expect(text(fixture)).toContain('Repeat this every month?');
-    // After the jars: the owl's fix is the one thing between Still free and the envelopes.
+    // After the jars: the mascot's fix is the one thing between Still free and the envelopes.
     const grid = root(fixture).querySelector('ul.grid')!;
     const offer = root(fixture).querySelector('section.offer')!;
     expect(grid.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

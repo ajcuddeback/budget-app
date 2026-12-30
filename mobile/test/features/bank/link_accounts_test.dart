@@ -1,6 +1,6 @@
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/harness.dart';
@@ -343,8 +343,9 @@ void main() {
           'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.',
       'provider-error': 'SimpleFIN answered with an error. Try again later.',
       'provider-unreadable':
-          "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
-      'provider-redirected': 'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+          "Nightjar couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+      'provider-redirected':
+          'SimpleFIN sent Nightjar elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
       'provider-unavailable': 'SimpleFIN could not be reached. Try again later.',
     };
 
@@ -425,7 +426,7 @@ void main() {
         );
       await open(tester, shape);
       expect(
-        find.textContaining('Budget Owl asks SimpleFIN only so often, to keep your access safe.'),
+        find.textContaining('Nightjar asks SimpleFIN only so often, to keep your access safe.'),
         findsOneWidget,
       );
       expect(find.textContaining('Try again at Aug 20'), findsOneWidget);

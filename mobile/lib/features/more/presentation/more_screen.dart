@@ -1,21 +1,21 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/destinations.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
-import 'package:budget_owl/features/rules/data/rules.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/destinations.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/check_in/data/check_in_repository.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/needs_you/data/needs_you_repository.dart';
+import 'package:nightjar/features/rules/data/rules.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// More (mobile-app.md, "Redesign (A)"): the places the bottom bar has no room for, in four
 /// groups — Every week, Plans, Your money, Settings — then the pages reached from inside a place,

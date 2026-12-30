@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <title>Budget Owl</title>
-  <rect width="100" height="100" rx="18" fill="#56633f"/>
-  <path d="M14 27 L34 38 L50 31 L66 38 L86 27" fill="none" stroke="#f9f4ed" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="57" r="15" fill="none" stroke="#f9f4ed" stroke-width="10"/>
-  <circle cx="68" cy="57" r="15" fill="none" stroke="#f9f4ed" stroke-width="10"/>
-  <circle cx="32" cy="57" r="5" fill="#f9f4ed"/>
-  <circle cx="68" cy="57" r="5" fill="#f9f4ed"/>
-  <path d="M44 74 L56 74 L50 84 Z" fill="#f6a06b"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"><title>Nightjar Budget</title><rect width="512" height="512" rx="96" fill="#56633f"/><path d="M56 168H456A200 200 0 0 1 56 168Z" fill="#f9f4ed" stroke="#f9f4ed" stroke-width="40" stroke-linejoin="round"/><circle cx="172" cy="236" r="56" fill="#2b2722"/><circle cx="340" cy="236" r="56" fill="#2b2722"/><path d="M228 300H284L256 336Z" fill="#f6a06b" stroke="#f6a06b" stroke-width="16" stroke-linejoin="round"/></svg>

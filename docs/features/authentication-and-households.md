@@ -14,7 +14,7 @@
 
 ## Purpose
 
-Someone installs Budget Owl on their own server, creates the first account, and that account owns
+Someone installs Nightjar Budget on their own server, creates the first account, and that account owns
 a new household. They invite their partner. Both sign in — on the web, on their phones — and see
 the same money.
 
@@ -348,7 +348,7 @@ listed as ruled out — that is what stops this analysis being redone.
 - *An unauthenticated caller enumerates members via `GET /api/households/current/members`.* →
   authenticated and member-only; the only public routes in the entire application are the setup
   pair, login, token issue, invitation acceptance, and `GET /api/meta` (which says only "this is
-  Budget Owl, API 1").
+  Nightjar Budget, API 1").
 
 **Ruled out, with reasons:**
 
@@ -650,7 +650,7 @@ pieces:
 ### Upgrading an instance that already exists
 
 The init script runs **only when the database volume is empty**, so an instance already running
-Budget Owl has to create the role once, by hand. Do it **before** starting the new version.
+Nightjar Budget has to create the role once, by hand. Do it **before** starting the new version.
 
 1. Add both variables to `.env` — they are a pair, and setting one alone fails at start-up with an
    authentication error:
@@ -779,7 +779,7 @@ Beyond the mandatory set in `../guides/testing-style.md`:
 Issue #180, ADR-0085. Phase 7 of `../plans/redesign-a.md` (0.9.x), except the first-run welcome on
 Home, which ships with Home (`dashboard.md`, *Redesign (A)*). Mockups:
 `../plans/redesign-a/settings-*.png`, `household-*.png`, `signin-*.png`, `onboarding-*.png`. Tokens from
-`design/tokens/warm.css`. These screens are tidy and plain: no owl except on Sign in and first run.
+`design/tokens/warm.css`. These screens are tidy and plain: no nightjar except on Sign in and first run.
 **No rule above changes.**
 
 ### Settings → Preferences
@@ -799,7 +799,7 @@ that is also the reading order.
   /api/auth/devices`, `kind` and `current`) · **Review**; *Sign out* · *"On this device only."* ·
   **Sign out**.
 - **Reminders and calendars**: rows opening Notifications and Calendar feed (their own pages).
-- **About**: *"Budget Owl 0.9.0"* (`GET /api/release-notes`; see *As built*) · **What's new**; *"Your data"* · *"Stored on your
+- **About**: *"Nightjar Budget 0.9.0"* (`GET /api/release-notes`; see *As built*) · **What's new**; *"Your data"* · *"Stored on your
   server only."*
 - Cut from the mockup, because nothing is built behind them: *Week starts on* (the check-in uses ISO
   weeks), *Hide amounts on open*, *"Changed 3 months ago"* and *"Updated 2 days ago"*. Each would be a
@@ -824,7 +824,7 @@ that is also the reading order.
 ### Sign in
 
 A centred `--surface` card, `--radius-xl`, `--shadow-2`, on `--bg`, at most 26 rem wide; the logo
-mark above it. `h1` *"Welcome back"*, *"Sign in to Budget Owl on budget.home.lan"* (the browser's host;
+mark above it. `h1` *"Welcome back"*, *"Sign in to Nightjar Budget on budget.home.lan"* (the browser's host;
 on the phone the server's address). **Email**, **Password** (`--touch-lg` fields, `--line-strong`
 edges), **Sign in** (primary, full width). With OIDC on, a divider and **Sign in with your home login**
 (the existing wording if it differs). Footer, `--text-small` `--ink-3`, lock icon: *"Your data stays
@@ -844,7 +844,7 @@ a reload starts over and **no endpoint changes**: the last step sends the existi
 3. *"Ready when you are"* · the household name and currency as a summary, *"You'll be its owner and
    this server's admin."*, and **Create my household**.
 
-Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
+Then Home's first-run welcome. `mascot-happy.svg` sits above step 1 only.
 
 ### As built (web), where it differs from the text above
 
@@ -861,7 +861,7 @@ Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
   would be refused. A wrong current password (`403 current-password-incorrect`) says so, clears both
   password fields, and signs nobody out.
 - **About** reads the version from `GET /api/release-notes` (the newest release), because
-  `GET /api/meta` carries no app version. With none, the row says *"Budget Owl"* alone.
+  `GET /api/meta` carries no app version. With none, the row says *"Nightjar Budget"* alone.
 - **Notifications** and **Calendar feed** are their own pages, `/preferences/notifications` and
   `/preferences/calendar`, each with a way back to Preferences. **Devices** is reached from *Signed-in
   devices* · **Review**, with the same way back.

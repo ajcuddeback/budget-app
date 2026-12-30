@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/preferences/data/password_change.dart';
-import 'package:budget_owl/shared/widgets/sheet.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/validation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/preferences/data/password_change.dart';
+import 'package:nightjar/shared/widgets/sheet.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/validation.dart';
 
 /// Preferences → Password → **Change**: the current password and a new one, in a sheet.
 Future<void> showPasswordSheet(BuildContext context) => showBoSheet<void>(

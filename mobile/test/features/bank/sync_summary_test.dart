@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/domain/sync_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/domain/sync_summary.dart';
 
 /// The web's `sync-summary.spec.ts`, case for case: the Transactions header's last sync line.
 void main() {

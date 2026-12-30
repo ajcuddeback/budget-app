@@ -1,6 +1,6 @@
 # Change what you set aside each month
 
-Put more towards a goal, put less, or pause it, starting this month or next. Budget Owl shows you
+Put more towards a goal, put less, or pause it, starting this month or next. Nightjar Budget shows you
 when the new amount gets you there before you save it.
 
 ## Before you start

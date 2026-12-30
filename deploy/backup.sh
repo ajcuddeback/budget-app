@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up Budget Owl's database: everything your household has ever recorded.
+# Back up Nightjar's database: everything your household has ever recorded.
 #
 #   deploy/backup.sh --out /mnt/backups/budgetowl
 #   deploy/backup.sh --out DIR --age-recipient age1...        # encrypted with age

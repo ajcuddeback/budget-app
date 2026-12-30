@@ -571,7 +571,7 @@ card says one fact a line. Every reason code still has its own sentence and is n
 blank. The goal's name is the link to its page; there is no **Open →**. Finished (archived) goals
 sit behind *Show N finished goals*, in a muted section headed *Finished goals*.
 
-**Empty state:** the happy owl, one line on what a goal is for, and **New goal**. Never a $0 of $0
+**Empty state:** the happy nightjar, one line on what a goal is for, and **New goal**. Never a $0 of $0
 bar.
 
 ### `/goals/{id}`, the detail
@@ -703,7 +703,7 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
   reason. If a future change adds interest, this needs revisiting.
 - **A background job posting contributions.** There is none. No scheduler means no scheduler to
   attack, and no figure that moves while nobody is looking.
-- **Moving money.** Nothing here talks to a bank or writes a transaction. Budget Owl never moves
+- **Moving money.** Nothing here talks to a bank or writes a transaction. Nightjar Budget never moves
   money (`../product/vision.md`).
 - **Owl writing to goals.** Not in this slice. When slice 17 lands, its *"$110 → $165"* proposal is
   a proposal until a human confirms it (`security-model.md`, ADR-0027). It reaches the same
@@ -784,7 +784,7 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
 - **Interest, returns and growth on savings.** A goal is a sum of what was put in. Modelling a
   savings rate needs a rate per account and a compounding rule, and an investment goal needs
   market values, which `accounts.md` already defers.
-- **Moving money.** Budget Owl records a transfer somebody made (**From**, `money-flow.md`); it never
+- **Moving money.** Nightjar Budget records a transfer somebody made (**From**, `money-flow.md`); it never
   makes one at a bank.
 - **Allocating the surplus.** Check-in step 4 (slice 14) will call `POST …/contributions`. This slice
   builds the endpoint, not the step.
@@ -1230,7 +1230,7 @@ only that."* (CLAUDE.md #13).
 - **Set money aside** (primary) and **Take some out**; a reached goal offers **Mark as done**
   (archive). None for a `VIEWER`.
 
-**States.** Empty: owl (`owl-happy.svg`, `--owl-lg`), *"Nothing saved up for yet"*, *"A trip, a
+**States.** Empty: nightjar (`mascot-happy.svg`, `--mascot-lg`), *"Nothing saved up for yet"*, *"A trip, a
 laptop, a rainy-day fund."*, **New goal**. Archived goals behind *Show 2 finished goals*. Loading and
 error per card. **Phone and tests**: `goals_screen.dart` matches; tests for each status chip from
 dates, the line variants, `VIEWER`. User guide: *save-towards-a-goal*.
@@ -1239,7 +1239,7 @@ dates, the line variants, `VIEWER`. User guide: *save-towards-a-goal*.
 
 Web `features/goals/pages/goals.page.*` with the card logic in `data/goal-card.ts`; phone
 `goals_screen.dart` with the same logic in `domain/card.dart`. Both use the shared `app-avatar` /
-`PayeeAvatar`, `app-chip` / `StatusChip` and `app-icon` / `BoIcon` (the empty-state owl). The shell
+`PayeeAvatar`, `app-chip` / `StatusChip` and `app-icon` / `BoIcon` (the empty-state nightjar). The shell
 draws the Plans tabs; the page draws none.
 
 - **The chip compares months only**: `targetMonth` with `projection.projectedMonth`. Same month or

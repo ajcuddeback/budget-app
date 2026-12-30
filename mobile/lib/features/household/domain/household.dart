@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/session/current_user.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/session/current_user.dart';
 
 /// `GET /api/households/current`: the one household an instance holds (ADR-0026), and the
 /// caller's own role in it, so the screen never has to ask twice.

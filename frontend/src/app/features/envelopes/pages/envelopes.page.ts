@@ -27,7 +27,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { IconComponent } from '../../../shared/components/icon.component';
 import { MonthSwitcherComponent } from '../../../shared/components/month-switcher.component';
-import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { MascotNoteComponent } from '../../../shared/components/mascot-note.component';
 import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -67,7 +67,7 @@ interface EntryDialogTarget {
   entry: EnvelopeEntry | null;
 }
 
-/** A raise the owl's note made, so **Undo** can put the old amount back. */
+/** A raise the mascot's note made, so **Undo** can put the old amount back. */
 interface Raised {
   envelope: Envelope;
   previousAmount: string;
@@ -88,7 +88,7 @@ type PendingAction =
  *
  * - **`remaining` is the headline on every card**, and an overspent one says *Over by*. Nothing
  *   clamps it — "you are $11.20 over" is the information somebody needs.
- * - **The owl's one fix moves no money and says so.** Raising the plan to what was spent leaves
+ * - **The mascot's one fix moves no money and says so.** Raising the plan to what was spent leaves
  *   Still free where it was (ADR-0064), and **Undo** puts the old amount back.
  * - **Logging spend is two taps from the list**: the card, then **Log spend**, which asks for an
  *   amount and nothing else.
@@ -112,7 +112,7 @@ type PendingAction =
     FreshMonthComponent,
     IconComponent,
     MonthSwitcherComponent,
-    OwlNoteComponent,
+    MascotNoteComponent,
     SpendingCardComponent,
     StillFreeCardComponent,
     NoHouseholdComponent,
@@ -214,7 +214,7 @@ export class EnvelopesPage {
   /** Envelope ids whose note was left on this device. */
   private readonly left = signal<readonly string[]>(readLeft());
   protected readonly raised = signal<Raised | null>(null);
-  /** The owl's note: the envelope furthest over, unless it was left or has just been raised. */
+  /** The mascot's note: the envelope furthest over, unless it was left or has just been raised. */
   protected readonly fix = computed(() => {
     const worst = furthestOver(this.active());
     return worst && !this.left().includes(worst.id) && this.raised() === null ? worst : null;
@@ -418,7 +418,7 @@ export class EnvelopesPage {
     }
   }
 
-  // ------------------------------------------------------------------------- the owl's one fix
+  // ------------------------------------------------------------------------- the mascot's one fix
 
   /** **Raise to $41.20**: this month's plan becomes what was spent. No money moves. */
   protected async raiseToSpent(envelope: Envelope): Promise<void> {

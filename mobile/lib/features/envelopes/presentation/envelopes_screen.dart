@@ -1,40 +1,40 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/fix_left.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
-    show subjectAndMessage;
-import 'package:budget_owl/features/bills/data/bills_repository.dart'
-    show BillsQuery, billsProvider, periodSummaryProvider;
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/domain/budget.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
-import 'package:budget_owl/features/envelopes/presentation/entry_sheet.dart';
-import 'package:budget_owl/features/envelopes/presentation/envelope_log_sheet.dart';
-import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
-import 'package:budget_owl/features/insights/data/reports_repository.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/month_picker.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/spending_by_category.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/fix_left.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/presentation/accounts_screen.dart'
+    show subjectAndMessage;
+import 'package:nightjar/features/bills/data/bills_repository.dart'
+    show BillsQuery, billsProvider, periodSummaryProvider;
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/envelopes/data/envelopes.dart';
+import 'package:nightjar/features/envelopes/domain/budget.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
+import 'package:nightjar/features/envelopes/presentation/entry_sheet.dart';
+import 'package:nightjar/features/envelopes/presentation/envelope_log_sheet.dart';
+import 'package:nightjar/features/envelopes/presentation/envelope_sheet.dart';
+import 'package:nightjar/features/insights/data/reports_repository.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/month_picker.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/spending_by_category.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// **Budget, This month** (envelopes.md, *Redesign (A)*): what is still free, the month's envelopes
 /// as jars, where the money went and the bills still to pay. The web's `EnvelopesPage`.
@@ -42,7 +42,7 @@ import 'package:material_ui/material_ui.dart';
 /// - **Each card reads on its own**, so one failed read stays in its card: *Couldn't load this* and
 ///   Try again. Loading shows shapes in the sunk surface. Every figure is the server's.
 /// - **`remaining` is the headline on every envelope**, and an overspent one says *Over by*.
-/// - **The owl offers one fix**: the envelope furthest over, raised to what was spent, this month
+/// - **The mascot offers one fix**: the envelope furthest over, raised to what was spent, this month
 ///   only. It moves no money and says so (CLAUDE.md rule 13), and it can be undone. *Leave it* hides
 ///   it on this phone.
 /// - **Tapping an envelope opens its log** in a sheet, with its actions and every entry's source.
@@ -63,7 +63,7 @@ enum _ArchivedAction { unarchive, delete }
 
 enum _EntryAction { edit, delete }
 
-/// The owl's raise, shown until it is undone or the month changes.
+/// The mascot's raise, shown until it is undone or the month changes.
 typedef _Raised = ({Envelope envelope, String previousAmount});
 
 class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
@@ -352,7 +352,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
     );
   }
 
-  // ------------------------------------------------------------------------ the owl's one fix
+  // ------------------------------------------------------------------------ the mascot's one fix
 
   /// *Raise to {spent}*: this month's amount becomes what was spent. A planning figure only.
   Future<void> _raise(Envelope envelope) async {
@@ -664,9 +664,9 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
         Gutter(
           child: Semantics(
             liveRegion: true,
-            child: OwlNote(
-              tone: OwlNoteTone.brand,
-              mood: OwlMood.happy,
+            child: MascotNote(
+              tone: MascotNoteTone.brand,
+              mood: MascotMood.happy,
               title: l.budget_fix_raised(
                 raised.envelope.name,
                 context.money(raised.envelope.amount),
@@ -683,7 +683,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
         )
       else if (fix != null)
         Gutter(
-          child: OwlNote(
+          child: MascotNote(
             title: l.budget_fix_over(
               fix.name,
               context.money(Money(fix.remaining.amount.abs(), fix.currency)),
@@ -717,7 +717,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
       Gutter(child: Text(l.budget_envelopes_jarNote, style: note)),
       if (canWrite && offered.isNotEmpty) ...[
         // Last month's single envelopes that this month has none like (ADR-0051), after the jars:
-        // the owl's fix is the one moment above them (redesign-a.md, Owner decisions, 10).
+        // the mascot's fix is the one moment above them (redesign-a.md, Owner decisions, 10).
         Overline(l.envelopes_offerHeading),
         Lede(l.envelopes_offerBody(periodName(period, context.localeName))),
         for (final envelope in offered)

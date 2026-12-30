@@ -32,14 +32,14 @@ let nextId = 0;
 const PENDING_SHOWN = 10;
 
 /**
- * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
- * one line says both: "Your bank says …, which is … more.". Opening it lists what was entered
- * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
- * are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's balance and
- * when Budget Owl last reached the bank, or that it cannot now (#174). Then one status line (rule
- * 33g, #184) and, when the bank holds pending charges, what they are: shown, never counted. Every
- * figure is the server's. Nothing is ever corrected on its own: the button opens Correct balance,
- * and says first when pending charges would be counted twice (rule 32c).
+ * What the bank says about a linked account (rules 32 and 32b). When it differs from Nightjar
+ * Budget, one line says both: "Your bank says …, which is … more.". Opening it lists what was
+ * entered that no bank line matches yet, each a link to the row in Transactions, where its usual
+ * actions are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's
+ * balance and when Nightjar Budget last reached the bank, or that it cannot now (#174). Then one
+ * status line (rule 33g, #184) and, when the bank holds pending charges, what they are: shown,
+ * never counted. Every figure is the server's. Nothing is ever corrected on its own: the button
+ * opens Correct balance, and says first when pending charges would be counted twice (rule 32c).
  */
 @Component({
   selector: 'app-bank-balance-note',
@@ -163,7 +163,7 @@ const PENDING_SHOWN = 10;
           }
         </div>
       } @else if (bank().balance !== undefined && !comparable()) {
-        <!-- Only when Budget Owl's figure is not there to compare (a server a release behind):
+        <!-- Only when Nightjar's figure is not there to compare (a server a release behind):
              when the two agree, the lines below say all there is to say. -->
         <p class="small">
           {{
@@ -524,8 +524,8 @@ export class BankBalanceNoteComponent {
   protected readonly asOfDay = computed(() => this.bank().asOfDate ?? this.bank().asOf);
 
   /**
-   * The day of the bank's balance and, apart, when Budget Owl last reached the bank (#174). The
-   * day is left to the older line that already says it when the two figures cannot be compared.
+   * The day of the bank's balance and, apart, when Nightjar Budget last reached the bank (#174).
+   * The day is left to the older line that already says it when the two figures cannot be compared.
    */
   protected readonly checkLines = computed(() => {
     const bank = this.bank();
@@ -541,7 +541,7 @@ export class BankBalanceNoteComponent {
       ? lines.filter((line) => !/^bank\.check\.(today|on|never)$/.test(line.key))
       : lines;
   });
-  /** Budget Owl's figure came with the bank's, so the two can be compared at all. */
+  /** Nightjar's figure came with the bank's, so the two can be compared at all. */
   protected readonly comparable = computed(() => {
     const { ledgerBalance, difference } = this.bank();
     return ledgerBalance !== undefined && difference !== undefined;
@@ -556,7 +556,7 @@ export class BankBalanceNoteComponent {
     );
   });
 
-  /** Bank minus Budget Owl: more when the bank holds more. */
+  /** Bank minus Nightjar Budget: more when the bank holds more. */
   protected readonly gapKey = computed(() =>
     compareAmounts(this.bank().difference ?? '0', '0') === 1
       ? 'bank.gap.saysMore'

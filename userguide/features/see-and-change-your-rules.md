@@ -1,6 +1,6 @@
 # See and change your rules
 
-Budget Owl does some things on its own with rows from your bank and from imported statements: it
+Nightjar Budget does some things on its own with rows from your bank and from imported statements: it
 gives a row a category, marks a bill paid, or stops asking about a row you already answered. Each of
 those is a rule. **Rules** shows every one of them in one place, says what each matched lately, and
 lets you change or delete it.
@@ -20,7 +20,7 @@ lets you change or delete it.
 
    You'll see your rules in up to three sections. A section only shows when it has a rule in it.
 
-   ![The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.](../images/see-and-change-your-rules--page.png)
+   ![The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Nightjar doesn’t track.](../images/see-and-change-your-rules--page.png)
 
 - **Give it a category**: rules that file a row under a category, rename its payee, or both. The
   shops you remembered in a weekly check-in are here too.
@@ -31,7 +31,7 @@ lets you change or delete it.
   A bill that pays a credit card says *"A card payment marks this bill, not this name."* instead:
   your payment to the card marks it, so the name never does.
 - **Bank rows**: answers you gave about one row from your bank, such as *"Paid from an account
-  Budget Owl doesn't track."*
+  Nightjar doesn't track."*
 
 Under each rule, a grey line says what it matched in the last 90 days, for example *"Matched 4 rows
 in 90 days. Latest: Greenfield Market, -$61.20, Aug 14, 2026"*. If it says *"Nothing matched in the
@@ -67,7 +67,7 @@ still marks the bill paid, but the weekly check-in no longer suggests it for tha
 
 1. Under **Bank rows**, select **Ask again** on the row.
 
-   ![The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.](../images/see-and-change-your-rules--ask-again.png)
+   ![The Ask about this row again? window, saying Nightjar tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.](../images/see-and-change-your-rules--ask-again.png)
 
 2. Select **Ask again**.
 

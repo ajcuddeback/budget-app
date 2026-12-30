@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/transactions/domain/requests.dart';
 
 /// **Tags** on the entry form (transactions.md rule 20, UI): type a name and press Enter or comma
 /// to add it as a chip, with the household's own tags suggested as you type. A name that matches

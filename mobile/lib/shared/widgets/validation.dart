@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The web's form rules, the same on the phone (frontend setup and join forms). The server checks
 /// every one of them again; these exist so a person hears about a mistake before a round trip.

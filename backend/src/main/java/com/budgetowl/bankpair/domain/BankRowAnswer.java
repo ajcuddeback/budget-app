@@ -24,7 +24,9 @@ public class BankRowAnswer implements HouseholdOwned {
     public enum Kind {
         /** "None of these": never asked about, or paired automatically, again. */
         NONE,
-        /** A card payment from an account Budget Owl doesn't track: not income, not a transfer. */
+        /**
+         * A card payment from an account Nightjar Budget doesn't track: not income, not a transfer.
+         */
         OUTSIDE
     }
 

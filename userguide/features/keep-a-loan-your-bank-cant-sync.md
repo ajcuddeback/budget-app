@@ -2,14 +2,14 @@
 
 Not every account works with a bank connection. Many mortgages, and some car and student loans,
 never show up in SimpleFIN. **That's fine.** The loan, its bill and its payments all work fully by
-hand. You record each payment once, and Budget Owl moves everything that payment touches.
+hand. You record each payment once, and Nightjar Budget moves everything that payment touches.
 
 This page uses the **Car loan** and its **Car payment** bill, paid from **Everyday Checking**. A
 mortgage works the same way.
 
 ## Before you start
 
-- The loan is a debt in Budget Owl. See [Add a debt](add-a-debt.md). Leave **Held at** on
+- The loan is a debt in Nightjar Budget. See [Add a debt](add-a-debt.md). Leave **Held at** on
   **Not tracked here**: that box is only for a debt on a credit card.
 - It helps if the debt has a bill, chosen in **The bill that pays its minimum**. Then paying the
   loan marks the bill paid too.
@@ -83,7 +83,7 @@ Your payment to the lender comes in from your bank as a row in **Everyday Checki
 
 **Best: tell the bill how it shows on your statement.** On **Budget**, select **Edit** on the
 bill and fill in **How it shows on your statement**. From then on, each time your bank syncs,
-Budget Owl marks the bill paid and pays the loan down by itself. You see it on **Home**: *"Budget Owl matched 2 things
+Nightjar Budget marks the bill paid and pays the loan down by itself. You see it on **Home**: *"Nightjar matched 2 things
 from your bank"*, with **Review** and **Undo**. See
 [Match bills to your bank statement](match-bills-to-your-bank-statement.md).
 
@@ -115,7 +115,7 @@ for that bill came in:
 
 ![Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.](../images/keep-a-loan-your-bank-cant-sync--needs-you-early.png)
 
-Budget Owl marked the bill paid, but didn't pay the loan down a second time while it waits for you.
+Nightjar Budget marked the bill paid, but didn't pay the loan down a second time while it waits for you.
 
 - **Yes, that was it** — the two are the same payment. Nothing more is recorded, and the loan is
   paid down once.
@@ -144,7 +144,7 @@ You can avoid this question. When you log a payment early, the window asks
 **Is this the Sep 5, 2026 payment?** under **Date paid**. Select **Yes**. See
 [Log a payment against a debt](log-a-debt-payment.md).
 
-**It also asks** when a payment you logged by hand is taken away or changed, and Budget Owl can't tell
+**It also asks** when a payment you logged by hand is taken away or changed, and Nightjar Budget can't tell
 by itself whether the bank's payment for that bill belongs on the loan:
 
 ![Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held.png)
@@ -157,7 +157,7 @@ by itself whether the bank's payment for that bill belongs on the loan:
 
 ![Recorded on Car loan., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held-recorded.png)
 
-To take back **Yes, record it**, select **Undo** in that message. You see **Undone. Budget Owl
+To take back **Yes, record it**, select **Undo** in that message. You see **Undone. Nightjar Budget
 won't ask about this payment again.** **Undo** is there only until you answer something else or
 leave the page. After that, the loan's page has no **Delete** for the payment: see [Take back a
 loan payment the bill recorded](#take-back-a-loan-payment-the-bill-recorded).

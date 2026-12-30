@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/transactions/domain/payee_history.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/screen.dart' show Overline;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/transactions/domain/payee_history.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/shared/widgets/screen.dart' show Overline;
 
 import '../../support/bank_shape.dart' show withSyncedRow;
 import '../../support/fixture_server.dart';

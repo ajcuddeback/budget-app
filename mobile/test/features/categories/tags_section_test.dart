@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -238,7 +238,7 @@ void main() {
       await tapCount(tester, l.tags_count('4'));
 
       final asked = server.served.skip(before).where((s) => s.startsWith('GET /api/transactions'));
-      // The tag's rows, and the Needs a category count the chip and owl note always say; never
+      // The tag's rows, and the Needs a category count the chip and mascot note always say; never
       // the month the ledger otherwise opens on.
       expect(asked.where((s) => !s.endsWith('&uncategorised=true')), [
         'GET /api/transactions?page=0&size=50&tagId=tag-1',

@@ -1,6 +1,6 @@
 # Do your weekly check-in
 
-Once a week, Budget Owl asks you a few short questions: anything odd that came in, which charges
+Once a week, Nightjar Budget asks you a few short questions: anything odd that came in, which charges
 need a category, which bills cleared, and where this week's leftover money should go. When you
 finish, you see what you can spend next week.
 
@@ -9,7 +9,7 @@ finish, you see what you can spend next week.
 Your role needs to be **Owner** or **Member** to answer a check-in. A **Viewer** sees every
 question, every answer and every figure, but can't change anything.
 
-Budget Owl never moves money. When the check-in records a payment to a debt or money set aside for
+Nightjar Budget never moves money. When the check-in records a payment to a debt or money set aside for
 a goal, you still make that payment or move that money at your bank.
 
 ## Steps
@@ -93,7 +93,7 @@ a goal, you still make that payment or move that money at your bank.
    Under the charges, the step says what you spent this week and how that compares with your
    weekly figure, for example **$63.00 under your weekly figure.**
 
-5. In **Bills**, answer the charge Budget Owl thinks is a bill.
+5. In **Bills**, answer the charge Nightjar Budget thinks is a bill.
 
    ![Step 3, Bills: a repeating $71.99 from COMCAST XFINITY added to the Internet bill, then this month's bills, each with its date, and $640.99 still to pay this month.](../images/do-your-weekly-check-in--bills.png)
 
@@ -124,7 +124,7 @@ a goal, you still make that payment or move that money at your bank.
    It's optional. Choose an account, such as Everyday Checking, and the line under the choice
    changes to say what will be recorded: _"Records $63.00 set aside for Emergency fund today, from
    Everyday Checking."_ For a debt it reads _"… taken out of"_ the account instead. Leave **From**
-   alone and the line says Budget Owl moves no money, so you move it yourself.
+   alone and the line says Nightjar Budget moves no money, so you move it yourself.
 
    ![Step 4, Next week, with Emergency fund chosen, From set to Everyday Checking, and the line Records $63.00 set aside for Emergency fund today, from Everyday Checking.](../images/do-your-weekly-check-in--surplus-from.png)
 
@@ -169,7 +169,7 @@ category, and a bill you didn't answer stays due.
 your imports. To change it or remove it, go to **Categories** and select **Manage rules**. See
 [File new rows with rules](file-new-rows-with-rules.md).
 
-A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Budget**, with an
+A bill Nightjar Budget remembers a payee for shows **Mapped** under its name on **Budget**, with an
 **Unmap** button that does the same for bills.
 
 ## Things that can go wrong

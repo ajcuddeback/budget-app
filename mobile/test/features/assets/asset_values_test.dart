@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/assets/data/asset_values_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset_values.dart';
-import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/assets/data/asset_values_repository.dart';
+import 'package:nightjar/features/assets/domain/asset_values.dart';
+import 'package:nightjar/features/assets/presentation/asset_values_screen.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';

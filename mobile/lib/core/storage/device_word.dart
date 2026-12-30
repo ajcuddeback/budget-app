@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
 
 /// A one-word setting kept on this phone: a file in Application Support, kept for the life of the
 /// installation, gone with the app, never sent to the server and not wiped by a sign-out. For what

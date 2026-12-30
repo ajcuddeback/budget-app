@@ -1,6 +1,6 @@
-# Budget Owl — Agent Guide
+# Nightjar Budget — Agent Guide
 
-**Budget Owl is a self-hosted, open-source budgeting app for households.** Users run it on their
+**Nightjar Budget is a self-hosted, open-source budgeting app for households.** Users run it on their
 own hardware; their financial data never leaves it. **Angular** SPA + **Java 21 / Spring Boot**
 API + **PostgreSQL**, with a **Flutter** mobile app.
 

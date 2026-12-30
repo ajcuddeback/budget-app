@@ -446,7 +446,7 @@ describe('buildLogPayment', () => {
     expect('accountId' in request).toBe(false);
   });
 
-  it('omits the account when the money came from somewhere Budget Owl does not track', () => {
+  it('omits the account when the money came from somewhere Nightjar Budget does not track', () => {
     const request = buildLogPayment({
       paidDate: '2026-09-15',
       amount: '118.00',

@@ -1,11 +1,11 @@
-import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
-import 'package:budget_owl/features/assets/presentation/holding_route.dart';
-import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/assets/presentation/assets_screen.dart';
+import 'package:nightjar/features/assets/presentation/holding_route.dart';
+import 'package:nightjar/features/assets/presentation/metal_history_card.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';
@@ -208,14 +208,14 @@ void main() {
     expect(inCard(car, 'In EUR: shown here, not added to your net worth.'), findsNothing);
   });
 
-  testWidgets('with nothing owned, the owl says so once, with Add something', (tester) async {
+  testWidgets('with nothing owned, the mascot says so once, with Add something', (tester) async {
     await open(tester, state: 'empty');
 
-    expect(find.byType(OwlNote), findsOneWidget);
+    expect(find.byType(MascotNote), findsOneWidget);
     expect(find.text('Nothing here yet'), findsOneWidget);
     expect(find.text("A home, a car, gold or anything you'd sell."), findsOneWidget);
     expect(
-      find.descendant(of: find.byType(OwlNote), matching: find.text('Add something')),
+      find.descendant(of: find.byType(MascotNote), matching: find.text('Add something')),
       findsOneWidget,
     );
   });

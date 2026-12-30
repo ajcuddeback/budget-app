@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/platform/reminders.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/devices/data/devices.dart';
-import 'package:budget_owl/features/household/data/household_repository.dart';
-import 'package:budget_owl/features/household/domain/currencies.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
-import 'package:budget_owl/features/preferences/data/theme_choice.dart';
-import 'package:budget_owl/features/preferences/domain/locales.dart';
-import 'package:budget_owl/features/preferences/presentation/password_sheet.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/platform/reminders.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/devices/data/devices.dart';
+import 'package:nightjar/features/household/data/household_repository.dart';
+import 'package:nightjar/features/household/domain/currencies.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/features/preferences/data/card_reminders_choice.dart';
+import 'package:nightjar/features/preferences/data/theme_choice.dart';
+import 'package:nightjar/features/preferences/domain/locales.dart';
+import 'package:nightjar/features/preferences/presentation/password_sheet.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// The member's own preferences (authentication-and-households.md, `/preferences`, and its
 /// *Redesign (A)* section): rows in four cards, each a label, one hint line and a control.

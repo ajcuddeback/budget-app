@@ -1,25 +1,25 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/platform/reminders.dart';
-import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/storage/install_marker.dart';
-import 'package:budget_owl/core/storage/secure_store.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
-import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
-import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/platform/reminders.dart';
+import 'package:nightjar/core/platform/sensitive_clipboard.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/storage/install_marker.dart';
+import 'package:nightjar/core/storage/secure_store.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
+import 'package:nightjar/features/preferences/data/card_reminders_choice.dart';
+import 'package:nightjar/features/whats_new/data/whats_new_dismissed.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
 
 import 'fixture_server.dart';
 

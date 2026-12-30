@@ -1,18 +1,18 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/jar.dart';
-import 'package:budget_owl/shared/widgets/month_picker.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
-import 'package:budget_owl/shared/widgets/sheet.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/jar.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/month_picker.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
+import 'package:nightjar/shared/widgets/sheet.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 import '../shared/widgets/component_harness.dart';
 
@@ -103,7 +103,7 @@ final List<(String, double, Widget)> _sheets = [
       runSpacing: SpaceTokens.s3,
       children: [
         for (final icon in BoIcons.values)
-          BoIcon(icon, size: icon.name.startsWith('owl') ? SizeTokens.owlSm : 24),
+          BoIcon(icon, size: icon.name.startsWith('mascot') ? SizeTokens.mascotSm : 24),
       ],
     ),
   ),
@@ -168,12 +168,12 @@ final List<(String, double, Widget)> _sheets = [
     ),
   ),
   (
-    'owl-note',
+    'mascot-note',
     _phone,
     Column(
       spacing: SpaceTokens.s4,
       children: [
-        OwlNote(
+        MascotNote(
           title: r'Eating Out went $11.20 over.',
           text: 'Raising the plan moves no money. Still free stays the same.',
           actions: [
@@ -181,11 +181,11 @@ final List<(String, double, Widget)> _sheets = [
             OutlinedButton(onPressed: () {}, child: const Text('Leave it')),
           ],
         ),
-        const OwlNote(
+        const MascotNote(
           title: '3 transactions need a category',
-          text: 'Pick one. Budget Owl can remember the shop for next time.',
-          tone: OwlNoteTone.brand,
-          mood: OwlMood.wink,
+          text: 'Pick one. Nightjar Budget can remember the shop for next time.',
+          tone: MascotNoteTone.brand,
+          mood: MascotMood.wink,
         ),
       ],
     ),

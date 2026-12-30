@@ -1,18 +1,18 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
-import 'package:budget_owl/features/admin/data/logs_repository.dart';
-import 'package:budget_owl/features/admin/domain/logs.dart';
-import 'package:budget_owl/features/admin/domain/system_health.dart';
-import 'package:budget_owl/features/admin/presentation/log_entry_screen.dart';
-import 'package:budget_owl/features/admin/presentation/log_settings_screen.dart';
-import 'package:budget_owl/features/admin/presentation/logs_screen.dart';
-import 'package:budget_owl/features/insights/data/csv_export.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
+import 'package:nightjar/features/admin/data/logs_repository.dart';
+import 'package:nightjar/features/admin/domain/logs.dart';
+import 'package:nightjar/features/admin/domain/system_health.dart';
+import 'package:nightjar/features/admin/presentation/log_entry_screen.dart';
+import 'package:nightjar/features/admin/presentation/log_settings_screen.dart';
+import 'package:nightjar/features/admin/presentation/logs_screen.dart';
+import 'package:nightjar/features/insights/data/csv_export.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
@@ -261,7 +261,7 @@ void main() {
     expect(q['format'], 'TEXT');
     expect(server.authorizations.last, 'Bearer fixture-token-owner');
     final shared = sharer.shared.single;
-    expect(shared.name, 'budget-owl-logs-20260820-120000.txt');
+    expect(shared.name, 'nightjar-logs-20260820-120000.txt');
     expect(isExportName(shared.name), isTrue);
     expect(shared.mimeType, 'text/plain');
     expect(shared.text, logs.exportBody);
@@ -532,7 +532,7 @@ void main() {
       });
       expect(entry.thread, '');
       expect(entry.hasException, isFalse);
-      expect(logAreaName(l, entry.area), 'Other Budget Owl');
+      expect(logAreaName(l, entry.area), 'Other Nightjar Budget');
       expect(logLevelName(l, 'FATAL'), 'FATAL');
     });
 
@@ -645,10 +645,10 @@ void main() {
 
     test("an export's name is the instant and the format, and is swept", () {
       final name = logExportFileName(DateTime.utc(2026, 12, 27, 9, 5, 7), LogExportFormat.json);
-      expect(name, 'budget-owl-logs-20261227-090507.json');
+      expect(name, 'nightjar-logs-20261227-090507.json');
       expect(isExportName(name), isTrue);
-      expect(isExportName('budget-owl-logs-20261227-090507.exe'), isFalse);
-      expect(isExportName('budget-owl-logs-../../x.txt'), isFalse);
+      expect(isExportName('nightjar-logs-20261227-090507.exe'), isFalse);
+      expect(isExportName('nightjar-logs-../../x.txt'), isFalse);
     });
   });
 }

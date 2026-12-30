@@ -163,7 +163,7 @@ public class LogController {
                 asJson
                         ? MediaType.APPLICATION_JSON
                         : new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8);
-        String filename = "budget-owl-logs-" + date + (asJson ? ".json" : ".txt");
+        String filename = "nightjar-logs-" + date + (asJson ? ".json" : ".txt");
         return ResponseEntity.ok()
                 .contentType(type)
                 .cacheControl(CacheControl.noStore())

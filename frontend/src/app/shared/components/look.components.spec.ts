@@ -7,7 +7,7 @@ import { HeroComponent } from './hero.component';
 import { IconComponent } from './icon.component';
 import { ICONS } from './icons.generated';
 import { JarComponent, jarLevel } from './jar.component';
-import { OwlNoteComponent } from './owl-note.component';
+import { MascotNoteComponent } from './mascot-note.component';
 
 function render<T>(type: Type<T>, inputs: Record<string, unknown>) {
   TestBed.resetTestingModule();
@@ -33,11 +33,11 @@ describe('IconComponent', () => {
     expect(svg.querySelector('path')!.namespaceURI).toBe('http://www.w3.org/2000/svg');
   });
 
-  it("paints the owl's roles as styles, so each theme's colour reaches it", () => {
-    const { root } = render(IconComponent, { name: 'owl-calm' });
-    const body = root.querySelectorAll<SVGElement>('svg > path')[0];
+  it("paints the mascot's roles as styles, so each theme's colour reaches it", () => {
+    const { root } = render(IconComponent, { name: 'mascot-calm' });
+    const body = root.querySelector<SVGElement>('svg > path[d^="M24 46"]')!;
 
-    expect(body.style.getPropertyValue('fill')).toBe('var(--brand)');
+    expect(body.style.getPropertyValue('fill')).toMatch(/^var\(--brand\b/);
     expect(body.hasAttribute('fill')).toBe(false);
   });
 
@@ -225,35 +225,37 @@ describe('JarComponent', () => {
 });
 
 @Component({
-  imports: [OwlNoteComponent],
+  imports: [MascotNoteComponent],
   template: `
-    <app-owl-note title="Eating Out went $11.20 over." [text]="text()" mood="wink" tone="brand">
+    <app-mascot-note title="Eating Out went $11.20 over." [text]="text()" mood="wink" tone="brand">
       @if (withButtons()) {
         <button type="button">Raise to $41.20</button>
         <button type="button">Leave it</button>
       }
-    </app-owl-note>
+    </app-mascot-note>
   `,
 })
-class OwlNoteHost {
+class MascotNoteHost {
   readonly text = signal<string | null>('Raising the plan moves no money.');
   readonly withButtons = signal(true);
 }
 
-describe('OwlNoteComponent', () => {
+describe('MascotNoteComponent', () => {
   function host() {
     TestBed.resetTestingModule();
-    const fixture = TestBed.createComponent(OwlNoteHost);
+    const fixture = TestBed.createComponent(MascotNoteHost);
     fixture.detectChanges();
     return fixture;
   }
 
-  it('shows the owl, the title, the line and the buttons it is given', () => {
+  it('shows the mascot, the title, the line and the buttons it is given', () => {
     const fixture = host();
-    const note = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-owl-note')!;
-    const owl = fixture.debugElement.query((d) => d.componentInstance instanceof IconComponent);
+    const note = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'app-mascot-note',
+    )!;
+    const mascot = fixture.debugElement.query((d) => d.componentInstance instanceof IconComponent);
 
-    expect((owl.componentInstance as IconComponent).name()).toBe('owl-wink');
+    expect((mascot.componentInstance as IconComponent).name()).toBe('mascot-wink');
     expect(note.querySelector('.title')!.textContent).toBe('Eating Out went $11.20 over.');
     expect(note.querySelector('.text')!.textContent).toBe('Raising the plan moves no money.');
     expect([...note.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
@@ -268,7 +270,7 @@ describe('OwlNoteComponent', () => {
     fixture.componentInstance.text.set(null);
     fixture.componentInstance.withButtons.set(false);
     fixture.detectChanges();
-    const note = (fixture.nativeElement as HTMLElement).querySelector('app-owl-note')!;
+    const note = (fixture.nativeElement as HTMLElement).querySelector('app-mascot-note')!;
 
     expect(note.querySelector('.text')).toBeNull();
     expect(note.querySelector('button')).toBeNull();
@@ -277,25 +279,25 @@ describe('OwlNoteComponent', () => {
 
 @Component({
   imports: [HeroComponent],
-  template: `<app-hero [owl]="owl()"><h1>You're covered for August.</h1></app-hero>`,
+  template: `<app-hero [mascot]="mascot()"><h1>You're covered for August.</h1></app-hero>`,
 })
 class HeroHost {
-  readonly owl = signal<'calm' | 'happy' | null>('calm');
+  readonly mascot = signal<'calm' | 'happy' | null>('calm');
 }
 
 describe('HeroComponent', () => {
-  it('holds the page’s own heading, with the owl beside it', () => {
+  it('holds the page’s own heading, with the mascot beside it', () => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(HeroHost);
     fixture.detectChanges();
     const hero = (fixture.nativeElement as HTMLElement).querySelector('app-hero')!;
 
     expect(hero.querySelector('h1')!.textContent).toBe("You're covered for August.");
-    const owl = fixture.debugElement.query((d) => d.componentInstance instanceof IconComponent);
-    expect((owl.componentInstance as IconComponent).name()).toBe('owl-calm');
-    expect(owl.nativeElement.getAttribute('aria-hidden')).toBe('true');
+    const mascot = fixture.debugElement.query((d) => d.componentInstance instanceof IconComponent);
+    expect((mascot.componentInstance as IconComponent).name()).toBe('mascot-calm');
+    expect(mascot.nativeElement.getAttribute('aria-hidden')).toBe('true');
 
-    fixture.componentInstance.owl.set(null);
+    fixture.componentInstance.mascot.set(null);
     fixture.detectChanges();
     expect(hero.querySelector('app-icon')).toBeNull();
   });

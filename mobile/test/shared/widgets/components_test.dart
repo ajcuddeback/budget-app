@@ -1,21 +1,22 @@
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/jar.dart';
-import 'package:budget_owl/shared/widgets/month_picker.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
-import 'package:budget_owl/shared/widgets/sheet.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/jar.dart';
+import 'package:nightjar/shared/widgets/mascot_note.dart';
+import 'package:nightjar/shared/widgets/month_picker.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
+import 'package:nightjar/shared/widgets/sheet.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 import 'component_harness.dart';
 
@@ -44,6 +45,21 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('keeps the wider mascot inside its square, as the web does', (tester) async {
+      await pumpComponent(
+        tester,
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [BoIcon(BoIcons.mascotCalm, size: SizeTokens.mascotSm)],
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(BoIcon)),
+        const Size(SizeTokens.mascotSm, SizeTokens.mascotSm),
+      );
+    });
+
     testWidgets('strokes in the colour given, else the ambient icon colour', (tester) async {
       await pumpComponent(
         tester,
@@ -64,7 +80,7 @@ void main() {
       expect(loaders.map((l) => l.theme?.currentColor), [light.brand, light.negative]);
     });
 
-    test("fills the owl's four roles with the theme's colours before parsing", () {
+    test("fills the mascot's four roles with the theme's colours before parsing", () {
       final roles = SvgRoles.of(darkColors);
       final svg = roles.fill(
         [
@@ -86,7 +102,41 @@ void main() {
       expect(svg, isNot(contains('var(')));
     });
 
-    test('keeps a light and a dark owl apart in the picture cache', () {
+    test('fills a role given with a fallback, and the roles the mascot adds', () {
+      final roles = SvgRoles.of(darkColors);
+      String hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+      expect(
+        roles.fill(
+          [
+            '<path fill="var(--brand,#56633f)" stroke="var(--on-brand, #fffcf7)"/>',
+            '<path stroke="var(--line-strong,#8f8370)" fill="var(--ink-2,#5f5649)"/>',
+          ].join(),
+        ),
+        [
+          '<path fill="${hex(darkColors.brand)}" stroke="${hex(darkColors.onBrand)}"/>',
+          '<path stroke="${hex(darkColors.lineStrong)}" fill="${hex(darkColors.ink2)}"/>',
+        ].join(),
+      );
+      expect(
+        roles.fill('<path fill="var(--nope,#123456)" stroke="var(--nope)"/>'),
+        '<path fill="#123456" stroke="none"/>',
+      );
+    });
+
+    test('every role a mascot file names is one the phone fills', () {
+      final named = RegExp(r'var\(--([a-z0-9-]+)');
+      final files = Directory('assets/mascot').listSync().whereType<File>().toList();
+
+      expect(files, hasLength(4));
+      for (final file in files) {
+        for (final m in named.allMatches(file.readAsStringSync())) {
+          expect(SvgRoles.names, contains(m[1]), reason: file.path);
+        }
+      }
+    });
+
+    test('keeps a light and a dark mascot apart in the picture cache', () {
       expect(SvgRoles.of(lightColors), SvgRoles.of(lightColors));
       expect(SvgRoles.of(lightColors), isNot(SvgRoles.of(darkColors)));
       expect(
@@ -95,10 +145,10 @@ void main() {
       );
     });
 
-    test('names a bundled file for every icon and owl', () {
+    test('names a bundled file for every icon and mascot', () {
       expect(BoIcons.values, hasLength(76));
       expect(BoIcons.chevL.asset, 'assets/icons/chev-l.svg');
-      expect(BoIcons.owlCalm.asset, 'assets/owl/owl-calm.svg');
+      expect(BoIcons.mascotCalm.asset, 'assets/mascot/mascot-calm.svg');
     });
   });
 
@@ -297,45 +347,45 @@ void main() {
     });
   });
 
-  group('OwlNote', () {
-    testWidgets('shows the owl in its mood, the words and the buttons given', (tester) async {
+  group('MascotNote', () {
+    testWidgets('shows the mascot in its mood, the words and the buttons given', (tester) async {
       await pumpComponent(
         tester,
-        OwlNote(
+        MascotNote(
           title: r'Eating Out went $11.20 over.',
           text: 'Raising the plan moves no money.',
-          mood: OwlMood.wink,
-          tone: OwlNoteTone.brand,
+          mood: MascotMood.wink,
+          tone: MascotNoteTone.brand,
           actions: [FilledButton(onPressed: () {}, child: const Text(r'Raise to $41.20'))],
         ),
       );
 
-      expect(tester.widget<BoIcon>(find.byType(BoIcon)).icon, BoIcons.owlWink);
+      expect(tester.widget<BoIcon>(find.byType(BoIcon)).icon, BoIcons.mascotWink);
       expect(find.text('Raising the plan moves no money.'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, r'Raise to $41.20'), findsOneWidget);
-      expect(groundOf(tester, find.byType(OwlNote)), light.brandSofter);
+      expect(groundOf(tester, find.byType(MascotNote)), light.brandSofter);
     });
 
     testWidgets('an accent note is on the accent ground, with no line or buttons', (tester) async {
-      await pumpComponent(tester, const OwlNote(title: '3 transactions need a category'));
+      await pumpComponent(tester, const MascotNote(title: '3 transactions need a category'));
 
-      expect(groundOf(tester, find.byType(OwlNote)), light.accentSoft);
+      expect(groundOf(tester, find.byType(MascotNote)), light.accentSoft);
       expect(find.byType(Wrap), findsNothing);
       expect(find.byType(Text), findsOneWidget);
     });
   });
 
   group('HeroCard', () {
-    testWidgets('keeps the owl for a tablet and wider; a phone has no room', (tester) async {
+    testWidgets('keeps the mascot for a tablet and wider; a phone has no room', (tester) async {
       const hero = HeroCard(child: Text("You're covered for August."));
       await pumpComponent(tester, hero);
       expect(find.byType(BoIcon), findsNothing);
 
       await pumpComponent(tester, hero, width: 900);
-      expect(tester.widget<BoIcon>(find.byType(BoIcon)).icon, BoIcons.owlCalm);
+      expect(tester.widget<BoIcon>(find.byType(BoIcon)).icon, BoIcons.mascotCalm);
       expect(find.text("You're covered for August."), findsOneWidget);
 
-      await pumpComponent(tester, const HeroCard(owl: null, child: Text('x')), width: 900);
+      await pumpComponent(tester, const HeroCard(mascot: null, child: Text('x')), width: 900);
       expect(find.byType(BoIcon), findsNothing);
     });
   });

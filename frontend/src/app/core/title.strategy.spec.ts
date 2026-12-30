@@ -28,12 +28,12 @@ describe('TranslatedTitleStrategy', () => {
   it("titles the page from its route's message key", async () => {
     await RouterTestingHarness.create('/devices');
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Devices · Budget Owl');
+    expect(TestBed.inject(Title).getTitle()).toBe('Devices · Nightjar Budget');
   });
 
   it('falls back to the product name', async () => {
     await RouterTestingHarness.create('/plain');
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Budget Owl');
+    expect(TestBed.inject(Title).getTitle()).toBe('Nightjar Budget');
   });
 });

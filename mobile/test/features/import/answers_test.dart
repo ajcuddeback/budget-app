@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/import/domain/import.dart';
-import 'package:budget_owl/features/import/domain/import_answers.dart';
-import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/import/domain/import.dart';
+import 'package:nightjar/features/import/domain/import_answers.dart';
+import 'package:nightjar/features/import/domain/import_questions.dart';
 
 import '../../support/import_questions_shape.dart';
 

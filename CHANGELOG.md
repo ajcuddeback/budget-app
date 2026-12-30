@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of Budget Owl, newest first, for the person who runs it. The format
+What changed in each version of Nightjar Budget, newest first, for the person who runs it. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version numbers follow
 [Semantic Versioning](https://semver.org/). `deploy/upgrade.sh` prints the sections that are new
 to you after an upgrade.
@@ -10,6 +10,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 `1a2b3c4`.
 
 ## [Unreleased]
+
+## [0.10.0] - 2026-12-29
+
+### What's new
+
+- **Budget Owl is now called Nightjar Budget.** Your data, server and sign-in stay exactly the same.
+- **The phone app is now Nightjar.** Install it once as a new app, sign in, then remove Budget Owl: the user guide's "Move to the Nightjar app" page shows how.
+- **A new app icon and a new mascot**: a little nightjar under a coin moon, for Nightjar Budget, on the web and on phones.
 
 ## [0.9.2] - 2026-12-29
 

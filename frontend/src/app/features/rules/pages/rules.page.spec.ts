@@ -287,7 +287,7 @@ describe('RulesPage', () => {
     expect(root(fixture).textContent).toContain('Bank rows');
     expect(item.textContent).toContain('PAYMENT THANK YOU');
     expect(item.textContent).toContain('Visa');
-    expect(item.textContent).toContain("Paid from an account Budget Owl doesn't track.");
+    expect(item.textContent).toContain("Paid from an account Nightjar doesn't track.");
 
     buttonNamed(item, /Ask again/).click();
     await settle(fixture);

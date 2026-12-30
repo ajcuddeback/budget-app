@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// A household holding every metal, several holdings of some (#100): the recorded asset list plus
 /// extra holdings copied from its one recorded gold holding. Used as `FixtureServer.transform`.

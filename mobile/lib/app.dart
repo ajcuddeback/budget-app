@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/privacy/privacy_cover.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/routing/shared_file_route.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
-import 'package:budget_owl/features/preferences/data/theme_choice.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/privacy/privacy_cover.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/routing/shared_file_route.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/features/accounts/presentation/card_reminder_sync.dart';
+import 'package:nightjar/features/preferences/data/theme_choice.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Light, dark or the system's choice: the system by default, or the web's same override as
 /// Preferences keeps it on this phone (features/preferences/data/theme_choice.dart).

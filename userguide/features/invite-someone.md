@@ -1,7 +1,7 @@
 # Invite someone to your household
 
 Add a partner, a family member or anyone else you share money with. You create an invitation
-link and send it to them yourself — in a message, or by reading it out. Budget Owl does not send
+link and send it to them yourself — in a message, or by reading it out. Nightjar Budget does not send
 any email.
 
 ## Before you start
@@ -18,7 +18,7 @@ mean, by a channel you trust, and do not post it anywhere other people can read.
 has reached the wrong person, revoke it (see below) and make a new one.
 
 **Whoever runs the server can see everything your household records.** Every transaction, every
-balance, every note is visible to the person who runs this instance. Budget Owl does not hide
+balance, every note is visible to the person who runs this instance. Nightjar Budget does not hide
 your data from them — and neither does it hide it from anyone else in the household. The person you
 invite is told this on the invitation screen, before they join. It is fair to tell them yourself
 as well, especially if you are not the person who runs the server.
@@ -63,7 +63,7 @@ as well, especially if you are not the person who runs the server.
 6. Select **Copy link**.
 
    **Link copied.** appears beside the button, and the link is ready to paste into a message.
-   **This is the only time Budget Owl shows it.** If you close the window without copying it, you
+   **This is the only time Nightjar Budget shows it.** If you close the window without copying it, you
    will need to make a new one.
 
    ![The Copy link button circled, with "Link copied." beside it.](../images/invite-someone--invite-copied.png)
@@ -76,7 +76,7 @@ as well, especially if you are not the person who runs the server.
 
 ## What you'll see
 
-Under the link, Budget Owl repeats the warning: **Treat this link like a password: anyone who has
+Under the link, Nightjar Budget repeats the warning: **Treat this link like a password: anyone who has
 it can join this household as** the role you chose. **It works once and expires** on the date it
 shows. After one person has used it, or after that date, it stops working.
 
@@ -99,7 +99,7 @@ The link was not created. Try again. If it keeps happening, give the reference c
 person who runs your server.
 
 **They say the link does not work.**
-It has probably expired, been used already, or been cancelled. Budget Owl shows the same message
+It has probably expired, been used already, or been cancelled. Nightjar Budget shows the same message
 for all three, on purpose. Make them a new one.
 
 **I closed the window before copying the link.**

@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/terms.dart' show debtPatchChangesTerms;
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/year_month.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/terms.dart' show debtPatchChangesTerms;
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The debt request bodies, built exactly as the web's `debt-patch.ts` builds them — and in
 /// particular **the three-way `PATCH`** (debt-plan.md, API):

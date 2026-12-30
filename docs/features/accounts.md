@@ -15,7 +15,7 @@
 ## Purpose
 
 An account is a place money sits — a current account, a savings pot, a credit card, cash in a
-tin, an investment. Budget Owl needs them before it needs anything else, because every
+tin, an investment. Nightjar Budget needs them before it needs anything else, because every
 transaction happens _in_ one and every total is a sum _across_ them.
 
 For the person using it the job is small and boring, which is correct: tell the app where your
@@ -107,7 +107,7 @@ two-way choice beside it, on web and phone alike:
   type: typing 400 and then choosing *Credit card* records 400 owed. Zero never carries a sign.
 - Each choice is a radio group (web) or segmented button (phone) with its own accessible name
   (*Money in it or below zero*, *Who owes whom*), so it is not read as the amount's label.
-- In *Correct balance* on a card, the preview reads as owed too: *Budget Owl has £500.00 owed*,
+- In *Correct balance* on a card, the preview reads as owed too: *Nightjar Budget has £500.00 owed*,
   *Correction: £23.10 more owed*. The figures are still the server's; only the sign is put in words.
 
 ### Balance
@@ -509,8 +509,8 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
 An account linked to a bank ([bank-connections.md](bank-connections.md), rules 31 and 32) carries
 an optional `bank` object; an older server sends none and nothing shows. Under the row both
 clients show when it last synced. When the two agree that is all (0.8.0): the bank's balance and its
-date are said only when the server sends no figure of ours to compare. When the bank and Budget Owl
-differ, one line says both figures, *"Bank says $1,240.10 · Budget Owl
+date are said only when the server sends no figure of ours to compare. When the bank and Nightjar Budget
+differ, one line says both figures, *"Bank says $1,240.10 · Nightjar Budget
 says $1,198.62"* (#166, bank-connections.md rule 32b). Tapping it lists what was entered that the
 bank has not matched yet, each opening in Transactions, and says whether they explain the whole
 difference. Under that, inside the opened list, it offers **Use the bank's balance**: the *Correct
@@ -573,7 +573,7 @@ is a signed decimal string (up to 15 integer digits and 4 decimals; negative and
 the preview. The preview is a `POST` so a balance never sits in a URL or an access log.
 
 Both answer `{ "currency", "asOf", "balanceAsOf", "statedBalance", "difference", "balance",
-"laterEntries" }`: what Budget Owl had at the end of `asOf`, the bank's figure, the correction,
+"laterEntries" }`: what Nightjar Budget had at the end of `asOf`, the bank's figure, the correction,
 today's balance once it is recorded, and whether rows dated after `asOf` exist. The write adds
 `"transaction"` (a `TransactionResponse`, with the new optional `balanceCorrection: true`) and
 answers `201` with `Location: /api/transactions/{id}`. The preview answers `200`, with
@@ -608,7 +608,7 @@ history" include it.
 balance, Archive, then Delete set apart in the accent colour, only where the account is empty); on
 the phone in the sheet a row tap opens. An archived row keeps **Bring back** and, if empty, Delete
 as buttons. A `VIEWER` sees no menu. The form asks for the bank's balance, the date and an optional note, and
-shows what Budget Owl has, the correction, and (when later rows exist) what today's balance will
+shows what Nightjar Budget has, the correction, and (when later rows exist) what today's balance will
 be. Every figure comes from the preview; the client does no arithmetic. In the ledger the row
 reads **Balance correction** where a payee would be, with no "Needs a category", and offers only
 its note and Delete.
@@ -644,8 +644,8 @@ until asked for, and the balance gap reads the existing endpoint.
 
 - **Desktop:** header and tabs; then two columns, about 2 : 1. Left: three group cards, **Linked to
   your bank**, **Kept by hand**, **What you owe**, then *Show 1 archived account*. Right: the
-  **currency card** and one owl note.
-- **Phone:** one column: the currency card first, then the three groups. The owl note is left out.
+  **currency card** and one nightjar note.
+- **Phone:** one column: the currency card first, then the three groups. The nightjar note is left out.
 
 Header: `h1` *"Accounts"*, *"Where your money sits, and how each one stays up to date."*, **Add an
 account** (primary; not for a `VIEWER`).
@@ -702,7 +702,7 @@ it's kept apart."* (one name, or *"2 accounts in other currencies are kept apart
 worth, with what you own and owe"* and `netWorth`, opening Net worth. Hidden on error or an older
 server. One currency card per currency would be a client sum, so other currencies are only named.
 
-**The owl note** (desktop only): *"Linked or by hand?"*, *"Linked accounts fill in for you."* and
+**The nightjar note** (desktop only): *"Linked or by hand?"*, *"Linked accounts fill in for you."* and
 *"By hand works for anything, like a mortgage your bank can't share."*
 
 ### Sparklines (recommendation 5, owner can veto)
@@ -757,7 +757,7 @@ the sections above differently, and why:
   `--surface-sunk` tile (`accountIcon` / `debtIcon` in `data/accounts-overview.ts`, the names above
   plus a debt's: `car`, `bulb` student loan, `house`, `coins`, `heart` medical, `receipt` other); the
   source chips are `app-chip` (`bank` for the time and **Bank**, `by-hand`, `warning` for
-  **Estimate**), and *Matches your bank* is a `positive` chip. The owl note is `app-owl-note` in the
+  **Estimate**), and *Matches your bank* is a `positive` chip. The nightjar note is `app-mascot-note` in the
   `brand` tone (a pointer, nothing to act on), its second line projected so each fact keeps its line.
 - **Kept by hand stays fully usable by hand** (the owner's emphasis, 2026-12-27). Every
   kept-by-hand row has **Add spending** first among its pills: the web opens

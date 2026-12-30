@@ -1013,12 +1013,12 @@ public enum ErrorCode {
 
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     /**
-     * Budget Owl's own limit on requests to the bank data provider (bank connections rule 15),
-     * which keeps the person's provider access from being disabled for over-asking. Never the
-     * provider's limit: that is {@link #PROVIDER_RATE_LIMITED}.
+     * Nightjar's own limit on requests to the bank data provider (bank connections rule 15), which
+     * keeps the person's provider access from being disabled for over-asking. Never the provider's
+     * limit: that is {@link #PROVIDER_RATE_LIMITED}.
      */
     BANK_CALLS_LIMITED(
-            "bank-calls-limited", 429, "Budget Owl's limit on requests to the bank provider"),
+            "bank-calls-limited", 429, "Nightjar's limit on requests to the bank provider"),
     /** The bank data provider itself answered 429. */
     PROVIDER_RATE_LIMITED(
             "provider-rate-limited", 429, "The bank data provider asked for fewer requests"),

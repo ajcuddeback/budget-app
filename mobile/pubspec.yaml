@@ -1,8 +1,8 @@
-name: budget_owl
-description: "Budget Owl for iOS and Android: your household's budget, talking to your own server."
+name: nightjar
+description: "Nightjar Budget for iOS and Android: your household's budget, talking to your own server."
 # Never published to pub.dev. The app ships knowing no server (ADR-0016, ADR-0042).
 publish_to: 'none'
-version: 0.9.2+29
+version: 0.10.0+30
 
 environment:
   sdk: ^3.14.0
@@ -33,7 +33,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
-  # The design's icons and owl (flutter.dev): the same SVG files the web draws, bundled by
+  # The design's icons and mascot (flutter.dev): the same SVG files the web draws, bundled by
   # tools/icons.mjs and parsed on the phone (lib/shared/widgets/bo_icon.dart). No network loader
   # is used. Owner decision, docs/plans/redesign-a.md.
   flutter_svg: ^2.6.0
@@ -71,10 +71,10 @@ hooks:
 flutter:
   uses-material-design: true
   generate: true
-  # Copied from design/icons and design/owl by tools/icons.mjs, never edited here.
+  # Copied from design/icons and design/mascot by tools/icons.mjs, never edited here.
   assets:
     - assets/icons/
-    - assets/owl/
+    - assets/mascot/
   # Bundled from design/fonts by tools/mobile-tokens.sh, never fetched (non-negotiable 9). Each
   # web subset is its own family; lib/core/theme/app_theme.dart lists the -ext one as a fallback.
   fonts:

@@ -1,14 +1,14 @@
 # Keep the value of your home or car over time
 
 What your home, car or guitar is worth changes. Keep each value you know, with its date, and
-Budget Owl draws a line of how that value moved. Your [net worth](see-your-net-worth.md) history
+Nightjar Budget draws a line of how that value moved. Your [net worth](see-your-net-worth.md) history
 uses these values for the days they were true.
 
 An asset can have as many values as you like. The newest one is its value today.
 
 ## Before you start
 
-- The home, car or other asset needs to be in Budget Owl already. See
+- The home, car or other asset needs to be in Nightjar Budget already. See
   [Track what you own](track-what-you-own.md).
 - You need to be an **Owner** or a **Member** to add or delete a value. A **Viewer** can see every
   value and the charts.

@@ -122,7 +122,7 @@ describe('LoginPage', () => {
     const root: HTMLElement = fixture.nativeElement;
 
     expect(root.querySelector('h1')?.textContent).toContain('Welcome back');
-    expect(root.textContent).toContain(`Sign in to Budget Owl on ${location.host}`);
+    expect(root.textContent).toContain(`Sign in to Nightjar Budget on ${location.host}`);
     expect(root.textContent).toContain('Your data stays on this server.');
   });
 

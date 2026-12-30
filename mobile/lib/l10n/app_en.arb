@@ -132,7 +132,7 @@
       }
     }
   },
-  "accounts_correctBalance_have": "Budget Owl has {amount}",
+  "accounts_correctBalance_have": "Nightjar Budget has {amount}",
   "@accounts_correctBalance_have": {
     "description": "Web en.json \"accounts.correctBalance.have\".",
     "placeholders": {
@@ -141,7 +141,7 @@
       }
     }
   },
-  "accounts_correctBalance_haveInCredit": "Budget Owl has {amount} in credit",
+  "accounts_correctBalance_haveInCredit": "Nightjar Budget has {amount} in credit",
   "@accounts_correctBalance_haveInCredit": {
     "description": "Web en.json \"accounts.correctBalance.haveInCredit\".",
     "placeholders": {
@@ -150,7 +150,7 @@
       }
     }
   },
-  "accounts_correctBalance_haveOwed": "Budget Owl has {amount} owed",
+  "accounts_correctBalance_haveOwed": "Nightjar Budget has {amount} owed",
   "@accounts_correctBalance_haveOwed": {
     "description": "Web en.json \"accounts.correctBalance.haveOwed\".",
     "placeholders": {
@@ -1217,7 +1217,7 @@
   "@admin_oidcClientId": {
     "description": "Web en.json \"admin.oidcClientId\"."
   },
-  "admin_oidcClientIdHint": "The identifier your provider issued for Budget Owl.",
+  "admin_oidcClientIdHint": "The identifier your provider issued for Nightjar Budget.",
   "@admin_oidcClientIdHint": {
     "description": "Web en.json \"admin.oidcClientIdHint\"."
   },
@@ -1286,7 +1286,7 @@
   "@admin_oidcSwitch": {
     "description": "Web en.json \"admin.oidcSwitch\"."
   },
-  "admin_passwordHint": "Always available in Budget Owl. You can stop offering it once another way in works.",
+  "admin_passwordHint": "Always available in Nightjar Budget. You can stop offering it once another way in works.",
   "@admin_passwordHint": {
     "description": "Web en.json \"admin.passwordHint\"."
   },
@@ -1891,7 +1891,7 @@
       }
     }
   },
-  "app_name": "Budget Owl",
+  "app_name": "Nightjar Budget",
   "@app_name": {
     "description": "Web en.json \"app.name\"."
   },
@@ -4273,7 +4273,7 @@
   "@bank_error_acknowledgement_required": {
     "description": "Web en.json \"bank.error.acknowledgement-required\"."
   },
-  "bank_error_bank_calls_limited": "Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.",
+  "bank_error_bank_calls_limited": "Nightjar asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.",
   "@bank_error_bank_calls_limited": {
     "description": "Web en.json \"bank.error.bank-calls-limited\".",
     "placeholders": {
@@ -4330,7 +4330,7 @@
   "@bank_error_provider_payment_required": {
     "description": "Web en.json \"bank.error.provider-payment-required\"."
   },
-  "bank_error_provider_rate_limited": "SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.",
+  "bank_error_provider_rate_limited": "SimpleFIN asked Nightjar Budget to slow down. Try again at {whenValue}.",
   "@bank_error_provider_rate_limited": {
     "description": "Web en.json \"bank.error.provider-rate-limited\".",
     "placeholders": {
@@ -4339,7 +4339,7 @@
       }
     }
   },
-  "bank_error_provider_redirected": "SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.",
+  "bank_error_provider_redirected": "SimpleFIN sent Nightjar elsewhere. Get a new setup token at beta-bridge.simplefin.org.",
   "@bank_error_provider_redirected": {
     "description": "Web en.json \"bank.error.provider-redirected\"."
   },
@@ -4351,7 +4351,7 @@
   "@bank_error_provider_unavailable": {
     "description": "Web en.json \"bank.error.provider-unavailable\"."
   },
-  "bank_error_provider_unreadable": "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+  "bank_error_provider_unreadable": "Nightjar couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
   "@bank_error_provider_unreadable": {
     "description": "Web en.json \"bank.error.provider-unreadable\"."
   },
@@ -4597,7 +4597,7 @@
   "@bank_home_hide": {
     "description": "Web en.json \"bank.home.hide\"."
   },
-  "bank_home_matched": "Budget Owl matched {count} things from your bank",
+  "bank_home_matched": "Nightjar Budget matched {count} things from your bank",
   "@bank_home_matched": {
     "description": "Web en.json \"bank.home.matched\".",
     "placeholders": {
@@ -4606,7 +4606,7 @@
       }
     }
   },
-  "bank_home_matchedOne": "Budget Owl matched 1 thing from your bank",
+  "bank_home_matchedOne": "Nightjar Budget matched 1 thing from your bank",
   "@bank_home_matchedOne": {
     "description": "Web en.json \"bank.home.matchedOne\"."
   },
@@ -4668,7 +4668,7 @@
   "@bank_lastFailure_RATE_LIMITED": {
     "description": "Web en.json \"bank.lastFailure.RATE_LIMITED\"."
   },
-  "bank_lastFailure_REDIRECTED": "Last attempt failed: SimpleFIN sent Budget Owl elsewhere.",
+  "bank_lastFailure_REDIRECTED": "Last attempt failed: SimpleFIN sent Nightjar Budget elsewhere.",
   "@bank_lastFailure_REDIRECTED": {
     "description": "Web en.json \"bank.lastFailure.REDIRECTED\"."
   },
@@ -4680,7 +4680,7 @@
   "@bank_lastFailure_UNREACHABLE": {
     "description": "Web en.json \"bank.lastFailure.UNREACHABLE\"."
   },
-  "bank_lastFailure_UNREADABLE": "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
+  "bank_lastFailure_UNREADABLE": "Last attempt failed: Nightjar Budget couldn't read SimpleFIN's answer.",
   "@bank_lastFailure_UNREADABLE": {
     "description": "Web en.json \"bank.lastFailure.UNREADABLE\"."
   },
@@ -4812,7 +4812,7 @@
   "@bank_link_noAnswer": {
     "description": "Web en.json \"bank.link.noAnswer\"."
   },
-  "bank_link_noCurrency": "Budget Owl doesn't hold this currency.",
+  "bank_link_noCurrency": "Nightjar Budget doesn't hold this currency.",
   "@bank_link_noCurrency": {
     "description": "Web en.json \"bank.link.noCurrency\"."
   },
@@ -5096,7 +5096,7 @@
   "@bank_notice_heading": {
     "description": "Web en.json \"bank.notice.heading\"."
   },
-  "bank_notice_makers": "Budget Owl's makers never see your data.",
+  "bank_notice_makers": "Nightjar's makers never see your data.",
   "@bank_notice_makers": {
     "description": "Web en.json \"bank.notice.makers\"."
   },
@@ -5104,11 +5104,11 @@
   "@bank_notice_own": {
     "description": "Web en.json \"bank.notice.own\"."
   },
-  "bank_notice_readOnly": "Access is read-only. Budget Owl cannot move money.",
+  "bank_notice_readOnly": "Access is read-only. Nightjar Budget cannot move money.",
   "@bank_notice_readOnly": {
     "description": "Web en.json \"bank.notice.readOnly\"."
   },
-  "bank_notice_secure": "You are responsible for keeping your Budget Owl server secure.",
+  "bank_notice_secure": "You are responsible for keeping your Nightjar Budget server secure.",
   "@bank_notice_secure": {
     "description": "Web en.json \"bank.notice.secure\"."
   },
@@ -5124,7 +5124,7 @@
   "@bank_off_noKey": {
     "description": "Web en.json \"bank.off.noKey\"."
   },
-  "bank_oldServer": "Update your Budget Owl server to use bank connections.",
+  "bank_oldServer": "Update your Nightjar Budget server to use bank connections.",
   "@bank_oldServer": {
     "description": "Web en.json \"bank.oldServer\"."
   },
@@ -5148,7 +5148,7 @@
   "@bank_pairs_ask_no": {
     "description": "Web en.json \"bank.pairs.ask.no\"."
   },
-  "bank_pairs_ask_title": "Paid from an account Budget Owl doesn't track?",
+  "bank_pairs_ask_title": "Paid from an account Nightjar Budget doesn't track?",
   "@bank_pairs_ask_title": {
     "description": "Web en.json \"bank.pairs.ask.title\"."
   },
@@ -6044,7 +6044,7 @@
       }
     }
   },
-  "billMatch_held_undone": "Undone. Budget Owl won't ask about this payment again.",
+  "billMatch_held_undone": "Undone. Nightjar Budget won't ask about this payment again.",
   "@billMatch_held_undone": {
     "description": "Web en.json \"billMatch.held.undone\"."
   },
@@ -7370,7 +7370,7 @@
   "@bills_owed_heading": {
     "description": "Web en.json \"bills.owed.heading\"."
   },
-  "bills_owed_help": "What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year's wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Budget Owl keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.",
+  "bills_owed_help": "What you owe in all is a balance, not a monthly commitment, so it is not taken off what is left; doing so would tell a household owing a year's wages that it has nothing to spend this month. The totals and the count are as they stand today, not as they stood in the month shown, because Nightjar Budget keeps no day-by-day ledger. With debts in several currencies, the count covers all of them and the totals cover one, because adding currencies would need a rate this instance may not have.",
   "@bills_owed_help": {
     "description": "Web en.json \"bills.owed.help\"."
   },
@@ -7515,7 +7515,7 @@
   "@bills_payUrl": {
     "description": "Web en.json \"bills.payUrl\"."
   },
-  "bills_payUrlHint": "Where you pay it, starting https://. Budget Owl only links to it.",
+  "bills_payUrlHint": "Where you pay it, starting https://. Nightjar Budget only links to it.",
   "@bills_payUrlHint": {
     "description": "Web en.json \"bills.payUrlHint\"."
   },
@@ -9994,7 +9994,7 @@
   "@checkIn_categorize_headingPlaced": {
     "description": "Web en.json \"checkIn.categorize.headingPlaced\"."
   },
-  "checkIn_categorize_lede": "Pick one. Budget Owl can remember the shop.",
+  "checkIn_categorize_lede": "Pick one. Nightjar Budget can remember the shop.",
   "@checkIn_categorize_lede": {
     "description": "Web en.json \"checkIn.categorize.lede\"."
   },
@@ -10171,7 +10171,7 @@
       }
     }
   },
-  "checkIn_choice_debtNeverMoves": "Records {amount} paid to {debt} today. Pay at your bank; Budget Owl moves no money.",
+  "checkIn_choice_debtNeverMoves": "Records {amount} paid to {debt} today. Pay at your bank; Nightjar Budget moves no money.",
   "@checkIn_choice_debtNeverMoves": {
     "description": "Web en.json \"checkIn.choice.debtNeverMoves\".",
     "placeholders": {
@@ -10662,7 +10662,7 @@
   "@checkIn_odd_heading": {
     "description": "Web en.json \"checkIn.odd.heading\"."
   },
-  "checkIn_odd_noOffer": "Budget Owl can't tell which bill this is, so there's nothing to record.",
+  "checkIn_odd_noOffer": "Nightjar Budget can't tell which bill this is, so there's nothing to record.",
   "@checkIn_odd_noOffer": {
     "description": "Web en.json \"checkIn.odd.noOffer\"."
   },
@@ -11365,7 +11365,7 @@
   "@connect_checking": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.checking\")."
   },
-  "connect_connectedLede": "This is a Budget Owl server. What would you like to do?",
+  "connect_connectedLede": "This is a Nightjar Budget server. What would you like to do?",
   "@connect_connectedLede": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.connectedLede\")."
   },
@@ -11398,7 +11398,7 @@
   "@connect_error_hostNotFound": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.error.hostNotFound\")."
   },
-  "connect_error_notBudgetOwl": "Something answered at that address, but it isn't a Budget Owl server.",
+  "connect_error_notBudgetOwl": "Something answered at that address, but it isn't a Nightjar Budget server.",
   "@connect_error_notBudgetOwl": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.error.notBudgetOwl\")."
   },
@@ -11430,11 +11430,11 @@
   "@connect_join": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.join\")."
   },
-  "connect_lede": "Budget Owl runs on your household's server. Enter the address you open it at in a browser.",
+  "connect_lede": "Nightjar Budget runs on your household's server. Enter the address you use in a browser.",
   "@connect_lede": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.lede\")."
   },
-  "connect_problem_cleartext": "That address starts with http://. Budget Owl only connects over HTTPS.",
+  "connect_problem_cleartext": "That address starts with http://. Nightjar Budget only connects over HTTPS.",
   "@connect_problem_cleartext": {
     "description": "Mobile only (l10n/mobile.en.json \"connect.problem.cleartext\")."
   },
@@ -12608,7 +12608,7 @@
   "@debt_extras_noMonthly": {
     "description": "Web en.json \"debt.extras.noMonthly\"."
   },
-  "debt_extras_note": "When a {amount} payment reaches {name}, Budget Owl asks if it's this one.",
+  "debt_extras_note": "When a {amount} payment reaches {name}, Nightjar Budget asks if it's this one.",
   "@debt_extras_note": {
     "description": "Web en.json \"debt.extras.note\".",
     "placeholders": {
@@ -12713,7 +12713,7 @@
   "@debt_field_aprSolved": {
     "description": "Web en.json \"debt.field.aprSolved\"."
   },
-  "debt_field_aprSolvedHint": "Let Budget Owl estimate the rate from your other figures. Your own figure is removed.",
+  "debt_field_aprSolvedHint": "Let Nightjar Budget estimate the rate from your other figures. Your own figure is removed.",
   "@debt_field_aprSolvedHint": {
     "description": "Web en.json \"debt.field.aprSolvedHint\"."
   },
@@ -14583,7 +14583,7 @@
   "@debt_terms_heading": {
     "description": "Web en.json \"debt.terms.heading\"."
   },
-  "debt_terms_help": "Budget Owl works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.",
+  "debt_terms_help": "Nightjar Budget works out the fourth of rate, payment and horizon from the other three. Anything marked Estimated is that arithmetic, not a figure you entered. The balance is never worked out this way: it is the one number you read off a statement.",
   "@debt_terms_help": {
     "description": "Web en.json \"debt.terms.help\"."
   },
@@ -14731,7 +14731,7 @@
   "@devices_confirmMessage": {
     "description": "Web en.json \"devices.confirmMessage\"."
   },
-  "devices_confirmMessagePhone": "This is this phone. You'll be signed out and its Budget Owl data erased.",
+  "devices_confirmMessagePhone": "This is this phone. You'll be signed out and its Nightjar Budget data erased.",
   "@devices_confirmMessagePhone": {
     "description": "Mobile only (l10n/mobile.en.json \"devices.confirmMessagePhone\")."
   },
@@ -15449,7 +15449,7 @@
   "@error_idempotency_key_reused": {
     "description": "Web en.json \"error.idempotency-key-reused\"."
   },
-  "error_import_content_encoding_refused": "That upload was compressed on the way, which Budget Owl doesn't accept. Reload the page and try again.",
+  "error_import_content_encoding_refused": "That upload was compressed on the way, which Nightjar Budget doesn't accept. Reload the page and try again.",
   "@error_import_content_encoding_refused": {
     "description": "Web en.json \"error.import-content-encoding-refused\"."
   },
@@ -15457,7 +15457,7 @@
   "@error_import_currency_mismatch": {
     "description": "Web en.json \"error.import-currency-mismatch\"."
   },
-  "error_import_encoding_unsupported": "Budget Owl can't read that character set. Choose another one.",
+  "error_import_encoding_unsupported": "Nightjar Budget can't read that character set. Choose another one.",
   "@error_import_encoding_unsupported": {
     "description": "Web en.json \"error.import-encoding-unsupported\"."
   },
@@ -15477,7 +15477,7 @@
   "@error_import_file_malformed_compressed": {
     "description": "Web en.json \"error.import-file-malformed.compressed\"."
   },
-  "error_import_file_malformed_dtd": "That file contains a document type declaration. Bank statements don't need one, and Budget Owl doesn't read them.",
+  "error_import_file_malformed_dtd": "That file contains a document type declaration. Bank statements don't need one, and Nightjar Budget doesn't read them.",
   "@error_import_file_malformed_dtd": {
     "description": "Web en.json \"error.import-file-malformed.dtd\"."
   },
@@ -15497,7 +15497,7 @@
   "@error_import_file_malformed_line_too_long": {
     "description": "Web en.json \"error.import-file-malformed.line-too-long\"."
   },
-  "error_import_file_malformed_not_a_statement": "That file doesn't contain a statement Budget Owl can read.",
+  "error_import_file_malformed_not_a_statement": "That file doesn't contain a statement Nightjar Budget can read.",
   "@error_import_file_malformed_not_a_statement": {
     "description": "Web en.json \"error.import-file-malformed.not-a-statement\"."
   },
@@ -15505,11 +15505,11 @@
   "@error_import_file_malformed_too_deep": {
     "description": "Web en.json \"error.import-file-malformed.too-deep\"."
   },
-  "error_import_file_malformed_too_many_columns": "That file has more columns than any statement Budget Owl reads.",
+  "error_import_file_malformed_too_many_columns": "That file has more columns than any statement Nightjar Budget reads.",
   "@error_import_file_malformed_too_many_columns": {
     "description": "Web en.json \"error.import-file-malformed.too-many-columns\"."
   },
-  "error_import_file_malformed_too_many_elements": "That file has more parts than any statement Budget Owl reads.",
+  "error_import_file_malformed_too_many_elements": "That file has more parts than any statement Nightjar Budget reads.",
   "@error_import_file_malformed_too_many_elements": {
     "description": "Web en.json \"error.import-file-malformed.too-many-elements\"."
   },
@@ -15521,7 +15521,7 @@
   "@error_import_file_too_complex": {
     "description": "Web en.json \"error.import-file-too-complex\"."
   },
-  "error_import_file_too_large": "That file is larger than Budget Owl reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Budget Owl has a lower limit; ask whoever runs it.",
+  "error_import_file_too_large": "That file is larger than Nightjar Budget reads at once (5 MB). Export a shorter date range and import it in parts. If the file is smaller than that, the server in front of Nightjar Budget has a lower limit; ask whoever runs it.",
   "@error_import_file_too_large": {
     "description": "Web en.json \"error.import-file-too-large\"."
   },
@@ -15537,7 +15537,7 @@
   "@error_import_preview_stale": {
     "description": "Web en.json \"error.import-preview-stale\"."
   },
-  "error_import_too_many_rows": "That file has more than 10,000 transactions, the most Budget Owl reads at once. Export a shorter date range and import it in parts.",
+  "error_import_too_many_rows": "That file has more than 10,000 transactions, the most Nightjar Budget reads at once. Export a shorter date range and import it in parts.",
   "@error_import_too_many_rows": {
     "description": "Web en.json \"error.import-too-many-rows\"."
   },
@@ -15652,7 +15652,7 @@
       }
     }
   },
-  "error_network": "Budget Owl couldn't be reached. Check the server and your connection, then retry.",
+  "error_network": "Nightjar Budget couldn't be reached. Check the server and your connection, then retry.",
   "@error_network": {
     "description": "Web en.json \"error.network\"."
   },
@@ -15778,7 +15778,7 @@
   "@error_planned_extra_has_payments_has_payments": {
     "description": "Web en.json \"error.planned-extra-has-payments.has-payments\"."
   },
-  "error_planned_extra_limit_reached": "You have the most planned extras Budget Owl keeps (600). Delete old ones to add more.",
+  "error_planned_extra_limit_reached": "You have the most planned extras Nightjar Budget keeps (600). Delete old ones to add more.",
   "@error_planned_extra_limit_reached": {
     "description": "Web en.json \"error.planned-extra-limit-reached\"."
   },
@@ -15865,7 +15865,7 @@
   "@error_scenario_change_not_applicable": {
     "description": "Web en.json \"error.scenario-change-not-applicable\"."
   },
-  "error_scenario_limit_reached": "You have 10 scenarios, the most Budget Owl keeps. Delete one first.",
+  "error_scenario_limit_reached": "You have 10 scenarios, the most Nightjar Budget keeps. Delete one first.",
   "@error_scenario_limit_reached": {
     "description": "Web en.json \"error.scenario-limit-reached\"."
   },
@@ -18329,7 +18329,7 @@
   "@import_balanceAfterWithSuspected": {
     "description": "Web en.json \"import.balanceAfterWithSuspected\"."
   },
-  "import_balanceDiffers": "Those two differ. That's usual when your opening balance or older transactions in Budget Owl don't match the bank's. Worth checking before you rely on either.",
+  "import_balanceDiffers": "Those two differ. That's usual when your opening balance or older transactions in Nightjar Budget don't match the bank's. Worth checking before you rely on either.",
   "@import_balanceDiffers": {
     "description": "Web en.json \"import.balanceDiffers\"."
   },
@@ -18337,11 +18337,11 @@
   "@import_balanceMatches": {
     "description": "Web en.json \"import.balanceMatches\"."
   },
-  "import_balanceNow": "Balance in Budget Owl now",
+  "import_balanceNow": "Balance in Nightjar Budget now",
   "@import_balanceNow": {
     "description": "Web en.json \"import.balanceNow\"."
   },
-  "import_bankSays": "Your bank says the balance is {bank}. After this import, Budget Owl will say {after}.",
+  "import_bankSays": "Your bank says the balance is {bank}. After this import, Nightjar Budget will say {after}.",
   "@import_bankSays": {
     "description": "Web en.json \"import.bankSays\".",
     "placeholders": {
@@ -18759,7 +18759,7 @@
   "@import_file": {
     "description": "Web en.json \"import.file\"."
   },
-  "import_fileHint": "OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Budget Owl server and isn't kept after the import.",
+  "import_fileHint": "OFX, QFX, QIF or CSV, up to 5 MB. It is read by your own Nightjar Budget server and isn't kept after the import.",
   "@import_fileHint": {
     "description": "Web en.json \"import.fileHint\"."
   },
@@ -18943,7 +18943,7 @@
   "@import_mappingSaved": {
     "description": "Web en.json \"import.mappingSaved\"."
   },
-  "import_mappingSuggested": "Budget Owl guessed these settings from the file. Check them, then update the preview.",
+  "import_mappingSuggested": "Nightjar Budget guessed these settings from the file. Check them, then update the preview.",
   "@import_mappingSuggested": {
     "description": "Web en.json \"import.mappingSuggested\"."
   },
@@ -18995,7 +18995,7 @@
   "@import_phone_sharedNote": {
     "description": "Mobile only (l10n/mobile.en.json \"import.phone.sharedNote\")."
   },
-  "import_phone_sharedUnsupported": "Budget Owl couldn't use what was shared. Share a CSV, OFX, QFX or QIF statement file.",
+  "import_phone_sharedUnsupported": "Nightjar Budget couldn't use what was shared. Share a CSV, OFX, QFX or QIF statement file.",
   "@import_phone_sharedUnsupported": {
     "description": "Mobile only (l10n/mobile.en.json \"import.phone.sharedUnsupported\")."
   },
@@ -19024,7 +19024,7 @@
       }
     }
   },
-  "import_reusedIdentifier": "Your bank's file used the same reference for more than one transaction, so Budget Owl told them apart by date, amount and payee instead.",
+  "import_reusedIdentifier": "Your bank's file used the same reference for more than one transaction, so Nightjar Budget told them apart by date, amount and payee instead.",
   "@import_reusedIdentifier": {
     "description": "Web en.json \"import.reusedIdentifier\"."
   },
@@ -19068,7 +19068,7 @@
   "@import_role_none": {
     "description": "Web en.json \"import.role.none\"."
   },
-  "import_row_row_amount_too_large": "The amount is larger than Budget Owl records.",
+  "import_row_row_amount_too_large": "The amount is larger than Nightjar Budget records.",
   "@import_row_row_amount_too_large": {
     "description": "Web en.json \"import.row.row-amount-too-large\"."
   },
@@ -19100,7 +19100,7 @@
   "@import_row_row_date_unreadable": {
     "description": "Web en.json \"import.row.row-date-unreadable\"."
   },
-  "import_row_row_entity_unknown": "It contains a character code Budget Owl doesn't recognise.",
+  "import_row_row_entity_unknown": "It contains a character code Nightjar Budget doesn't recognise.",
   "@import_row_row_entity_unknown": {
     "description": "Web en.json \"import.row.row-entity-unknown\"."
   },
@@ -19247,7 +19247,7 @@
   "@import_suspectedIntro": {
     "description": "Web en.json \"import.suspectedIntro\"."
   },
-  "import_textCut": "Some payees or notes were longer than Budget Owl keeps, so they've been shortened.",
+  "import_textCut": "Some payees or notes were longer than Nightjar Budget keeps, so they've been shortened.",
   "@import_textCut": {
     "description": "Web en.json \"import.textCut\"."
   },
@@ -19255,7 +19255,7 @@
   "@import_title": {
     "description": "Web en.json \"import.title\"."
   },
-  "import_tooLarge": "That file is larger than 5 MB, the most Budget Owl reads at once. Export a shorter date range from your bank and import it in parts.",
+  "import_tooLarge": "That file is larger than 5 MB, the most Nightjar Budget reads at once. Export a shorter date range from your bank and import it in parts.",
   "@import_tooLarge": {
     "description": "Web en.json \"import.tooLarge\"."
   },
@@ -19778,7 +19778,7 @@
   "@join_disclosure_heading": {
     "description": "Web en.json \"join.disclosure.heading\"."
   },
-  "join_disclosure_nothingHidden": "Budget Owl doesn't hide it from them, and the rest of the household sees it too.",
+  "join_disclosure_nothingHidden": "Nightjar Budget doesn't hide it from them, and the rest of the household sees it too.",
   "@join_disclosure_nothingHidden": {
     "description": "Web en.json \"join.disclosure.nothingHidden\"."
   },
@@ -19833,7 +19833,7 @@
   "@join_joining": {
     "description": "Web en.json \"join.joining\"."
   },
-  "join_lede": "Someone has invited you to share a household's budget on this Budget Owl instance.",
+  "join_lede": "Someone has invited you to share a household's budget on this Nightjar Budget instance.",
   "@join_lede": {
     "description": "Web en.json \"join.lede\"."
   },
@@ -20024,7 +20024,7 @@
   "@logs_area_IMPORTS": {
     "description": "Web en.json \"logs.area.IMPORTS\"."
   },
-  "logs_area_OTHER": "Other Budget Owl",
+  "logs_area_OTHER": "Other Nightjar Budget",
   "@logs_area_OTHER": {
     "description": "Web en.json \"logs.area.OTHER\"."
   },
@@ -20732,7 +20732,7 @@
   "@more_signOutHeading": {
     "description": "Mobile only (l10n/mobile.en.json \"more.signOutHeading\")."
   },
-  "more_signOutMessage": "This phone's Budget Owl data is erased. Household data stays on the server.",
+  "more_signOutMessage": "This phone's Nightjar Budget data is erased. Household data stays on the server.",
   "@more_signOutMessage": {
     "description": "Mobile only (l10n/mobile.en.json \"more.signOutMessage\")."
   },
@@ -21145,7 +21145,7 @@
       }
     }
   },
-  "needsYou_home_lede": "Only things Budget Owl couldn't be sure about.",
+  "needsYou_home_lede": "Only things Nightjar Budget couldn't be sure about.",
   "@needsYou_home_lede": {
     "description": "Web en.json \"needsYou.home.lede\"."
   },
@@ -21228,7 +21228,7 @@
       }
     }
   },
-  "needsYou_lede": "Only what Budget Owl couldn't be sure about. One tap each.",
+  "needsYou_lede": "Only what Nightjar Budget couldn't be sure about. One tap each.",
   "@needsYou_lede": {
     "description": "Web en.json \"needsYou.lede\"."
   },
@@ -21633,7 +21633,7 @@
       }
     }
   },
-  "netWorth_notInWhy": "It's {amount} in {currency}. Budget Owl never mixes currencies.",
+  "netWorth_notInWhy": "It's {amount} in {currency}. Nightjar Budget never mixes currencies.",
   "@netWorth_notInWhy": {
     "description": "Web en.json \"netWorth.notInWhy\".",
     "placeholders": {
@@ -21693,67 +21693,6 @@
   "netWorth_whatYouOwe": "What you owe",
   "@netWorth_whatYouOwe": {
     "description": "Web en.json \"netWorth.whatYouOwe\"."
-  },
-  "nightjar_fresh": "Only this phone's settings start fresh: the theme, card reminders, Leave it and Not yet.",
-  "@nightjar_fresh": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.fresh\")."
-  },
-  "nightjar_howToSwitch": "How to switch",
-  "@nightjar_howToSwitch": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.howToSwitch\")."
-  },
-  "nightjar_notNow": "Not now",
-  "@nightjar_notNow": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.notNow\")."
-  },
-  "nightjar_noticeBody": "Install the Nightjar app, sign in to this server, then remove this one.",
-  "@nightjar_noticeBody": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeBody\")."
-  },
-  "nightjar_noticeTitle": "Budget Owl is now Nightjar Budget",
-  "@nightjar_noticeTitle": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeTitle\")."
-  },
-  "nightjar_sheetLede": "Nightjar is a new app, so this one can't update into it. It takes four steps.",
-  "@nightjar_sheetLede": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetLede\")."
-  },
-  "nightjar_sheetTitle": "Switch to Nightjar Budget",
-  "@nightjar_sheetTitle": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetTitle\")."
-  },
-  "nightjar_stepInstallAndroid": "In Obtainium, add the same GitHub link again and install Nightjar.",
-  "@nightjar_stepInstallAndroid": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallAndroid\")."
-  },
-  "nightjar_stepInstallIos": "Ask whoever runs your server to put Nightjar on this phone.",
-  "@nightjar_stepInstallIos": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallIos\")."
-  },
-  "nightjar_stepRemoveAndroid": "Uninstall Budget Owl and remove it from Obtainium.",
-  "@nightjar_stepRemoveAndroid": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveAndroid\")."
-  },
-  "nightjar_stepRemoveIos": "Uninstall Budget Owl.",
-  "@nightjar_stepRemoveIos": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveIos\")."
-  },
-  "nightjar_stepSignIn": "Open Nightjar and sign in to {server}.",
-  "@nightjar_stepSignIn": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignIn\").",
-    "placeholders": {
-      "server": {
-        "type": "String"
-      }
-    }
-  },
-  "nightjar_stepSignInHere": "Open Nightjar and sign in to this server.",
-  "@nightjar_stepSignInHere": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignInHere\")."
-  },
-  "nightjar_stepSignOut": "Sign out of Budget Owl. This also cancels its card reminders.",
-  "@nightjar_stepSignOut": {
-    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignOut\")."
   },
   "noHousehold_body": "Not in a household yet. Ask whoever runs this instance for an invitation link.",
   "@noHousehold_body": {
@@ -21995,7 +21934,7 @@
   "@notifications_webhook": {
     "description": "Web en.json \"notifications.webhook\"."
   },
-  "notifications_webhookHint": "Budget Owl posts a small JSON message here. Starts with https://.",
+  "notifications_webhookHint": "Nightjar Budget posts a small JSON message here. Starts with https://.",
   "@notifications_webhookHint": {
     "description": "Web en.json \"notifications.webhookHint\"."
   },
@@ -24024,7 +23963,7 @@
       }
     }
   },
-  "planner_status_UNREADABLE": "Made by a newer version of Budget Owl.",
+  "planner_status_UNREADABLE": "Made by a newer version of Nightjar Budget.",
   "@planner_status_UNREADABLE": {
     "description": "Web en.json \"planner.status.UNREADABLE\"."
   },
@@ -24064,7 +24003,7 @@
   "@preferences_cardReminders": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminders\")."
   },
-  "preferences_cardRemindersBlocked": "Notifications are off for Budget Owl. Turn them on in your phone's settings.",
+  "preferences_cardRemindersBlocked": "Notifications are off for Nightjar Budget. Turn them on in your phone's settings.",
   "@preferences_cardRemindersBlocked": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
   },
@@ -24213,7 +24152,7 @@
   "@preferences_themeHint": {
     "description": "Web en.json \"preferences.themeHint\"."
   },
-  "preferences_version": "Budget Owl {version}",
+  "preferences_version": "Nightjar Budget {version}",
   "@preferences_version": {
     "description": "Web en.json \"preferences.version\".",
     "placeholders": {
@@ -24230,7 +24169,7 @@
   "@preferences_yourDataHint": {
     "description": "Web en.json \"preferences.yourDataHint\"."
   },
-  "privacy_hidden": "Budget Owl is hidden while the app is in the background.",
+  "privacy_hidden": "Nightjar Budget is hidden while the app is in the background.",
   "@privacy_hidden": {
     "description": "Mobile only (l10n/mobile.en.json \"privacy.hidden\")."
   },
@@ -24447,7 +24386,7 @@
   "@rules_bank_NONE": {
     "description": "Web en.json \"rules.bank.NONE\"."
   },
-  "rules_bank_OUTSIDE": "Paid from an account Budget Owl doesn't track.",
+  "rules_bank_OUTSIDE": "Paid from an account Nightjar doesn't track.",
   "@rules_bank_OUTSIDE": {
     "description": "Web en.json \"rules.bank.OUTSIDE\"."
   },
@@ -24459,7 +24398,7 @@
   "@rules_bank_askAgainHeading": {
     "description": "Web en.json \"rules.bank.askAgainHeading\"."
   },
-  "rules_bank_askAgainMessage": "Budget Owl tries to match it again, and asks in Needs you if it can't.",
+  "rules_bank_askAgainMessage": "Nightjar tries to match it again, and asks in Needs you if it can't.",
   "@rules_bank_askAgainMessage": {
     "description": "Web en.json \"rules.bank.askAgainMessage\"."
   },
@@ -24690,7 +24629,7 @@
       }
     }
   },
-  "rules_lede": "What Budget Owl does on its own with rows from your bank and imported files.",
+  "rules_lede": "What Nightjar Budget does on its own with rows from your bank and imported files.",
   "@rules_lede": {
     "description": "Web en.json \"rules.lede\"."
   },
@@ -25054,7 +24993,7 @@
   "@signIn_welcome": {
     "description": "Web en.json \"signIn.welcome\"."
   },
-  "signIn_where": "Sign in to Budget Owl on {host}",
+  "signIn_where": "Sign in to Nightjar Budget on {host}",
   "@signIn_where": {
     "description": "Web en.json \"signIn.where\".",
     "placeholders": {
@@ -25063,7 +25002,7 @@
       }
     }
   },
-  "signOut_incomplete": "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.",
+  "signOut_incomplete": "This phone couldn't finish signing out. Try again, or remove Nightjar from the phone.",
   "@signOut_incomplete": {
     "description": "Mobile only (l10n/mobile.en.json \"signOut.incomplete\")."
   },
@@ -26160,7 +26099,7 @@
       }
     }
   },
-  "transactions_matchedByOwl": "Matched by Budget Owl",
+  "transactions_matchedByOwl": "Matched by Nightjar Budget",
   "@transactions_matchedByOwl": {
     "description": "Web en.json \"transactions.matchedByOwl\"."
   },
@@ -26243,7 +26182,7 @@
   "@transactions_nothingMatches": {
     "description": "Web en.json \"transactions.nothingMatches\"."
   },
-  "transactions_owl_body": "Pick one. Budget Owl can remember the shop for next time.",
+  "transactions_owl_body": "Pick one. Nightjar Budget can remember the shop for next time.",
   "@transactions_owl_body": {
     "description": "Web en.json \"transactions.owl.body\"."
   },
@@ -26415,7 +26354,7 @@
       }
     }
   },
-  "transactions_panel_waitingHow": "Budget Owl pairs it on its own when the payment leaving your bank account syncs.",
+  "transactions_panel_waitingHow": "Nightjar Budget pairs it on its own when the payment leaving your bank account syncs.",
   "@transactions_panel_waitingHow": {
     "description": "Web en.json \"transactions.panel.waitingHow\"."
   },
@@ -27187,7 +27126,7 @@
   "@whatsNew_fixed": {
     "description": "Web en.json \"whatsNew.fixed\"."
   },
-  "whatsNew_lede": "What changed in each version of Budget Owl.",
+  "whatsNew_lede": "What changed in each version of Nightjar Budget.",
   "@whatsNew_lede": {
     "description": "Web en.json \"whatsNew.lede\"."
   },

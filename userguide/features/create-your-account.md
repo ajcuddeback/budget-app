@@ -1,20 +1,20 @@
 # Create your account and household
 
-The first time Budget Owl starts, it asks you to create one account. That account becomes the
+The first time Nightjar Budget starts, it asks you to create one account. That account becomes the
 **owner** of a new household — the shared space where your accounts, transactions and budgets
 live. Everyone you invite later joins this household.
 
 ## Before you start
 
-- Budget Owl needs to be running on your server. If it is not, see
-  [Installing Budget Owl](../installing.md).
-- This is for the person who set Budget Owl up. If someone has already invited you to a
+- Nightjar Budget needs to be running on your server. If it is not, see
+  [Installing Nightjar Budget](../installing.md).
+- This is for the person who set Nightjar up. If someone has already invited you to a
   household, you want [Join a household](join-a-household.md) instead.
 
 **Read this first: you will be able to see everything anyone in your household records.**
 You are the person running this instance. Whatever you and your household record in it — every
 transaction, every balance, every note — can be seen by whoever runs the server, and that is you.
-Budget Owl does not hide it. Anyone you invite is told this before they join, so it is worth
+Nightjar Budget does not hide it. Anyone you invite is told this before they join, so it is worth
 having that conversation with them yourself too.
 
 ## Steps
@@ -22,7 +22,7 @@ having that conversation with them yourself too.
 Setting up takes three short steps. **Step 1 of 3** above the heading says where you are, and
 nothing is sent until the last one.
 
-1. Open Budget Owl in your web browser, at the address of your server.
+1. Open Nightjar in your web browser, at the address of your server.
 
    You'll see **Let's get you set up**.
 
@@ -69,7 +69,7 @@ nothing is sent until the last one.
 ## What you'll see
 
 Your account is created and you are signed in straight away. You land on **Home**, which is where
-Budget Owl starts every time: [see how your month is going](see-how-your-month-is-going.md).
+Nightjar Budget starts every time: [see how your month is going](see-how-your-month-is-going.md).
 
 ![The Home screen you land on after creating your account.](../images/create-your-account--setup-done.png)
 
@@ -78,7 +78,7 @@ as you've added an account.
 
 The usual next steps:
 
-1. [Add an account](add-an-account.md) — Budget Owl needs somewhere to put transactions.
+1. [Add an account](add-an-account.md) — Nightjar Budget needs somewhere to put transactions.
 2. [Record a transaction](record-a-transaction.md).
 3. [Invite the rest of your household](invite-someone.md).
 

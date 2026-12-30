@@ -1,5 +1,5 @@
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The label a new token is issued under, shown on the member's devices list (ADR-0018):
 /// "Phone · Android", "iPhone · iOS". The person may edit it before signing in.
