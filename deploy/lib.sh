@@ -417,5 +417,248 @@ check_bcrypt_strength() {
   die 1 "BCRYPT_STRENGTH is below 12; $state"
 }
 
+# ---------------------------------------------------------------- disk space (upgrade.sh)
+# Every `docker compose build --pull` adds to Docker's build cache, and on the classic image store
+# leaves the images it replaced behind as dangling (<none>) images. Nothing else removes them. On
+# real installs the build cache reached 16 GB and 21.6 GB, the disk filled, Postgres stopped, and
+# an upgrade left the app down.
+#
+# What these may remove, and nothing else (docs/features/deployment.md, rules 26a and 28a):
+#   - Docker's build cache (`docker builder prune`, never --all). It only makes the next build
+#     faster; nothing runs from it;
+#   - DANGLING images labelled with THIS install's Compose project. `docker image prune` without
+#     -a removes only dangling images, and never one that a container, running or stopped, uses.
+# Never `docker system prune`, never a volume (the database lives in one), never a container, never
+# `image prune -a`. A rollback rebuilds the old commit (rollback_help in upgrade.sh), so it needs
+# no old image.
+
+# The build cache kept after a good upgrade: the most recently used, so the next build reuses
+# what has not changed.
+BUILD_CACHE_KEEP=2gb
+
+# docker_root — the folder Docker keeps its images, build cache and volumes in, when it is on this
+# machine and Docker says where. Empty otherwise (a daemon on another machine; a Docker that will
+# not say).
+docker_root() {
+  local host root
+  host="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null || true)}"
+  case "$host" in ''|unix://*) ;; *) return 0 ;; esac
+  root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null) || return 0
+  [ -n "$root" ] && [ -d "$root" ] || return 0
+  printf '%s' "$root"
+}
+
+# df_field <field> <path> — one of df's --output fields (avail, source, target) for the filesystem
+# holding <path>. One field per line, so a device or mount point with spaces in it cannot shift a
+# column. Empty if this df cannot say (--output is GNU's).
+df_field() { { df -k --output="$1" -- "$2" 2>/dev/null || true; } | awk 'NR == 2 { sub(/^[ \t]+/, ""); sub(/[ \t]+$/, ""); print }'; }
+
+# disk_free_kb <path> — KiB free to an ordinary user on the filesystem holding <path>: df's
+# "avail", else `stat -f` (free blocks times block size). A negative "avail" (root's reserve in
+# use) counts as 0. Empty if neither can say. disk_mount — its mount point, else <path> itself.
+# disk_fs — which filesystem it is, to tell two apart: the device number and df's device, not the
+# mount point, because dockerd mounts its own data folder onto itself and the same disk would show
+# up twice. None of them fails: under set -e, a failed df must not stop an upgrade.
+disk_free_kb() {
+  local v
+  v=$(df_field avail "$1")
+  if [[ "$v" =~ ^-[0-9]+$ ]]; then printf '0'; return 0; fi
+  if [[ "$v" =~ ^[0-9]+$ ]]; then printf '%s' "$v"; return 0; fi
+  v=$(stat -f -c '%a %S' -- "$1" 2>/dev/null || true)
+  [[ "$v" =~ ^[0-9]+\ [0-9]+$ ]] || return 0
+  awk -v a="${v% *}" -v s="${v#* }" 'BEGIN { printf "%.0f", a * s / 1024 }'
+}
+disk_fs()    { printf '%s|%s' "$(stat -c %d -- "$1" 2>/dev/null || true)" "$(df_field source "$1")"; }
+disk_mount() { local m; m=$(df_field target "$1"); printf '%s' "${m:-$1}"; }
+kb_as_gb()     { awk -v kb="$1" 'BEGIN { printf "%.1f", kb / 1048576 }'; }
+
+# existing_folder <path> — <path>, or the nearest folder above it that exists: where a folder that
+# backup.sh has not made yet will be.
+existing_folder() {
+  local p="$1"
+  while [ ! -e "$p" ] && [ "$p" != / ] && [ "$p" != . ]; do p=$(dirname -- "$p"); done
+  printf '%s' "$p"
+}
+
+# reclaimed <prune output> — the size Docker says a prune freed. Docker 24–27 print "Total
+# reclaimed space: 1.2GB"; the buildx-based `builder prune` from 28 prints "Total: 1.2GB".
+reclaimed() { printf '%s\n' "$1" | sed -n 's/^Total\( reclaimed space\)\{0,1\}:[[:space:]]*//p' | tail -1; }
+
+# prune_build_cache [keep] — clear Docker's build cache; with <keep> (such as 2gb), keep up to that
+# much of the most recently used. Prints what Docker says it reclaimed; fails only if every form
+# fails. The flag for <keep> changed: --max-used-space from Docker 28, --keep-storage before it.
+# (From 28, --keep-storage is an alias of --reserved-space, which on its own keeps nothing.) A
+# Docker refuses a flag it does not know before it prunes anything, so the next form is tried ONLY
+# when Docker said the flag is unknown, and a plain prune last. Any other failure is reported and
+# nothing more is tried: a Docker that failed for another reason is not asked to prune harder.
+prune_build_cache() {
+  local keep="${1:-}" out flag
+  if [ -n "$keep" ]; then
+    for flag in --max-used-space --keep-storage; do
+      if out=$(docker builder prune --force "$flag" "$keep" 2>&1); then
+        reclaimed "$out"
+        return 0
+      fi
+      if ! grep -qiE 'unknown (flag|option)|flag provided but not defined' <<<"$out"; then
+        log "warning: docker builder prune failed: $(head -1 <<<"$out")"
+        return 1
+      fi
+    done
+  fi
+  if ! out=$(docker builder prune --force 2>&1); then
+    log "warning: docker builder prune failed: $(head -1 <<<"$out")"
+    return 1
+  fi
+  reclaimed "$out"
+}
+
+# compose_project — this install's Compose project name, as `docker compose` works it out (-p,
+# COMPOSE_PROJECT_NAME, the file's `name:`, or the folder). Empty if it cannot be read, or is not
+# a name Compose would accept.
+compose_project() {
+  local name
+  name=$(dc config 2>/dev/null | awk '/^name: / { print $2; exit }' || true)
+  [[ "$name" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || return 0
+  printf '%s' "$name"
+}
+
+# prune_project_images <project> — remove the DANGLING images labelled with that Compose project:
+# the ones a rebuild replaced. Docker never removes an image a container uses, and without -a
+# never a tagged one. Prints what Docker says it reclaimed.
+prune_project_images() {
+  local out
+  [[ "$1" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || return 1
+  out=$(docker image prune --force --filter "label=com.docker.compose.project=$1" 2>/dev/null) || return 1
+  reclaimed "$out"
+}
+
+# check_disk_space <min-gb> <backup-dir> — before the pre-upgrade backup. The disk Docker keeps
+# its images, build cache and the database on, and the backup folder's disk, must each have
+# <min-gb> free (one check when they are the same disk). When Docker's is short, the build cache
+# is cleared and both are measured again. Stops (exit 1) only on a shortage it measured: a disk it
+# cannot measure is a warning, never a stop. 0 turns the check off.
+check_disk_space() {
+  local need_gb="$1" bdir="$2" need_kb root="" dfree="" bpath bfree same=0 out cleared=0 project
+  [ "$need_gb" -gt 0 ] || { log "warning: --min-free-gb 0: free disk space was not checked"; return 0; }
+  need_kb=$((need_gb * 1048576))
+  root=$(docker_root)
+  [ -z "$root" ] || dfree=$(disk_free_kb "$root")
+  if [ -z "$dfree" ]; then
+    log "warning: could not see how much space is free where Docker keeps its data (rootless"
+    log "         Docker, or a Docker on another machine?), so that was not checked"
+  fi
+  bpath=$(existing_folder "$bdir")
+  bfree=$(disk_free_kb "$bpath")
+  [ -n "$bfree" ] || log "warning: could not see how much space is free for the backup folder ($bdir)"
+  if [ -n "$dfree" ] && [ -n "$bfree" ] && [ "$(disk_fs "$root")" = "$(disk_fs "$bpath")" ]; then
+    same=1
+  fi
+
+  if [ -n "$dfree" ] && [ "$dfree" -lt "$need_kb" ]; then
+    log "Only $(kb_as_gb "$dfree") GB is free on $(disk_mount "$root"), where Docker keeps its images and the"
+    log "database; an upgrade needs $need_gb GB. Clearing Docker's build cache first (it only makes"
+    log "builds faster)..."
+    if out=$(prune_build_cache); then
+      log "  build cache: reclaimed ${out:-0B}"
+    else
+      log "warning: could not clear Docker's build cache"
+    fi
+    cleared=1
+    # It was short a moment ago: a disk that cannot be measured now is no proof it has room.
+    local had_bfree="$bfree"
+    dfree=$(disk_free_kb "$root")
+    [ -z "$had_bfree" ] || bfree=$(disk_free_kb "$bpath")
+    if [ -z "$dfree" ] || { [ -n "$had_bfree" ] && [ -z "$bfree" ]; }; then
+      log "Docker's disk was short before its build cache was cleared, and free space cannot be"
+      log "measured now. Nothing else was changed: no backup was taken, and nothing was fetched,"
+      log "built or restarted. Check the space with df, then run this again."
+      die 1 "could not measure free disk space again; nothing was upgraded"
+    fi
+  fi
+
+  local docker_short=0 backup_short=0
+  [ -n "$dfree" ] && [ "$dfree" -lt "$need_kb" ] && docker_short=1
+  [ "$same" -eq 0 ] && [ -n "$bfree" ] && [ "$bfree" -lt "$need_kb" ] && backup_short=1
+  [ "$docker_short" -eq 1 ] || [ "$backup_short" -eq 1 ] || return 0
+
+  log ""
+  log "There is not enough free disk space to upgrade safely."
+  if [ "$docker_short" -eq 1 ]; then
+    log "  $(disk_mount "$root"): $(kb_as_gb "$dfree") GB free, $need_gb GB needed. Docker keeps its images, its build"
+    log "  cache and the database here$([ "$same" -eq 1 ] && printf ', and the pre-upgrade backup goes here too')."
+  fi
+  if [ "$backup_short" -eq 1 ]; then
+    log "  $(disk_mount "$bpath"): $(kb_as_gb "$bfree") GB free, $need_gb GB needed. The pre-upgrade backup goes here ($bdir)."
+  fi
+  if [ "$cleared" -eq 1 ]; then
+    log "Docker's build cache was cleared, and that was not enough. Nothing else was changed: no"
+  else
+    log "Nothing was changed: no"
+  fi
+  log "backup was taken, and nothing was fetched, built or restarted. The version you have is still running."
+  log "To make room:"
+  if [ "$docker_short" -eq 1 ]; then
+    project=$(compose_project)
+    log "  - docker system df    shows what Docker is using."
+    log "  - docker image prune --filter label=com.docker.compose.project=${project:-<project>}"
+    log "                        removes old Nightjar images that no container uses."
+  fi
+  log "  - move old backups, or other files you no longer need, off the disk that is short."
+  log "  Never remove a Docker volume: the database is in one."
+  log "Then run this again. If you are sure there is room, --min-free-gb N sets a lower limit."
+  die 1 "not enough free disk space; nothing was upgraded"
+}
+
+# Where this file is, so a child shell can source it (clean_up_in_child).
+LIB_SH="${BASH_SOURCE[0]}"
+CLEANUP_TIMEOUT="${CLEANUP_TIMEOUT:-900}"
+
+# clean_up_in_child — clean_up_after_upgrade in a child bash under `timeout`, in a process group of
+# its own (timeout without --foreground makes one), so a hung Docker or a Ctrl-C at the terminal
+# cannot reach it or turn a finished upgrade into a failed one. Without `timeout`, in this shell.
+clean_up_in_child() {
+  local code=0
+  if ! command -v timeout >/dev/null 2>&1; then
+    clean_up_after_upgrade
+    return 0
+  fi
+  timeout "$CLEANUP_TIMEOUT" bash -c '. "$1" && clean_up_after_upgrade' bash "$LIB_SH" || code=$?
+  if [ "$code" -eq 124 ]; then
+    log "warning: the clean-up did not finish within $CLEANUP_TIMEOUT seconds and was stopped; the"
+    log "         upgrade itself is fine"
+  elif [ "$code" -ne 0 ]; then
+    log "warning: the clean-up stopped early (exit $code); the upgrade itself is fine"
+  fi
+  return 0
+}
+
+# clean_up_after_upgrade — only after a healthy upgrade. Removes this project's dangling images,
+# then the build cache beyond BUILD_CACHE_KEEP (in that order: cache an old image still holds
+# cannot be freed until the image is gone), and says how much space that gave back. Never fails:
+# a cleanup that does not work is a warning, and the upgrade has still succeeded.
+clean_up_after_upgrade() {
+  local root before="" after project out
+  root=$(docker_root)
+  [ -z "$root" ] || before=$(disk_free_kb "$root")
+  log "Cleaning up what the build left behind..."
+  project=$(compose_project)
+  if [ -z "$project" ]; then
+    log "warning: could not read this install's Compose project name, so no old images were removed"
+  elif out=$(prune_project_images "$project"); then
+    log "  old $project images: reclaimed ${out:-0B}"
+  else
+    log "warning: could not remove old $project images; the upgrade itself is fine"
+  fi
+  if out=$(prune_build_cache "$BUILD_CACHE_KEEP"); then
+    log "  build cache: reclaimed ${out:-0B} (up to $BUILD_CACHE_KEEP of the newest is kept, for faster builds)"
+  else
+    log "warning: could not clear Docker's build cache; the upgrade itself is fine"
+  fi
+  if [ -n "$before" ] && after=$(disk_free_kb "$root") && [ -n "$after" ]; then
+    log "  $(disk_mount "$root") has $(kb_as_gb "$after") GB free ($(kb_as_gb "$(( after > before ? after - before : 0 ))") GB more)."
+  fi
+  return 0
+}
+
 # print_help <script> — the comment block at the top of a script, up to its first code line.
 print_help() { sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p;}' "$1"; }

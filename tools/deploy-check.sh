@@ -9,6 +9,8 @@
 #
 #   tools/deploy-check.sh                 # build the images if they are not there, then check
 #   tools/deploy-check.sh --remove-images # remove this run's two app images when done
+#   tools/deploy-check.sh --upgrade-only  # only upgrade.sh's disk guard and clean-up, against a
+#                                         # stand-in docker: needs no Docker daemon, takes seconds
 #
 # It runs as its OWN Compose project (COMPOSE_PROJECT_NAME, default budgetowl-deploycheck) with
 # its own env file of throwaway random passwords and its own signing keys, so it never reads your
@@ -25,9 +27,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 remove_images=0
+upgrade_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --remove-images) remove_images=1; shift ;;
+    --upgrade-only) upgrade_only=1; shift ;;
     --keep-images) remove_images=0; shift ;;
     -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p;}' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -44,7 +48,7 @@ port="${WEB_PORT:-8480}"
 test_port=$((port + 1))
 version="${BUDGET_OWL_VERSION:-deploycheck}"
 base="http://127.0.0.1:$port"
-for tool in age age-keygen ssh-keygen python3 curl openssl; do
+[ "$upgrade_only" -eq 1 ] || for tool in age age-keygen ssh-keygen python3 curl openssl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "deploy check needs $tool" >&2; exit 2; }
 done
 
@@ -75,12 +79,14 @@ chmod 600 "$COMPOSE_ENV_FILES"
 # shellcheck disable=SC2329  # invoked by the EXIT trap
 cleanup() {
   [ -z "${netfs:-}" ] || rm -rf -- "$netfs"
-  docker compose down -v --remove-orphans >/dev/null 2>&1 || true
-  # test-restore.sh's copy, whatever state it was left in: compose only needs a DB_PASSWORD to
-  # read the file, not the right one.
-  printf 'DB_PASSWORD=teardown-only\n' > "$work/teardown.env"
-  COMPOSE_PROJECT_NAME=budgetowl-restore-test COMPOSE_ENV_FILES="$work/teardown.env" \
+  if [ "$upgrade_only" -eq 0 ]; then
     docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+    # test-restore.sh's copy, whatever state it was left in: compose only needs a DB_PASSWORD to
+    # read the file, not the right one.
+    printf 'DB_PASSWORD=teardown-only\n' > "$work/teardown.env"
+    COMPOSE_PROJECT_NAME=budgetowl-restore-test COMPOSE_ENV_FILES="$work/teardown.env" \
+      docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+  fi
   if [ "$remove_images" -eq 1 ]; then
     docker rmi "ghcr.io/ajcuddeback/budget-owl-api:$version" \
                "ghcr.io/ajcuddeback/budget-owl-web:$version" >/dev/null 2>&1 || true
@@ -163,6 +169,250 @@ in_toc() { # in_toc <dump> <table> — whether the dump holds that table's rows.
   grep -q "TABLE DATA public $2 " <<<"$toc"
 }
 meta_get() { sed -n "s/^$2=//p" "$1"; }
+
+step "An upgrade checks for disk space first, and cleans up only after it is healthy (stand-in docker)"
+# upgrade.sh, run from a copy of deploy/ whose backup.sh is a stand-in, against a stand-in docker,
+# df and sleep. Each records what it was asked to do in one events file, in order, so a check can
+# say what ran, what did not, and what came first. Nothing here reaches a real Docker.
+u="$work/upgrade"
+mkdir -m 700 "$u" "$u/bin" "$u/co" "$u/co/deploy"
+cp deploy/upgrade.sh deploy/lib.sh "$u/co/deploy/"
+: > "$u/co/docker-compose.yml"
+cat > "$u/co/deploy/backup.sh" <<'SH'
+#!/bin/sh
+echo BACKUP >> "$UPGRADE_STUB/events"
+echo "$UPGRADE_STUB/backups/budgetowl-20261230T030000Z-check-schema42-pre-upgrade.dump"
+SH
+# Its world is files in $UPGRADE_STUB: free (KiB free, as df's "avail"), free-after-prune (what a
+# build-cache prune leaves), backup-free (the backup folder on a disk of its own), dev-name and
+# mnt-name (df's device and mount point), and switches: no-root, build-fails, unhealthy,
+# prune-fails, docker-27 (no --max-used-space), no-name and bad-name (what `compose config` says
+# the project is), gone-after-prune (df and stat -f stop answering once the cache is cleared),
+# df-old (a df with no --output, so stat -f answers), prune-hangs and prune-slow.
+cat > "$u/bin/docker" <<'SH'
+#!/usr/bin/env bash
+st="$UPGRADE_STUB"
+printf 'docker %s\n' "$*" >> "$st/events"
+on() { [ -e "$st/$1" ]; }
+case "$*" in
+  "compose version") ;;
+  "context inspect"*) echo unix:///var/run/docker.sock ;;
+  "info --format"*) on no-root && exit 1; echo "$st/docker-root" ;;
+  "compose config --format json") echo '{}' ;;
+  "compose config")
+    if on no-name; then printf 'services: {}\n'
+    elif on bad-name; then printf 'name: "x y"\nservices: {}\n'
+    else printf 'name: budget-owl\nservices: {}\n'; fi ;;
+  "compose ps --status running --services") echo db ;;
+  "compose ps -q "*) echo "id-${!#}" ;;
+  "inspect -f "*) if [ "${!#}" = id-api ] && on unhealthy; then echo starting; else echo healthy; fi ;;
+  "compose exec "*) case "$*" in *to_regclass*) echo t ;; *) echo 42 ;; esac ;;
+  "compose build"*) if on build-fails; then exit 1; fi ;;
+  "compose pull"*|"compose up"*) ;;
+  "builder prune"*)
+    on prune-fails && { echo "Error response from daemon: no" >&2; exit 1; }
+    case "$*" in *--max-used-space*) on docker-27 && { echo "unknown flag: --max-used-space" >&2; exit 125; } ;; esac
+    ! on free-after-prune || cp "$st/free-after-prune" "$st/free"
+    ! on gone-after-prune || : > "$st/df-gone"
+    printf 'Total:\t3.2GB\n' ;;
+  "image prune"*)
+    on prune-fails && exit 1
+    ! on prune-hangs || "$REAL_SLEEP" 30
+    ! on prune-slow || "$REAL_SLEEP" 2
+    echo "Total reclaimed space: 512MB" ;;
+  *) echo "stand-in docker: not expected: $*" >&2; exit 3 ;;
+esac
+SH
+# GNU df's --output: one field per line, as lib.sh asks for it.
+cat > "$u/bin/df" <<'SH'
+#!/bin/sh
+st="$UPGRADE_STUB"; field=""; p=""
+for a; do case "$a" in --output=*) field="${a#--output=}" ;; esac; p="$a"; done
+[ ! -e "$st/df-old" ] || { echo "df: unrecognized option '--output=$field'" >&2; exit 1; }
+[ ! -e "$st/df-gone" ] || { echo "df: cannot read the filesystem" >&2; exit 1; }
+dev=$(cat "$st/dev-name" 2>/dev/null || echo /dev/stub); mnt=$(cat "$st/mnt-name" 2>/dev/null || echo /srv)
+free=$(cat "$st/free")
+case "$p" in "$st"/backups*) [ ! -e "$st/backup-free" ] || { dev=/dev/stub2; mnt=/mnt/backups; free=$(cat "$st/backup-free"); } ;; esac
+case "$field" in
+  avail) printf ' Avail\n%s\n' "$free" ;;
+  source) printf 'Filesystem\n%s\n' "$dev" ;;
+  target) printf 'Mounted on\n%s\n' "$mnt" ;;
+  *) exit 1 ;;
+esac
+SH
+# stat -f answers from the same world (1 KiB blocks); every other stat is the real one.
+cat > "$u/bin/stat" <<'SH'
+#!/bin/sh
+st="$UPGRADE_STUB"
+if [ "$1" = -f ]; then
+  [ ! -e "$st/df-gone" ] || exit 1
+  echo "$(cat "$st/free") 1024"; exit 0
+fi
+exec "$REAL_STAT" "$@"
+SH
+printf '#!/bin/sh\nexit 0\n' > "$u/bin/sleep"
+chmod 700 "$u/bin/"* "$u/co/deploy/"*.sh
+real_sleep=$(command -v sleep); real_stat=$(command -v stat)
+gb() { echo $(($1 * 1048576)); }
+# world <name> <free GB> [switch...] — a fresh stand-in machine. urun <name> <exit> [args...]
+world() {
+  local w="$u/$1" f; mkdir -p "$w/docker-root" "$w/backups"; : > "$w/events"; gb "$2" > "$w/free"; shift 2
+  for f; do case "$f" in *=*) gb "${f#*=}" > "$w/${f%%=*}" ;; *) : > "$w/$f" ;; esac; done
+}
+urun() {
+  local w="$u/$1" want="$2"; shift 2
+  expect "$want" "$w/out.log" env PATH="$u/bin:$PATH" UPGRADE_STUB="$w" GIT_DIR="$u/no-git" \
+    REAL_SLEEP="$real_sleep" REAL_STAT="$real_stat" \
+    "$u/co/deploy/upgrade.sh" --backup-dir "$w/backups" --no-pull "$@"
+}
+ev() { grep -c -- "$2" "$u/$1/events" || true; }          # ev <name> <pattern> — how many times
+line() { grep -n -m1 -- "$2" "$u/$1/events" | cut -d: -f1; } # line <name> <pattern> — first time
+changed_nothing() { # <name>: no backup, no build, no start, no image removed
+  ! grep -qE '^BACKUP|^docker compose (build|pull|up|exec)|^docker image prune' "$u/$1/events"
+}
+
+world low 2
+check "2 GB free of 5: the build cache is cleared, then it stops before the backup, exit 1" \
+  "$(urun low 1 && [ "$(ev low '^docker builder prune --force$')" = 1 ] && changed_nothing low && echo ok)"
+check "  ... saying how much is free, how much is needed, that nothing else changed, and what to free" \
+  "$(grep -q '/srv: 2.0 GB free, 5 GB needed' "$u/low/out.log" && grep -q 'Nothing else was changed' "$u/low/out.log" \
+     && grep -q 'label=com.docker.compose.project=budget-owl' "$u/low/out.log" \
+     && grep -q 'Never remove a Docker volume' "$u/low/out.log" && echo ok)"
+world recovered 2 free-after-prune=40
+check "2 GB free, 40 after clearing the build cache: it goes on, and the backup comes after the clearing" \
+  "$(urun recovered 0 && [ "$(line recovered '^docker builder prune --force$')" -lt "$(line recovered '^BACKUP')" ] \
+     && grep -q 'Upgraded:' "$u/recovered/out.log" && echo ok)"
+world healthy 50
+check "a healthy upgrade: nothing pruned before it, then this project's dangling images and the cache" \
+  "$(urun healthy 0 && [ "$(ev healthy prune)" = 2 ] \
+     && [ "$(line healthy '^docker compose up -d$')" -lt "$(line healthy '^docker image prune')" ] \
+     && [ "$(line healthy '^docker image prune')" -lt "$(line healthy '^docker builder prune')" ] \
+     && [ "$(ev healthy '^docker image prune --force --filter label=com.docker.compose.project=budget-owl$')" = 1 ] \
+     && [ "$(ev healthy '^docker builder prune --force --max-used-space 2gb$')" = 1 ] && echo ok)"
+check "  ... and it says how much each gave back" \
+  "$(grep -q 'old budget-owl images: reclaimed 512MB' "$u/healthy/out.log" \
+     && grep -q 'build cache: reclaimed 3.2GB' "$u/healthy/out.log" && echo ok)"
+check "  ... after the backup's path and the way back are on screen, and it exits 0" \
+  "$([ "$(grep -n -m1 'Pre-upgrade backup:' "$u/healthy/out.log" | cut -d: -f1)" -lt \
+       "$(grep -n -m1 'To go back' "$u/healthy/out.log" | cut -d: -f1)" ] \
+     && [ "$(grep -n -m1 'To go back' "$u/healthy/out.log" | cut -d: -f1)" -lt \
+          "$(grep -n -m1 'Cleaning up' "$u/healthy/out.log" | cut -d: -f1)" ] && echo ok)"
+world docker27 50 docker-27
+check "a Docker without --max-used-space (24 to 27) keeps the cache with --keep-storage instead" \
+  "$(urun docker27 0 && [ "$(ev docker27 '^docker builder prune --force --keep-storage 2gb$')" = 1 ] && echo ok)"
+world buildfails 50 build-fails
+check "a failed build: exit 1, and nothing pruned" "$(urun buildfails 1 && [ "$(ev buildfails prune)" = 0 ] && echo ok)"
+world unhealthy 50 unhealthy
+check "an api that never becomes healthy: exit 1, and nothing pruned" \
+  "$(urun unhealthy 1 && [ "$(ev unhealthy prune)" = 0 ] && grep -q 'did not become healthy' "$u/unhealthy/out.log" && echo ok)"
+world noprune 50
+check "--no-prune: a healthy upgrade that prunes nothing, and says so" \
+  "$(urun noprune 0 --no-prune && [ "$(ev noprune prune)" = 0 ] && grep -q -- '--no-prune' "$u/noprune/out.log" && echo ok)"
+world prunefails 50 prune-fails
+check "every prune failing still exits 0, with warnings" \
+  "$(urun prunefails 0 && grep -q 'warning: could not clear' "$u/prunefails/out.log" \
+     && grep -q 'Upgraded:' "$u/prunefails/out.log" && echo ok)"
+check "  ... and a failure that is not an unknown flag is not retried in another form" \
+  "$([ "$(ev prunefails '^docker builder prune')" = 1 ] \
+     && grep -q 'docker builder prune failed: Error response from daemon' "$u/prunefails/out.log" && echo ok)"
+world noname 50 no-name
+check "no project name from compose config: no image is pruned, and it says why" \
+  "$(urun noname 0 && [ "$(ev noname '^docker image prune')" = 0 ] \
+     && grep -q "could not read this install's Compose project name" "$u/noname/out.log" && echo ok)"
+world badname 50 bad-name
+check "  ... nor from a name Compose would not accept (\"x y\")" \
+  "$(urun badname 0 && [ "$(ev badname '^docker image prune')" = 0 ] \
+     && grep -q "could not read this install's Compose project name" "$u/badname/out.log" && echo ok)"
+world badref 2
+check "a bad --ref on a short disk is refused first (exit 2), pruning nothing" \
+  "$(urun badref 2 --ref -oops && [ "$(ev badref prune)" = 0 ] && changed_nothing badref && echo ok)"
+world negmin 2
+check "  ... and so is --min-free-gb -1" \
+  "$(urun negmin 2 --min-free-gb -1 && [ "$(ev negmin prune)" = 0 ] && changed_nothing negmin && echo ok)"
+world spaces 2
+printf '/dev/mapper/my disk\n' > "$u/spaces/dev-name"; printf '/srv/my data\n' > "$u/spaces/mnt-name"
+check "a device and mount point with spaces in their names are read whole, and the shortage found" \
+  "$(urun spaces 1 && changed_nothing spaces && grep -q '/srv/my data: 2.0 GB free, 5 GB needed' "$u/spaces/out.log" && echo ok)"
+world negative 50; echo -2048 > "$u/negative/free"
+check "a negative free space counts as none: it stops" \
+  "$(urun negative 1 && changed_nothing negative && grep -q ': 0.0 GB free, 5 GB needed' "$u/negative/out.log" && echo ok)"
+world dfold 2 df-old
+check "a df with no --output: stat -f measures instead, and the shortage is still found" \
+  "$(urun dfold 1 && changed_nothing dfold && grep -q '2.0 GB free, 5 GB needed' "$u/dfold/out.log" && echo ok)"
+world gone 2 gone-after-prune
+check "short, then unmeasurable once the cache is cleared: it stops, not goes on" \
+  "$(urun gone 1 && changed_nothing gone && grep -q 'could not measure free disk space again' "$u/gone/out.log" && echo ok)"
+world hang 50 prune-hangs
+check "a clean-up that hangs is stopped after its time limit, and the upgrade still exits 0" \
+  "$(CLEANUP_TIMEOUT=2 urun hang 0 && grep -q 'did not finish within 2 seconds' "$u/hang/out.log" \
+     && grep -q 'Pre-upgrade backup:' "$u/hang/out.log" && echo ok)"
+world interrupt 50 prune-slow
+# Ctrl-C at a terminal: SIGINT to the whole foreground process group, here the one setsid made.
+set +e
+setsid env PATH="$u/bin:$PATH" UPGRADE_STUB="$u/interrupt" GIT_DIR="$u/no-git" REAL_SLEEP="$real_sleep" \
+  REAL_STAT="$real_stat" "$u/co/deploy/upgrade.sh" --backup-dir "$u/interrupt/backups" --no-pull \
+  > "$u/interrupt/out.log" 2>&1 &
+ipid=$!
+for _ in $(seq 1 50); do grep -q '^docker image prune' "$u/interrupt/events" && break; "$real_sleep" 0.1; done
+kill -INT -- "-$ipid" 2>/dev/null
+wait "$ipid"; icode=$?
+set -e
+check "Ctrl-C during the clean-up: the upgrade still exits 0, and the clean-up finishes" \
+  "$([ "$icode" = 0 ] && grep -q 'Pre-upgrade backup:' "$u/interrupt/out.log" \
+     && [ "$(ev interrupt '^docker builder prune')" = 1 ] && echo ok)"
+world noroot 50 no-root
+check "a Docker data folder it cannot see is a warning, and the upgrade goes on" \
+  "$(urun noroot 0 && grep -q 'could not see how much space is free where Docker' "$u/noroot/out.log" && echo ok)"
+world backupshort 50 backup-free=1
+check "a backup folder short on a disk of its own: stops before the backup, clearing nothing" \
+  "$(urun backupshort 1 && [ "$(ev backupshort prune)" = 0 ] && changed_nothing backupshort \
+     && grep -q '/mnt/backups: 1.0 GB free, 5 GB needed' "$u/backupshort/out.log" && echo ok)"
+world lowered 2
+check "--min-free-gb 1 with 2 GB free: no clearing first, and it goes on" \
+  "$(urun lowered 0 --min-free-gb 1 && [ "$(line lowered '^docker builder prune')" -gt "$(line lowered '^BACKUP')" ] && echo ok)"
+world badflag 50
+check "--min-free-gb that is not a whole number is refused (exit 2), changing nothing" \
+  "$(urun badflag 2 --min-free-gb lots && changed_nothing badflag && echo ok)"
+cat "$u"/*/events > "$u/all-events"
+check "every build-cache prune is the plain one, or keeps 2gb with --max-used-space or --keep-storage" \
+  "$([ "$(grep -c '^docker builder prune' "$u/all-events")" = \
+       "$(grep -cE '^docker builder prune --force( --(max-used-space|keep-storage) 2gb)?$' "$u/all-events")" ] && echo ok)"
+# forbidden: shell lines (stdin) that would remove more than the build cache and this project's
+# dangling images. Comments are skipped. The one reviewed exception is test-restore.sh telling the
+# operator how to remove its own throwaway copy by hand.
+forbidden() {
+  { grep -vE '^[[:space:]]*#' || true; } \
+    | { grep -E 'system[[:space:]]+prune|volume[[:space:]]+(rm|prune)|--volumes|(image|builder)[[:space:]]+prune([^#]*[[:space:]])?(-[A-Za-z]*a[A-Za-z]*|--all)([[:space:]=]|$)' || true; } \
+    | { grep -vF 'Remove them with: docker rm -f <container> and docker volume rm <volume>' || true; }
+}
+bad_lines='docker system prune -f
+docker volume rm budget-owl_db-data
+docker volume prune
+docker compose down --volumes
+docker image prune -a
+docker image prune -af
+docker image prune --force --all
+docker builder prune --all
+docker builder prune -fa'
+good_lines='docker image prune --force --filter "label=com.docker.compose.project=$1"
+docker builder prune --force --max-used-space 2gb
+  # never docker system prune'
+check "the rule that finds those catches each of nine forms, -af included, and passes the real ones" \
+  "$([ "$(printf '%s\n' "$bad_lines" | forbidden | wc -l)" = 9 ] \
+     && [ -z "$(printf '%s\n' "$good_lines" | forbidden)" ] && echo ok)"
+found=$(cat deploy/*.sh deploy/proxmox/*.sh | forbidden)
+check "no script in deploy/ can prune the system, a volume, or with -a or --all" \
+  "$(if [ -z "$found" ]; then echo ok; else printf '%s\n' "$found" | sed 's/^/       | /' >&2; fi)"
+check "no docker command, in any of these, names a volume, system prune, a container, -a or --all" \
+  "$(! grep -qE 'volume|system prune|container|rmi|(^| )(-a|--all)( |=|$)' "$u/all-events" \
+     && [ "$(grep -c '^docker image prune' "$u/all-events")" = \
+          "$(grep -c '^docker image prune --force --filter label=com.docker.compose.project=budget-owl$' "$u/all-events")" ] \
+     && echo ok)"
+if [ "$upgrade_only" -eq 1 ]; then
+  echo
+  if [ "$failed" -eq 0 ]; then echo "upgrade checks PASSED"; else echo "upgrade checks FAILED"; fi
+  exit "$failed"
+fi
 
 step "An upgrade stops, changing nothing, when the api would get BCRYPT_STRENGTH below 12"
 (

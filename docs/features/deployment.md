@@ -306,6 +306,28 @@ the script, so neither command can reach the real instance.
     version is still the one running. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
     or commit name: `^[A-Za-z0-9][A-Za-z0-9._/-]*$`, with no `..`. It reaches git only after
     `--end-of-options`, and is resolved to a commit before checkout.
+26a. **Room to work, before the backup.** On a real install the build cache reached 21.6 GB,
+    the disk filled, Postgres stopped, and an upgrade left the app down. So after the refusals in
+    rule 26, and before the backup, `check_disk_space` (lib.sh) measures the free space on the
+    filesystem holding Docker's data root (`docker info --format '{{.DockerRootDir}}'`), and on
+    the backup folder's (its nearest existing parent, if `backup.sh` has not made
+    it yet). It measures once when they are the same filesystem. Each needs `--min-free-gb`, which
+    defaults to 5; `0` skips the check. A bad `--ref` or `--min-free-gb` is refused (exit 2)
+    before anything is measured or cleared.
+    - **How it measures:** `df -k --output=avail` (and `source`, `target` for the message), one
+      field per line, so a device or mount point with spaces in its name cannot shift a column.
+      Without GNU df's `--output`, it uses `stat -f -c '%a %S'`. A negative "avail" counts as 0.
+    - **Docker's disk is short:** it clears the build cache (`docker builder prune --force`, never
+      `--all`) and measures again. **If either disk cannot be measured again, it stops:** it was
+      short a moment ago, and an empty answer is no proof of room.
+    - **Still short:** it stops (exit 1) before the backup. It says which disk, how much is free
+      and how much is needed, and that nothing else was changed. It also says what to free: the
+      project-scoped image prune, old backups and other files, and never a volume.
+    - **The backup folder is short on a disk of its own:** clearing the cache cannot help, so it
+      stops without clearing.
+    - **A disk it cannot measure is a warning, never a stop.** That covers a daemon on another
+      machine (`DOCKER_HOST` or a context that is not `unix://`), and a data root that this
+      machine cannot see or that Docker will not report.
 27. `git pull --ff-only` (or `--ref`, or `--no-pull`), then `docker compose build --pull` with
     `BUDGET_OWL_BUILD_VERSION` set by `build_version` (lib.sh): `VERSION` exactly at the tag
     `v<VERSION>`, else `VERSION+<short commit>`, and `VERSION` alone with no git. Compose passes it
@@ -322,6 +344,38 @@ the script, so neither command can reach the real instance.
     Once healthy it prints the sections of `CHANGELOG.md` above the one for the version it
     upgraded from (all of them when that checkout had no `VERSION`), leaving out empty ones;
     nothing when the commit, or `CHANGELOG.md`, did not change.
+28a. **Clean-up, after a healthy upgrade and only then.** It never runs after a failed build or a
+    failed health check, and it runs only after "Pre-upgrade backup: …" and the rollback commands
+    (rule 29) are on screen, so nothing it does can hide them. From there `upgrade.sh` ignores
+    Ctrl-C. `clean_up_in_child` runs the clean-up in a child bash under `timeout`
+    (`CLEANUP_TIMEOUT`, 900 s), which puts it in a process group of its own, out of the terminal's
+    reach. The script then exits 0 explicitly, so a hang or an interrupt cannot turn a finished
+    upgrade into a failed one. `clean_up_after_upgrade` (lib.sh) removes two things, in this order:
+    1. **Dangling images labelled with this project**:
+       `docker image prune --force --filter label=com.docker.compose.project=<project>`, with the
+       name taken from `docker compose config`. A missing name, or one Compose would not accept,
+       means no image is pruned, with a warning. Compose labels every image it builds. Without
+       `-a`, only dangling images go, and Docker never removes an image that a container uses.
+       Docker 29's containerd image store keeps no dangling image when a tag moves, so there is
+       often nothing to remove.
+    2. **The build cache, beyond the 2 GB most recently used** (`BUILD_CACHE_KEEP`). It tries
+       `--max-used-space` (Docker 28 and later), then `--keep-storage` (24 to 27), then a plain
+       prune. Each Docker refuses a flag it does not know before pruning anything, so it moves to
+       the next form **only when Docker says the flag is unknown**. Any other failure is a
+       warning, and nothing more is tried. `--reserved-space` is not used: on its own it keeps
+       nothing, and from Docker 28 `--keep-storage` is an alias of it.
+
+    Images come first, because cache that an old image still holds cannot be freed until the
+    image is gone. It logs what Docker says each prune reclaimed, and the disk's free space after.
+    **It never fails the upgrade:** a failed prune is a warning, and the exit is 0. `--no-prune`
+    skips it. It **never** runs `docker system prune`, anything with `--volumes`, `docker volume`,
+    `image prune -a` or `--all`, and never removes a container. The deploy check asserts this
+    twice. Across every stand-in run, no command names any of them, and every build-cache prune
+    is one of the three forms above. A static rule over every script in `deploy/` finds
+    `system prune`, `volume rm|prune`, `--volumes`, and `-a` or `--all` on an image or builder
+    prune (`-af` included), outside comments. The rule has one reviewed exception: test-restore.sh
+    tells the operator how to remove its own throwaway copy. A rollback (rule 29) rebuilds the old commit, so it needs no old
+    image. With the cache cleared, that build downloads its dependencies again.
 29. **It never rolls back by itself.** It prints the exact commands: previous commit, build, and
     `restore.sh --replace <pre-upgrade backup>`, with `--age-identity` when that backup is `.age`.
 
@@ -411,6 +465,38 @@ the script, so neither command can reach the real instance.
         belonging to a running process is left alone;
       - root's advice names `sudo -u` only for the operator;
       - a `.pub` swapped beside the signing key stops the backup and rotates nothing.
+    - **Upgrade disk guard and clean-up** (a stand-in `docker`, `df` and `sleep`, and a stand-in
+      `backup.sh` in a copy of `deploy/`, each logging to one ordered events file; no Docker is
+      reached). It checks:
+      - 2 GB free of 5: the cache is cleared, then it stops before the backup (exit 1), and
+        nothing else ran. The message gives free, needed, "Nothing else was changed", the scoped
+        image prune, and "Never remove a Docker volume";
+      - 2 GB, then 40 GB once the cache is cleared: the clearing comes before the backup, and it
+        goes on;
+      - a healthy upgrade: nothing is pruned before `up -d`, then the project's dangling images,
+        then the cache with `--max-used-space 2gb`, and how much each reclaimed;
+      - a Docker without `--max-used-space` gets `--keep-storage 2gb`;
+      - a failed build, or an api that never becomes healthy: exit 1, and nothing pruned;
+      - `--no-prune` prunes nothing; every prune failing still exits 0, with warnings;
+      - an unreadable data root warns and goes on; a short backup disk of its own stops without
+        clearing; `--min-free-gb 1` goes on; `--min-free-gb lots` is exit 2;
+      - on a short disk, a bad `--ref` and `--min-free-gb -1` are exit 2, pruning nothing;
+      - a device and mount point with spaces in their names, a negative "avail", and a df with no
+        `--output` (so `stat -f` answers) are all measured right, and the shortage found;
+      - short, then unmeasurable after clearing: it stops;
+      - no project name, or `name: "x y"`: no image prune, and a warning;
+      - a failure that is not an unknown flag is not retried in another form;
+      - the clean-up comes after the backup's path and the rollback lines. A hung clean-up is
+        stopped by the time limit, and the upgrade exits 0. SIGINT to the whole process group
+        during the clean-up still gives exit 0, with the clean-up finished. (Removing only the
+        `trap '' INT` does not fail this check: `timeout`'s own process group already keeps the
+        signal away. The trap is a second guard.);
+      - the static rule catches each of nine forbidden forms and passes the real lines;
+      - across every run, no command names a volume, `system prune`, a container, `rmi`, `-a` or
+        `--all`, and every image prune carries the project's label.
+
+      `tools/deploy-check.sh --upgrade-only` runs only these. It needs no Docker daemon, and
+      `tools/verify.sh packaging` runs it when Docker is not running.
 32. `tools/verify.sh packaging` runs it, and so does CI's Packaging job (with `age`; GitHub's runner
     has `ssh-keygen`).
 
@@ -543,6 +629,8 @@ None. Documented for the operator in `userguide/installing.md` (sections 1, 2, 5
 | T22 | **A revoked invitation comes back with a restore** | Invitation rows are not in the backup | rule 3; deploy-check |
 | T23 | **The VM's snippet embeds a bootstrap nobody committed** | Embedded from the pinned commit; a dirty `deploy/` is refused | rule 35 |
 | T24 | **A Proxmox vzdump of the VM** holds the signing key, `.env` and the database together, so it is worth more than any one backup | The guide says to keep vzdump archives away from the backup share and to encrypt them (Proxmox Backup Server client-side encryption) | run-it-on-proxmox.md |
+| T25 | **The disk fills during an upgrade** and Postgres stops: every `build --pull` grows the build cache, and nothing removed it. Two real installs reached 16 GB and 21.6 GB, and the second was left down | Free space is measured before the backup, on Docker's disk and the backup folder's; the build cache is cleared first, and the upgrade stops if that is not enough. The project's dangling images and the cache over 2 GB are removed after every healthy upgrade | rules 26a, 28a; deploy-check |
+| T26 | **A clean-up removes something the household needs** | Only the build cache and dangling images with this project's label, and only after a healthy upgrade. Never a volume, a container, `system prune`, `-a` or `--all`, which the check asserts across every run. A rollback rebuilds the old commit, so no old image is needed | rule 28a; deploy-check |
 | T19 | **An interrupted restore leaves no live database** (audit L5) | Renames in one transaction; the old one kept until healthy; leftovers detected (exit 7) with the fix printed; "STOPPED" said plainly | rules 18, 23 |
 
 ### Audit round 2: what each finding became, and the sabotage that proves it
@@ -635,6 +723,10 @@ was restored. "Caught by" is the check that went red.
 - **Backups from before signing** have no `.sig`. They need `--allow-unsigned`, with its warning.
 - **A backup with no Flyway history**, or one recording a failed migration, is refused.
 - **Disk space**: a restore needs room for two copies of the database until the app is healthy.
+  An upgrade needs `--min-free-gb` (5 GB by default) on Docker's disk and the backup folder's
+  before it starts (rule 26a). Base images that `--pull` replaced are not removed, because they
+  carry no project label. Neither are old `postgres` images. Each is a few hundred MB per update,
+  not the build cache's tens of GB, and `docker system df` shows them.
 - **gpg recipients** must be trusted in the keyring; the script does not override trust.
 - **Two restores at once** are not locked against each other. A second one finds `…_scratch` or
   `…_previous` and either reuses the scratch name or stops at exit 7.
@@ -719,6 +811,26 @@ namespaces: an attacker, the VM and a container.
 **Sandbox image builds** (as in round 1): built from the same Dockerfiles with the proxy's CA
 mounted, the `apk upgrade` layer skipped, and the jar built on the host. CI builds the real
 images and runs the same check.
+
+**The upgrade disk guard, 2026-12-30.** The stand-in checks above all pass (`--upgrade-only`, in
+about a second). Each was also made to fail by breaking the code:
+- pruning before the health check;
+- no disk check, or one after the backup;
+- `image prune -a`, or a prune with no project label;
+- a cleanup failure that reaches the exit code;
+- `--no-prune` ignored.
+
+Real Docker 29.9.3 in the dev container, on a throwaway daemon with the classic image store, showed:
+- Compose labels each image it builds with `com.docker.compose.project`;
+- the label filter removed only that project's dangling images;
+- `--reserved-space` alone pruned everything reclaimable, while `--max-used-space` kept the cap;
+- cache that a dangling image held became reclaimable only once the image was gone;
+- `docker builder prune` prints `Total: …`, where Docker 24 to 27 print `Total reclaimed space: …`;
+- dockerd mounts its data root onto itself, so the same disk has two mount points. Two disks
+  are therefore told apart by device, not by mount point.
+
+**Not tested:** Docker 24 to 27 themselves (the `--keep-storage` fallback ran only against the
+stand-in), rootless Docker, and a real disk filling.
 
 **Found by testing, and fixed**:
 - **Round 1:** Debian's `docker.io` only *Recommends* `docker-cli`; Compose 2.26 rejects

@@ -21,7 +21,7 @@ Backups, restores and upgrades. The operator's steps are in `userguide/installin
 deploy/backup.sh --out /mnt/backups/budgetowl [--age-recipient age1...] [--keep 14 --keep-weekly 8 --keep-monthly 12]
 deploy/backup.sh --print-signing-key           # this server's allowed_signers line
 deploy/restore.sh BACKUP [--replace] [--signers FILE] [--age-identity KEY]
-deploy/upgrade.sh [--backup-dir DIR] [--ref TAG]
+deploy/upgrade.sh [--backup-dir DIR] [--ref TAG] [--min-free-gb N] [--no-prune]
 deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; --clean removes it
 ```
 
@@ -52,6 +52,20 @@ deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; 
   health shows it (`docs/features/system-health.md`, ADR-0070). Writing it is best effort: if it
   cannot be written, the backup still succeeds, with a warning. `deploy/status/` is tracked in git
   and ignores its own contents.
+- **Room before an upgrade, and a clean-up after.** Every rebuild adds to Docker's build cache,
+  and nothing else removes it. On real installs it reached 16 GB and 21.6 GB, filled the disk and
+  stopped Postgres. So `upgrade.sh` does two things:
+  - **Before the backup**, it checks that the disk holding Docker's data and the backup folder's
+    disk each have `--min-free-gb` free (5 by default). If Docker's disk is short, it clears the
+    build cache and measures again. If that is not enough, it stops having changed nothing else, and
+    says what to free.
+  - **After a healthy upgrade, and only then**, it removes this Compose project's dangling images
+    and the build cache beyond the newest 2 GB, and logs what that reclaimed. This happens after
+    it has printed the backup's path and the way back. `--no-prune` skips it. A failed, hung or
+    interrupted clean-up is a warning, never a failed upgrade.
+
+  It **never** prunes volumes, containers or the whole system, and never uses `-a`. The database
+  lives in a volume. A rollback rebuilds the old commit, so it needs no old image.
 - **And a note when it fails.** A backup that does not finish writes
   `deploy/status/last-backup-failure`: when it stopped, and the stage it had reached as one word
   (`settings`, `database`, `dump`, `check`, `sign`, `rotation`). Never the error message, a path or
@@ -59,7 +73,8 @@ deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; 
   straight away, and the next good backup removes the note. A mistyped option records nothing.
 
 `tools/deploy-check.sh` proves all of it, including the refusals, against the real stack. It is
-part of `tools/verify.sh packaging` and CI.
+part of `tools/verify.sh packaging` and CI. Its upgrade checks use a stand-in `docker`, and
+`tools/deploy-check.sh --upgrade-only` runs just those, with no Docker daemon needed.
 
 ## `proxmox/`
 
