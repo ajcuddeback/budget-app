@@ -9994,6 +9994,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment\'s transaction is matched to your bank, so it can\'t change here.';
 
   @override
+  String get error_deposit_not_replaceable =>
+      'That paycheck\'s deposit can\'t be removed here. Delete it in Transactions first.';
+
+  @override
   String get error_envelope_entry_transaction_linked =>
       'This entry is matched to your bank, so it can\'t be removed here.';
 
@@ -14629,6 +14633,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_doneIncome => 'Linked. The paycheck is marked received.';
 
   @override
+  String get planLink_doneReplaced =>
+      'Linked. The paycheck uses this bank deposit now, counted once.';
+
+  @override
   String planLink_dueOn(String date, String amount) {
     return 'due $date, $amount';
   }
@@ -14642,6 +14650,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_fewerDates => 'Only the nearest dates';
 
   @override
+  String planLink_incomeAmountNote(String paid, String planned) {
+    return 'Counts $paid as received this month, not the $planned planned.';
+  }
+
+  @override
   String planLink_incomeLede(String amount, String payee, String date) {
     return '$amount from $payee, $date. Pick the paycheck it was. Nothing new is recorded.';
   }
@@ -14651,6 +14664,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_incomeTitle => 'Is this a paycheck you expected?';
+
+  @override
+  String planLink_lessThanPlanned(String amount) {
+    return '$amount less than planned';
+  }
 
   @override
   String get planLink_linkBill => 'Mark bill paid';
@@ -14680,11 +14698,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planLink_moreThanPlanned(String amount) {
+    return '$amount more than planned';
+  }
+
+  @override
   String get planLink_none =>
       'There is no unpaid bill or expected paycheck near this date to link it to.';
 
   @override
+  String get planLink_noneIncome =>
+      'No paychecks expected near this date. Show every paycheck to pick one.';
+
+  @override
+  String get planLink_noneWider =>
+      'No open paychecks to link this to. Add the income on Budget first.';
+
+  @override
   String get planLink_notNow => 'Not now';
+
+  @override
+  String get planLink_notReplaceable_EDITED =>
+      'That deposit has details you added, so it stays. Delete it in Transactions first.';
+
+  @override
+  String get planLink_notReplaceable_FROM_BANK =>
+      'That deposit came from your bank, so it can\'t be removed here.';
+
+  @override
+  String get planLink_notReplaceable_RECONCILED =>
+      'That deposit is reconciled, so it can\'t be removed here.';
+
+  @override
+  String get planLink_notReplaceable_TRANSFER =>
+      'That deposit is part of a transfer now, so it can\'t be removed here.';
 
   @override
   String get planLink_open_bill => 'Link to a bill';
@@ -14713,7 +14760,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_phone_suggested => 'Suggested';
 
   @override
+  String get planLink_receivedLegend => 'Already marked received';
+
+  @override
   String get planLink_receivedNoDeposit => 'Received, no deposit';
+
+  @override
+  String planLink_receivedOption(String date, String amount) {
+    return '$date, $amount received';
+  }
 
   @override
   String planLink_recordDebt(String debt) {
@@ -14744,6 +14799,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planLink_showAllPaychecks => 'Show every paycheck';
+
+  @override
   String get planLink_suggestedName => 'Suggested: the name matches';
 
   @override
@@ -14757,6 +14815,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_unlinked => 'Unlinked. The transaction stays and counts as unplanned again.';
+
+  @override
+  String get planLink_useBankDeposit => 'Use this bank deposit instead';
+
+  @override
+  String planLink_useBankDepositNote(String amount, String date, String account) {
+    return 'Removes the $amount deposit recorded on $date in $account. Counted once.';
+  }
 
   @override
   String get plannedExtra_add => 'Add a planned extra';
@@ -17196,13 +17262,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactions_panel_looksLikePaycheck(String name, String date) {
+    return 'Looks like $name, expected $date';
+  }
+
+  @override
   String get transactions_panel_match => 'Match to a bill or debt';
+
+  @override
+  String get transactions_panel_matchIncome => 'Match to a paycheck';
 
   @override
   String get transactions_panel_more => 'More for this row';
 
   @override
+  String transactions_panel_nearestPaycheck(String name, String date) {
+    return 'Could be $name, expected $date';
+  }
+
+  @override
   String get transactions_panel_nothingDue => 'Nothing due near this date';
+
+  @override
+  String get transactions_panel_nothingExpected => 'No paychecks expected near this date';
 
   @override
   String get transactions_panel_optional => 'Optional';
@@ -17217,6 +17299,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_panel_putInEnvelope => 'Put in an envelope';
+
+  @override
+  String transactions_panel_receivedPaycheck(String name, String date) {
+    return 'Could be $name of $date, already marked received';
+  }
 
   @override
   String get transactions_panel_stillPending =>

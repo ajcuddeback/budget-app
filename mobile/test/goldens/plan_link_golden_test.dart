@@ -47,6 +47,27 @@ PlanLinkShape _question() => PlanLinkShape(
   },
 );
 
+/// The owner's case (0.10.2): the deposit is more than its paycheck planned, and another paycheck
+/// was marked received by hand with a deposit of its own, which one more stays (edited).
+PlanLinkShape _incomeShape() => PlanLinkShape(
+  candidates: {
+    northwind: incomeQuestion(
+      northwind,
+      [incomeCandidate(planned: '3000.0000', amountDifference: '200.0000')],
+      received: [
+        receivedPaycheck(name: 'Bonus', payDate: '2026-08-03', received: '3200.0000'),
+        receivedPaycheck(
+          sourceId: 'inc-0002',
+          name: 'Consulting',
+          payDate: '2026-07-30',
+          received: '3150.0000',
+          notReplaceable: 'EDITED',
+        ),
+      ],
+    ),
+  },
+);
+
 Future<TestPhone> _ledger(
   WidgetTester tester,
   Variant v,
@@ -184,7 +205,39 @@ final List<Scenario> scenarios = [
   Scenario('plan-link-income', bothThemes, (tester, v) async {
     final phone = await _ledger(tester, v, _question());
     await openRow(tester, 'Northwind Systems');
-    await inSheet(tester, _l.transactions_panel_match);
+    await inSheet(tester, _l.transactions_panel_matchIncome);
+    await tester.pumpAndSettle();
+    return phone;
+  }),
+
+  // 0.10.2: the deposit's detail sheet names the nearest paycheck, under "Match to a paycheck".
+  Scenario('plan-link-income-line', bothThemes, (tester, v) async {
+    final phone = await _ledger(tester, v, _incomeShape());
+    await openRow(tester, 'Northwind Systems');
+    await tester.pumpAndSettle();
+    return phone;
+  }),
+
+  // 0.10.2: a deposit larger than planned, chosen: the tag and what linking counts; and a paycheck
+  // marked received by hand that this deposit can replace, beside one whose deposit stays.
+  Scenario('plan-link-income-differs', bothThemes, (tester, v) async {
+    final phone = await _ledger(tester, v, _incomeShape());
+    await openRow(tester, 'Northwind Systems');
+    await inSheet(tester, _l.transactions_panel_matchIncome);
+    await tapVisible(tester, find.textContaining('Northwind Systems ·').first);
+    await tester.pumpAndSettle();
+    return phone;
+  }),
+
+  // 0.10.2: nothing near the date, with the way forward.
+  Scenario('plan-link-income-none', bothThemes, (tester, v) async {
+    final phone = await _ledger(
+      tester,
+      v,
+      PlanLinkShape(candidates: {northwind: incomeQuestion(northwind, [])}),
+    );
+    await openRow(tester, 'Northwind Systems');
+    await inSheet(tester, _l.transactions_panel_matchIncome);
     await tester.pumpAndSettle();
     return phone;
   }),

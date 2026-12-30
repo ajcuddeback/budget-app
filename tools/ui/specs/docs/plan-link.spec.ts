@@ -144,10 +144,10 @@ test('@doc link money in to a paycheck', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   await openLedger(page);
   const panel = await openRow(page, /^Northwind Systems/);
-  const match = panelRow(panel, 'Match to a bill or debt');
+  const match = panelRow(panel, 'Match to a paycheck');
   await doc.capture(
     'paycheck-button',
-    'The details of a Northwind Systems deposit of $3,200.00, with Match to a bill or debt circled.',
+    'The details of a Northwind Systems deposit of $3,200.00, with Match to a paycheck circled.',
     { highlight: match, step: 3 },
   );
   await match.click();

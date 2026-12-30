@@ -1319,6 +1319,30 @@ export class TransactionsPage {
     }
   }
 
+  /**
+   * "Show every paycheck" (0.10.2): the same question over the wider list. A read that fails keeps
+   * the list shown and says so; one that lands after the question closed is dropped.
+   */
+  protected async widenPlanLink(): Promise<void> {
+    const target = this.planTarget();
+    if (!target) {
+      return;
+    }
+    this.planError.set(null);
+    this.planLoading.set(true);
+    try {
+      const wider = await firstValueFrom(this.planLinks.candidates(target.id, true));
+      if (this.planTarget() === target) {
+        // A server a release behind ignores the ask: say this is the list there is.
+        this.planCandidates.set({ ...wider, wider: true });
+      }
+    } catch (thrown) {
+      this.planError.set(asApiError(thrown));
+    } finally {
+      this.planLoading.set(false);
+    }
+  }
+
   protected closePlanLink(): void {
     this.planTarget.set(null);
     this.planCandidates.set(null);
@@ -1337,7 +1361,9 @@ export class TransactionsPage {
       this.closePlanLink();
       this.notice.set(
         'incomeSourceId' in request
-          ? 'planLink.doneIncome'
+          ? request.replaceRecordedDeposit
+            ? 'planLink.doneReplaced'
+            : 'planLink.doneIncome'
           : linked.debtPaymentRecorded
             ? 'planLink.doneBillDebt'
             : linked.debtPaymentSkipped === 'ALREADY_LOGGED'

@@ -26,6 +26,8 @@ import {
   BillCandidate,
   IncomeCandidate,
   PlanCandidates,
+  ReceivedPaycheck,
+  amountDifferenceOf,
   billCandidateOf,
   billChoiceKey,
   buildAttach,
@@ -33,6 +35,7 @@ import {
   incomeChoiceKey,
   nearestBillDates,
   otherBillDates,
+  replaceChoiceKey,
   SuggestedBy,
   suggestedByKey,
   suggestedCandidate,
@@ -69,6 +72,8 @@ export class PlanLinkPanelComponent {
   readonly attached = output<AttachRequest>();
   readonly unlinked = output<void>();
   readonly dismissed = output<void>();
+  /** "Show every paycheck" (0.10.2): the owner re-reads the candidates with `wider=true`. */
+  readonly widerRequested = output<void>();
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
@@ -111,6 +116,23 @@ export class PlanLinkPanelComponent {
   protected readonly incomeChoices = computed<readonly IncomeCandidate[]>(
     () => this.candidates()?.income ?? [],
   );
+  /** Paychecks already marked received that this row may stand in for (0.10.2). */
+  protected readonly receivedChoices = computed<readonly ReceivedPaycheck[]>(
+    () => this.candidates()?.received ?? [],
+  );
+  /** The received paycheck chosen, whose recorded deposit gives way to this row. */
+  protected readonly chosenReplace = computed(
+    () => this.receivedChoices().find((one) => replaceChoiceKey(one) === this.chosen()) ?? null,
+  );
+  /** The open paycheck chosen, for the line that says what linking counts. */
+  protected readonly chosenPaycheck = computed(
+    () => this.incomeChoices().find((one) => incomeChoiceKey(one) === this.chosen()) ?? null,
+  );
+  /** "Show every paycheck": money in, until the wider list is the one shown. */
+  protected readonly canWiden = computed(() => {
+    const found = this.candidates();
+    return !this.outgoing() && found !== null && found.kind === 'INCOME' && !found.wider;
+  });
   protected readonly asking = computed(() => hasCandidates(this.candidates()));
   protected readonly linkedBill = computed(() => this.transaction().bill ?? null);
   /** Already counted by something in the plan, so the question is "unlink?" and not "which?". */
@@ -142,8 +164,36 @@ export class PlanLinkPanelComponent {
         : 'planLink.incomeTitle',
   );
   protected readonly submitKey = computed<MessageKey>(() =>
-    this.outgoing() ? 'planLink.linkBill' : 'planLink.linkIncome',
+    this.outgoing()
+      ? 'planLink.linkBill'
+      : this.chosenReplace()
+        ? 'planLink.useBankDeposit'
+        : 'planLink.linkIncome',
   );
+  /** What the empty list says: money out as before; money in offers the wider list (0.10.2). */
+  protected readonly noneKey = computed<MessageKey>(() =>
+    this.outgoing() || this.candidates()?.kind !== 'INCOME'
+      ? 'planLink.none'
+      : this.candidates()?.wider
+        ? 'planLink.noneWider'
+        : 'planLink.noneIncome',
+  );
+  protected readonly replaceKey = replaceChoiceKey;
+  protected readonly differenceOf = amountDifferenceOf;
+
+  /** Why a received paycheck's deposit cannot be replaced, in words. */
+  protected notReplaceableKey(paycheck: ReceivedPaycheck): MessageKey {
+    switch (paycheck.notReplaceable) {
+      case 'RECONCILED':
+        return 'planLink.notReplaceable.RECONCILED';
+      case 'FROM_BANK':
+        return 'planLink.notReplaceable.FROM_BANK';
+      case 'TRANSFER':
+        return 'planLink.notReplaceable.TRANSFER';
+      default:
+        return 'planLink.notReplaceable.EDITED';
+    }
+  }
   protected readonly billKey = billChoiceKey;
   protected readonly incomeKey = incomeChoiceKey;
 

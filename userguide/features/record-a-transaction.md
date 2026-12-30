@@ -145,7 +145,8 @@ Under that are the things you can do with it:
 
 - **What was it?** — its category. Select it to change the category.
 - **Put in an envelope** — count it in an envelope.
-- **Match to a bill or debt** — say which bill, debt or paycheck it was.
+- **Match to a bill or debt** — say which bill or debt it was. For money in it's **Match to a
+  paycheck**.
 - **Split, tags or a note** — opens **Edit transaction**, where you change everything else.
 
 On the web, select **×** at the top of the details to close them.

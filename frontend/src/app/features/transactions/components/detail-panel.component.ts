@@ -226,22 +226,44 @@ export class DetailPanelComponent {
       return this.i18n.t('transactions.chip.paidDebt', { name: row.debtPayment.name });
     }
     const found = this.candidates();
-    const bill = found?.bills.find((one) => one.suggested);
-    if (bill) {
-      return this.i18n.t('transactions.panel.looksLike', {
-        name: bill.billName,
-        date: this.i18n.formatDayHeading(bill.dueDate),
-      });
+    if (this.outgoing()) {
+      const bill = found?.bills.find((one) => one.suggested);
+      return bill
+        ? this.i18n.t('transactions.panel.looksLike', {
+            name: bill.billName,
+            date: this.i18n.formatDayHeading(bill.dueDate),
+          })
+        : this.i18n.t('transactions.panel.nothingDue');
     }
-    const paycheck = found?.income.find((one) => one.suggested);
+    // Money in (0.10.2): the suggestion, else the nearest paycheck the list holds, else one
+    // already marked received this row could stand in for. "Nothing due" only when nothing is.
+    const income = found?.income ?? [];
+    const paycheck = income.find((one) => one.suggested) ?? income[0];
     if (paycheck) {
-      return this.i18n.t('transactions.panel.looksLike', {
-        name: paycheck.incomeSourceName,
-        date: this.i18n.formatDayHeading(paycheck.payDate),
+      return this.i18n.t(
+        paycheck.suggested
+          ? 'transactions.panel.looksLikePaycheck'
+          : 'transactions.panel.nearestPaycheck',
+        {
+          name: paycheck.incomeSourceName,
+          date: this.i18n.formatDayHeading(paycheck.payDate),
+        },
+      );
+    }
+    const received = found?.received?.[0];
+    if (received) {
+      return this.i18n.t('transactions.panel.receivedPaycheck', {
+        name: received.incomeSourceName,
+        date: this.i18n.formatDayHeading(received.payDate),
       });
     }
-    return this.i18n.t('transactions.panel.nothingDue');
+    return this.i18n.t('transactions.panel.nothingExpected');
   });
+
+  /** "Match to a bill or debt" says what money in can be: a paycheck (0.10.2). */
+  protected readonly matchLabel = computed(() =>
+    this.outgoing() ? 'transactions.panel.match' : 'transactions.panel.matchIncome',
+  );
 
   protected readonly extrasLine = computed(() => {
     const row = this.row();

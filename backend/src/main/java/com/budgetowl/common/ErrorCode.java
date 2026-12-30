@@ -222,6 +222,15 @@ public enum ErrorCode {
             "income-deposit-linked", 409, "This paycheck's deposit is not the paycheck's alone"),
 
     /**
+     * "Use this bank deposit instead" (0.10.2): the deposit a paycheck's receipt recorded cannot be
+     * removed for the bank's row, because the bank or a statement already had its say on it, a
+     * person gave it details of their own, or it is half of a transfer. {@code params.reason} is
+     * {@code RECONCILED}, {@code FROM_BANK}, {@code EDITED} or {@code TRANSFER}; nothing changes.
+     */
+    DEPOSIT_NOT_REPLACEABLE(
+            "deposit-not-replaceable", 409, "This paycheck's recorded deposit can't be replaced"),
+
+    /**
      * A debt payment recorded this transaction ("Paid from", with the payment recorded), so it is
      * that payment's. Deleting the payment deletes it, and a plan item attached to it would go on
      * counting money nothing records (#88).

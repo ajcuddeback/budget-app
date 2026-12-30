@@ -116,7 +116,11 @@
                 @if (paycheck.receivedWithoutDeposit) {
                   <span class="tag tag-neutral">{{ 'planLink.receivedNoDeposit' | t }}</span>
                 }
-                @if (!paycheck.amountMatches) {
+                @if (differenceOf(paycheck); as differs) {
+                  <span class="tag tag-neutral">{{
+                    differs.key | t: { amount: (differs.amount | money: transaction().currency) }
+                  }}</span>
+                } @else if (!paycheck.amountMatches) {
                   <span class="tag tag-neutral">{{ 'planLink.amountDiffers' | t }}</span>
                 }
               </span>
@@ -124,6 +128,68 @@
           </label>
         }
       </fieldset>
+
+      @if (receivedChoices().length > 0) {
+        <fieldset class="plan-link-choices">
+          <legend class="field-label">{{ 'planLink.receivedLegend' | t }}</legend>
+          @for (paycheck of receivedChoices(); track replaceKey(paycheck)) {
+            <label class="plan-link-choice">
+              <input
+                type="radio"
+                formControlName="choice"
+                [value]="replaceKey(paycheck)"
+                [attr.disabled]="paycheck.replaceable ? null : true"
+              />
+              <span class="plan-link-choice-text">
+                <span>
+                  <bdi dir="auto">{{ paycheck.incomeSourceName }}</bdi>
+                  ·
+                  {{
+                    'planLink.receivedOption'
+                      | t
+                        : {
+                            date: (paycheck.payDate | dateOnly),
+                            amount: (paycheck.receivedAmount | money: transaction().currency),
+                          }
+                  }}
+                </span>
+                @if (paycheck.replaceable) {
+                  <span class="field-hint">
+                    <strong>{{ 'planLink.useBankDeposit' | t }}.</strong>
+                    {{
+                      'planLink.useBankDepositNote'
+                        | t
+                          : {
+                              amount: (paycheck.receivedAmount | money: transaction().currency),
+                              date: (paycheck.depositDate | dateOnly),
+                              account: paycheck.depositAccountName ?? transaction().accountName,
+                            }
+                    }}
+                  </span>
+                } @else {
+                  <span class="field-hint">{{ notReplaceableKey(paycheck) | t }}</span>
+                }
+              </span>
+            </label>
+          }
+        </fieldset>
+      }
+
+      @if (chosenPaycheck(); as paycheck) {
+        @if (differenceOf(paycheck)) {
+          <!-- The deposit's own amount is what is received; the paycheck's plan is not touched. -->
+          <p class="field-hint">
+            {{
+              'planLink.incomeAmountNote'
+                | t
+                  : {
+                      paid: (paidSize() | money: transaction().currency),
+                      planned: (paycheck.plannedAmount | money: transaction().currency),
+                    }
+            }}
+          </p>
+        }
+      }
 
       @if (chosenBill(); as bill) {
         @if (!bill.amountMatches) {
@@ -156,6 +222,14 @@
 
       @if (candidates()?.truncated) {
         <p class="field-hint">{{ 'planLink.truncated' | t }}</p>
+      }
+
+      @if (canWiden()) {
+        <div>
+          <button type="button" class="btn btn-link" (click)="widerRequested.emit()">
+            {{ 'planLink.showAllPaychecks' | t }}
+          </button>
+        </div>
       }
 
       @if (canRemember()) {
@@ -224,8 +298,13 @@
       </div>
     </form>
   } @else {
-    <p class="field-hint">{{ 'planLink.none' | t }}</p>
-    <div>
+    <p class="field-hint">{{ noneKey() | t }}</p>
+    <div class="cluster plan-link-actions">
+      @if (canWiden()) {
+        <button type="button" class="btn btn-primary" (click)="widerRequested.emit()">
+          {{ 'planLink.showAllPaychecks' | t }}
+        </button>
+      }
       <button type="button" class="btn btn-secondary" (click)="dismissed.emit()">
         {{ 'common.close' | t }}
       </button>

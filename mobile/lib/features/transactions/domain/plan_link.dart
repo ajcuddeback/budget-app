@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/core/json/json.dart';
 import 'package:nightjar/core/money/money.dart';
@@ -135,18 +136,24 @@ final class IncomeCandidate {
     required this.suggested,
     this.suggestedBy,
     this.receivedWithoutDeposit = false,
+    this.amountDifference,
   });
 
-  factory IncomeCandidate.fromJson(JsonMap json, String currency) => IncomeCandidate(
-    incomeSourceId: json.string('incomeSourceId'),
-    incomeSourceName: json.string('incomeSourceName'),
-    payDate: CalendarDate.parse(json.string('payDate')),
-    plannedAmount: Money.fromWire(json.string('plannedAmount'), currency),
-    amountMatches: json.booleanOr('amountMatches', fallback: true),
-    suggested: json.booleanOr('suggested', fallback: false),
-    suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
-    receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
-  );
+  factory IncomeCandidate.fromJson(JsonMap json, String currency) {
+    final difference = json.stringOrNull('amountDifference');
+    return IncomeCandidate(
+      incomeSourceId: json.string('incomeSourceId'),
+      incomeSourceName: json.string('incomeSourceName'),
+      payDate: CalendarDate.parse(json.string('payDate')),
+      plannedAmount: Money.fromWire(json.string('plannedAmount'), currency),
+      amountMatches: json.booleanOr('amountMatches', fallback: true),
+      suggested: json.booleanOr('suggested', fallback: false),
+      suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
+      receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
+      // 0.10.2; absent from an older server, and within the plan.
+      amountDifference: difference == null ? null : Money.fromWire(difference, currency),
+    );
+  }
 
   final String incomeSourceId;
   final String incomeSourceName;
@@ -162,7 +169,75 @@ final class IncomeCandidate {
   /// server, which does not offer such a paycheck at all.
   final bool receivedWithoutDeposit;
 
+  /// The deposit less the plan figure, signed: what linking adds to (or takes from) the month's
+  /// income (0.10.2). Null within the plan, and from an older server.
+  final Money? amountDifference;
+
+  /// The difference, when there is one worth saying.
+  Money? get differs {
+    final difference = amountDifference;
+    return difference == null || difference.amount == Decimal.zero ? null : difference;
+  }
+
   String get key => 'income|$incomeSourceId|${payDate.iso}';
+}
+
+/// Why a paycheck's recorded deposit cannot give way to this row (0.10.2).
+enum NotReplaceable {
+  reconciled,
+  fromBank,
+  edited,
+  transfer;
+
+  /// An unknown reason from a newer server reads as [edited]: the swap is still refused.
+  static NotReplaceable? parse(String? wire) => switch (wire) {
+    null => null,
+    'RECONCILED' => reconciled,
+    'FROM_BANK' => fromBank,
+    'TRANSFER' => transfer,
+    _ => edited,
+  };
+}
+
+/// A paycheck already marked received whose receipt recorded its own deposit, which this row may
+/// replace: "Use this bank deposit instead" (0.10.2). Only from a server that sends `received`.
+final class ReceivedPaycheck {
+  const ReceivedPaycheck({
+    required this.incomeSourceId,
+    required this.incomeSourceName,
+    required this.payDate,
+    required this.receivedAmount,
+    required this.depositDate,
+    required this.replaceable,
+    this.depositAccountName,
+    this.notReplaceable,
+  });
+
+  factory ReceivedPaycheck.fromJson(JsonMap json, String currency) {
+    final refusal = NotReplaceable.parse(json.stringOrNull('notReplaceable'));
+    return ReceivedPaycheck(
+      incomeSourceId: json.string('incomeSourceId'),
+      incomeSourceName: json.string('incomeSourceName'),
+      payDate: CalendarDate.parse(json.string('payDate')),
+      receivedAmount: Money.fromWire(json.string('receivedAmount'), currency),
+      depositDate: CalendarDate.parse(json.string('depositDate')),
+      depositAccountName: json.stringOrNull('depositAccountName'),
+      // Never offered unless the server says it may, and never when it gives a reason not to.
+      replaceable: json.booleanOr('replaceable', fallback: false) && refusal == null,
+      notReplaceable: refusal,
+    );
+  }
+
+  final String incomeSourceId;
+  final String incomeSourceName;
+  final CalendarDate payDate;
+  final Money receivedAmount;
+  final CalendarDate depositDate;
+  final String? depositAccountName;
+  final bool replaceable;
+  final NotReplaceable? notReplaceable;
+
+  String get key => 'replace|$incomeSourceId|${payDate.iso}';
 }
 
 /// What a transaction could be linked to.
@@ -173,6 +248,8 @@ final class PlanCandidates {
     required this.income,
     required this.truncated,
     this.reason,
+    this.received = const [],
+    this.wider = false,
   });
 
   factory PlanCandidates.fromJson(JsonMap json) {
@@ -187,6 +264,11 @@ final class PlanCandidates {
           ? const []
           : [for (final one in json.objects('income')) IncomeCandidate.fromJson(one, currency)],
       truncated: json.booleanOr('truncated', fallback: false),
+      // 0.10.2; an older server sends neither.
+      received: json['received'] == null
+          ? const []
+          : [for (final one in json.objects('received')) ReceivedPaycheck.fromJson(one, currency)],
+      wider: json.booleanOr('wider', fallback: false),
     );
   }
 
@@ -198,10 +280,27 @@ final class PlanCandidates {
   final List<IncomeCandidate> income;
   final bool truncated;
 
+  /// Paychecks already received whose recorded deposit this row may replace (0.10.2).
+  final List<ReceivedPaycheck> received;
+
+  /// This is the wider list asked for with `wider=true` (0.10.2).
+  final bool wider;
+
+  /// The same answer, marked as the wider one: a server a release behind ignores the ask.
+  PlanCandidates asWider() => PlanCandidates(
+    kind: kind,
+    bills: bills,
+    income: income,
+    truncated: truncated,
+    reason: reason,
+    received: received,
+    wider: true,
+  );
+
   /// Whether there is a question worth asking. `NONE`, or nothing to choose from, is silence.
   bool get hasQuestion =>
       (kind == PlanLinkKind.bill && bills.isNotEmpty) ||
-      (kind == PlanLinkKind.income && income.isNotEmpty);
+      (kind == PlanLinkKind.income && (income.isNotEmpty || received.isNotEmpty));
 
   /// The server's `suggested` candidate and why, else null: the choice to open on. Never ranked
   /// or guessed here.
@@ -239,7 +338,25 @@ final class PlanCandidates {
 
   /// Whether [key] is one of the listed candidates.
   bool offers(String? key) =>
-      bills.any((bill) => bill.key == key) || income.any((paycheck) => paycheck.key == key);
+      bills.any((bill) => bill.key == key) ||
+      income.any((paycheck) => paycheck.key == key) ||
+      received.any((paycheck) => paycheck.replaceable && paycheck.key == key);
+
+  /// The open paycheck behind a chosen key, if it is one.
+  IncomeCandidate? incomeFor(String? key) {
+    for (final paycheck in income) {
+      if (paycheck.key == key) return paycheck;
+    }
+    return null;
+  }
+
+  /// The received paycheck behind a chosen key, if it may be replaced.
+  ReceivedPaycheck? replaceFor(String? key) {
+    for (final paycheck in received) {
+      if (paycheck.replaceable && paycheck.key == key) return paycheck;
+    }
+    return null;
+  }
 
   BillCandidate? billFor(String? key) {
     for (final bill in bills) {
@@ -272,6 +389,15 @@ final class PlanCandidates {
       if (paycheck.key == key) {
         return {'incomeSourceId': paycheck.incomeSourceId, 'payDate': paycheck.payDate.iso};
       }
+    }
+    // Only one the server says may be replaced: a refused one is shown, never sent.
+    final replacing = replaceFor(key);
+    if (replacing != null) {
+      return {
+        'incomeSourceId': replacing.incomeSourceId,
+        'payDate': replacing.payDate.iso,
+        'replaceRecordedDeposit': true,
+      };
     }
     return const {};
   }

@@ -1892,6 +1892,9 @@ public final class MoneyMovements {
                         + " boolean)",
                 "BankRowPaysItsLoanIT: secondDebtPayment, and ALREADY_LOGGED (the one rule)");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
+        // 0.10.2: "Use this bank deposit instead", the paycheck's recorded deposit giving way.
+        its.put("PlanLinkService#replaceRecordedDeposit", "DepositToPaycheckIT");
+        its.put("IncomeService#replaceRecordedDeposit", "DepositToPaycheckIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
         // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
         // records that row's payment on the debt when nothing else may be it, as deleting the hand

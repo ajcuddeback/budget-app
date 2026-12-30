@@ -28,7 +28,9 @@ import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.domain.IncomeReceipt;
 import com.budgetowl.income.domain.IncomeSource;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.income.persistence.IncomeSourceRepository;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.PaycheckView;
@@ -43,6 +45,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -93,6 +96,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
     private final AccountRepository accounts;
 
     private final BankRows bankRows;
+    private final IncomeReceiptRepository incomeReceipts;
+    private final RecordedDeposits recordedDeposits;
 
     public PlanLinkService(
             MembershipService memberships,
@@ -108,7 +113,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
             PlanLinkDebts debts,
             Clock clock,
             AccountRepository accounts,
-            BankRows bankRows) {
+            BankRows bankRows,
+            IncomeReceiptRepository incomeReceipts,
+            RecordedDeposits recordedDeposits) {
+        this.incomeReceipts = incomeReceipts;
+        this.recordedDeposits = recordedDeposits;
         this.accounts = accounts;
         this.bankRows = bankRows;
         this.memberships = memberships;
@@ -609,6 +618,102 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 actorId);
         return new Attached(
                 transaction.id(),
+                Kind.INCOME,
+                null,
+                null,
+                null,
+                incomeSourceId,
+                source.name(),
+                payDate,
+                received.receivedAmount(),
+                null,
+                false,
+                false,
+                null);
+    }
+
+    /**
+     * "Use this bank deposit instead" (0.10.2): this deposit, which nothing owns, becomes the
+     * paycheck's in place of the deposit its receipt recorded when it was marked received by hand.
+     * That recorded deposit is deleted, and only it (ADR-0045), in the same save, so the account
+     * counts the money once: the bank's row already moved it.
+     *
+     * <p><b>Lock order</b>, as a paycheck {@code PUT} takes them: both rows in id order, then the
+     * source ({@link IncomeService#replaceRecordedDeposit}).
+     *
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException for a transaction, source or date that is not this household's, or
+     *     a paycheck with nothing received
+     * @throws ConflictException {@code transaction-already-planned}; {@code conflict} for a
+     *     paycheck with no deposit of its own to replace; {@code deposit-not-replaceable} with
+     *     {@code params.reason} for one the bank settled, a person edited, or a transfer took
+     * @throws InvalidRequestException {@code plan-link-not-applicable} for a transfer, another
+     *     currency or money out
+     */
+    @Transactional
+    public Attached replaceRecordedDeposit(
+            UUID actorId, UUID transactionId, UUID incomeSourceId, LocalDate payDate) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        UUID householdId = household.id();
+        // Another household's source is a 404 before anything is read about its paychecks.
+        IncomeSource source =
+                incomeSources
+                        .findByIdAndHouseholdId(incomeSourceId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        transactions
+                .findByIdAndHouseholdId(transactionId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such transaction"));
+        UUID recordedId =
+                incomeReceipts
+                        .findOne(householdId, incomeSourceId, payDate)
+                        .filter(IncomeReceipt::recordedTransaction)
+                        .flatMap(IncomeReceipt::transactionId)
+                        .orElseThrow(
+                                () ->
+                                        new ConflictException(
+                                                ErrorCode.CONFLICT,
+                                                "this paycheck has no deposit of its own to"
+                                                        + " replace"));
+        // Both rows, in id order, before the source: the paycheck PUT's order.
+        java.util.SortedSet<UUID> rows =
+                new java.util.TreeSet<>(List.of(transactionId, recordedId));
+        Map<UUID, Transaction> locked = new HashMap<>();
+        for (UUID row : rows) {
+            transactions
+                    .findByIdAndHouseholdIdForUpdate(row, householdId)
+                    .ifPresent(found -> locked.put(found.id(), found));
+        }
+        Transaction bankRow = lockedAttachable(household, transactionId);
+        if (bankRow.amount().signum() <= 0) {
+            throw notApplicable("WRONG_DIRECTION");
+        }
+        Transaction recorded = locked.get(recordedId);
+        if (recorded == null) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "this paycheck's deposit changed a moment ago");
+        }
+        recordedDeposits
+                .refusal(householdId, recorded, payDate)
+                .ifPresent(
+                        reason -> {
+                            throw new ConflictException(
+                                    ErrorCode.DEPOSIT_NOT_REPLACEABLE,
+                                    "this paycheck's recorded deposit can't be replaced",
+                                    Map.<String, Object>of("reason", reason.name()));
+                        });
+        PaycheckView received =
+                income.replaceRecordedDeposit(
+                        actorId, incomeSourceId, payDate, recordedId, bankRow);
+        log.info(
+                "transaction replaced a paycheck's recorded deposit householdId={}"
+                        + " transactionId={} incomeSourceId={} payDate={} byUserId={}",
+                householdId,
+                transactionId,
+                incomeSourceId,
+                payDate,
+                actorId);
+        return new Attached(
+                transactionId,
                 Kind.INCOME,
                 null,
                 null,

@@ -8,6 +8,7 @@ import 'fixture_server.dart';
 final class PlanLinkShape {
   PlanLinkShape({
     this.candidates = const {},
+    this.widerCandidates = const {},
     this.pickerRows = const [],
     this.pickerTruncated = false,
     this.debtPaymentRecorded = false,
@@ -17,6 +18,10 @@ final class PlanLinkShape {
 
   /// `GET /api/transactions/{id}/plan-candidates`, by transaction id. An id with none is a 404.
   final Map<String, Map<String, Object?>> candidates;
+
+  /// The same, asked with `wider=true` (0.10.2). An id with none answers [candidates]' list, as a
+  /// server a release behind does when it ignores the ask.
+  final Map<String, Map<String, Object?>> widerCandidates;
 
   /// The bill picker's rows, and whether the server cut the list at 50.
   List<Map<String, Object?>> pickerRows;
@@ -187,7 +192,9 @@ final class PlanLinkShape {
     if (s.isEmpty || s[0] != 'api' || (!isCandidates && !isLink && !isPicker)) return null;
     asked.add('$method ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
     if (isCandidates) {
-      final found = candidates[s[2]];
+      final found =
+          (uri.queryParameters['wider'] == 'true' ? widerCandidates[s[2]] : null) ??
+          candidates[s[2]];
       return found == null
           ? (status: 404, body: {'status': 404, 'code': 'not-found'})
           : (status: 200, body: found);
@@ -262,16 +269,38 @@ Map<String, Object?> incomeCandidate({
   String planned = '3200.0000',
   bool suggested = false,
   bool? receivedWithoutDeposit,
+  String? amountDifference,
 }) => {
   'incomeSourceId': sourceId,
   'incomeSourceName': name,
   'payDate': payDate,
   'plannedAmount': planned,
-  'amountMatches': true,
+  'amountMatches': amountDifference == null,
   'suggested': suggested,
   'suggestedBy': suggested ? 'RULE_MATCH' : null,
   // Left out unless asked for, as a server older than #116 leaves it out.
   'receivedWithoutDeposit': ?receivedWithoutDeposit,
+  // 0.10.2; left out unless asked for, as an older server leaves it out.
+  'amountDifference': ?amountDifference,
+};
+
+/// A paycheck already received whose receipt recorded its own deposit (0.10.2).
+Map<String, Object?> receivedPaycheck({
+  String sourceId = 'inc-0001',
+  String name = 'Northwind Systems',
+  String payDate = '2026-08-01',
+  String received = '3000.0000',
+  String? notReplaceable,
+}) => {
+  'incomeSourceId': sourceId,
+  'incomeSourceName': name,
+  'payDate': payDate,
+  'receivedAmount': received,
+  'depositId': 'txn-recorded',
+  'depositDate': payDate,
+  'depositAccountName': 'Everyday Checking',
+  'replaceable': notReplaceable == null,
+  'notReplaceable': notReplaceable,
 };
 
 Map<String, Object?> billQuestion(
@@ -288,7 +317,12 @@ Map<String, Object?> billQuestion(
   'truncated': truncated,
 };
 
-Map<String, Object?> incomeQuestion(String transactionId, List<Map<String, Object?>> income) => {
+Map<String, Object?> incomeQuestion(
+  String transactionId,
+  List<Map<String, Object?>> income, {
+  List<Map<String, Object?>>? received,
+  bool? wider,
+}) => {
   'transactionId': transactionId,
   'kind': 'INCOME',
   'reason': null,
@@ -296,6 +330,9 @@ Map<String, Object?> incomeQuestion(String transactionId, List<Map<String, Objec
   'bills': <Object?>[],
   'income': income,
   'truncated': false,
+  // 0.10.2; left out unless asked for, as an older server leaves them out.
+  'received': ?received,
+  'wider': ?wider,
 };
 
 Map<String, Object?> noQuestion(String transactionId, String reason) => {

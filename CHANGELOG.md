@@ -18,6 +18,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - **Upgrading no longer fills your server's disk.** It clears out old build files after each good upgrade, and stops safely before starting if space is low.
+- **A bank deposit can always be matched to your paycheck**, even when it's more or less than planned, or the paycheck was already marked received.
 
 ## [0.10.1] - 2026-12-30
 

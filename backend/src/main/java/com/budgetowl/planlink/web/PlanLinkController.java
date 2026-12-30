@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,10 +45,16 @@ public class PlanLinkController {
      * could settle, from its month and the month either side, with at most one marked suggested. A
      * transaction that cannot be attached (a transfer, another currency, already owned) gets {@code
      * kind: NONE} and a {@code reason}, not an error.
+     *
+     * <p>{@code wider=true} (0.10.2), for money in: every active source's open paychecks over
+     * months either side, when nothing near the date is the one. An older server ignores it.
      */
     @GetMapping("/plan-candidates")
-    PlanCandidatesResponse candidates(TransportAuthentication caller, @PathVariable UUID id) {
-        return PlanCandidatesResponse.of(candidates.candidates(caller.userId(), id));
+    PlanCandidatesResponse candidates(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @RequestParam(name = "wider", required = false, defaultValue = "false") boolean wider) {
+        return PlanCandidatesResponse.of(candidates.candidates(caller.userId(), id, wider));
     }
 
     /**
@@ -70,8 +77,11 @@ public class PlanLinkController {
                                 body.remembers(),
                                 body.recordDebtPayment(),
                                 Boolean.TRUE.equals(body.secondDebtPayment()))
-                        : links.attachToIncome(
-                                caller.userId(), id, body.incomeSourceId(), body.payDate());
+                        : body.replacesRecordedDeposit()
+                                ? links.replaceRecordedDeposit(
+                                        caller.userId(), id, body.incomeSourceId(), body.payDate())
+                                : links.attachToIncome(
+                                        caller.userId(), id, body.incomeSourceId(), body.payDate());
         return PlanLinkResponse.of(attached);
     }
 
