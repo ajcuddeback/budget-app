@@ -134,13 +134,13 @@ final class CheckInWords {
 
   // ----------------------------------------------------------------------------------- items
 
-  /// "Chase •4412", or the name alone when the account has no digits recorded.
+  /// "Northbank •4412", or the name alone when the account has no digits recorded.
   String? account(String? name, String? lastFour) {
     if (name == null) return null;
     return lastFour == null ? l.checkIn_accountNoDigits(name) : l.checkIn_account(name, lastFour);
   }
 
-  /// "Aug 18, 2026 · Chase •4412".
+  /// "Aug 18, 2026 · Northbank •4412".
   String itemLine(Item item) => [
     if (item.date != null) date(item.date!),
     ?account(item.accountName, item.accountLastFour),

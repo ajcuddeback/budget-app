@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class OverByAttributionTest {
 
     private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-00000000000c");
-    private static final UUID AMEX = UUID.fromString("00000000-0000-0000-0000-00000000000a");
+    private static final UUID CITI = UUID.fromString("00000000-0000-0000-0000-00000000000a");
     private static final UUID GROCERIES = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
 
     private static Piece piece(UUID account, String date, String amount) {
@@ -32,15 +32,15 @@ class OverByAttributionTest {
                 OverByAttribution.attribute(
                         new BigDecimal("230"),
                         List.of(
-                                piece(AMEX, "2026-12-02", "500"),
+                                piece(CITI, "2026-12-02", "500"),
                                 piece(CHECKING, "2026-12-20", "140"),
-                                piece(AMEX, "2026-12-18", "90"),
+                                piece(CITI, "2026-12-18", "90"),
                                 piece(CHECKING, "2026-12-10", "60")));
 
         assertThat(shares.byAccount())
                 .containsExactly(
                         Map.entry(CHECKING, new BigDecimal("140")),
-                        Map.entry(AMEX, new BigDecimal("90")));
+                        Map.entry(CITI, new BigDecimal("90")));
         assertThat(shares.notFromAnAccount()).isEqualByComparingTo("0");
     }
 
@@ -51,11 +51,11 @@ class OverByAttributionTest {
                         new BigDecimal("100"),
                         List.of(
                                 piece(CHECKING, "2026-12-20", "40"),
-                                piece(AMEX, "2026-12-19", "90")));
+                                piece(CITI, "2026-12-19", "90")));
 
         assertThat(shares.byAccount())
                 .containsExactly(
-                        Map.entry(AMEX, new BigDecimal("60")),
+                        Map.entry(CITI, new BigDecimal("60")),
                         Map.entry(CHECKING, new BigDecimal("40")));
     }
 
@@ -100,7 +100,7 @@ class OverByAttributionTest {
                                         new BigDecimal("400")),
                                 new EntryGroup(
                                         GROCERIES,
-                                        AMEX,
+                                        CITI,
                                         LocalDate.parse("2026-12-15"),
                                         new BigDecimal("50")),
                                 new EntryGroup(
@@ -111,7 +111,7 @@ class OverByAttributionTest {
 
         assertThat(pieces)
                 .containsExactly(
-                        piece(AMEX, "2026-12-15", "50"), piece(CHECKING, "2026-12-10", "20"));
+                        piece(CITI, "2026-12-15", "50"), piece(CHECKING, "2026-12-10", "20"));
     }
 
     @Test

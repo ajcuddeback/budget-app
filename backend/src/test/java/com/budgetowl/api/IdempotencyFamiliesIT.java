@@ -175,8 +175,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
     @Test
     void a_paycheck_marked_received_deposits_once() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", MONTHLY_28, sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", MONTHLY_28, riverbank);
 
         ApiResponse first =
                 Retry.twice(
@@ -186,15 +186,15 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "{\"recordDeposit\":true}");
 
         assertThat(first.status()).isEqualTo(200);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
     @Test
     void a_one_time_income_marked_received_deposits_once() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID bonus = income(household.owner(), "Bonus", "1500.00", ONE_TIME, sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID bonus = income(household.owner(), "Bonus", "1500.00", ONE_TIME, riverbank);
 
         Retry.twice(
                 household.owner(),
@@ -202,7 +202,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                 "/api/income/" + bonus + "/paychecks/" + ONE_TIME_DAY,
                 "{\"recordDeposit\":true}");
 
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("1600.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("1600.0000");
     }
 
     @Test
@@ -288,10 +288,10 @@ class IdempotencyFamiliesIT extends ApiTestBase {
     void a_lump_sum_over_several_cards_pays_each_once() {
         Household household = seedHousehold();
         UUID visa = account(household.owner(), "Visa", "CREDIT_CARD");
-        UUID amex = account(household.owner(), "Amex", "CREDIT_CARD");
+        UUID citi = account(household.owner(), "Citi", "CREDIT_CARD");
         UUID current = createAccount(household.owner(), "Current", null);
         createTransaction(household.owner(), visa, "2026-08-01", "-40.00", null);
-        createTransaction(household.owner(), amex, "2026-08-01", "-20.00", null);
+        createTransaction(household.owner(), citi, "2026-08-01", "-20.00", null);
 
         ApiResponse first =
                 Retry.twice(
@@ -299,12 +299,12 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "POST",
                         "/api/card-payments",
                         "{\"fromAccountId\":\"%s\",\"date\":\"2026-08-05\",\"cards\":[{\"accountId\":\"%s\",\"amount\":\"40.00\"},{\"accountId\":\"%s\",\"amount\":\"20.00\"}]}"
-                                .formatted(current, visa, amex));
+                                .formatted(current, visa, citi));
 
         assertThat(first.status()).isEqualTo(201);
         assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("40.0000");
         assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("0.0000");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("0.0000");
     }
 
     @Test
@@ -400,7 +400,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
     void selling_a_metal_into_an_account_records_the_sale_once() {
         Household household = seedHousehold();
         UUID gold = createAsset(household.owner(), gold());
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
 
         ApiResponse first =
                 Retry.twice(
@@ -408,10 +408,10 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "POST",
                         "/api/assets/" + gold + "/sale",
                         "{\"date\":\"%s\",\"quantity\":\"4\",\"amount\":\"500.00\",\"intoAccountId\":\"%s\"}"
-                                .formatted(today(), sofi));
+                                .formatted(today(), riverbank));
 
         assertThat(first.status()).isEqualTo(200);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("600.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("600.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -419,7 +419,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
     void adding_more_of_a_metal_from_an_account_records_the_purchase_once() {
         Household household = seedHousehold();
         UUID gold = createAsset(household.owner(), gold());
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
 
         ApiResponse first =
                 Retry.twice(
@@ -427,17 +427,17 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "POST",
                         "/api/assets/" + gold + "/metal-entries",
                         "{\"kind\":\"BOUGHT\",\"date\":\"%s\",\"quantity\":\"2\",\"amount\":\"60.00\",\"fromAccountId\":\"%s\"}"
-                                .formatted(today(), sofi));
+                                .formatted(today(), riverbank));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("40.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("40.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
     @Test
     void creating_a_holding_with_what_was_paid_records_the_purchase_once() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
 
         ApiResponse first =
                 Retry.twice(
@@ -447,10 +447,10 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         gold().replace(
                                         "\"currency\":\"GBP\"",
                                         "\"currency\":\"GBP\",\"paid\":\"70.00\",\"paidFromAccountId\":\"%s\""
-                                                .formatted(sofi)));
+                                                .formatted(riverbank)));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("30.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("30.0000");
         assertThat(count("assets")).isEqualTo(1);
         assertThat(count("transactions")).isEqualTo(1);
     }

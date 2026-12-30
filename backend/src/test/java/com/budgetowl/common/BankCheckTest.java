@@ -57,7 +57,7 @@ class BankCheckTest {
 
     @Test
     void aBankFigureOlderThanADayAndAHalfBeforeASucceedingCheckIsQuiet() {
-        // The owner's Chase links: stuck at Dec 25 02:18 while every check succeeds.
+        // The owner's Northbank links: stuck at Dec 25 02:18 while every check succeeds.
         Instant figure = Instant.parse("2026-12-25T02:18:00Z");
         Instant checked = Instant.parse("2026-12-27T02:56:00Z");
         BankCheck check = BankCheck.of("OK", checked, checked, checked.plusSeconds(60));

@@ -446,7 +446,7 @@ final List<Scenario> scenarios = [
     final phone = await _overdue(tester, v);
     await tapVisible(tester, find.text('Mark paid').first);
     await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
-    await tester.tap(find.textContaining('Chase').last);
+    await tester.tap(find.textContaining('Northbank').last);
     await settle(tester);
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark paid'));
     return phone;

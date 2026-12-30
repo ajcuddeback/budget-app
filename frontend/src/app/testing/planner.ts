@@ -71,7 +71,7 @@ export function comparison(overrides: Partial<Comparison> = {}): Comparison {
 export function scenario(overrides: Partial<Scenario> = {}): Scenario {
   return {
     id: 's1',
-    name: 'Pay Tesla off early',
+    name: 'Pay the car off early',
     createdBy: 'u1',
     changeCount: 1,
     needsLookCount: 0,

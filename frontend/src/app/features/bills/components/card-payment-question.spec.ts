@@ -17,17 +17,17 @@ const ONE: CardPaymentAsk = {
   date: '2026-08-12',
   amount: '900.0000',
   currency: 'USD',
-  payeeName: 'CAPITAL ONE ONLINE PMT',
+  payeeName: 'US BANK ONLINE PMT',
   accountName: 'Checking',
-  cards: [{ cardId: 'cap1', cardName: 'Capital One' }],
+  cards: [{ cardId: 'cap1', cardName: 'US Bank' }],
 };
 
 const TWO: CardPaymentAsk = {
   ...ONE,
   transactionId: 'row-2',
   cards: [
-    { cardId: 'amex', cardName: 'Amex' },
-    { cardId: 'cap1', cardName: 'Capital One' },
+    { cardId: 'citi', cardName: 'Citi' },
+    { cardId: 'cap1', cardName: 'US Bank' },
   ],
 };
 
@@ -66,9 +66,9 @@ describe('BillQuestionListComponent, a payment to a card kept by hand (#176)', (
     const fixture = await render([ONE]);
     const item = (fixture.nativeElement as HTMLElement).querySelector('li')!;
 
-    expect(item.textContent).toContain('Was this a payment to Capital One?');
-    expect(item.textContent).toContain('CAPITAL ONE ONLINE PMT: $900.00 from Checking on');
-    expect(labels(item)).toEqual(['Yes, it paid Capital One', 'No']);
+    expect(item.textContent).toContain('Was this a payment to US Bank?');
+    expect(item.textContent).toContain('US BANK ONLINE PMT: $900.00 from Checking on');
+    expect(labels(item)).toEqual(['Yes, it paid US Bank', 'No']);
 
     (item.querySelectorAll('button')[0] as HTMLButtonElement).click();
     (item.querySelectorAll('button')[1] as HTMLButtonElement).click();
@@ -86,20 +86,20 @@ describe('BillQuestionListComponent, a payment to a card kept by hand (#176)', (
     (item.querySelectorAll('button')[0] as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(labels(item)).toContain('Amex');
-    const amex = Array.from(item.querySelectorAll('button')).find(
-      (one) => one.textContent?.trim() === 'Amex',
+    expect(labels(item)).toContain('Citi');
+    const citi = Array.from(item.querySelectorAll('button')).find(
+      (one) => one.textContent?.trim() === 'Citi',
     ) as HTMLButtonElement;
-    amex.click();
+    citi.click();
 
-    expect(fixture.componentInstance.answers).toEqual([{ ask: TWO, cardId: 'amex' }]);
+    expect(fixture.componentInstance.answers).toEqual([{ ask: TWO, cardId: 'citi' }]);
   });
 
   it('gives a viewer the question and no answers', async () => {
     const fixture = await render([ONE], false);
     const item = (fixture.nativeElement as HTMLElement).querySelector('li')!;
 
-    expect(item.textContent).toContain('Was this a payment to Capital One?');
+    expect(item.textContent).toContain('Was this a payment to US Bank?');
     expect(item.querySelectorAll('button')).toHaveLength(0);
   });
 });
@@ -201,7 +201,7 @@ describe('BillMatchesStore, what Yes to a card did (#176)', () => {
     await Promise.resolve();
     http.expectOne('/api/bill-matches').flush(empty);
     await paying;
-    expect(store.notice()?.text).toBe('Recorded as a payment to Capital One.');
+    expect(store.notice()?.text).toBe('Recorded as a payment to US Bank.');
 
     const undo = store.undoAnswer();
     const sent = http.expectOne('/api/transfers/tg-9');

@@ -1,0 +1,54 @@
+<dialog appModal class="dialog" aria-labelledby="follow-card-title" (dismissed)="closed.emit()">
+  @if (chosen(); as card) {
+    <h2 class="dialog-title" id="follow-card-title">
+      {{ 'debt.follow.title' | t: { card: card.name } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    @if (cards().length > 1) {
+      <div class="field">
+        <label for="follow-card-choice">{{ 'debt.follow.card' | t }}</label>
+        <select id="follow-card-choice" class="input" (change)="choose($event)">
+          @for (one of cards(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === card.id">
+              @if (one.lastFour) {
+                {{ 'accounts.nameWithDigits' | t: { name: one.name, digits: one.lastFour } }}
+              } @else {
+                {{ one.name }}
+              }
+            </option>
+          }
+        </select>
+      </div>
+    }
+
+    <p class="follow-difference">
+      {{
+        (card.bank ? 'debt.follow.differenceBank' : 'debt.follow.differenceHand')
+          | t
+            : {
+                card: (cardOwes() ?? '0' | money: card.currency),
+                debt: (debt().balance | money: debt().currency),
+              }
+      }}
+    </p>
+    <p>{{ 'debt.follow.keeps' | t }}</p>
+    <p>{{ 'debt.follow.archives' | t }}</p>
+    <p class="follow-not-carried">{{ 'debt.follow.notCarried' | t }}</p>
+    <ul class="follow-not-carried-list">
+      <li>{{ 'debt.follow.notCarriedTerms' | t }}</li>
+      <li>{{ 'debt.follow.notCarriedExtra' | t }}</li>
+      <li>{{ 'debt.follow.notCarriedSplit' | t }}</li>
+    </ul>
+
+    <div class="cluster dialog-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="submit()">
+        {{ (busy() ? 'common.saving' : 'debt.follow.confirm') | t }}
+      </button>
+    </div>
+  }
+</dialog>

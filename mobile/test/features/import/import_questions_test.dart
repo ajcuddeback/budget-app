@@ -186,7 +186,7 @@ void main() {
 
       expect(find.text('Card payments'), findsOneWidget);
       expect(find.text(r'Card payment, $300.00 on Aug 5, 2026: which card?'), findsOneWidget);
-      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+      expect(find.text('CITI EPAYMENT'), findsOneWidget);
       expect(chosen(tester), 'card:acc-travel-card');
       expect(find.text('suggested'), findsOneWidget);
       expect(find.text('Split across cards'), findsOneWidget);

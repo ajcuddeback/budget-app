@@ -72,6 +72,49 @@
       </p>
     }
 
+    @if (one.archived) {
+      <!-- Removed from the plan (archived): still readable, out of every total, and put back here. -->
+      <div class="card archived-note" role="note">
+        <p>{{ 'debt.archive.here' | t }}</p>
+        @if (replacedBy(); as newer) {
+          <p class="small">
+            {{ 'debt.follow.replacedBy' | t }}
+            <a class="link" [routerLink]="['/debt-plan', newer]">{{ 'debt.follow.open' | t }}</a>
+          </p>
+        }
+        @if (canWrite()) {
+          <div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="dialogBusy()"
+              (click)="putBack()"
+            >
+              {{ 'debt.archive.putBack' | t }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+    @if (one.replacesDebtId; as older) {
+      <p class="small">
+        {{ 'debt.follow.replaces' | t }}
+        <a class="link" [routerLink]="['/debt-plan', older]">{{ 'debt.follow.open' | t }}</a>
+      </p>
+    }
+    @if (followOffer(); as offer) {
+      <!-- Follow the linked card (ADR-0092): offered only when one card looks like this debt. -->
+      <div class="card follow-offer">
+        <p>{{ offer.key | t: offer.params }}</p>
+        <div>
+          <button type="button" class="btn btn-secondary btn-small" (click)="openFollow()">
+            {{ 'debt.follow.action' | t }}
+          </button>
+        </div>
+      </div>
+    }
+    <app-error-alert [error]="archiveError()" />
+
     @if (canWrite()) {
       <div class="cluster">
         @if (!fromCard()) {
@@ -91,6 +134,15 @@
           <button type="button" class="btn btn-secondary" (click)="openConfirm()">
             {{ 'debt.detail.confirmBalance' | t }}
           </button>
+        }
+        @if (!one.archived) {
+          <app-debt-more-menu
+            [name]="one.name"
+            [canFollow]="followCards().length > 0"
+            [busy]="dialogBusy()"
+            (remove)="openRemove()"
+            (follow)="openFollow()"
+          />
         }
       </div>
     }
@@ -809,4 +861,31 @@
     (confirmed)="removeExtra()"
     (cancelled)="closeDialogs()"
   />
+}
+
+@if (removing()) {
+  @if (debt(); as one) {
+    <app-confirm-dialog
+      [heading]="'debt.archive.confirmTitle' | t: { name: one.name }"
+      [message]="'debt.archive.confirmBody' | t"
+      [confirmLabel]="'debt.archive.remove' | t"
+      [busy]="dialogBusy()"
+      (confirmed)="remove()"
+      (cancelled)="closeDialogs()"
+    />
+  }
+}
+
+@if (following()) {
+  @if (debt(); as one) {
+    <app-follow-card-dialog
+      [debt]="one"
+      [cards]="followCards()"
+      [suggested]="followStart()"
+      [busy]="dialogBusy()"
+      [error]="dialogError()"
+      (submitted)="follow($event)"
+      (closed)="closeDialogs()"
+    />
+  }
 }

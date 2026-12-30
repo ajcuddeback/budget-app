@@ -44,7 +44,7 @@ type Said =
  * active bills and the household's open debts, and **a tap on one applies it**: the form keeps its
  * one Save and Cancel.
  *
- * - A **bill**: *Always match "TECO PEOPLES" to [TECO]*. Saving adds that payee, exactly, to the
+ * - A **bill**: *Always match "VOLTA PIONEER" to [VOLTA]*. Saving adds that payee, exactly, to the
  *   bill's statement names and decides this row at once (#163).
  * - A **debt**: records the debt's payment, linked to this row, at the row's amount and date. No
  *   second row is written: the money already moved (ADR-0045). When the debt has a planned extra

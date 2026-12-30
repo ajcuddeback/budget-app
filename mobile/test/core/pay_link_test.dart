@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
 import 'package:nightjar/shared/widgets/pay_link.dart';
 
-/// "Pay at tesla.com ↗" (bills-and-income.md, "Where to pay"): the host as its text, and the
+/// "Pay at autofin.com ↗" (bills-and-income.md, "Where to pay"): the host as its text, and the
 /// address handed to the phone's own browser, never anything but http or https.
 void main() {
   Future<List<Uri>> pump(WidgetTester tester, String url) async {
@@ -16,7 +16,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: PayLink(url: url, host: 'tesla.com'),
+            body: PayLink(url: url, host: 'autofin.com'),
           ),
         ),
       ),
@@ -25,11 +25,11 @@ void main() {
   }
 
   testWidgets('shows the host and opens the address outside the app', (tester) async {
-    final opened = await pump(tester, 'https://www.tesla.com/pay');
+    final opened = await pump(tester, 'https://www.autofin.com/pay');
 
-    await tester.tap(find.text('Pay at tesla.com ↗'));
+    await tester.tap(find.text('Pay at autofin.com ↗'));
 
-    expect(opened, [Uri.parse('https://www.tesla.com/pay')]);
+    expect(opened, [Uri.parse('https://www.autofin.com/pay')]);
   });
 
   testWidgets('shows nothing for an address that is not http or https', (tester) async {
@@ -40,10 +40,10 @@ void main() {
   });
 
   test('the field accepts only an http or https address with a host', () {
-    expect(payLinkUri('https://tesla.com'), isNotNull);
+    expect(payLinkUri('https://autofin.com'), isNotNull);
     expect(payLinkUri('http://nas.local'), isNotNull);
     expect(payLinkUri('javascript:alert(1)'), isNull);
-    expect(payLinkUri('tesla.com'), isNull);
+    expect(payLinkUri('autofin.com'), isNull);
     expect(payLinkUri(null), isNull);
   });
 }

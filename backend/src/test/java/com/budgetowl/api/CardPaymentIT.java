@@ -100,10 +100,10 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_lump_sum_of_two_cards_is_two_transfers_and_one_group() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "0.00");
+        UUID citi = card(household.owner(), "Citi", "0.00");
         UUID visa = card(household.owner(), "Visa", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID amexItem = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
+        UUID citiItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
         UUID visaItem = createTransaction(household.owner(), visa, "2026-08-02", "-25.00", null);
 
         ApiResponse paid =
@@ -111,7 +111,7 @@ class CardPaymentIT extends ApiTestBase {
                         household.owner(),
                         checking,
                         today().toString(),
-                        amex,
+                        citi,
                         "40.00",
                         visa,
                         "30.00");
@@ -124,15 +124,15 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(body.get("payments")).hasSize(2);
         assertThat(body.get("payments").get(0).get("accountId").asString())
                 .as("in the order asked")
-                .isEqualTo(amex.toString());
+                .isEqualTo(citi.toString());
         assertThat(body.get("payments").get(1).get("amount").asString()).isEqualTo("30.0000");
 
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("430.0000");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("0.0000");
         assertThat(accountBalance(household.owner(), visa))
                 .as("30.00 paid on a 25.00 item: the rest is simply paid into the card")
                 .isEqualByComparingTo("5.0000");
-        assertThat(transaction(household.owner(), amexItem).get("cardItem").get("paid").asBoolean())
+        assertThat(transaction(household.owner(), citiItem).get("cardItem").get("paid").asBoolean())
                 .isTrue();
         assertThat(transaction(household.owner(), visaItem).get("cardItem").get("paid").asBoolean())
                 .as("each card's amount pays its own items")
@@ -158,14 +158,14 @@ class CardPaymentIT extends ApiTestBase {
                                 BigDecimal.class,
                                 groupId))
                 .isEqualByComparingTo("70.00");
-        assertThat(card(household.owner(), amex).get("payments").get(0).get("groupId").asString())
+        assertThat(card(household.owner(), citi).get("payments").get(0).get("groupId").asString())
                 .isEqualTo(groupId);
     }
 
     @Test
     void a_card_that_cannot_be_paid_leaves_every_card_unpaid() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID euros = account(household.owner(), "Euro card", "CREDIT_CARD", "EUR", "-50.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
 
@@ -174,20 +174,20 @@ class CardPaymentIT extends ApiTestBase {
                         household.owner(),
                         checking,
                         today().toString(),
-                        amex,
+                        citi,
                         "40.00",
                         euros,
                         "10.00");
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("reason")).isEqualTo("currency-mismatch");
-        assertNothingWritten(household, checking, amex);
+        assertNothingWritten(household, checking, citi);
     }
 
     @Test
     void an_archived_card_refuses_the_whole_payment() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID old = card(household.owner(), "Old card", "-10.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         assertThat(household.owner().post("/api/accounts/" + old + "/archive", null).status())
@@ -198,20 +198,20 @@ class CardPaymentIT extends ApiTestBase {
                         household.owner(),
                         checking,
                         today().toString(),
-                        amex,
+                        citi,
                         "40.00",
                         old,
                         "10.00");
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("account-archived");
-        assertNothingWritten(household, checking, amex);
+        assertNothingWritten(household, checking, citi);
     }
 
     @Test
     void a_failure_after_writing_has_begun_rolls_every_card_back() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID visa = card(household.owner(), "Visa", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         // The second card's payment cannot be recorded: a trigger refuses its leg, after the
@@ -237,13 +237,13 @@ class CardPaymentIT extends ApiTestBase {
                             household.owner(),
                             checking,
                             today().toString(),
-                            amex,
+                            citi,
                             "40.00",
                             visa,
                             "10.00");
 
             assertThat(failed.status()).isGreaterThanOrEqualTo(400);
-            assertNothingWritten(household, checking, amex);
+            assertNothingWritten(household, checking, citi);
         } finally {
             jdbc.execute("DROP TRIGGER trg_test_refuse_visa ON transactions");
             jdbc.execute("DROP FUNCTION test_refuse_visa()");
@@ -292,7 +292,7 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_non_card_a_card_as_the_source_and_the_same_account_are_refused() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID visa = card(household.owner(), "Visa", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID savings = account(household.owner(), "Savings", "SAVINGS", "GBP", "500.00");
@@ -300,8 +300,8 @@ class CardPaymentIT extends ApiTestBase {
         ApiResponse notACard =
                 payCards(household.owner(), checking, today().toString(), savings, "5.00");
         ApiResponse cardSource =
-                payCards(household.owner(), visa, today().toString(), amex, "5.00");
-        ApiResponse itself = payCards(household.owner(), amex, today().toString(), amex, "5.00");
+                payCards(household.owner(), visa, today().toString(), citi, "5.00");
+        ApiResponse itself = payCards(household.owner(), citi, today().toString(), citi, "5.00");
 
         assertThat(notACard.status()).isEqualTo(400);
         assertThat(notACard.stringField("reason")).isEqualTo("not-a-card");
@@ -315,14 +315,14 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void an_amount_that_is_not_a_positive_decimal_is_refused() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
 
-        assertThat(payCards(household.owner(), checking, today().toString(), amex, "-5").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), citi, "-5").status())
                 .isEqualTo(400);
-        assertThat(payCards(household.owner(), checking, today().toString(), amex, "0").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), citi, "0").status())
                 .isEqualTo(400);
-        assertThat(payCards(household.owner(), checking, today().toString(), amex, "1e3").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), citi, "1e3").status())
                 .isEqualTo(400);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
     }
@@ -332,12 +332,12 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_manually_tracked_debt_linked_to_the_card_gets_the_payment_with_its_interest() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
 
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "200.00");
+                payCards(household.owner(), checking, today().toString(), citi, "200.00");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
@@ -366,18 +366,18 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_card_in_the_plan_counts_its_own_ledger_and_gets_no_debt_payment() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         String ledgerDebt =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/debt",
+                                "/api/accounts/" + citi + "/debt",
                                 "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}")
                         .stringField("id");
 
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "200.00");
+                payCards(household.owner(), checking, today().toString(), citi, "200.00");
 
         assertThat(paid.status()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
@@ -392,18 +392,18 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_debt_that_refuses_the_payment_leaves_the_card_payment_recorded_and_says_why() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
         String future = today().plusDays(10).toString();
 
-        ApiResponse paid = payCards(household.owner(), checking, future, amex, "200.00");
+        ApiResponse paid = payCards(household.owner(), checking, future, citi, "200.00");
 
         assertThat(paid.status()).as("the card payment still records").isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(one.get("debtPaymentId").isNull()).isTrue();
         assertThat(one.get("debtNotUpdated").asString()).isEqualTo("invalid-date");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-800.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-800.0000");
         assertThat(count("debt_payments")).isZero();
         assertThat(debtPayments(household.owner(), debt).get("content")).isEmpty();
     }
@@ -411,13 +411,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_paid_off_or_archived_debt_is_not_a_candidate_and_is_not_an_error() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "100.00", "25.00", null);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "100.00", "25.00", null);
         assertThat(household.owner().post("/api/debts/" + debt + "/archive", null).status())
                 .isEqualTo(200);
 
-        ApiResponse paid = payCards(household.owner(), checking, today().toString(), amex, "50.00");
+        ApiResponse paid = payCards(household.owner(), checking, today().toString(), citi, "50.00");
 
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(paid.status()).isEqualTo(201);
@@ -429,16 +429,16 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void pay_from_runs_the_same_effects_and_says_so_in_its_response() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
 
         ApiResponse paid =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/card-payments",
+                                "/api/accounts/" + citi + "/card-payments",
                                 """
                                 {"fromAccountId":"%s","amount":"150.00","date":"%s","itemIds":[]}
                                 """
@@ -449,7 +449,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(body.get("debtPaymentId").asString()).isNotBlank();
         assertThat(body.get("debtNotUpdated").isNull()).isTrue();
         assertThat(body.get("billPaid").get("billId").asString()).isEqualTo(bill.toString());
-        assertThat(body.get("billPaid").get("name").asString()).isEqualTo("Amex payment");
+        assertThat(body.get("billPaid").get("name").asString()).isEqualTo("Citi payment");
         assertThat(debtPayments(household.owner(), debt).get("content")).hasSize(1);
         assertThat(occurrence(household.owner(), bill).get("statusSource").asString())
                 .isEqualTo("AUTO_MATCHED");
@@ -460,13 +460,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_bill_that_pays_the_debt_is_marked_paid_as_an_auto_match() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
 
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "150.00");
+                payCards(household.owner(), checking, today().toString(), citi, "150.00");
 
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(one.get("billPaid").get("billId").asString()).isEqualTo(bill.toString());
@@ -487,13 +487,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_card_in_the_plan_may_link_a_bill_and_a_payment_into_it_marks_it_paid() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         String ledgerDebt =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/debt",
+                                "/api/accounts/" + citi + "/debt",
                                 "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}")
                         .stringField("id");
 
@@ -503,7 +503,7 @@ class CardPaymentIT extends ApiTestBase {
                         .post(
                                 "/api/bills",
                                 """
-                                {"name":"Amex payment","expectedAmount":"100.00",
+                                {"name":"Citi payment","expectedAmount":"100.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":15},
                                  "paysOffDebt":{"debtId":"%s"}}
                                 """
@@ -511,7 +511,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
         UUID bill = UUID.fromString(linked.stringField("id"));
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "100.00");
+                payCards(household.owner(), checking, today().toString(), citi, "100.00");
 
         assertThat(paid.status()).isEqualTo(201);
         assertThat(JSON.readTree(paid.body()).get("payments").get(0).get("billPaid").isNull())
@@ -523,13 +523,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_other_refusals_of_a_card_in_the_plan_stand() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID other = account(household.owner(), "Savings", "SAVINGS", "GBP", "0.00");
         String ledgerDebt =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/debt",
+                                "/api/accounts/" + citi + "/debt",
                                 "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}")
                         .stringField("id");
 
@@ -555,10 +555,10 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_bill_marked_paid_by_hand_is_never_overwritten() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         String due = today().withDayOfMonth(15).toString();
         assertThat(
                         household
@@ -570,7 +570,7 @@ class CardPaymentIT extends ApiTestBase {
                 .isEqualTo(200);
 
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "150.00");
+                payCards(household.owner(), checking, today().toString(), citi, "150.00");
 
         assertThat(JSON.readTree(paid.body()).get("payments").get(0).get("billPaid").isNull())
                 .isTrue();
@@ -583,17 +583,17 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_skipped_occurrence_is_left_skipped() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         household
                 .owner()
                 .put(
                         "/api/bills/" + bill + "/occurrences/" + today().withDayOfMonth(15),
                         "{\"status\":\"SKIPPED\"}");
 
-        payCards(household.owner(), checking, today().toString(), amex, "150.00");
+        payCards(household.owner(), checking, today().toString(), citi, "150.00");
 
         assertThat(occurrence(household.owner(), bill).get("status").asString())
                 .isEqualTo("SKIPPED");
@@ -604,13 +604,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void undo_takes_back_the_debt_payment_and_the_bill_and_returns_the_items() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID item = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID item = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "150.00");
+                payCards(household.owner(), checking, today().toString(), citi, "150.00");
         String transfer =
                 JSON.readTree(paid.body()).get("payments").get(0).get("transferGroupId").asString();
         assertThat(count("debt_payments")).isEqualTo(1L);
@@ -633,12 +633,12 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void undo_reopens_a_debt_the_payment_had_paid_off() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "100.00", "25.00", null);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "100.00", "25.00", null);
         JsonNode paid =
                 JSON.readTree(
-                        payCards(household.owner(), checking, today().toString(), amex, "120.00")
+                        payCards(household.owner(), checking, today().toString(), citi, "120.00")
                                 .body());
         assertThat(household.owner().get("/api/debts/" + debt).stringField("paidOffAt"))
                 .as("paid off by the payment")
@@ -657,17 +657,17 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void undo_leaves_a_status_set_by_hand_after_the_auto_match_alone() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         String transfer =
                 JSON.readTree(
                                 payCards(
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "150.00")
                                         .body())
                         .get("payments")
@@ -692,7 +692,7 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void undoing_one_card_of_a_lump_sum_shrinks_the_group_and_the_last_removes_it() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID visa = card(household.owner(), "Visa", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         JsonNode paid =
@@ -701,7 +701,7 @@ class CardPaymentIT extends ApiTestBase {
                                         household.owner(),
                                         checking,
                                         today().toString(),
-                                        amex,
+                                        citi,
                                         "40.00",
                                         visa,
                                         "30.00")
@@ -718,7 +718,7 @@ class CardPaymentIT extends ApiTestBase {
                                 BigDecimal.class,
                                 group))
                 .isEqualByComparingTo("30.00");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-100.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-100.0000");
         assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("-70.0000");
 
         assertThat(household.owner().delete("/api/transfers/" + second).status()).isEqualTo(204);
@@ -729,7 +729,7 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void undoing_every_card_of_a_lump_sum_returns_the_source_account_to_its_balance() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID visa = card(household.owner(), "Visa", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         JsonNode paid =
@@ -738,7 +738,7 @@ class CardPaymentIT extends ApiTestBase {
                                         household.owner(),
                                         checking,
                                         today().toString(),
-                                        amex,
+                                        citi,
                                         "40.00",
                                         visa,
                                         "30.00")
@@ -755,17 +755,17 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void splitting_a_card_payment_back_into_two_rows_takes_back_what_it_did() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         String transfer =
                 JSON.readTree(
                                 payCards(
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "150.00")
                                         .body())
                         .get("payments")
@@ -791,10 +791,10 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_debt_payment_a_card_payment_logged_is_changed_only_by_undoing_the_card_payment() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
-        payCards(household.owner(), checking, today().toString(), amex, "200.00");
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
+        payCards(household.owner(), checking, today().toString(), citi, "200.00");
         JsonNode payment = debtPayments(household.owner(), debt).get("content").get(0);
         String id = payment.get("id").asString();
         long version = payment.get("version").asLong();
@@ -817,8 +817,8 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_payment_logged_by_hand_has_no_card_payment_on_it_and_stays_editable() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
         ApiResponse logged =
                 household
                         .owner()
@@ -847,33 +847,33 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_card_page_gives_what_was_paid_this_and_last_month_the_minimum_and_the_next_due_date() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "900.00");
         assertThat(
                         household
                                 .owner()
                                 .patch(
-                                        "/api/accounts/" + amex,
+                                        "/api/accounts/" + citi,
                                         "{\"dueDay\":%d,\"version\":%d}"
                                                 .formatted(
                                                         today().getDayOfMonth(),
                                                         household
                                                                 .owner()
-                                                                .get("/api/accounts/" + amex)
+                                                                .get("/api/accounts/" + citi)
                                                                 .numberField("version")))
                                 .status())
                 .isEqualTo(200);
         household
                 .owner()
                 .post(
-                        "/api/accounts/" + amex + "/debt",
+                        "/api/accounts/" + citi + "/debt",
                         "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}");
         LocalDate lastMonth = today().minusMonths(1).withDayOfMonth(10);
-        payCards(household.owner(), checking, lastMonth.toString(), amex, "100.00");
-        payCards(household.owner(), checking, today().toString(), amex, "60.00");
-        payCards(household.owner(), checking, today().toString(), amex, "15.50");
+        payCards(household.owner(), checking, lastMonth.toString(), citi, "100.00");
+        payCards(household.owner(), checking, today().toString(), citi, "60.00");
+        payCards(household.owner(), checking, today().toString(), citi, "15.50");
 
-        JsonNode page = card(household.owner(), amex);
+        JsonNode page = card(household.owner(), citi);
 
         assertThat(page.get("paidThisMonth").asString()).isEqualTo("75.5000");
         assertThat(page.get("paidLastMonth").asString()).isEqualTo("100.0000");
@@ -884,9 +884,9 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_card_with_no_due_day_and_no_debt_has_no_next_due_date_and_no_minimum() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
 
-        JsonNode page = card(household.owner(), amex);
+        JsonNode page = card(household.owner(), citi);
 
         assertThat(page.get("nextDueDate").isNull()).isTrue();
         assertThat(page.get("minimumPayment").isNull()).isTrue();
@@ -899,7 +899,7 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void another_households_card_source_or_payment_is_not_found_and_nothing_is_written() {
         Household household = seedHousehold();
-        UUID mine = card(household.owner(), "Amex", "-100.00");
+        UUID mine = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID theirCard = seedASecondHousehold("CREDIT_CARD");
         UUID theirChecking = seedAnAccountInTheSecondHousehold("CHECKING");
@@ -952,8 +952,8 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void another_households_debt_payment_and_transfer_are_not_found() {
         Household household = seedHousehold();
-        UUID mine = card(household.owner(), "Amex", "-100.00");
-        UUID debt = manualDebt(household.owner(), "Amex debt", mine, "100.00", "25.00", null);
+        UUID mine = card(household.owner(), "Citi", "-100.00");
+        UUID debt = manualDebt(household.owner(), "Citi debt", mine, "100.00", "25.00", null);
         UUID theirCard = seedASecondHousehold("CREDIT_CARD");
         UUID theirTransfer = UUID.randomUUID();
 
@@ -974,20 +974,20 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_viewer_is_refused_every_write_and_nothing_is_written() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         JsonNode paid =
                 JSON.readTree(
-                        payCards(household.owner(), checking, today().toString(), amex, "10.00")
+                        payCards(household.owner(), checking, today().toString(), citi, "10.00")
                                 .body());
         String transfer = paid.get("payments").get(0).get("transferGroupId").asString();
 
-        ApiResponse lump = payCards(household.viewer(), checking, today().toString(), amex, "5.00");
+        ApiResponse lump = payCards(household.viewer(), checking, today().toString(), citi, "5.00");
         ApiResponse undo = household.viewer().delete("/api/transfers/" + transfer);
 
         assertThat(lump.status()).isEqualTo(403);
         assertThat(undo.status()).isEqualTo(403);
-        assertThat(household.viewer().get("/api/accounts/" + amex + "/card").status())
+        assertThat(household.viewer().get("/api/accounts/" + citi + "/card").status())
                 .isEqualTo(200);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isEqualTo(2L);
     }
@@ -995,16 +995,16 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_phone_pays_cards_and_is_refused_as_a_viewer_exactly_as_the_web_is() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID visa = card(household.owner(), "Visa", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone");
 
         ApiResponse refused =
-                payCards(viewerPhone, checking, today().toString(), amex, "5.00", visa, "5.00");
+                payCards(viewerPhone, checking, today().toString(), citi, "5.00", visa, "5.00");
         ApiResponse paid =
-                payCards(phone, checking, today().toString(), amex, "5.00", visa, "5.00");
+                payCards(phone, checking, today().toString(), citi, "5.00", visa, "5.00");
 
         assertThat(refused.status()).isEqualTo(403);
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
@@ -1018,13 +1018,13 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void paying_cards_needs_a_signed_in_caller_and_a_csrf_token_on_the_session() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID citi = card(household.owner(), "Citi", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         String body =
                 """
                 {"fromAccountId":"%s","date":"%s","cards":[{"accountId":"%s","amount":"1.00"}]}
                 """
-                        .formatted(checking, today(), amex);
+                        .formatted(checking, today(), citi);
 
         assertThat(browser().post("/api/card-payments", body).status()).isEqualTo(401);
         assertThat(
@@ -1046,12 +1046,12 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void two_lump_sums_sharing_cards_neither_deadlock_nor_pay_an_item_twice() throws Exception {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "0.00");
+        UUID citi = card(household.owner(), "Citi", "0.00");
         UUID visa = card(household.owner(), "Visa", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "1000.00");
-        UUID amexItem = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
+        UUID citiItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
         UUID visaItem = createTransaction(household.owner(), visa, "2026-08-02", "-25.00", null);
-        manualDebt(household.owner(), "Amex debt", amex, "500.00", "25.00", null);
+        manualDebt(household.owner(), "Citi debt", citi, "500.00", "25.00", null);
         manualDebt(household.owner(), "Visa debt", visa, "500.00", "25.00", null);
 
         CountDownLatch go = new CountDownLatch(1);
@@ -1066,7 +1066,7 @@ class CardPaymentIT extends ApiTestBase {
                                         household.owner(),
                                         checking,
                                         today().toString(),
-                                        amex,
+                                        citi,
                                         "40.00",
                                         visa,
                                         "25.00");
@@ -1081,7 +1081,7 @@ class CardPaymentIT extends ApiTestBase {
                                         today().toString(),
                                         visa,
                                         "25.00",
-                                        amex,
+                                        citi,
                                         "40.00");
                             });
             go.countDown();
@@ -1092,7 +1092,7 @@ class CardPaymentIT extends ApiTestBase {
         }
 
         assertThat(answers).extracting(ApiResponse::status).containsExactly(201, 201);
-        assertThat(stillOwed(amexItem))
+        assertThat(stillOwed(citiItem))
                 .as("never paid more than it was")
                 .isGreaterThanOrEqualTo(BigDecimal.ZERO);
         assertThat(stillOwed(visaItem)).isGreaterThanOrEqualTo(BigDecimal.ZERO);
@@ -1112,17 +1112,17 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void an_undo_and_a_payment_of_the_same_card_at_once_both_complete() throws Exception {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "1000.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         String transfer =
                 JSON.readTree(
                                 payCards(
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "100.00")
                                         .body())
                         .get("payments")
@@ -1149,7 +1149,7 @@ class CardPaymentIT extends ApiTestBase {
                                         household.member(),
                                         checking,
                                         today().toString(),
-                                        amex,
+                                        citi,
                                         "50.00");
                             });
             go.countDown();
@@ -1170,17 +1170,17 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_database_takes_back_the_effects_when_a_transfer_goes_by_any_other_path() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
         String transfer =
                 JSON.readTree(
                                 payCards(
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "150.00")
                                         .body())
                         .get("payments")
@@ -1197,8 +1197,8 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void the_database_refuses_a_group_on_a_row_that_is_not_a_transfer_leg() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-100.00");
-        UUID spend = createTransaction(household.owner(), amex, "2026-08-01", "-5.00", null);
+        UUID citi = card(household.owner(), "Citi", "-100.00");
+        UUID spend = createTransaction(household.owner(), citi, "2026-08-01", "-5.00", null);
         UUID group = UUID.randomUUID();
         jdbc.update(
                 "INSERT INTO card_payment_groups (id, household_id, from_account_id, date, total,"
@@ -1222,16 +1222,16 @@ class CardPaymentIT extends ApiTestBase {
     @Test
     void a_card_payment_that_logged_a_debt_payment_cannot_change_its_amount_or_date() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
+        manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
         String transfer =
                 JSON.readTree(
                                 payCards(
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "150.00")
                                         .body())
                         .get("payments")
@@ -1268,13 +1268,13 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(date.status()).isEqualTo(409);
         assertThat(date.stringField("code")).isEqualTo("card-payment-has-effects");
         assertThat(note.status()).as(note.body()).isEqualTo(200);
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-850.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-850.0000");
     }
 
     @Test
     void a_card_payment_that_did_nothing_else_can_still_be_edited() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         String transfer =
                 JSON.readTree(
@@ -1282,7 +1282,7 @@ class CardPaymentIT extends ApiTestBase {
                                                 household.owner(),
                                                 checking,
                                                 today().toString(),
-                                                amex,
+                                                citi,
                                                 "150.00")
                                         .body())
                         .get("payments")
@@ -1299,21 +1299,21 @@ class CardPaymentIT extends ApiTestBase {
                                 "{\"amount\":\"120.00\",\"version\":" + version + "}");
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-880.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-880.0000");
     }
 
     @Test
     void a_card_with_a_ledger_debt_and_a_manual_debt_logs_no_payment_on_the_manual_one() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID first = manualDebt(household.owner(), "Debt A", amex, "1000.00", "25.00", null);
-        UUID second = manualDebt(household.owner(), "Debt B", amex, "1000.00", "25.00", null);
+        UUID first = manualDebt(household.owner(), "Debt A", citi, "1000.00", "25.00", null);
+        UUID second = manualDebt(household.owner(), "Debt B", citi, "1000.00", "25.00", null);
         // Both exist from before the refusal: one of them is made the card's ledger directly.
         jdbc.update("UPDATE debts SET balance_from_account = true WHERE id = ?", second);
 
         ApiResponse paid =
-                payCards(household.owner(), checking, today().toString(), amex, "100.00");
+                payCards(household.owner(), checking, today().toString(), citi, "100.00");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);

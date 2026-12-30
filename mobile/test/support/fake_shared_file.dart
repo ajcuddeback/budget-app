@@ -49,5 +49,5 @@ final class FakeSharedFilePlatform implements SharedFilePlatform {
   }
 }
 
-SharedFile sharedStatement(Uint8List bytes, {String name = 'SoFi export.csv'}) =>
+SharedFile sharedStatement(Uint8List bytes, {String name = 'Riverbank export.csv'}) =>
     SharedFile(name: name, bytes: bytes);

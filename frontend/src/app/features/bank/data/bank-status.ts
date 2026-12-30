@@ -29,7 +29,7 @@ export interface StatusFormatters {
   yourBank: string;
 }
 
-/** "Chase hasn't sent anything new since Dec 25." and what to do about it (rule 33f). */
+/** "Northbank hasn't sent anything new since Dec 25." and what to do about it (rule 33f). */
 export function quietLines(
   bankName: string | null | undefined,
   quietSince: string,

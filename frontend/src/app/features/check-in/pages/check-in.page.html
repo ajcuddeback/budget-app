@@ -723,7 +723,7 @@
                 </ul>
               }
               @for (due of cardQuestions(); track due.accountId) {
-                <!-- "Did you pay Amex?" (#66): a question to pay, never one the week waits on. -->
+                <!-- "Did you pay Citi?" (#66): a question to pay, never one the week waits on. -->
                 <section class="info-card" [attr.aria-labelledby]="'card-due-' + $index">
                   <p class="info-title" [id]="'card-due-' + $index">
                     {{ 'checkIn.bills.didYouPay' | t: { name: due.name } }}

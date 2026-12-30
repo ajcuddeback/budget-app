@@ -149,8 +149,8 @@ describe('planTopRungName', () => {
     }) as unknown as Plan;
 
   it('is the first base-currency rung that takes roll-over', () => {
-    expect(planTopRungName(plan([{ name: 'Visa', noRollOver: true }, { name: 'Amex' }]))).toBe(
-      'Amex',
+    expect(planTopRungName(plan([{ name: 'Visa', noRollOver: true }, { name: 'Citi' }]))).toBe(
+      'Citi',
     );
   });
 

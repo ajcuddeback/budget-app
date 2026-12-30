@@ -206,8 +206,8 @@ class DebtTest {
     void a_blank_servicer_is_absent_rather_than_an_empty_string() {
         Debt debt = visa(household());
 
-        debt.servicedBy("  Chase  ");
-        assertThat(debt.servicer()).contains("Chase");
+        debt.servicedBy("  Northbank  ");
+        assertThat(debt.servicer()).contains("Northbank");
 
         debt.servicedBy("   ");
         assertThat(debt.servicer()).as("an empty string is a null that took a detour").isEmpty();
@@ -292,11 +292,16 @@ class DebtTest {
     void archiving_retires_a_debt_without_losing_it() {
         Debt debt = visa(household());
 
-        debt.archive();
+        java.time.Instant left = java.time.Instant.parse("2026-12-01T10:00:00Z");
+
+        debt.archive(left);
+        debt.archive(java.time.Instant.parse("2026-12-05T10:00:00Z"));
         assertThat(debt.isArchived()).isTrue();
+        assertThat(debt.archivedAt()).as("the first time it left").contains(left);
 
         debt.unarchive();
         assertThat(debt.isArchived()).isFalse();
+        assertThat(debt.archivedAt()).isEmpty();
     }
 
     @Test
@@ -584,6 +589,25 @@ class DebtTest {
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(unheld::takeBalanceFromAccount);
         assertThat(unheld.isBalanceFromAccount()).isFalse();
+    }
+
+    @Test
+    void only_a_new_card_backed_debt_takes_over_from_a_hand_kept_one() {
+        Household household = household();
+        Debt handKept = Ids.withId(visa(household));
+        Debt followed = visa(household);
+        followed.heldAt(java.util.UUID.randomUUID());
+        followed.takeBalanceFromAccount();
+        Debt plain = visa(household);
+
+        followed.takeOverFrom(handKept);
+
+        assertThat(followed.replacesDebtId()).contains(handKept.id());
+        assertThat(handKept.replacesDebtId()).isEmpty();
+        assertThatExceptionOfType(IllegalStateException.class)
+                .as("a hand-kept debt never takes over from another")
+                .isThrownBy(() -> plain.takeOverFrom(handKept));
+        assertThat(plain.replacesDebtId()).isEmpty();
     }
 
     @Test

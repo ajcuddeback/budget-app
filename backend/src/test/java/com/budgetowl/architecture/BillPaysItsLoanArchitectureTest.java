@@ -25,7 +25,7 @@ import java.util.Set;
 
 /**
  * The choke points of "a bill marked paid pays its loan down" (ADR-0086, amended for 0.8.2 after
- * the Tesla loan): a new way of marking a bill paid cannot be written beside them and forget the
+ * the AutoFin loan): a new way of marking a bill paid cannot be written beside them and forget the
  * loan, as the Transactions link did.
  *
  * <ul>

@@ -160,6 +160,7 @@ final class Debt {
     this.rollOver,
     this.nextTermsChange,
     this.paidOffAt,
+    this.replacesDebtId,
   });
 
   factory Debt.fromJson(JsonMap json) => Debt(
@@ -239,6 +240,8 @@ final class Debt {
     // Absent from a server a release behind (ADR-0056): read as none.
     nextTermsChange: json.monthOrNull('nextTermsChange'),
     paidOffAt: json.stringOrNull('paidOffAt'),
+    // Absent from a server a release behind (ADR-0092): read as none.
+    replacesDebtId: json.stringOrNull('replacesDebtId'),
   );
 
   final String id;
@@ -350,6 +353,10 @@ final class Debt {
   final bool archived;
   final int paymentCount;
   final int version;
+
+  /// The hand-kept debt this card-backed one took over from, by Follow the linked card (ADR-0092),
+  /// or null.
+  final String? replacesDebtId;
 
   Money money(String wire) => Money.fromWire(wire, currency);
 

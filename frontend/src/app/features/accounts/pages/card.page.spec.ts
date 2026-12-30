@@ -166,7 +166,7 @@ describe('CardPage', () => {
   const RULE = {
     id: 'r1',
     cardAccountId: 'acc-0003',
-    pattern: 'AMEX EPAYMENT',
+    pattern: 'CITI EPAYMENT',
     createdAt: '2026-11-03T10:00:00Z',
   };
 
@@ -622,7 +622,7 @@ describe('CardPage', () => {
   it('lists the import rules, and removes one then reads the list again', async () => {
     const fixture = await render();
     expect(root(fixture).textContent).toContain('Import rules');
-    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+    expect(root(fixture).textContent).toContain('CITI EPAYMENT');
 
     rules.remove.mockReturnValue(of(undefined));
     rules.list.mockReturnValue(
@@ -637,7 +637,7 @@ describe('CardPage', () => {
 
   it('offers a viewer the rules and no Remove', async () => {
     const fixture = await render({ role: 'VIEWER' });
-    expect(root(fixture).textContent).toContain('AMEX EPAYMENT');
+    expect(root(fixture).textContent).toContain('CITI EPAYMENT');
     expect(() => buttonNamed(root(fixture), /Remove/)).toThrow();
   });
 

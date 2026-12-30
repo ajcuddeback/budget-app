@@ -38,17 +38,17 @@ class BillMatchRaceIT extends ApiTestBase {
                         .post(
                                 "/api/bills",
                                 """
-                                {"name":"TECO","expectedAmount":"65.00",
+                                {"name":"VOLTA","expectedAmount":"65.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                 """
                                         .formatted(DUE.getDayOfMonth()));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
-        String teco = made.stringField("id");
+        String volta = made.stringField("id");
         assertThat(
                         home.owner()
                                 .put(
-                                        "/api/bills/" + teco + "/statement-names",
-                                        "{\"names\":[{\"matchText\":\"teco\"}]}")
+                                        "/api/bills/" + volta + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"volta\"}]}")
                                 .status())
                 .isEqualTo(200);
 
@@ -63,7 +63,7 @@ class BillMatchRaceIT extends ApiTestBase {
                                         home.member()
                                                 .put(
                                                         "/api/bills/"
-                                                                + teco
+                                                                + volta
                                                                 + "/occurrences/"
                                                                 + DUE,
                                                         "{\"status\":\"PAID\",\"actualAmount\":"
@@ -82,7 +82,7 @@ class BillMatchRaceIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 """
-                                {"accountId":"%s","date":"%s","amount":"-65.00","payeeName":"TECO"}
+                                {"accountId":"%s","date":"%s","amount":"-65.00","payeeName":"VOLTA"}
                                 """
                                         .formatted(checking, DUE));
         assertThat(charged.status()).as(charged.body()).isEqualTo(201);
@@ -95,14 +95,14 @@ class BillMatchRaceIT extends ApiTestBase {
         assertThat((BigDecimal) outcome.get("paid_before_fill"))
                 .as("what the link really did, read under the bill's lock")
                 .isEqualByComparingTo("64.00");
-        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(occurrence(volta).get("transaction_id")).isEqualTo(row);
 
         String id =
                 jdbc.queryForObject("SELECT id FROM bill_match_outcomes", UUID.class).toString();
         assertThat(home.owner().post("/api/bill-matches/" + id + "/undo", null).status())
                 .isEqualTo(204);
 
-        Map<String, Object> back = occurrence(teco);
+        Map<String, Object> back = occurrence(volta);
         assertThat(back.get("status")).as("the person's paid stands").isEqualTo("PAID");
         assertThat(back.get("transaction_id")).isNull();
         assertThat((BigDecimal) back.get("actual_amount")).isEqualByComparingTo("64.00");

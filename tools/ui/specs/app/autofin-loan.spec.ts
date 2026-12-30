@@ -3,7 +3,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
- * The owner's Tesla loan (0.8.2), `docs/features/bills-and-income.md`, "Which date, and which bill
+ * The AutoFin loan (0.8.2), `docs/features/bills-and-income.md`, "Which date, and which bill
  * first".
  *
  * - Linking a bank row offers each bill once, on its date nearest the payment, with the others
@@ -14,11 +14,11 @@ import { expect, test } from '../../helpers/ui-test.js';
 
 const LOAN_BILL = {
   id: 'bil-0099',
-  name: 'Tesla Loan',
+  name: 'AutoFin Loan',
   categoryId: null,
   categoryName: null,
   categoryParentName: null,
-  expectedAmount: '441.9000',
+  expectedAmount: '418.2000',
   currency: 'USD',
   schedule: {
     kind: 'FORTNIGHTLY',
@@ -34,7 +34,7 @@ const LOAN_BILL = {
   paidFromAccountId: null,
   paidFromAccountName: null,
   debtId: 'debt-0099',
-  debtName: 'Tesla Loan',
+  debtName: 'AutoFin Loan',
   debtPrompt: true,
   mappings: [],
   createdAt: '2026-07-01T09:00:00Z',
@@ -44,22 +44,22 @@ const LOAN_BILL = {
 
 const candidate = (dueDate: string, overdue = false) => ({
   billId: LOAN_BILL.id,
-  billName: 'Tesla Loan',
+  billName: 'AutoFin Loan',
   dueDate,
-  expectedAmount: '441.9000',
+  expectedAmount: '418.2000',
   tolerance: null,
   overdue,
   amountMatches: false,
   suggested: false,
   suggestedBy: null,
   debtId: 'debt-0099',
-  debtName: 'Tesla Loan',
+  debtName: 'AutoFin Loan',
   debtPrompt: true,
   paidWithoutTransaction: false,
   existingPayment: null,
 });
 
-test.describe('the Tesla loan (0.8.2)', () => {
+test.describe('the AutoFin loan (0.8.2)', () => {
   test('linking a bank row offers the nearest date, ticks the loan, and says the amount', async ({
     page,
     ui,
@@ -92,10 +92,10 @@ test.describe('the Tesla loan (0.8.2)', () => {
 
     const panel = details.getByRole('region', { name: 'Is this a bill?' });
     await expect(panel.getByRole('radio')).toHaveCount(1);
-    await panel.getByLabel(/Tesla Loan/).check();
-    await expect(panel.getByLabel('Also record this against Tesla Loan')).toBeChecked();
+    await panel.getByLabel(/AutoFin Loan/).check();
+    await expect(panel.getByLabel('Also record this against AutoFin Loan')).toBeChecked();
     await expect(panel).toContainText('The bill stays as it is.');
-    await ui.shot('tesla-loan-link-nearest');
+    await ui.shot('autofin-loan-link-nearest');
     expect(await ui.a11y('the link card, nearest date first')).toBe(0);
     await ui.noOverflow();
 
@@ -135,7 +135,7 @@ test.describe('a payment that may already be on the loan (0.8.3)', () => {
             bills: [
               {
                 ...candidate('2026-08-20', true),
-                existingPayment: { amount: '441.9000', date: '2026-08-14', mayBe: true },
+                existingPayment: { amount: '418.2000', date: '2026-08-14', mayBe: true },
               },
             ],
             income: [],
@@ -154,12 +154,12 @@ test.describe('a payment that may already be on the loan (0.8.3)', () => {
             transactionId: 'txn-0010',
             kind: 'BILL',
             billId: LOAN_BILL.id,
-            billName: 'Tesla Loan',
+            billName: 'AutoFin Loan',
             dueDate: '2026-08-20',
             incomeSourceId: null,
             incomeSourceName: null,
             payDate: null,
-            amount: '441.9000',
+            amount: '418.2000',
             currency: 'USD',
             statusSource: 'MANUAL',
             ruleRemembered: false,
@@ -174,10 +174,10 @@ test.describe('a payment that may already be on the loan (0.8.3)', () => {
     await panelRow(details, 'Match to a bill or debt').click();
 
     const panel = details.getByRole('region', { name: 'Is this a bill?' });
-    await panel.getByLabel(/Tesla Loan/).check();
+    await panel.getByLabel(/AutoFin Loan/).check();
     await expect(panel).toContainText('This may already be on the loan');
-    await expect(panel.getByLabel('Also record this against Tesla Loan')).toBeChecked();
-    await ui.shot('tesla-loan-may-be-on-the-loan');
+    await expect(panel.getByLabel('Also record this against AutoFin Loan')).toBeChecked();
+    await ui.shot('autofin-loan-may-be-on-the-loan');
     expect(await ui.a11y('the link card, may already be on the loan')).toBe(0);
     await ui.noOverflow();
 

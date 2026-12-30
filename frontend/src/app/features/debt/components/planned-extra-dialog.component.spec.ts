@@ -173,11 +173,11 @@ describe('PlannedExtraDialogComponent', () => {
       it('names the rung that owes in a later month, with the month', async () => {
         const { root } = await render({
           choices,
-          planTarget: 'City Home Credit Card',
+          planTarget: 'Store Card',
           month: '2099-06',
-          limits: pool({ targetDebtId: 'deb-0002', targetName: 'Erica Discover' }),
+          limits: pool({ targetDebtId: 'deb-0002', targetName: 'Jordan Card' }),
         });
-        expect(first(root)).toBe('Let the plan decide (Erica Discover in June 2099)');
+        expect(first(root)).toBe('Let the plan decide (Jordan Card in June 2099)');
       });
 
       it('says "now" for the current month, with the name the server gave', async () => {
@@ -194,18 +194,18 @@ describe('PlannedExtraDialogComponent', () => {
                 currency: 'USD',
                 maximum: '1.0000',
                 targetDebtId: 'deb-0001',
-                targetName: 'City Home Credit Card',
+                targetName: 'Store Card',
               },
             ],
           },
         });
-        expect(first(root)).toBe('Let the plan decide (City Home Credit Card now)');
+        expect(first(root)).toBe('Let the plan decide (Store Card now)');
       });
 
       it('is plain when no rung still owes in that month', async () => {
         const { root } = await render({
           choices,
-          planTarget: 'City Home Credit Card',
+          planTarget: 'Store Card',
           month: '2099-06',
           limits: pool({}),
         });

@@ -52,7 +52,7 @@ class RuleCheckInIT extends CheckInTestBase {
                 .doesNotContain(id);
 
         at(Instant.parse("2026-08-28T12:00:00Z"));
-        spend(owner, canvas.id("chase"), "2026-08-25", "-6.50", "SQ *BLUE BOTTLE", null);
+        spend(owner, canvas.id("northbank"), "2026-08-25", "-6.50", "SQ *BLUE BOTTLE", null);
         JsonNode week = json(ok(owner.get("/api/check-ins/2026-W35"), 200));
 
         assertThat(week.get("byRule").get("categorized").asInt())

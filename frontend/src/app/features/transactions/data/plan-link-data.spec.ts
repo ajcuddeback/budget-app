@@ -120,7 +120,7 @@ describe('plan-link models', () => {
           debtPrompt: true,
           debtId: 'd1',
           debtName: 'Loan',
-          existingPayment: { amount: '886.7900', date: '2026-12-25' },
+          existingPayment: { amount: '852.4000', date: '2026-12-25' },
         },
       ],
     };
@@ -167,13 +167,13 @@ describe('plan-link models', () => {
     });
     // The server's order: nearest the Dec 25 payment first, the earlier of two as near.
     const listed = [
-      bill('tesla', '2026-12-24'),
+      bill('autofin', '2026-12-24'),
       bill('rent', '2027-01-01'),
-      bill('tesla', '2027-01-07'),
-      bill('tesla', '2027-01-21'),
+      bill('autofin', '2027-01-07'),
+      bill('autofin', '2027-01-21'),
     ];
     expect(nearestBillDates(listed).map((one) => `${one.billId} ${one.dueDate}`)).toEqual([
-      'tesla 2026-12-24',
+      'autofin 2026-12-24',
       'rent 2027-01-01',
     ]);
     expect(otherBillDates(listed).map((one) => one.dueDate)).toEqual(['2027-01-07', '2027-01-21']);

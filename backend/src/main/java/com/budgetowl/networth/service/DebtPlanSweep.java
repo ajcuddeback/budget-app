@@ -30,7 +30,7 @@ public final class DebtPlanSweep {
     private DebtPlanSweep() {}
 
     /**
-     * One unarchived debt of the household.
+     * One debt of the household in the plan, or removed from it on a day V101 recorded.
      *
      * @param card the account a card-ledger debt reads its balance from, or null
      * @param firstKnown its first known day (a card's: the card's), or null when nothing is known
@@ -38,6 +38,8 @@ public final class DebtPlanSweep {
      * @param held unpaid today: the plan holds it, so before its first known day the total would be
      *     missing a part
      * @param balanceOn what it owed on a day, from its anchors and payments; unused for a card
+     * @param counted the days it is counted on: before it was removed from the plan, and not while
+     *     a card-backed debt that took it over was counted instead (ADR-0092)
      */
     public record PlanDebt(
             UUID id,
@@ -47,9 +49,37 @@ public final class DebtPlanSweep {
             LocalDate firstKnown,
             LocalDate settledOn,
             boolean held,
-            Function<LocalDate, Money> balanceOn) {}
+            Function<LocalDate, Money> balanceOn,
+            CountedDays counted) {
 
-    /** The unarchived debts, in a stable order. */
+        public PlanDebt {
+            counted = counted == null ? CountedDays.EVERY_DAY : counted;
+        }
+
+        /** A debt in the plan, counted on every day it is known. */
+        public PlanDebt(
+                UUID id,
+                String name,
+                Currency currency,
+                AccountSeries card,
+                LocalDate firstKnown,
+                LocalDate settledOn,
+                boolean held,
+                Function<LocalDate, Money> balanceOn) {
+            this(
+                    id,
+                    name,
+                    currency,
+                    card,
+                    firstKnown,
+                    settledOn,
+                    held,
+                    balanceOn,
+                    CountedDays.EVERY_DAY);
+        }
+    }
+
+    /** The debts in the plan, and those removed on a known day, in a stable order. */
     public record Inputs(List<PlanDebt> debts) {
 
         public Inputs {
@@ -113,6 +143,9 @@ public final class DebtPlanSweep {
         Map<Currency, Money> totals = new LinkedHashMap<>();
         for (PlanDebt debt : inputs.debts()) {
             if (debt.firstKnown() == null || debt.firstKnown().isAfter(day)) {
+                continue;
+            }
+            if (!debt.counted().countsOn(day)) {
                 continue;
             }
             Money zero = Money.zero(debt.currency());

@@ -20,8 +20,8 @@ import org.springframework.context.annotation.Import;
  * remembered mapping marks a bill paid only when the payee, the account <b>and</b> the amount fit,
  * and picks between bills one payee charges for by the account, then the amount, then the date.
  *
- * <p>The owner's cases: Tesla Motors charges one card for a subscription and for Full Self-Driving,
- * so a payee alone cannot say which; and two Visible phone lines at the same price are charged to
+ * <p>The owner's cases: Volt Motors charges one card for a subscription and for a driving package,
+ * so a payee alone cannot say which; and two PhoneCo phone lines at the same price are charged to
  * two cards on different days.
  *
  * <p>The household's day is fixed at Monday 28 December 2026. Rows arrive as a bank sync writes
@@ -139,28 +139,28 @@ class RememberedChargeIT extends ApiTestBase {
 
     @Test
     void the_same_payee_at_another_amount_is_asked_about_never_marked() {
-        UUID amex = account("AMEX GREEN");
-        UUID service = bill("Tesla Service", "11.31", 27, "");
-        remember(sync(amex, "2026-11-27", "-11.31", "Tesla Motors"), service, "2026-11-27");
+        UUID citi = account("Rewards Card");
+        UUID service = bill("Volt Service", "12.45", 27, "");
+        remember(sync(citi, "2026-11-27", "-12.45", "Volt Motors"), service, "2026-11-27");
 
-        UUID fsd = sync(amex, "2026-12-26", "-99.00", "Tesla Motors");
+        UUID fsd = sync(citi, "2026-12-26", "-99.00", "Volt Motors");
 
         assertThat(status(service, "2026-12-27")).as("not marked").isEqualTo("DUE");
         assertThat(outcome(fsd))
                 .containsEntry("kind", "ASKED")
                 .containsEntry("reason", "OUT_OF_RANGE");
-        assertThat(accountBalance(owner, amex))
+        assertThat(accountBalance(owner, citi))
                 .as("both charges left the card once each; nothing else moved")
-                .isEqualByComparingTo("-10.31");
+                .isEqualByComparingTo("-11.45");
     }
 
     @Test
     void the_same_payee_at_the_remembered_amount_is_marked_once() {
-        UUID amex = account("AMEX GREEN");
-        UUID service = bill("Tesla Service", "11.31", 27, "");
-        remember(sync(amex, "2026-11-27", "-11.31", "Tesla Motors"), service, "2026-11-27");
+        UUID citi = account("Rewards Card");
+        UUID service = bill("Volt Service", "12.45", 27, "");
+        remember(sync(citi, "2026-11-27", "-12.45", "Volt Motors"), service, "2026-11-27");
 
-        UUID row = sync(amex, "2026-12-26", "-11.31", "Tesla Motors");
+        UUID row = sync(citi, "2026-12-26", "-12.45", "Volt Motors");
 
         assertThat(status(service, "2026-12-27")).isEqualTo("PAID");
         assertThat(outcome(row)).containsEntry("kind", "MARKED");
@@ -170,36 +170,36 @@ class RememberedChargeIT extends ApiTestBase {
                                 Long.class,
                                 row))
                 .isEqualTo(1L);
-        assertThat(accountBalance(owner, amex)).isEqualByComparingTo("77.38");
+        assertThat(accountBalance(owner, citi)).isEqualByComparingTo("75.10");
     }
 
     @Test
     void a_bill_whose_amount_varies_is_marked_within_its_give_or_take() {
-        UUID amex = account("AMEX GREEN");
+        UUID citi = account("Rewards Card");
         UUID service =
-                bill("Tesla Service", "11.31", 27, ",\"amountVaries\":true,\"tolerance\":\"2.00\"");
-        remember(sync(amex, "2026-11-27", "-11.31", "Tesla Motors"), service, "2026-11-27");
+                bill("Volt Service", "12.45", 27, ",\"amountVaries\":true,\"tolerance\":\"2.00\"");
+        remember(sync(citi, "2026-11-27", "-12.45", "Volt Motors"), service, "2026-11-27");
 
-        UUID within = sync(amex, "2026-12-26", "-12.99", "Tesla Motors");
+        UUID within = sync(citi, "2026-12-26", "-12.99", "Volt Motors");
 
         assertThat(outcome(within)).containsEntry("kind", "MARKED");
         assertThat(status(service, "2026-12-27")).isEqualTo("PAID");
-        assertThat(accountBalance(owner, amex)).isEqualByComparingTo("75.70");
+        assertThat(accountBalance(owner, citi)).isEqualByComparingTo("74.56");
     }
 
     // ------------------------------------------------------- one payee, several bills
 
     @Test
     void one_payee_billing_two_things_on_one_card_is_told_apart_by_the_amount() {
-        UUID amex = account("AMEX GREEN");
-        UUID service = bill("Tesla Service", "11.31", 27, "");
-        UUID fsd = bill("Tesla FSD", "105.93", 27, "");
-        remember(sync(amex, "2026-11-27", "-11.31", "Tesla Motors"), service, "2026-11-27");
-        remember(sync(amex, "2026-11-27", "-105.93", "Tesla Motors"), fsd, "2026-11-27");
+        UUID citi = account("Rewards Card");
+        UUID service = bill("Volt Service", "12.45", 27, "");
+        UUID fsd = bill("Volt Drive", "104.80", 27, "");
+        remember(sync(citi, "2026-11-27", "-12.45", "Volt Motors"), service, "2026-11-27");
+        remember(sync(citi, "2026-11-27", "-104.80", "Volt Motors"), fsd, "2026-11-27");
 
-        UUID selfDriving = sync(amex, "2026-12-26", "-105.93", "Tesla Motors");
-        UUID subscription = sync(amex, "2026-12-26", "-11.31", "Tesla Motors");
-        UUID visit = sync(amex, "2026-12-26", "-99.00", "Tesla Motors");
+        UUID selfDriving = sync(citi, "2026-12-26", "-104.80", "Volt Motors");
+        UUID subscription = sync(citi, "2026-12-26", "-12.45", "Volt Motors");
+        UUID visit = sync(citi, "2026-12-26", "-99.00", "Volt Motors");
 
         assertThat(outcome(selfDriving))
                 .containsEntry("kind", "MARKED")
@@ -213,86 +213,86 @@ class RememberedChargeIT extends ApiTestBase {
                 .containsEntry("reason", "SEVERAL_BILLS");
         assertThat(status(service, "2026-12-27")).isEqualTo("PAID");
         assertThat(status(fsd, "2026-12-27")).isEqualTo("PAID");
-        assertThat(accountBalance(owner, amex))
-                .isEqualByComparingTo("-233.48"); // 100 - 11.31 - 105.93 - 105.93 - 11.31 - 99.00
+        assertThat(accountBalance(owner, citi))
+                .isEqualByComparingTo("-233.50"); // 100 - 12.45 - 104.80 - 104.80 - 12.45 - 99.00
     }
 
-    // ------------------------------------------------- two Visible lines, two cards
+    // ------------------------------------------------- two PhoneCo lines, two cards
 
     @Test
     void two_lines_at_one_price_on_two_cards_each_go_to_their_own_bill() {
-        UUID capitalOne = account("Capital One");
-        UUID amex = account("AMEX GREEN");
-        UUID mine = bill("Visible", "25.00", 5, "");
-        UUID mom = bill("Visible (Mom)", "25.00", 20, "");
-        remember(sync(capitalOne, "2026-11-05", "-25.00", "Visible"), mine, "2026-11-05");
-        remember(sync(amex, "2026-11-20", "-25.00", "Visible"), mom, "2026-11-20");
+        UUID usBank = account("US Bank");
+        UUID citi = account("Rewards Card");
+        UUID mine = bill("PhoneCo", "25.00", 5, "");
+        UUID mom = bill("PhoneCo (family)", "25.00", 20, "");
+        remember(sync(usBank, "2026-11-05", "-25.00", "PhoneCo"), mine, "2026-11-05");
+        remember(sync(citi, "2026-11-20", "-25.00", "PhoneCo"), mom, "2026-11-20");
 
-        UUID onCapitalOne = sync(capitalOne, "2026-12-05", "-25.00", "Visible");
-        UUID onAmex = sync(amex, "2026-12-20", "-25.00", "Visible");
+        UUID onUsBank = sync(usBank, "2026-12-05", "-25.00", "PhoneCo");
+        UUID onCiti = sync(citi, "2026-12-20", "-25.00", "PhoneCo");
 
-        assertThat(outcome(onCapitalOne))
+        assertThat(outcome(onUsBank))
                 .containsEntry("kind", "MARKED")
                 .containsEntry("bill_id", mine);
-        assertThat(outcome(onAmex)).containsEntry("kind", "MARKED").containsEntry("bill_id", mom);
+        assertThat(outcome(onCiti)).containsEntry("kind", "MARKED").containsEntry("bill_id", mom);
         assertThat(status(mine, "2026-12-05")).isEqualTo("PAID");
         assertThat(status(mom, "2026-12-20")).isEqualTo("PAID");
-        assertThat(accountBalance(owner, capitalOne)).isEqualByComparingTo("50.00");
-        assertThat(accountBalance(owner, amex)).isEqualByComparingTo("50.00");
+        assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("50.00");
+        assertThat(accountBalance(owner, citi)).isEqualByComparingTo("50.00");
     }
 
     @Test
     void the_account_wins_a_charge_on_one_card_never_pays_the_other_cards_line() {
-        UUID capitalOne = account("Capital One");
-        UUID amex = account("AMEX GREEN");
-        UUID mine = bill("Visible", "25.00", 5, "");
-        UUID mom = bill("Visible (Mom)", "25.00", 20, "");
-        remember(sync(capitalOne, "2026-11-05", "-25.00", "Visible"), mine, "2026-11-05");
-        remember(sync(amex, "2026-11-20", "-25.00", "Visible"), mom, "2026-11-20");
+        UUID usBank = account("US Bank");
+        UUID citi = account("Rewards Card");
+        UUID mine = bill("PhoneCo", "25.00", 5, "");
+        UUID mom = bill("PhoneCo (family)", "25.00", 20, "");
+        remember(sync(usBank, "2026-11-05", "-25.00", "PhoneCo"), mine, "2026-11-05");
+        remember(sync(citi, "2026-11-20", "-25.00", "PhoneCo"), mom, "2026-11-20");
 
-        // On Capital One, but near the AMEX line's date and nowhere near its own.
-        UUID row = sync(capitalOne, "2026-12-20", "-25.00", "Visible");
+        // On US Bank, but near the CITI line's date and nowhere near its own.
+        UUID row = sync(usBank, "2026-12-20", "-25.00", "PhoneCo");
 
         assertThat(status(mom, "2026-12-20")).as("never the other card's line").isEqualTo("DUE");
         assertThat(outcome(row)).containsEntry("bill_id", mine);
-        assertThat(accountBalance(owner, amex)).isEqualByComparingTo("75.00");
-        assertThat(accountBalance(owner, capitalOne)).isEqualByComparingTo("50.00");
+        assertThat(accountBalance(owner, citi)).isEqualByComparingTo("75.00");
+        assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("50.00");
     }
 
     @Test
     void two_lines_alike_in_payee_account_amount_and_date_are_asked_about_never_guessed() {
-        UUID capitalOne = account("Capital One");
-        UUID mine = bill("Visible", "25.00", 5, "");
-        UUID mom = bill("Visible (Mom)", "25.00", 7, "");
+        UUID usBank = account("US Bank");
+        UUID mine = bill("PhoneCo", "25.00", 5, "");
+        UUID mom = bill("PhoneCo (family)", "25.00", 7, "");
         for (UUID each : List.of(mine, mom)) {
             ApiResponse names =
                     owner.put(
                             "/api/bills/" + each + "/statement-names",
-                            "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                            "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
             assertThat(names.status()).as(names.body()).isEqualTo(200);
         }
 
-        UUID row = sync(capitalOne, "2026-12-06", "-25.00", "Visible");
+        UUID row = sync(usBank, "2026-12-06", "-25.00", "PhoneCo");
 
         assertThat(outcome(row))
                 .containsEntry("kind", "ASKED")
                 .containsEntry("reason", "SEVERAL_BILLS");
         assertThat(status(mine, "2026-12-05")).isEqualTo("DUE");
         assertThat(status(mom, "2026-12-07")).isEqualTo("DUE");
-        assertThat(accountBalance(owner, capitalOne)).isEqualByComparingTo("75.00");
+        assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("75.00");
     }
 
     @Test
     void a_line_already_paid_for_that_date_leaves_the_row_to_its_open_twin() {
-        UUID capitalOne = account("Capital One");
-        UUID mine = bill("Visible", "25.00", 5, "");
-        UUID mom = bill("Visible (Mom)", "25.00", 7, "");
+        UUID usBank = account("US Bank");
+        UUID mine = bill("PhoneCo", "25.00", 5, "");
+        UUID mom = bill("PhoneCo (family)", "25.00", 7, "");
         for (UUID each : List.of(mine, mom)) {
             owner.put(
                     "/api/bills/" + each + "/statement-names",
-                    "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                    "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
         }
-        UUID first = sync(capitalOne, "2026-12-05", "-25.00", "Visible");
+        UUID first = sync(usBank, "2026-12-05", "-25.00", "PhoneCo");
         // Asked (two alike); answered by hand: this one is mine.
         assertThat(
                         owner.post(
@@ -302,28 +302,28 @@ class RememberedChargeIT extends ApiTestBase {
                                 .status())
                 .isEqualTo(200);
 
-        UUID second = sync(capitalOne, "2026-12-07", "-25.00", "Visible");
+        UUID second = sync(usBank, "2026-12-07", "-25.00", "PhoneCo");
 
         assertThat(outcome(second)).containsEntry("kind", "MARKED").containsEntry("bill_id", mom);
         assertThat(status(mom, "2026-12-07")).isEqualTo("PAID");
-        assertThat(accountBalance(owner, capitalOne)).isEqualByComparingTo("50.00");
+        assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("50.00");
     }
 
     @Test
     void remembering_a_payee_for_a_second_bill_keeps_the_first_bills_name_once() {
-        UUID amex = account("AMEX GREEN");
-        UUID service = bill("Tesla Service", "11.31", 27, "");
-        UUID fsd = bill("Tesla FSD", "105.93", 27, "");
-        remember(sync(amex, "2026-10-27", "-11.31", "Tesla Motors"), service, "2026-10-27");
-        remember(sync(amex, "2026-10-27", "-105.93", "Tesla Motors"), fsd, "2026-10-27");
-        // A $11.31 charge is now marked on its own (both bills keep the name; the amount picks).
-        UUID marked = sync(amex, "2026-11-27", "-11.31", "Tesla Motors");
+        UUID citi = account("Rewards Card");
+        UUID service = bill("Volt Service", "12.45", 27, "");
+        UUID fsd = bill("Volt Drive", "104.80", 27, "");
+        remember(sync(citi, "2026-10-27", "-12.45", "Volt Motors"), service, "2026-10-27");
+        remember(sync(citi, "2026-10-27", "-104.80", "Volt Motors"), fsd, "2026-10-27");
+        // A $12.45 charge is now marked on its own (both bills keep the name; the amount picks).
+        UUID marked = sync(citi, "2026-11-27", "-12.45", "Volt Motors");
         assertThat(outcome(marked))
                 .containsEntry("kind", "MARKED")
                 .containsEntry("bill_id", service);
         // And back again, from a charge that fits neither: the rule moves, and neither bill gains a
         // second copy of the name.
-        remember(sync(amex, "2026-12-26", "-12.00", "Tesla Motors"), service, "2026-12-27");
+        remember(sync(citi, "2026-12-26", "-12.00", "Volt Motors"), service, "2026-12-27");
 
         for (UUID bill : List.of(service, fsd)) {
             assertThat(
@@ -334,29 +334,29 @@ class RememberedChargeIT extends ApiTestBase {
                     .as("one name each")
                     .isEqualTo(1L);
         }
-        UUID row = sync(amex, "2026-12-26", "-105.93", "Tesla Motors");
+        UUID row = sync(citi, "2026-12-26", "-104.80", "Volt Motors");
         assertThat(outcome(row)).containsEntry("kind", "MARKED").containsEntry("bill_id", fsd);
-        assertThat(accountBalance(owner, amex))
-                .isEqualByComparingTo("-146.48"); // 100 - 11.31 - 105.93 - 11.31 - 12.00 - 105.93
+        assertThat(accountBalance(owner, citi))
+                .isEqualByComparingTo("-146.50"); // 100 - 12.45 - 104.80 - 12.45 - 12.00 - 104.80
     }
 
     @Test
     void a_bill_paid_from_the_rows_card_wins_over_its_twin_paid_from_another() {
-        UUID capitalOne = account("Capital One");
-        UUID amex = account("AMEX GREEN");
-        UUID mine = bill("Visible", "25.00", 5, ",\"paidFromAccountId\":\"" + capitalOne + "\"");
-        UUID mom = bill("Visible (Mom)", "25.00", 7, "");
+        UUID usBank = account("US Bank");
+        UUID citi = account("Rewards Card");
+        UUID mine = bill("PhoneCo", "25.00", 5, ",\"paidFromAccountId\":\"" + usBank + "\"");
+        UUID mom = bill("PhoneCo (family)", "25.00", 7, "");
         for (UUID each : List.of(mine, mom)) {
             owner.put(
                     "/api/bills/" + each + "/statement-names",
-                    "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                    "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
         }
 
-        UUID row = sync(capitalOne, "2026-12-06", "-25.00", "Visible");
+        UUID row = sync(usBank, "2026-12-06", "-25.00", "PhoneCo");
 
         assertThat(outcome(row)).containsEntry("kind", "MARKED").containsEntry("bill_id", mine);
         assertThat(status(mom, "2026-12-07")).isEqualTo("DUE");
-        assertThat(accountBalance(owner, capitalOne)).isEqualByComparingTo("75.00");
-        assertThat(accountBalance(owner, amex)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("75.00");
+        assertThat(accountBalance(owner, citi)).isEqualByComparingTo("100.00");
     }
 }

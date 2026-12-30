@@ -34,11 +34,12 @@ class AssetSaleNetWorthHistoryIT extends ApiTestBase {
     void a_sale_moves_the_asset_out_and_the_money_in_from_its_day_and_keeps_the_days_before() {
         Household household = seedHousehold();
         UUID home = createAsset(household.owner(), today().minusDays(60));
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
         // History starts on the latest day any held account was created, so an account made today
         // would start it today. Say the account has been there for a while.
         jdbc.update(
-                "UPDATE accounts SET created_at = now() - interval '70 days' WHERE id = ?", sofi);
+                "UPDATE accounts SET created_at = now() - interval '70 days' WHERE id = ?",
+                riverbank);
         UUID household_ = householdId();
         job.rebuildStale();
         LocalDate before = today().minusDays(30);
@@ -52,7 +53,7 @@ class AssetSaleNetWorthHistoryIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + home + "/sale",
                                 "{\"date\":\"%s\",\"amount\":\"400000.00\",\"intoAccountId\":\"%s\"}"
-                                        .formatted(today().minusDays(10), sofi));
+                                        .formatted(today().minusDays(10), riverbank));
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
         job.rebuildStale();
 

@@ -242,7 +242,7 @@ export class CheckInPage {
   protected readonly payingCard = signal<string | null>(null);
   protected readonly cardNotice = signal<readonly string[]>([]);
 
-  /** *"Did you pay Amex?"*: the Bills step's cards, less those dismissed. */
+  /** *"Did you pay Citi?"*: the Bills step's cards, less those dismissed. */
   protected readonly cardQuestions = computed<readonly CardDue[]>(() => {
     const bills = this.week()?.steps.find((step) => step.step === 'BILLS');
     const dismissed = this.notYet();

@@ -208,7 +208,7 @@ check-in's own `free(M)` instead.
 
 **Bill rows show their mappings.** `GET /api/bills` gains `mappings` per bill (a charge rule's
 `ruleId`, `payeeName`, `accountId`, `accountName`, `accountLastFour`), and the page shows each as
-*"Mapped · COMCAST XFINITY · Chase •4412 · exact match"* with **Unmap** for an `OWNER` or
+*"Mapped · COMCAST XFINITY · Northbank •4412 · exact match"* with **Unmap** for an `OWNER` or
 `MEMBER`.
 
 The two halves read one object. `PeriodSummaryService` asks `GoalService.setAsideFor` once, and the
@@ -281,7 +281,7 @@ archived one a `409 account-archived`.
   Mark paid opens the payment sheet with no account chosen and asks for another one.
 - **The Bills page shows it per bill and filters by it.** `GET /api/bills` adds `byAccount`: per
   account, the bills paid from it and what they come to this month by the same rule as `total`
-  (*"On AMEX: Netflix, Spotify, Phone · $187.00 this month"*).
+  (*"On CITI: Netflix, Spotify, Phone · $187.00 this month"*).
 - **A bill paid on a card becomes a card item**, unpaid until the card is paid (`money-flow.md`,
   "Card items"), and the card's page lists the bills charged to it. What's left is unchanged: the
   bill counts once, as a bill, whatever account pays it.
@@ -311,7 +311,7 @@ the debt.
 ### Where to pay
 
 A bill and a debt each take an optional **Where to pay** web address (`payUrl`, `V32`). It shows
-as *"Pay at tesla.com ↗"* on the bill's row, the debt's page, Home's Coming up and the check-in's
+as *"Pay at autofin.com ↗"* on the bill's row, the debt's page, Home's Coming up and the check-in's
 bills step. A linked bill and debt share it when only one has it: responses carry the stored
 `payUrl` and the one to show, `payAtUrl` with its `payAtHost`.
 
@@ -358,7 +358,7 @@ before it (`404`, as for any date the bill cannot fall on).
   skipped, or linked to a transaction) is still listed, counted as before, and marked
   `beforeStart` — *"From before this bill started on 24 Dec · still counted"*. A skipped one says
   it in one chip, *"Before this bill started · not counted"*, in place of its status, source and
-  "not counted this month" (0.8.2: the Tesla loan's 10 December read *Skipped*, *Recorded before
+  "not counted this month" (0.8.2: the AutoFin loan's 10 December read *Skipped*, *Recorded before
   it starts on Dec 24, 2026 · kept*, *You recorded this* and *not counted this month* at once).
   It never takes the place of an occurrence on or after the start date, and a link never lands on
   one: the candidates leave it out, and a settled date refuses an attach (`409`).
@@ -463,13 +463,13 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
   `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.8.0). "Active" here means neither retired nor ended: a bill whose end date is before today (the instance's date) does not count, so a payee "Gym" suggests the new "The Gym" once the old "Gym" has ended (bill names are unique in a household, so the new bill needs another name; owner's decision, 0.8.0); a monthly bill counts once, not once per
   month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
-  picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
+  picked VOLTA for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
   within the tolerance for one that varies, judged on the terms in force on the due date; it stays
   on each candidate as the informational `amountMatches`. For income, the planned amount (up to
   `maxAmount` for ranged pay) contains the deposit, and a paycheck is suggested only by a source
   whose name is the payee's (`NAME_MATCH`). An occurrence that is `PAID` with no transaction
   (`paidWithoutTransaction`, #115) is a candidate too.
-- **Which date, and which bill first (0.8.2, the Tesla loan).** The owner's $886.79 paid on 25
+- **Which date, and which bill first (0.8.2, the AutoFin loan).** The $852.40 paid on 25
   December was linked to 7 January from a phone list that offered 24 December (overdue, one day
   before), 7 and 21 January as equals and chose none. Now both clients offer **each bill once, on
   its date nearest the payment** (the server's order: nearest first, the earlier of two as near,
@@ -477,7 +477,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   dates behind **Another date**. A bill **paid from another account than the row's** is listed
   after every other (two Visible lines at one price on two cards). Never a date before the start
   date or after the end date, and never a settled one. A bill whose amount differs says plainly
-  what is recorded: *"This records $886.79 paid, not the $441.90 budgeted. The bill stays as it
+  what is recorded: *"This records $852.40 paid, not the $418.20 budgeted. The bill stays as it
   is."* A first or set-up payment often differs, so nothing suggests changing the bill.
 - **Attach by hand.** `POST /api/transactions/{id}/plan-link` with `{billId, dueDate}` or
   `{incomeSourceId, payDate}`, and optionally `rememberRule` (a bill only, and the transaction needs
@@ -532,7 +532,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   **One rule (0.8.2, ADR-0086 decision 10): one real payment pays the loan down at most once,
   and a payment that really went to the loan always pays it down.** Before 0.8.2 an absent
   `recordDebtPayment` meant never, and both clients' Transactions link started the debt box
-  unticked, so the Tesla loan's bank row marked its bill and never reached the loan.
+  unticked, so the AutoFin loan's bank row marked its bill and never reached the loan.
   `PlanLinkDebts.verdict` is now the single test, for every hand link (this attach, the form's
   `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link, a check-in's linked charge)
   and for the extra offer, whatever the distance from the row to the date. It goes by **claims,
@@ -562,7 +562,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   - **`false`:** the person's no.
 
   Candidates compute `existingPayment` with the same test for the row, so both clients start the
-  box unticked with *"$886.79 is already logged for this debt on Dec 25, 2026."*; a person who
+  box unticked with *"$852.40 is already logged for this debt on Dec 25, 2026."*; a person who
   ticks it anyway sends `secondDebtPayment: true`, and an attach that skipped says *"Linked. The bill
   is marked paid; the loan already has this payment."*
 
@@ -621,7 +621,7 @@ loan not paid, stays exactly as it is after the upgrade (`BankRowPaysItsLoanIT`)
 corrects their own data by hand (unlink and link again, or log the payment on the loan). Only new
 links follow the rules above.
 
-- **Not built:** one charge covering several dates. The owner's $886.79 was one first payment, so
+- **Not built:** one charge covering several dates. The $852.40 was one first payment, so
   the default is always one payment on one date at the amount paid; a "This covered more than one
   payment" correction is a follow-up, and debt payments have no fee part to split off.
 
@@ -1013,8 +1013,8 @@ household has at most 1,000.
    varies (no tolerance: exact). No new column: expected ± tolerance is the range. Outside it:
    asked (*Out of range*), with the range in the question.
 
-**Several bills by name, ranked (0.8.2).** One payee can bill several things: Tesla Motors
-charges one card for a subscription and for Full Self-Driving, and two Visible lines at the same
+**Several bills by name, ranked (0.8.2).** One payee can bill several things: Volt Motors
+charges one card for a subscription and for a driving package, and two Visible lines at the same
 price go on two cards on different days. `StatementMatch.decideAmong` ranks them, and never guesses:
 
 1. **The account.** The bills tied to the row's account (paid from it, or named for it: a
@@ -1033,13 +1033,13 @@ within its give or take. There is no wider allowance for a fixed bill: a charge 
 asked about once, and a bill that really varies says so with *Amount varies* (owner's request for
 "about ±2% or $1" considered and not taken, so a fixed bill is never marked at an amount it is
 not). So a $99.00 service visit from the same payee is asked about (*Out of range*) and never
-marks the $11.31 subscription. A charge rule holds one bill per payee and account, so remembering
+marks the $12.45 subscription. A charge rule holds one bill per payee and account, so remembering
 the payee for a **second** bill on the same card used to move the first bill's name silently;
 since 0.8.2 the first bill keeps the same name as a plain one (`StatementNameService.copyChargeRule`),
 and the amount tells them apart. Remembering it back gives each bill one name again: the copy
 replaces the plain twin it finds. The check-in's and the charge rules' own auto-attach already
 required the amount (`ChargeDetection.withinTolerance`). The clients say what it will do: *"Remember:
-Tesla Motors charges of about $11.31 to AMEX GREEN pay this bill"*, *"Another amount from Tesla Motors is asked about in
+Volt Motors charges of about $12.45 to Rewards Card pay this bill"*, *"Another amount from Volt Motors is asked about in
 Needs you, never marked paid."*
 
 Then the row is **linked** as that date's payment through the hand attach (`attachToBill`): linked,
@@ -1082,10 +1082,10 @@ on a completed check-in) holds the bill questions beside the bank's *Same one?*,
 outside the draft. Home shows only the count, in the check-in card, which now also shows on a
 completed week while something needs you. Each item, nearest date first:
 
-- *Out of range:* **"TECO: $142.10 on Nov 3"** · *"Usually $60.00–$80.00. Is it this bill?"*
-- *Two unpaid dates:* **"TECO: $65.00 on Nov 3"** · *"TECO has 2 unpaid dates near then."*
-- *No unpaid date:* **"TECO: $65.00 on Nov 3"** · *"No unpaid TECO bill near then."*
-- *Several bills:* **"$65.00 to TECO PEOPLES on Nov 3"** · *"It matches TECO and TECO Gas."*
+- *Out of range:* **"VOLTA: $142.10 on Nov 3"** · *"Usually $60.00–$80.00. Is it this bill?"*
+- *Two unpaid dates:* **"VOLTA: $65.00 on Nov 3"** · *"VOLTA has 2 unpaid dates near then."*
+- *No unpaid date:* **"VOLTA: $65.00 on Nov 3"** · *"No unpaid VOLTA bill near then."*
+- *Several bills:* **"$65.00 to VOLTA PIONEER on Nov 3"** · *"It matches VOLTA and VOLTA Gas."*
 
 The answers, each one tap: **Mark paid** links this row to the date shown (the only one in range,
 the earliest of two, or the nearest unpaid one within the month either side; with none, only *Not
@@ -1096,7 +1096,7 @@ deleted. A `VIEWER` sees the items and no answers.
 
 **Quiet when it works.** Home counts unreviewed marks in its one line with the bank's own matches
 (#162): *"Nightjar Budget matched 3 things from your bank · Review"*. Review opens *Needs you*, where
-*Matched from your bank* lists each, *"Marked TECO paid: $65.00 from Checking on Nov 3"*, with
+*Matched from your bank* lists each, *"Marked VOLTA paid: $65.00 from Checking on Nov 3"*, with
 **Undo**; **Hide** on Home clears the line (the marks are reviewed). *Undo* unlinks the row (the occurrence back to
 due, or back to *Paid, no transaction* at the amount it had when the row filled it, read under the
 bill's lock), and that row is never marked or asked about again. It acts only on the link the mark
@@ -1113,7 +1113,7 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
 
 - **The bill form**: *How it shows on your statement*, one text box (the bill's first name), with
   a live preview 300 ms after typing of the recent money-out rows it matches (*"Matches 3 recent
-  rows, like TECO PEOPLES GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind
+  rows, like VOLTA PIONEER GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind
   **More options**. A bill added from "Looks like a bill" starts with what its link will save
   (*is exactly* the payee, in its account); any other new bill starts empty, with the bill's name
   only as the placeholder, so nothing is matched that nobody typed. The names are sent with `PUT`
@@ -1122,7 +1122,7 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
 - **A transaction**: *Match to a bill or debt* (web: beside *Create a rule* in the transaction
   dialog; phone: under it in the transaction sheet; renamed by #170). On a money-out row with a
   payee it lists the month's active bills; a bill choice saves *is exactly* that payee (in any
-  account) and then decides that row at once, saying in one line what happened (*"Saved. TECO is
+  account) and then decides that row at once, saying in one line what happened (*"Saved. VOLTA is
   marked paid with this row."*). The same picker lists the household's open debts; a debt choice
   records the debt's payment from the row and saves no name ([debt-plan.md](debt-plan.md), *Match
   a row to a debt*).
@@ -2040,10 +2040,10 @@ Where it reads the sections above differently, and why:
 
 ### One paycheck's own figures (0.9.2)
 
-The owner's report: a paycheck's *More* (*"Austin SOHO · Dec 2, 2026"*) listed only the source's
-facts (*"Each time $3,976.05"*, the terms in effect at the month's end), and its one **Edit** opened
-the whole source on that amount, while the date planned $4,270.00 under an earlier dated change of
-pay and received $4,269.98. There is **no per-date override** in the model: a paycheck's
+The owner's report: a paycheck's *More* (*"Northwind Pay · Dec 2, 2026"*) listed only the source's
+facts (*"Each time $3,905.10"*, the terms in effect at the month's end), and its one **Edit** opened
+the whole source on that amount, while the date planned $4,180.00 under an earlier dated change of
+pay and received $4,179.85. There is **no per-date override** in the model: a paycheck's
 `plannedAmount` is the terms in effect on its pay date (ADR-0044), its received figure is its
 receipt. What regressed in the redesign (phone `30f0882e`, web `4b585316`) was where the date's own
 figures show: before it, each source card listed its paychecks with *Planned* and *Received* side by
@@ -2059,8 +2059,8 @@ Undo and Received again.
   - **One the receipt recorded** (`recordedTransaction`): `{receivedAmount, requireDeposit}`, **no
     `recordDeposit`**. The server's "absent" branch amends that deposit **in its own account**.
     `recordDeposit: true` would delete it and record it again in the source's *current* account, so
-    a December paycheck corrected after direct deposit moved from SoFi to Chase would move its money
-    to Chase. *"The deposit stays in its account. Its amount changes to match."* No other deposit
+    a December paycheck corrected after direct deposit moved from one checking account to another would move its money
+    to the new one. *"The deposit stays in its account. Its amount changes to match."* No other deposit
     is offered beside it, and a source with no account now can still correct it.
   - **One it is only linked to**: `{receivedAmount, transactionId: <the same one>,
     requireDeposit}`. The link stays and no money moves (the deposit is the ledger's). Without the
@@ -2099,6 +2099,6 @@ Two figures from the owner's screenshots, checked against the code:
   re-anchors nothing. A future anchor is harmless here: `Recurrence` steps from it in both
   directions (`floorMod`), so Dec 2, 16 and 30 are the same Wednesdays, and an income source, unlike
   a bill, takes no start date from its anchor, so no earlier paycheck is hidden.
-- **"Expected this month $12,222.08"** is `expectedForPeriod`: received amounts plus the plan figure
-  of each paycheck not received, each date's own. $4,269.98 (Dec 2) + $3,976.05 (Dec 16) + $3,976.05
-  (Dec 30, planned) = $12,222.08, not 3 × $3,976.05 = $11,928.15.
+- **"Expected this month $11,990.05"** is `expectedForPeriod`: received amounts plus the plan figure
+  of each paycheck not received, each date's own. $4,179.85 (Dec 2) + $3,905.10 (Dec 16) + $3,905.10
+  (Dec 30, planned) = $11,990.05, not 3 × $3,905.10 = $11,715.30.

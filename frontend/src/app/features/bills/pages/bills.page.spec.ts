@@ -536,14 +536,14 @@ describe('BillsPage', () => {
     expect(headline?.classList.contains('is-short')).toBe(false);
   });
 
-  describe('the Tesla loan (0.8.2)', () => {
+  describe('the AutoFin loan (0.8.2)', () => {
     const LOAN: Bill = {
       ...RENT,
-      id: 'tesla',
-      name: 'Tesla Loan',
-      expectedAmount: '441.9000',
+      id: 'autofin',
+      name: 'AutoFin Loan',
+      expectedAmount: '418.2000',
       debtId: 'd1',
-      debtName: 'Tesla Loan',
+      debtName: 'AutoFin Loan',
       startDate: '2026-12-24',
     };
     it('says a date skipped before the bill started in one plain chip', async () => {
@@ -553,15 +553,15 @@ describe('BillsPage', () => {
             ...LOAN,
             occurrences: [
               due({
-                billId: 'tesla',
+                billId: 'autofin',
                 dueDate: '2026-12-10',
-                expectedAmount: '441.9000',
+                expectedAmount: '418.2000',
                 status: 'SKIPPED',
                 recorded: true,
                 version: 0,
                 beforeStart: true,
               }),
-              due({ billId: 'tesla', dueDate: '2026-12-24', expectedAmount: '441.9000' }),
+              due({ billId: 'autofin', dueDate: '2026-12-24', expectedAmount: '418.2000' }),
             ],
           },
         ],
@@ -723,7 +723,9 @@ describe('BillsPage', () => {
   });
 
   it('gives each paycheck a row of its own with Received, pre-filled with the plan', async () => {
-    const fixture = await render({ income: [{ ...SALARY, accountId: 'a1', accountName: 'SoFi' }] });
+    const fixture = await render({
+      income: [{ ...SALARY, accountId: 'a1', accountName: 'Riverbank' }],
+    });
     income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
 
     const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
@@ -748,7 +750,7 @@ describe('BillsPage', () => {
   });
 
   describe('receiving records a deposit or links one (#115)', () => {
-    const withAccount = { ...SALARY, accountId: 'a1', accountName: 'SoFi' };
+    const withAccount = { ...SALARY, accountId: 'a1', accountName: 'Riverbank' };
 
     async function openDialog(
       source: IncomeSource,
@@ -777,7 +779,7 @@ describe('BillsPage', () => {
 
       const record = root(fixture).querySelector<HTMLInputElement>('input[value=record]')!;
       expect(record.checked).toBe(true);
-      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add to SoFi');
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add to Riverbank');
       await submit(fixture);
 
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
@@ -790,7 +792,7 @@ describe('BillsPage', () => {
     const DEPOSIT: TransactionCandidate = {
       id: 'dep1',
       accountId: 'a1',
-      accountName: 'SoFi',
+      accountName: 'Riverbank',
       date: '2026-08-19',
       amount: '1062.4000',
       currency: 'GBP',
@@ -908,8 +910,8 @@ describe('BillsPage', () => {
       });
 
       const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
-      expect(rows[0].textContent).toContain('In SoFi');
-      expect(rows[1].textContent).not.toContain('In SoFi');
+      expect(rows[0].textContent).toContain('In Riverbank');
+      expect(rows[1].textContent).not.toContain('In Riverbank');
     });
   });
 
@@ -957,7 +959,7 @@ describe('BillsPage', () => {
     const ownPlan = (overrides: Partial<Paycheck> = {}): IncomeSource => ({
       ...SALARY,
       accountId: 'a1',
-      accountName: 'SoFi',
+      accountName: 'Riverbank',
       paychecks: [
         paycheck('2026-08-05', { plannedAmount: '1180.0000', ...overrides }),
         paycheck('2026-08-19'),
@@ -1296,12 +1298,12 @@ describe('BillsPage', () => {
 
   it('pays from the bill’s own account, and says which on the row', async () => {
     const fixture = await render({
-      bills: [{ ...RENT, paidFromAccountId: 'amex', paidFromAccountName: 'AMEX' }],
-      accounts: [{ ...CURRENT, id: 'amex', name: 'AMEX' }],
+      bills: [{ ...RENT, paidFromAccountId: 'citi', paidFromAccountName: 'CITI' }],
+      accounts: [{ ...CURRENT, id: 'citi', name: 'CITI' }],
     });
     bills.record.mockReturnValue(of(due({ status: 'PAID' })));
 
-    expect(text(fixture)).toContain('Paid from AMEX');
+    expect(text(fixture)).toContain('Paid from CITI');
     buttonNamed(root(fixture), /Mark paid/).click();
     await settle(fixture);
 
@@ -1310,7 +1312,7 @@ describe('BillsPage', () => {
       '2026-08-15',
       expect.objectContaining({
         status: 'PAID',
-        paidFromAccountId: 'amex',
+        paidFromAccountId: 'citi',
         requireTransaction: true,
       }),
     );
@@ -1321,14 +1323,14 @@ describe('BillsPage', () => {
       bills: [
         {
           ...RENT,
-          paidFromAccountId: 'amex',
-          paidFromAccountName: 'AMEX',
+          paidFromAccountId: 'citi',
+          paidFromAccountName: 'CITI',
           paidFromAccountArchived: true,
         },
       ],
     });
 
-    expect(text(fixture)).toContain('Paid from AMEX · archived');
+    expect(text(fixture)).toContain('Paid from CITI · archived');
     buttonNamed(root(fixture), /Mark paid/).click();
     await settle(fixture);
 
@@ -2459,7 +2461,7 @@ describe('BillsPage', () => {
           {
             ...SALARY,
             accountId: 'a1',
-            accountName: 'SoFi',
+            accountName: 'Riverbank',
             paychecks: [
               paycheck('2026-08-05', { received: true, receivedAmount: '1062.4000' }),
               paycheck('2026-08-19'),
@@ -2474,7 +2476,7 @@ describe('BillsPage', () => {
       expect(rows[0].textContent).toContain('Received 5 Aug');
       expect(rows[0].textContent).toContain('£1,062.40');
       expect(buttonNamedOrNull(rows[0], /^\s*Received/)).toBeNull();
-      expect(rows[1].textContent).toContain('Expected 19 Aug · SoFi');
+      expect(rows[1].textContent).toContain('Expected 19 Aug · Riverbank');
       expect(rows[1].textContent).toContain('£1,100.00');
       expect(buttonNamedOrNull(rows[1], /^\s*Received/)).not.toBeNull();
     });
@@ -3003,7 +3005,7 @@ describe('BillsPage', () => {
         ruleId: 'rule-1',
         payeeName: 'COMCAST XFINITY',
         accountId: 'acc-1',
-        accountName: 'Chase',
+        accountName: 'Northbank',
         accountLastFour: '4412',
       },
     ],
@@ -3015,7 +3017,7 @@ describe('BillsPage', () => {
     const remove = vi.spyOn(checkIns, 'removeChargeRule').mockReturnValue(of(undefined));
 
     expect(text(fixture)).toContain('Mapped');
-    expect(text(fixture)).toContain('Chase •4412');
+    expect(text(fixture)).toContain('Northbank •4412');
     expect(text(fixture)).toContain('exact match');
     const payee = Array.from(root(fixture).querySelectorAll('.mapping [dir="auto"]')).find(
       (node) => node.textContent?.trim() === 'COMCAST XFINITY',
@@ -3676,7 +3678,7 @@ describe('BillsPage', () => {
         accounts: [
           {
             accountId: 'acc-1',
-            accountName: 'SoFi Checking',
+            accountName: 'Riverbank Checking',
             accountType: 'CHECKING',
             amount: '140.0000',
             coverFrom: { accountId: 'acc-2', accountName: 'Ally Savings', balance: '5000.0000' },
@@ -3704,7 +3706,7 @@ describe('BillsPage', () => {
           incomeBefore: null,
           lowestBalance: null,
           left: '50.0000',
-          cards: [{ accountId: 'acc-3', accountName: 'AMEX', amount: '250.0000' }],
+          cards: [{ accountId: 'acc-3', accountName: 'CITI', amount: '250.0000' }],
         },
       ],
     };
@@ -3712,7 +3714,7 @@ describe('BillsPage', () => {
     it('says where the shortfall came from, by account, and that it moves no money', async () => {
       const fixture = await render({ advice: ADVICE });
 
-      expect(text(fixture)).toContain('£140.00 more than planned came out of SoFi Checking.');
+      expect(text(fixture)).toContain('£140.00 more than planned came out of Riverbank Checking.');
       expect(text(fixture)).toContain('You could cover it from Ally Savings');
       expect(text(fixture)).toContain('No money has moved for it.');
       expect(text(fixture)).toContain('Nothing here moves money.');

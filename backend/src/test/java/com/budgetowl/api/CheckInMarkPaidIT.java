@@ -43,7 +43,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
     void a_mark_paid_answer_from_an_account_records_the_payment_at_finish_and_moves_the_balance() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         answerTheCanvas(canvas, owner);
 
@@ -51,32 +51,33 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 answer(
                         owner,
                         key(store),
-                        "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
+                        "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}"
+                                .formatted(northbank));
         assertThat(item(week, key(store)).at("/answer/paidFromAccountId").asString())
-                .isEqualTo(chase.toString());
+                .isEqualTo(northbank.toString());
         assertThat(item(week, key(store)).at("/answer/transactionId").isNull()).isTrue();
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
         long rows = count("transactions");
 
         ok(complete(owner), 200);
 
-        assertThat(accountBalance(owner, chase))
+        assertThat(accountBalance(owner, northbank))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("25.00")));
         assertThat(count("transactions")).isEqualTo(rows + 1);
         JsonNode paid = occurrence(owner, store);
         assertThat(paid.get("status").asString()).isEqualTo("PAID");
         assertThat(paid.get("recordedTransaction").asBoolean()).isTrue();
-        assertThat(paid.get("paidFromAccountId").asString()).isEqualTo(chase.toString());
+        assertThat(paid.get("paidFromAccountId").asString()).isEqualTo(northbank.toString());
     }
 
     @Test
     void a_mark_paid_answer_linking_a_charge_links_it_at_finish_and_moves_no_balance() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
 
         JsonNode week =
                 answerFirstThenTheCanvas(
@@ -87,12 +88,12 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         assertThat(item(week, key(store)).at("/answer/transactionId").asString())
                 .isEqualTo(charge.toString());
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
         long rows = count("transactions");
 
         ok(complete(owner), 200);
 
-        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, northbank)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
         JsonNode paid = occurrence(owner, store);
         assertThat(paid.get("status").asString()).isEqualTo("PAID");
@@ -104,7 +105,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
     void a_bare_mark_paid_still_works_and_records_nothing_unless_the_client_opts_in() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         answerTheCanvas(canvas, owner);
         ok(owner.put(W34 + "/answers/" + key(store), "{\"choice\":\"SKIP\"}"), 200);
@@ -120,14 +121,14 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                         W34 + "/answers/" + key(store),
                         "{\"choice\":\"MARK_PAID\",\"version\":%d}".formatted(version));
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
         long rows = count("transactions");
         ok(complete(owner), 200);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(422);
         assertThat(refused.stringField("code")).isEqualTo("bill-paid-needs-transaction");
         assertThat(bare.status()).as(bare.body()).isEqualTo(200);
-        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, northbank)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("PAID");
         assertThat(occurrence(owner, store).get("paidWithoutTransaction").asBoolean()).isTrue();
@@ -137,9 +138,9 @@ class CheckInMarkPaidIT extends CheckInTestBase {
     void a_new_answer_that_opts_in_and_says_how_is_accepted_and_one_that_says_both_is_not() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
         answerTheCanvas(canvas, owner);
         String path = W34 + "/answers/" + key(store);
 
@@ -147,7 +148,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 owner.put(
                         path,
                         "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\",\"transactionId\":\"%s\"}"
-                                .formatted(chase, charge));
+                                .formatted(northbank, charge));
         ApiResponse onASkip =
                 owner.put(path, "{\"choice\":\"SKIP\",\"transactionId\":\"%s\"}".formatted(charge));
         ApiResponse ok =
@@ -176,7 +177,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                         .put(
                                 path,
                                 "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}"
-                                        .formatted(canvas.id("chase")));
+                                        .formatted(canvas.id("northbank")));
         ApiResponse viewerLink =
                 canvas.household()
                         .viewer()
@@ -204,11 +205,11 @@ class CheckInMarkPaidIT extends CheckInTestBase {
     void a_charge_something_already_owns_cannot_be_named_and_one_owned_in_between_refuses_finish() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         UUID other = bill(owner, "Other", "25.00", 20, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
-        UUID owned = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
+        UUID owned = spend(owner, northbank, DUE, "-25.00", "Store", null);
         ok(
                 owner.post(
                         "/api/transactions/" + owned + "/plan-link",
@@ -234,7 +235,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                         "/api/transactions/" + charge + "/plan-link",
                         "{\"billId\":\"%s\",\"dueDate\":\"2026-08-21\"}".formatted(third)),
                 200);
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
         long rows = count("transactions");
         long paid = count("bill_occurrences WHERE status = 'PAID'");
 
@@ -245,7 +246,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         assertThat(finish.status()).as(finish.body()).isEqualTo(409);
         assertThat(count("bill_occurrences WHERE status = 'PAID'")).isEqualTo(paid);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("DUE");
-        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, northbank)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
     }
 
@@ -254,12 +255,12 @@ class CheckInMarkPaidIT extends CheckInTestBase {
             a_linked_mark_paid_that_records_a_debt_payment_uses_the_charge_and_detaching_takes_it_back() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         UUID debt = debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", store);
-        UUID charge = spend(owner, chase, DUE, "-30.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-30.00", "Store", null);
         String original = owner.get("/api/debts/" + debt).stringField("balance");
-        BigDecimal before = accountBalance(owner, chase);
+        BigDecimal before = accountBalance(owner, northbank);
 
         answerFirstThenTheCanvas(
                 canvas,
@@ -272,7 +273,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
 
         String paid = owner.get("/api/debts/" + debt).stringField("balance");
         assertThat(new BigDecimal(paid)).isLessThan(new BigDecimal(original));
-        assertThat(accountBalance(owner, chase))
+        assertThat(accountBalance(owner, northbank))
                 .as("a link moves no money")
                 .isEqualByComparingTo(before);
         // The payment is the charge's (30.00, not the 25.00 budgeted) and names it.
@@ -290,24 +291,24 @@ class CheckInMarkPaidIT extends CheckInTestBase {
 
         assertThat(owner.get("/api/debts/" + debt).stringField("balance")).isEqualTo(original);
         assertThat(count("debt_payments WHERE debt_id = '" + debt + "'")).isZero();
-        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, northbank)).isEqualByComparingTo(before);
     }
 
     @Test
     void a_charge_cannot_be_named_by_two_answers_and_the_second_one_saved_is_refused() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         UUID second = bill(owner, "Second", "25.00", 20, null);
         UUID rule = bill(owner, "Rule", "25.00", 21, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
         jdbc.update(
                 "INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)"
                         + " SELECT gen_random_uuid(), b.household_id, b.id, p.id, CAST(? AS uuid)"
                         + " FROM bills b, payees p WHERE b.id = ? AND p.name = 'Store'"
                         + " AND p.household_id = b.household_id",
-                chase,
+                northbank,
                 rule);
         String link = "{\"choice\":\"MARK_PAID\",\"transactionId\":\"%s\"}".formatted(charge);
         String attach =
@@ -336,17 +337,17 @@ class CheckInMarkPaidIT extends CheckInTestBase {
             a_rule_does_not_attach_a_charge_a_mark_paid_links_and_two_answers_that_got_in_are_refused() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         UUID second = bill(owner, "Second", "25.00", 20, null);
         UUID rule = bill(owner, "Rule", "25.00", 21, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
         jdbc.update(
                 "INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)"
                         + " SELECT gen_random_uuid(), b.household_id, b.id, p.id, CAST(? AS uuid)"
                         + " FROM bills b, payees p WHERE b.id = ? AND p.name = 'Store'"
                         + " AND p.household_id = b.household_id",
-                chase,
+                northbank,
                 rule);
         answerFirstThenTheCanvas(
                 canvas,
@@ -371,7 +372,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         ApiClient other = next.household().owner();
         UUID a = bill(other, "A", "25.00", 19, null);
         UUID b = bill(other, "B", "25.00", 20, null);
-        UUID charge2 = spend(other, next.id("chase"), DUE, "-25.00", "Shop", null);
+        UUID charge2 = spend(other, next.id("northbank"), DUE, "-25.00", "Shop", null);
         answerFirstThenTheCanvas(
                 next,
                 other,
@@ -383,33 +384,34 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 "UPDATE check_in_answers SET linked_transaction_id = ? WHERE bill_id = ?",
                 charge2,
                 b);
-        BigDecimal balanceBefore = accountBalance(other, next.id("chase"));
+        BigDecimal balanceBefore = accountBalance(other, next.id("northbank"));
 
         ApiResponse refused = complete(other);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(occurrenceOn(other, a, DUE).get("status").asString()).isEqualTo("DUE");
         assertThat(occurrenceOn(other, b, "2026-08-20").get("status").asString()).isEqualTo("DUE");
-        assertThat(accountBalance(other, next.id("chase"))).isEqualByComparingTo(balanceBefore);
+        assertThat(accountBalance(other, next.id("northbank"))).isEqualByComparingTo(balanceBefore);
     }
 
     @Test
     void a_card_bill_cannot_be_paid_from_an_account_at_save() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID card = bill(owner, "Card", "25.00", 19, null);
         UUID debt = debt(owner, "Card", "CREDIT_CARD", "400.00", "9.90", "25.00", card);
         jdbc.update(
                 "UPDATE debts SET balance_from_account = true, account_id = ? WHERE id = ?",
-                chase,
+                northbank,
                 debt);
         answerTheCanvas(canvas, owner);
 
         ApiResponse refused =
                 owner.put(
                         W34 + "/answers/" + key(card),
-                        "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
+                        "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}"
+                                .formatted(northbank));
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(400);
         assertThat(refused.body()).contains("pay-the-card");
@@ -419,10 +421,10 @@ class CheckInMarkPaidIT extends CheckInTestBase {
     void a_viewer_cannot_finish_a_draft_holding_these_answers_and_nothing_is_applied() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID store = bill(owner, "Store card", "25.00", 19, null);
         UUID shop = bill(owner, "Shop", "25.00", 20, null);
-        UUID charge = spend(owner, chase, DUE, "-25.00", "Store", null);
+        UUID charge = spend(owner, northbank, DUE, "-25.00", "Store", null);
         answerFirstThenTheCanvas(
                 canvas,
                 owner,
@@ -431,15 +433,15 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         answer(
                 owner,
                 "bill." + shop + ".2026-08-20",
-                "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
-        BigDecimal before = accountBalance(owner, chase);
+                "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(northbank));
+        BigDecimal before = accountBalance(owner, northbank);
         long rows = count("transactions");
 
         ApiResponse finish = complete(canvas.household().viewer());
 
         assertThat(finish.status()).isEqualTo(403);
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, northbank)).isEqualByComparingTo(before);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("DUE");
     }
 

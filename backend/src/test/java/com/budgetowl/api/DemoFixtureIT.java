@@ -1116,7 +1116,7 @@ class DemoFixtureIT extends ApiTestBase {
                         household,
                         "Visa",
                         "CREDIT_CARD",
-                        "Chase",
+                        "Northbank",
                         VISA_FEBRUARY_BALANCE,
                         "22.900",
                         "185.00",
@@ -1206,7 +1206,7 @@ class DemoFixtureIT extends ApiTestBase {
                                 "/api/debts/" + visa + "/balance",
                                 """
                                 {"balance":"6180.00","balanceDate":"%s",
-                                 "note":"Statement from Chase"}
+                                 "note":"Statement from Northbank"}
                                 """
                                         .formatted(DEMO_STATEMENT_DATE));
         if (confirmed.status() != 200) {

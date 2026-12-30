@@ -244,7 +244,7 @@ describe('CommittedPartsComponent', () => {
               id: 'pe-2',
               debtId: null,
               debtName: null,
-              target: { debtId: 'deb-1', name: 'Erica Discover', reason: null },
+              target: { debtId: 'deb-1', name: 'Jordan Card', reason: null },
               amount: '300.0000',
               counted: '300.0000',
             },
@@ -258,7 +258,7 @@ describe('CommittedPartsComponent', () => {
     detect();
 
     expect(root.querySelector('#committed-debtPayments')?.textContent).toContain(
-      'Let the plan decide (Erica Discover in June 2099)',
+      'Let the plan decide (Jordan Card in June 2099)',
     );
   });
 

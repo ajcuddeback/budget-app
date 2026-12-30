@@ -82,7 +82,7 @@ In the mobile app, go to **More**. **Rules** is under **Every week**, with how m
 
 Tap a rule to see what you can do with it: the same choices as on the web.
 
-![The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.](../images/see-and-change-your-rules--phone.png)
+![The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with VOLTA PIONEER, which pays VOLTA, $60.00 to $80.00.](../images/see-and-change-your-rules--phone.png)
 
 ## Things that can go wrong
 

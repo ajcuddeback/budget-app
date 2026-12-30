@@ -84,7 +84,7 @@ class CardUsageIT extends ApiTestBase {
     void the_household_total_is_per_currency_of_open_cards_and_a_card_in_credit_counts_zero() {
         Household household = seedHousehold();
         card(household.owner(), "Visa", "GBP", "-1500.00", "5000.00");
-        card(household.owner(), "Amex", "GBP", "-500.00", "3000.00");
+        card(household.owner(), "Citi", "GBP", "-500.00", "3000.00");
         card(household.owner(), "Refunded", "GBP", "40.00", "2000.00");
         card(household.owner(), "No limit", "GBP", "-900.00", null);
         card(household.owner(), "Euro card", "EUR", "-250.00", "1000.00");

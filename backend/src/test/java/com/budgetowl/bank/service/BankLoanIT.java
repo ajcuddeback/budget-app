@@ -343,13 +343,13 @@ class BankLoanIT extends BankTestBase {
                         connection,
                         "{\"accountKey\":\""
                                 + key(LOAN)
-                                + "\",\"action\":\"LOAN\",\"name\":\"SoFi"
+                                + "\",\"action\":\"LOAN\",\"name\":\"Riverbank"
                                 + " loan\",\"debtType\":\"PERSONAL_LOAN\",\"apr\":\"11.9\","
                                 + "\"minimumPayment\":\"310\"}"));
 
         UUID debt = jdbc.queryForObject("SELECT debt_id FROM bank_loan_links", UUID.class);
         ApiResponse made = ok(home.owner().get("/api/debts/" + debt));
-        assertThat(made.stringField("name")).isEqualTo("SoFi loan");
+        assertThat(made.stringField("name")).isEqualTo("Riverbank loan");
         assertThat(made.stringField("type")).isEqualTo("PERSONAL_LOAN");
         assertThat(new BigDecimal(made.stringField("balance"))).isEqualByComparingTo("7250.50");
         assertThat(made.stringField("balanceSource")).isEqualTo("LINKED_STATEMENT");

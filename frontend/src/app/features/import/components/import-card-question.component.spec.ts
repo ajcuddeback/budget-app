@@ -10,22 +10,22 @@ const BANK: CardPaymentRow = {
   row: 2,
   date: '2026-11-03',
   amount: '-300.0000',
-  payeeName: 'AMEX EPAYMENT',
+  payeeName: 'CITI EPAYMENT',
   cardPayment: {
     side: 'BANK',
-    suggested: 'amex',
+    suggested: 'citi',
     why: 'LAST_FOUR',
     pairWith: null,
     cards: [
       {
-        accountId: 'amex',
-        name: 'Amex',
+        accountId: 'citi',
+        name: 'Citi',
         lastFour: '1234',
         pairWith: {
           transactionId: 'p',
           date: '2026-11-04',
-          accountId: 'amex',
-          accountName: 'Amex',
+          accountId: 'citi',
+          accountName: 'Citi',
         },
       },
       { accountId: 'visa', name: 'Visa', lastFour: null, pairWith: null },
@@ -79,16 +79,16 @@ const radioLabelled = (root: HTMLElement, name: RegExp) => {
 
 describe('ImportCardQuestionComponent', () => {
   it('asks which card, naming the amount and date, and offers every card, a split and Not a card', async () => {
-    const { root } = await render(BANK, { kind: 'CARD', cardAccountId: 'amex', pair: false });
+    const { root } = await render(BANK, { kind: 'CARD', cardAccountId: 'citi', pair: false });
     expect(root.querySelector('legend')?.textContent).toContain(
       'Card payment, $300.00 on Nov 3, 2026: which card?',
     );
     const labels = Array.from(root.querySelectorAll('.choice')).map((l) => l.textContent?.trim());
-    expect(labels[0]).toContain('Amex •1234');
+    expect(labels[0]).toContain('Citi •1234');
     expect(labels[0]).toContain('suggested');
     expect(labels.some((l) => l?.includes('Split across cards'))).toBe(true);
     expect(labels.some((l) => l?.includes('Not a card payment'))).toBe(true);
-    expect(radioLabelled(root, /Amex/).checked).toBe(true);
+    expect(radioLabelled(root, /Citi/).checked).toBe(true);
   });
 
   it('leaves nothing selected when there is no suggestion', async () => {
@@ -103,12 +103,12 @@ describe('ImportCardQuestionComponent', () => {
   it('offers to pair with the card’s own row, and reports a card pick', async () => {
     const { root, chosen, update } = await render(BANK, {
       kind: 'CARD',
-      cardAccountId: 'amex',
+      cardAccountId: 'citi',
       pair: true,
     });
     const box = root.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(box?.checked).toBe(true);
-    expect(box?.labels?.[0]?.textContent).toContain('Same payment as the one on Amex on Nov 4');
+    expect(box?.labels?.[0]?.textContent).toContain('Same payment as the one on Citi on Nov 4');
 
     radioLabelled(root, /Visa/).click();
     expect(chosen.at(-1)).toEqual({ kind: 'CARD', cardAccountId: 'visa', pair: false });
@@ -126,7 +126,7 @@ describe('ImportCardQuestionComponent', () => {
     expect(started).toEqual({
       kind: 'SPLIT',
       parts: [
-        { cardAccountId: 'amex', amount: '' },
+        { cardAccountId: 'citi', amount: '' },
         { cardAccountId: 'visa', amount: '' },
       ],
     });
@@ -140,7 +140,7 @@ describe('ImportCardQuestionComponent', () => {
     update({
       kind: 'SPLIT',
       parts: [
-        { cardAccountId: 'amex', amount: '100' },
+        { cardAccountId: 'citi', amount: '100' },
         { cardAccountId: 'visa', amount: '' },
       ],
     });
@@ -149,7 +149,7 @@ describe('ImportCardQuestionComponent', () => {
     update({
       kind: 'SPLIT',
       parts: [
-        { cardAccountId: 'amex', amount: '100' },
+        { cardAccountId: 'citi', amount: '100' },
         { cardAccountId: 'visa', amount: '200' },
       ],
     });
@@ -161,14 +161,14 @@ describe('ImportCardQuestionComponent', () => {
     const { root, chosen, update } = await render(BANK, {
       kind: 'SPLIT',
       parts: [
-        { cardAccountId: 'amex', amount: '1' },
+        { cardAccountId: 'citi', amount: '1' },
         { cardAccountId: 'visa', amount: '1' },
       ],
     });
     const options = Array.from(root.querySelectorAll('#part-card-2-0 option')).map((o) =>
       o.textContent?.trim(),
     );
-    expect(options).toEqual(['Amex', 'Store']);
+    expect(options).toEqual(['Citi', 'Store']);
 
     const add = Array.from(root.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Add a card'),
@@ -177,7 +177,7 @@ describe('ImportCardQuestionComponent', () => {
     expect(chosen.at(-1)).toEqual({
       kind: 'SPLIT',
       parts: [
-        { cardAccountId: 'amex', amount: '1' },
+        { cardAccountId: 'citi', amount: '1' },
         { cardAccountId: 'visa', amount: '1' },
         { cardAccountId: 'store', amount: '' },
       ],

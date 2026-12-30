@@ -322,16 +322,16 @@ void main() {
     });
 
     testWidgets(
-      'the Tesla loan (0.8.2): the nearest date first, the loan ticked, the amount said',
+      'the AutoFin loan (0.8.2): the nearest date first, the loan ticked, the amount said',
       (tester) async {
         Map<String, Object?> loan(String dueDate, {bool overdue = false}) => billCandidate(
           billId: 'bil-0009',
-          name: 'Tesla Loan',
+          name: 'AutoFin Loan',
           dueDate: dueDate,
-          expected: '441.9000',
+          expected: '418.2000',
           overdue: overdue,
           amountMatches: false,
-          debtName: 'Tesla Loan',
+          debtName: 'AutoFin Loan',
         );
         final shape = PlanLinkShape(
           candidates: {
@@ -355,17 +355,17 @@ void main() {
         expect(find.byType(RadioListTile<String>), findsNWidgets(3));
         await tapVisible(tester, find.text(l.planLink_fewerDates));
 
-        await tapVisible(tester, find.textContaining('Tesla Loan ·'));
+        await tapVisible(tester, find.textContaining('AutoFin Loan ·'));
         expect(
           tester
               .widget<CheckboxListTile>(
-                find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Tesla Loan')),
+                find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('AutoFin Loan')),
               )
               .value,
           isTrue,
           reason: 'the debt box starts ticked, as everywhere a bill is marked paid',
         );
-        expect(find.text(l.planLink_amountNote(r'$92.15', r'$441.90')), findsOneWidget);
+        expect(find.text(l.planLink_amountNote(r'$92.15', r'$418.20')), findsOneWidget);
         await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
         expect(shape.bodies.single, {
           'billId': 'bil-0009',
@@ -384,11 +384,11 @@ void main() {
               {
                 ...billCandidate(
                   billId: 'bil-0009',
-                  name: 'Tesla Loan',
+                  name: 'AutoFin Loan',
                   dueDate: '2026-09-02',
-                  debtName: 'Tesla Loan',
+                  debtName: 'AutoFin Loan',
                 ),
-                'existingPayment': {'amount': '886.7900', 'date': '2026-08-20'},
+                'existingPayment': {'amount': '852.4000', 'date': '2026-08-20'},
               },
             ]),
           },
@@ -397,10 +397,10 @@ void main() {
 
         await openRow(tester, 'Greenfield Market');
         await match(tester);
-        await tapVisible(tester, find.textContaining('Tesla Loan ·'));
+        await tapVisible(tester, find.textContaining('AutoFin Loan ·'));
 
-        expect(find.text(l.planLink_alreadyLogged(r'$886.79', 'Aug 20, 2026')), findsOneWidget);
-        final box = find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Tesla Loan'));
+        expect(find.text(l.planLink_alreadyLogged(r'$852.40', 'Aug 20, 2026')), findsOneWidget);
+        final box = find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('AutoFin Loan'));
         expect(tester.widget<CheckboxListTile>(box).value, isFalse);
         await tapVisible(tester, box);
         await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));

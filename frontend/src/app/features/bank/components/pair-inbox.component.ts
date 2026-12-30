@@ -123,7 +123,7 @@ export class BankPairInboxComponent {
     this.answered.emit({ transactionId: id, answer: 'NONE', withTransactionId: null });
   }
 
-  /** "$500.00 into Amex · Nov 5" or "$500.00 from Checking · Nov 5". */
+  /** "$500.00 into Citi · Nov 5" or "$500.00 from Checking · Nov 5". */
   protected rowLine(row: BankPairRow): string {
     return this.i18n.t(row.amount.startsWith('-') ? 'bank.pairs.rowOut' : 'bank.pairs.rowIn', {
       amount: this.i18n.formatMoney(unsigned(row.amount), row.currency),

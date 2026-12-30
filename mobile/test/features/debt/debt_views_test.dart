@@ -210,7 +210,7 @@ void main() {
         markers: const [
           ChartMarker('2027-02', 'Visa'),
           ChartMarker('2027-04', 'Car'),
-          ChartMarker('2027-04', 'Tesla'),
+          ChartMarker('2027-04', 'Truck'),
           ChartMarker('2027-03', 'Loan'),
         ],
       )!;

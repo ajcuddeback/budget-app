@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 class StatementMatchTest {
 
-    private static final UUID TECO = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final UUID VOLTA = UUID.fromString("00000000-0000-4000-8000-000000000001");
     private static final UUID GAS = UUID.fromString("00000000-0000-4000-8000-000000000002");
     private static final UUID CHECKING = UUID.fromString("00000000-0000-4000-8000-0000000000c1");
     private static final UUID SAVINGS = UUID.fromString("00000000-0000-4000-8000-0000000000c2");
@@ -49,28 +49,28 @@ class StatementMatchTest {
         private final Names names =
                 Names.of(
                         List.of(
-                                name(contains, RuleMatchKind.CONTAINS, "teco", null),
-                                name(starts, RuleMatchKind.STARTS_WITH, "Tampa Elec", null),
-                                name(exactly, RuleMatchKind.EXACT, "PEOPLES GAS", null),
+                                name(contains, RuleMatchKind.CONTAINS, "volta", null),
+                                name(starts, RuleMatchKind.STARTS_WITH, "Mapleton Elec", null),
+                                name(exactly, RuleMatchKind.EXACT, "PIONEER GAS", null),
                                 name(onlyInSavings, RuleMatchKind.CONTAINS, "gas co", SAVINGS)),
-                        Map.of(contains, TECO, starts, TECO, exactly, GAS, onlyInSavings, GAS));
+                        Map.of(contains, VOLTA, starts, VOLTA, exactly, GAS, onlyInSavings, GAS));
 
         @Test
         void contains_ignores_case_and_where_the_text_falls() {
-            assertThat(names.billsFor("Pmt TECO Peoples 1103", CHECKING)).containsExactly(TECO);
-            assertThat(names.billsFor("tEcO", CHECKING)).containsExactly(TECO);
+            assertThat(names.billsFor("Pmt VOLTA Pioneer 1103", CHECKING)).containsExactly(VOLTA);
+            assertThat(names.billsFor("vOlTa", CHECKING)).containsExactly(VOLTA);
         }
 
         @Test
         void starts_with_needs_the_start() {
-            assertThat(names.billsFor("TAMPA ELECTRIC CO", CHECKING)).containsExactly(TECO);
-            assertThat(names.billsFor("PMT TAMPA ELECTRIC", CHECKING)).isEmpty();
+            assertThat(names.billsFor("MAPLETON ELECTRIC CO", CHECKING)).containsExactly(VOLTA);
+            assertThat(names.billsFor("PMT MAPLETON ELECTRIC", CHECKING)).isEmpty();
         }
 
         @Test
         void is_exactly_needs_the_whole_name_trimmed() {
-            assertThat(names.billsFor("  peoples gas ", CHECKING)).containsExactly(GAS);
-            assertThat(names.billsFor("PEOPLES GAS 1103", CHECKING)).isEmpty();
+            assertThat(names.billsFor("  pioneer gas ", CHECKING)).containsExactly(GAS);
+            assertThat(names.billsFor("PIONEER GAS 1103", CHECKING)).isEmpty();
         }
 
         @Test
@@ -81,16 +81,16 @@ class StatementMatchTest {
 
         @Test
         void two_names_of_one_bill_are_one_bill_and_a_row_both_bills_name_is_both() {
-            assertThat(names.billsFor("TAMPA ELECTRIC TECO", CHECKING)).containsExactly(TECO);
-            assertThat(names.billsFor("TECO PEOPLES GAS", CHECKING)).containsExactly(TECO);
-            assertThat(names.billsFor("PEOPLES GAS", CHECKING)).containsExactly(GAS);
+            assertThat(names.billsFor("MAPLETON ELECTRIC VOLTA", CHECKING)).containsExactly(VOLTA);
+            assertThat(names.billsFor("VOLTA PIONEER GAS", CHECKING)).containsExactly(VOLTA);
+            assertThat(names.billsFor("PIONEER GAS", CHECKING)).containsExactly(GAS);
             Names shared =
                     Names.of(
                             List.of(
-                                    name(contains, RuleMatchKind.CONTAINS, "teco", null),
-                                    name(exactly, RuleMatchKind.CONTAINS, "teco", null)),
-                            Map.of(contains, TECO, exactly, GAS));
-            assertThat(shared.billsFor("TECO", CHECKING)).containsExactly(TECO, GAS);
+                                    name(contains, RuleMatchKind.CONTAINS, "volta", null),
+                                    name(exactly, RuleMatchKind.CONTAINS, "volta", null)),
+                            Map.of(contains, VOLTA, exactly, GAS));
+            assertThat(shared.billsFor("VOLTA", CHECKING)).containsExactly(VOLTA, GAS);
         }
 
         @Test
@@ -100,16 +100,16 @@ class StatementMatchTest {
             assertThat(names.billsFor("ENT", CHECKING))
                     .as("never the amount, never a guess")
                     .isEmpty();
-            assertThat(Names.of(List.of(), Map.of()).billsFor("TECO", CHECKING)).isEmpty();
+            assertThat(Names.of(List.of(), Map.of()).billsFor("VOLTA", CHECKING)).isEmpty();
         }
 
         @Test
         void a_name_with_no_bill_is_skipped() {
             Names orphan =
                     Names.of(
-                            List.of(name(contains, RuleMatchKind.CONTAINS, "teco", null)),
+                            List.of(name(contains, RuleMatchKind.CONTAINS, "volta", null)),
                             Map.of());
-            assertThat(orphan.billsFor("TECO", CHECKING)).isEmpty();
+            assertThat(orphan.billsFor("VOLTA", CHECKING)).isEmpty();
         }
     }
 
@@ -118,7 +118,7 @@ class StatementMatchTest {
 
         @Test
         void a_bill_paid_from_another_account_is_not_this_rows() {
-            assertThat(StatementMatch.eligible(List.of(new MatchedBill(TECO, SAVINGS)), CHECKING))
+            assertThat(StatementMatch.eligible(List.of(new MatchedBill(VOLTA, SAVINGS)), CHECKING))
                     .isEmpty();
         }
 
@@ -127,10 +127,10 @@ class StatementMatchTest {
             assertThat(
                             StatementMatch.eligible(
                                     List.of(
-                                            new MatchedBill(TECO, CHECKING),
+                                            new MatchedBill(VOLTA, CHECKING),
                                             new MatchedBill(GAS, null)),
                                     CHECKING))
-                    .containsExactly(TECO, GAS);
+                    .containsExactly(VOLTA, GAS);
         }
 
         @Test
@@ -138,10 +138,10 @@ class StatementMatchTest {
             assertThat(
                             StatementMatch.eligible(
                                     List.of(
-                                            new MatchedBill(TECO, null),
-                                            new MatchedBill(TECO, null)),
+                                            new MatchedBill(VOLTA, null),
+                                            new MatchedBill(VOLTA, null)),
                                     CHECKING))
-                    .containsExactly(TECO);
+                    .containsExactly(VOLTA);
         }
 
         @Test
@@ -180,30 +180,30 @@ class StatementMatchTest {
             OpenDate only = fixed(DUE, "65.00");
             Decision decision =
                     StatementMatch.decide(
-                            TECO, List.of(only), DUE.plusDays(2), new BigDecimal("-65.00"));
-            assertThat(decision).isEqualTo(new Decision.Mark(TECO, only));
+                            VOLTA, List.of(only), DUE.plusDays(2), new BigDecimal("-65.00"));
+            assertThat(decision).isEqualTo(new Decision.Mark(VOLTA, only));
         }
 
         @Test
         void a_fixed_amount_a_cent_off_either_way_is_asked() {
             List<OpenDate> open = List.of(fixed(DUE, "65.00"));
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-65.01")))
-                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-64.99")))
-                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-65.01")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, VOLTA, DUE));
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-64.99")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, VOLTA, DUE));
         }
 
         @Test
         void an_amount_that_varies_is_in_at_both_ends_and_out_past_them() {
             List<OpenDate> open = List.of(varies(DUE, "70.00", "10.00"));
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-60.00")))
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-60.00")))
                     .isInstanceOf(Decision.Mark.class);
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-80.00")))
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-80.00")))
                     .isInstanceOf(Decision.Mark.class);
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-59.99")))
-                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-80.01")))
-                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-59.99")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, VOLTA, DUE));
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-80.01")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, VOLTA, DUE));
         }
 
         @Test
@@ -211,25 +211,27 @@ class StatementMatchTest {
             List<OpenDate> open = List.of(varies(DUE, "70.00", "10.00"));
             assertThat(
                             StatementMatch.decide(
-                                    TECO, open, DUE.plusDays(2), new BigDecimal("-142.10")))
-                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+                                    VOLTA, open, DUE.plusDays(2), new BigDecimal("-142.10")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, VOLTA, DUE));
         }
 
         @Test
         void two_dates_in_the_window_are_asked_about_the_earlier() {
             List<OpenDate> open = List.of(fixed(DUE.plusDays(7), "20.00"), fixed(DUE, "20.00"));
-            assertThat(StatementMatch.decide(TECO, open, DUE.plusDays(4), new BigDecimal("-20.00")))
-                    .isEqualTo(new Decision.Ask(AskReason.TWO_DATES, TECO, DUE));
+            assertThat(
+                            StatementMatch.decide(
+                                    VOLTA, open, DUE.plusDays(4), new BigDecimal("-20.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.TWO_DATES, VOLTA, DUE));
         }
 
         @Test
         void no_date_in_the_window_is_asked_even_with_dates_further_off() {
             List<OpenDate> open =
                     List.of(fixed(DUE.minusMonths(1), "65.00"), fixed(DUE.plusMonths(1), "65.00"));
-            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-65.00")))
-                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, TECO, null));
-            assertThat(StatementMatch.decide(TECO, List.of(), DUE, new BigDecimal("-65.00")))
-                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, TECO, null));
+            assertThat(StatementMatch.decide(VOLTA, open, DUE, new BigDecimal("-65.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, VOLTA, null));
+            assertThat(StatementMatch.decide(VOLTA, List.of(), DUE, new BigDecimal("-65.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, VOLTA, null));
         }
 
         @Test
@@ -241,11 +243,11 @@ class StatementMatchTest {
                                 fixed(DUE.minusMonths(1), "65.00"),
                                 fixed(DUE, "65.00"),
                                 fixed(DUE.plusMonths(1), "65.00"));
-                assertThat(StatementMatch.decide(TECO, open, row, new BigDecimal("-65.00")))
+                assertThat(StatementMatch.decide(VOLTA, open, row, new BigDecimal("-65.00")))
                         .as("row on %s", row)
                         .isNotEqualTo(
-                                new Decision.Ask(AskReason.TWO_DATES, TECO, DUE.minusMonths(1)))
-                        .isNotEqualTo(new Decision.Ask(AskReason.TWO_DATES, TECO, DUE));
+                                new Decision.Ask(AskReason.TWO_DATES, VOLTA, DUE.minusMonths(1)))
+                        .isNotEqualTo(new Decision.Ask(AskReason.TWO_DATES, VOLTA, DUE));
             }
         }
     }
@@ -307,7 +309,7 @@ class StatementMatchTest {
     @Nested
     class SeveralBills {
 
-        private final UUID mine = TECO;
+        private final UUID mine = VOLTA;
         private final UUID moms = GAS;
 
         @Test
@@ -332,10 +334,10 @@ class StatementMatchTest {
                             List.of(mine, moms),
                             java.util.Set.of(mine),
                             Map.of(
-                                    mine, List.of(fixed(DUE, "11.31")),
-                                    moms, List.of(fixed(DUE, "105.93"))),
+                                    mine, List.of(fixed(DUE, "12.45")),
+                                    moms, List.of(fixed(DUE, "104.80"))),
                             DUE,
-                            new BigDecimal("-105.93"));
+                            new BigDecimal("-104.80"));
             assertThat(decision).isEqualTo(new Decision.Ask(AskReason.SEVERAL_BILLS, mine, null));
         }
 
@@ -346,11 +348,11 @@ class StatementMatchTest {
                             List.of(mine, moms),
                             java.util.Set.of(),
                             Map.of(
-                                    mine, List.of(fixed(DUE, "11.31")),
-                                    moms, List.of(fixed(DUE, "105.93"))),
+                                    mine, List.of(fixed(DUE, "12.45")),
+                                    moms, List.of(fixed(DUE, "104.80"))),
                             DUE,
-                            new BigDecimal("-105.93"));
-            assertThat(decision).isEqualTo(new Decision.Mark(moms, fixed(DUE, "105.93")));
+                            new BigDecimal("-104.80"));
+            assertThat(decision).isEqualTo(new Decision.Mark(moms, fixed(DUE, "104.80")));
         }
 
         @Test

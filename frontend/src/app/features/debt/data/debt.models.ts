@@ -258,6 +258,11 @@ export interface Debt {
   /** `YYYY-MM`: when the plan clears it, beside its own `payoffMonth`. */
   planPayoffMonth?: string | null;
   rollOver?: RollOver | null;
+  /**
+   * The hand-kept debt this card-backed one took over from, by Follow the linked card (ADR-0092),
+   * or `null`. Absent from a server a release behind.
+   */
+  replacesDebtId?: string | null;
 }
 
 /** What one payment of the linked bill is made of (ADR-0047). Every figure is the server's. */
@@ -483,7 +488,7 @@ export interface DebtPayment {
   /**
    * Which account the money left — **not** the account the debt is held at.
    *
-   * A card is *at* Chase (`Debt.accountId`) and *paid from* checking (this). Conflating the two
+   * A card is *at* Northbank (`Debt.accountId`) and *paid from* checking (this). Conflating the two
    * would send slice 16's matching to the wrong ledger. Nothing is written to the named account:
    * logging a payment moves no balance and writes no transaction (ADR-0035).
    */
@@ -910,4 +915,10 @@ export interface SolveTermsRequest {
   monthsLeft?: number;
   payoffMonth?: string;
   firstPaymentMonth?: string;
+}
+
+/** **Follow the linked card** (ADR-0092): the card account, and the debt's version as read. */
+export interface FollowCardRequest {
+  accountId: string;
+  version: number;
 }

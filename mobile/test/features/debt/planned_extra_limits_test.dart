@@ -42,13 +42,13 @@ void main() {
       final limits = plannedExtraLimitsFromJson({
         'month': '2027-06',
         'limits': [
-          limitJson(null, '2400.0000', targetDebtId: 'deb-0002', targetName: 'Erica Discover'),
+          limitJson(null, '2400.0000', targetDebtId: 'deb-0002', targetName: 'Jordan Card'),
           limitJson('deb-0002', '1234.5000'),
         ],
       });
 
       expect(limits.first.targetDebtId, 'deb-0002');
-      expect(limits.first.targetName, 'Erica Discover');
+      expect(limits.first.targetName, 'Jordan Card');
       expect(limits.last.targetName, isNull);
     });
   });

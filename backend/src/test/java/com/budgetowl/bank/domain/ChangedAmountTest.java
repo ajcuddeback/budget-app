@@ -43,7 +43,7 @@ class ChangedAmountTest {
 
     @ParameterizedTest(name = "{0} / {1} -> {2}")
     @CsvSource({
-        "OLIVE GARDEN 1234 TAMPA FL, Olive Garden, true",
+        "OLIVE GARDEN 1234 MAPLETON FL, Olive Garden, true",
         "Olive Garden, olive garden, true",
         "SHELL OIL 57444, Shell, true",
         "BP#1234, BP, true",

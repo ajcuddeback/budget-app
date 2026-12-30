@@ -51,12 +51,12 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
                 home.owner()
                         .put(
                                 "/api/bills/" + theirs.bill() + "/statement-names",
-                                "{\"names\":[{\"matchText\":\"TECO\"}]}"));
+                                "{\"names\":[{\"matchText\":\"VOLTA\"}]}"));
         notFound(
                 home.owner()
                         .post(
                                 "/api/bills/" + theirs.bill() + "/statement-names",
-                                "{\"matchText\":\"TECO\"}"));
+                                "{\"matchText\":\"VOLTA\"}"));
         assertThat(count("bill_statement_names")).isZero();
     }
 
@@ -101,7 +101,7 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
                         .post(
                                 "/api/bills",
                                 """
-                                {"name":"TECO","expectedAmount":"65.00",
+                                {"name":"VOLTA","expectedAmount":"65.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
                                 """);
         assertThat(ours.status()).as(ours.body()).isEqualTo(201);
@@ -111,21 +111,21 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
                 home.owner()
                         .post(
                                 "/api/bills/" + bill + "/statement-names",
-                                "{\"matchText\":\"TECO\",\"accountId\":\""
+                                "{\"matchText\":\"VOLTA\",\"accountId\":\""
                                         + theirs.account()
                                         + "\"}"));
         notFound(
                 home.owner()
                         .post(
                                 "/api/bills/" + bill + "/statement-names",
-                                "{\"matchText\":\"TECO\",\"transactionId\":\""
+                                "{\"matchText\":\"VOLTA\",\"transactionId\":\""
                                         + theirs.row()
                                         + "\"}"));
         notFound(
                 home.owner()
                         .put(
                                 "/api/bills/" + bill + "/statement-names",
-                                "{\"names\":[{\"matchText\":\"TECO\",\"accountId\":\""
+                                "{\"names\":[{\"matchText\":\"VOLTA\",\"accountId\":\""
                                         + theirs.account()
                                         + "\"}]}"));
         assertThat(count("bill_statement_names")).isZero();
@@ -290,7 +290,7 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
                                     household);
                             jdbc.update(
                                     "INSERT INTO bills (id, household_id, name, expected_amount,"
-                                            + " schedule, day_of_month) VALUES (?, ?, 'TECO',"
+                                            + " schedule, day_of_month) VALUES (?, ?, 'VOLTA',"
                                             + " 65.0000, 'MONTHLY', 1)",
                                     theirs.bill(),
                                     household);

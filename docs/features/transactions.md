@@ -546,16 +546,16 @@ in a **⋯** menu in the app bar. A `VIEWER` sees none of them.
 ### Last sync line (0.9.1)
 
 Under the lede, once any open account is linked to a bank, one quiet line (`--text-small`,
-`--ink-3`) says when Nightjar Budget last reached the banks and which: *"Synced today at 4:01 AM · AMEX,
-SoFi"* (*"Synced Dec 28 at 4:01 AM · …"* on another day, *"Not synced yet · …"* before the first
+`--ink-3`) says when Nightjar Budget last reached the banks and which: *"Synced today at 4:01 AM · CITI,
+Riverbank"* (*"Synced Dec 28 at 4:01 AM · …"* on another day, *"Not synced yet · …"* before the first
 check). It reads only the accounts' `bank` objects (`GET /api/accounts`, already loaded): the newest
 `lastSyncedAt`, and each `bankName` once in account order (*"Your bank"* for a link with none). No
 new endpoint. A **stale** state takes its place, in `--warning` with a clock icon and **See Bank
 connections** (`/bank-connections`), the first that applies:
 
-1. any linked account's `checkFailing` (rule 33b's `BankCheck`): *"Couldn't reach SoFi since Dec
-   27, 2026."* (the oldest last good check of the failing ones), or *"Couldn't reach SoFi yet."*;
-2. any `quietSince` (rule 33f): *"AMEX hasn't sent anything new since Dec 25, 2026."* (*"haven't"*
+1. any linked account's `checkFailing` (rule 33b's `BankCheck`): *"Couldn't reach Riverbank since Dec
+   27, 2026."* (the oldest last good check of the failing ones), or *"Couldn't reach Riverbank yet."*;
+2. any `quietSince` (rule 33f): *"CITI hasn't sent anything new since Dec 25, 2026."* (*"haven't"*
    for two or more, the oldest date).
 
 A household with no linked account sees nothing; a `VIEWER` sees the line too. Web:
@@ -631,7 +631,7 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
    (`--font-display`, `--text-title`), and *"Today · Everyday Checking •4417"* (`date`,
    `accountName`, `lastFour` from `GET /api/accounts`).
 2. **Where it came from**, one box:
-   - `synced`: `--bank-soft`, link icon. *"Synced from AMEX · checked today at 6:00 AM."* (0.9.1:
+   - `synced`: `--bank-soft`, link icon. *"Synced from CITI · checked today at 6:00 AM."* (0.9.1:
      the account's `bank.bankName`, else *"your bank"*; the check from `bank.lastSyncedAt`, *"checked
      Dec 28 at …"* on another day, left out before the first check); when pending, *"Still pending.
      The amount may change when it clears."*; and, for a card payment waiting for its bank side

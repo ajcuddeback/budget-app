@@ -16,7 +16,7 @@ import { OverByComponent } from './over-by.component';
 
 const CHECKING: OverByLine = {
   accountId: 'acc-checking',
-  accountName: 'SoFi Checking',
+  accountName: 'Riverbank Checking',
   accountType: 'CHECKING',
   amount: '140.0000',
   coverFrom: { accountId: 'acc-savings', accountName: 'Ally Savings', balance: '5000.0000' },
@@ -25,9 +25,9 @@ const CHECKING: OverByLine = {
   incomeCovers: null,
 };
 
-const AMEX: OverByLine = {
-  accountId: 'acc-amex',
-  accountName: 'AMEX',
+const CITI: OverByLine = {
+  accountId: 'acc-citi',
+  accountName: 'CITI',
   accountType: 'CREDIT_CARD',
   amount: '90.0000',
   coverFrom: null,
@@ -41,16 +41,16 @@ const OVER: OverBy = {
   fromSpending: '230.0000',
   planned: '20.0000',
   notFromAnAccount: '0.0000',
-  accounts: [CHECKING, AMEX],
+  accounts: [CHECKING, CITI],
 };
 
 const PAY: Tip = {
-  key: 'card-interest:acc-amex:2027-01-15',
+  key: 'card-interest:acc-citi:2027-01-15',
   kind: 'PAY_CARD_TO_AVOID_INTEREST',
-  accountId: 'acc-amex',
-  accountName: 'AMEX',
+  accountId: 'acc-citi',
+  accountName: 'CITI',
   fromAccountId: 'acc-checking',
-  fromAccountName: 'SoFi Checking',
+  fromAccountName: 'Riverbank Checking',
   amount: '1240.0000',
   dueDate: '2027-01-15',
   interest: '34.0000',
@@ -82,7 +82,7 @@ const SPENDING: Tip = {
   incomeBefore: null,
   lowestBalance: null,
   left: '50.0000',
-  cards: [{ accountId: 'acc-amex', accountName: 'AMEX', amount: '250.0000' }],
+  cards: [{ accountId: 'acc-citi', accountName: 'CITI', amount: '250.0000' }],
 };
 
 async function setUp(): Promise<void> {
@@ -109,9 +109,9 @@ describe('OverByComponent', () => {
     const root = await render(OVER);
 
     expect(text(root)).toContain('Where the $250.00 over came from');
-    expect(text(root)).toContain('$140.00 more than planned came out of SoFi Checking.');
+    expect(text(root)).toContain('$140.00 more than planned came out of Riverbank Checking.');
     expect(text(root)).toContain('You could cover it from Ally Savings, which holds $5,000.00.');
-    expect(text(root)).toContain('$90.00 more than planned is on AMEX, due Dec 15, 2026.');
+    expect(text(root)).toContain('$90.00 more than planned is on CITI, due Dec 15, 2026.');
     expect(text(root)).toContain(
       "$20.00 is planned spending your income doesn't cover. No money has moved for it.",
     );
@@ -120,7 +120,7 @@ describe('OverByComponent', () => {
   });
 
   it('flags a card only when the pay before its due date will not cover it', async () => {
-    const root = await render({ ...OVER, accounts: [{ ...AMEX, incomeCovers: false }] });
+    const root = await render({ ...OVER, accounts: [{ ...CITI, incomeCovers: false }] });
 
     expect(text(root)).toContain(
       "Your pay before Dec 15, 2026 won't cover the $1,240.00 it owes, so interest may start.",
@@ -158,12 +158,12 @@ describe('MoneyTipsComponent', () => {
     const { root } = await render([PAY]);
 
     expect(text(root)).toContain(
-      'Pay AMEX $1,240.00 from SoFi Checking before Jan 15, 2027 to avoid about $34.00 of interest.',
+      'Pay CITI $1,240.00 from Riverbank Checking before Jan 15, 2027 to avoid about $34.00 of interest.',
     );
     expect(text(root)).toContain(
       '$1,240.00 × 24.99% a year ÷ 365 × 40 days carried: about $34.00.',
     );
-    expect(text(root)).toContain('SoFi Checking has $3,000.00.');
+    expect(text(root)).toContain('Riverbank Checking has $3,000.00.');
     expect(text(root)).toContain(
       'By Jan 15, 2027: $850.00 of bills due from it and $1,900.00 of pay expected.',
     );
@@ -181,8 +181,8 @@ describe('MoneyTipsComponent', () => {
     const { root } = await render([PAY], { canWrite: true });
 
     const link = root.querySelector('a.btn') as HTMLAnchorElement;
-    expect(link.textContent).toContain('Pay AMEX');
-    expect(link.getAttribute('href')).toBe('/accounts/acc-amex/card?pay=acc-checking');
+    expect(link.textContent).toContain('Pay CITI');
+    expect(link.getAttribute('href')).toBe('/accounts/acc-citi/card?pay=acc-checking');
   });
 
   it('asks the card page to open Pay from, and dismisses by key', async () => {
@@ -193,7 +193,7 @@ describe('MoneyTipsComponent', () => {
     });
 
     const buttons = Array.from(root.querySelectorAll('button'));
-    buttons.find((one) => one.textContent?.includes('Pay AMEX'))?.click();
+    buttons.find((one) => one.textContent?.includes('Pay CITI'))?.click();
     buttons.find((one) => one.textContent?.includes('Dismiss'))?.click();
 
     expect(paid.map((tip) => tip.key)).toEqual([PAY.key]);
@@ -206,7 +206,7 @@ describe('MoneyTipsComponent', () => {
     expect(text(root)).toContain(
       "Your card spending outside your plan ($250.00) is more than what's left ($50.00).",
     );
-    expect(text(root)).toContain('AMEX: $250.00 this month');
+    expect(text(root)).toContain('CITI: $250.00 this month');
     expect(
       (root.querySelector('a[href^="/bills"]') as HTMLAnchorElement).getAttribute('href'),
     ).toBe('/bills#left-heading');
@@ -233,23 +233,23 @@ describe('CardAdviceComponent', () => {
     await setUp();
     const fixture = TestBed.createComponent(CardAdviceComponent);
     fixture.componentRef.setInput('currency', 'USD');
-    fixture.componentRef.setInput('line', { ...AMEX, incomeCovers: false });
+    fixture.componentRef.setInput('line', { ...CITI, incomeCovers: false });
     fixture.componentRef.setInput('tips', [PAY]);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(text(root)).toContain('$90.00 more than planned is on AMEX, due Dec 15, 2026.');
+    expect(text(root)).toContain('$90.00 more than planned is on CITI, due Dec 15, 2026.');
     expect(text(root)).toContain('so interest may start');
-    expect(text(root)).toContain('Pay AMEX $1,240.00 from SoFi Checking');
+    expect(text(root)).toContain('Pay CITI $1,240.00 from Riverbank Checking');
   });
 });
 
 describe('advice models', () => {
   it('picks the tips and the Over by line for one card', () => {
-    expect(tipsForCard([PAY, SPENDING], 'acc-amex')).toEqual([PAY, SPENDING]);
+    expect(tipsForCard([PAY, SPENDING], 'acc-citi')).toEqual([PAY, SPENDING]);
     expect(tipsForCard([PAY, SPENDING], 'acc-other')).toEqual([]);
-    expect(overByLineFor(OVER, 'acc-amex')).toBe(AMEX);
-    expect(overByLineFor(null, 'acc-amex')).toBeNull();
+    expect(overByLineFor(OVER, 'acc-citi')).toBe(CITI);
+    expect(overByLineFor(null, 'acc-citi')).toBeNull();
     expect(knownTips([{ ...PAY, kind: 'LATER' }])).toEqual([]);
   });
 });

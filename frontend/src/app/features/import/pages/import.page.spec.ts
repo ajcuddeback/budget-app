@@ -253,7 +253,7 @@ describe('ImportPage', () => {
   async function previewOfx(root: HTMLElement, preview: ImportPreview = PREVIEW): Promise<void> {
     imports.preview.mockReturnValue(of(preview));
     choose(root, '#import-account', 'a1');
-    await pickFile(root, fakeFile('Chase-Aug.QFX', [0x4f, 0x46, 0x58]));
+    await pickFile(root, fakeFile('Northbank-Aug.QFX', [0x4f, 0x46, 0x58]));
     buttonNamed(root, /Preview the import/).click();
     await stable();
   }
@@ -324,7 +324,7 @@ describe('ImportPage', () => {
     expect(imports.preview).toHaveBeenCalledTimes(1);
     const [request] = imports.preview.mock.lastCall as [Record<string, unknown>];
     expect(request).toEqual({ accountId: 'a1', format: 'OFX', file: btoa('OFX') });
-    expect(JSON.stringify(request)).not.toContain('Chase-Aug');
+    expect(JSON.stringify(request)).not.toContain('Northbank-Aug');
   });
 
   it('keeps nothing about the file in browser storage', async () => {
@@ -592,7 +592,7 @@ describe('ImportPage', () => {
           why: null,
           pairWith: null,
           cards: [
-            { accountId: 'amex', name: 'Amex', lastFour: '1234', pairWith: null },
+            { accountId: 'citi', name: 'Citi', lastFour: '1234', pairWith: null },
             { accountId: 'visa', name: 'Visa', lastFour: null, pairWith: null },
           ],
         },
@@ -674,7 +674,7 @@ describe('ImportPage', () => {
         row: 6,
         kind: 'SPLIT',
         parts: [
-          { cardAccountId: 'amex', amount: '100' },
+          { cardAccountId: 'citi', amount: '100' },
           { cardAccountId: 'visa', amount: '200' },
         ],
       },

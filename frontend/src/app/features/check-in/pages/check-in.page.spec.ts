@@ -38,7 +38,7 @@ const ITEM: Item = {
   amount: usd('-18.5000'),
   payeeName: 'SQ *BLUE BOTTLE',
   accountId: 'a1',
-  accountName: 'Chase',
+  accountName: 'Northbank',
   accountLastFour: '4412',
   billId: null,
   billName: null,
@@ -495,7 +495,7 @@ describe('CheckInPage', () => {
       date: '2026-08-20',
       actual: usd('2620.0000'),
       accountId: 'a1',
-      accountName: 'Chase',
+      accountName: 'Northbank',
       accountLastFour: '4412',
     };
     const overdue: Item = {
@@ -536,7 +536,7 @@ describe('CheckInPage', () => {
     it('marks a paycheck received through Bills & Income’s action, then reads the week again', async () => {
       const fixture = await render({ week: whatsNew([paycheck]) });
       income.receive.mockReturnValue(of({}));
-      income.get.mockReturnValue(of({ accountName: 'SoFi' }));
+      income.get.mockReturnValue(of({ accountName: 'Riverbank' }));
       service.current.mockReturnValue(
         of(whatsNew([{ ...paycheck, received: true, receivedAmount: usd('2620.0000') }])),
       );
@@ -549,7 +549,7 @@ describe('CheckInPage', () => {
       await settle(fixture);
 
       // The source's own account is where the deposit is recorded, and it is the choice on open.
-      expect(dialog?.textContent).toContain('Add to SoFi');
+      expect(dialog?.textContent).toContain('Add to Riverbank');
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', {
         receivedAmount: '2620',
         recordDeposit: true,
@@ -585,7 +585,7 @@ describe('CheckInPage', () => {
         transactionId: null,
       };
       const fixture = await render({ week: whatsNew([paycheck, bonus]) });
-      income.get.mockReturnValue(of({ accountId: 'a1', accountName: 'SoFi' }));
+      income.get.mockReturnValue(of({ accountId: 'a1', accountName: 'Riverbank' }));
       const first = new Subject<TransactionCandidate[]>();
       planLinks.deposits.mockReturnValueOnce(first).mockReturnValue(of([]));
       const receive = () =>
@@ -603,7 +603,7 @@ describe('CheckInPage', () => {
         {
           id: 'dep-a',
           accountId: 'a1',
-          accountName: 'SoFi',
+          accountName: 'Riverbank',
           date: '2026-08-20',
           amount: '2620.0000',
           currency: 'USD',
@@ -1169,8 +1169,8 @@ describe('CheckInPage', () => {
           answered: true,
           cardsDue: [
             {
-              accountId: 'amex',
-              name: 'Amex',
+              accountId: 'citi',
+              name: 'Citi',
               dueDate: '2026-08-22',
               owed: usd('250.0000'),
               minimumPayment: usd('35.0000'),
@@ -1185,7 +1185,7 @@ describe('CheckInPage', () => {
     it('asks about the card with what it owes and its minimum', async () => {
       const fixture = await render({ week: WITH_CARD });
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('Did you pay Amex?');
+      expect(text).toContain('Did you pay Citi?');
       expect(text).toContain('$250.00');
       expect(text).toContain('The minimum is $35.00.');
     });
@@ -1196,7 +1196,7 @@ describe('CheckInPage', () => {
       buttonNamed(root, /Not yet/).click();
       await settle(fixture);
 
-      expect(root.textContent).not.toContain('Did you pay Amex?');
+      expect(root.textContent).not.toContain('Did you pay Citi?');
       expect(service.answer).not.toHaveBeenCalled();
     });
 
@@ -1212,7 +1212,7 @@ describe('CheckInPage', () => {
     it('shows a viewer the question and neither button', async () => {
       const fixture = await render({ week: WITH_CARD, role: 'VIEWER' });
       const root = fixture.nativeElement as HTMLElement;
-      expect(root.textContent).toContain('Did you pay Amex?');
+      expect(root.textContent).toContain('Did you pay Citi?');
       expect(() => buttonNamed(root, /Pay it now/)).toThrow();
       expect(() => buttonNamed(root, /Not yet/)).toThrow();
     });

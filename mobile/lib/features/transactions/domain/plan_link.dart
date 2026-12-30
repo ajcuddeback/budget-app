@@ -218,7 +218,7 @@ final class PlanCandidates {
   /// Each bill on the date it is offered on first (0.8.2): the server lists the dates nearest the
   /// transaction first, so a bill's first candidate is the open date nearest the payment (the
   /// earlier of two as near, so an overdue date before it wins over one two weeks ahead). The
-  /// Tesla loan's $886.79 on Dec 25 was linked to Jan 7 from a list that offered Dec 24, Jan 7 and
+  /// AutoFin loan's $852.40 on Dec 25 was linked to Jan 7 from a list that offered Dec 24, Jan 7 and
   /// Jan 21 as equals.
   List<BillCandidate> get nearestBills {
     final seen = <String>{};

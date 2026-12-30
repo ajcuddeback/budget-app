@@ -21,8 +21,8 @@ void main() {
         checkingName: 'Checking',
         savingsId: 's',
         savingsName: 'Savings',
-        cardId: 'amex',
-        cardName: 'AMEX',
+        cardId: 'citi',
+        cardName: 'CITI',
       ),
       'tips': <Object?>[],
     });
@@ -32,7 +32,7 @@ void main() {
     expect(over.planned.amount, Decimal.parse('20'));
     expect(over.accounts.first.coverFrom!.accountName, 'Savings');
     expect(over.accounts.first.isCard, isFalse);
-    final card = advice.lineFor('amex')!;
+    final card = advice.lineFor('citi')!;
     expect(card.isCard, isTrue);
     expect(card.flagged, isTrue);
     expect(card.owed!.amount, Decimal.parse('318.44'));
@@ -43,9 +43,9 @@ void main() {
     final advice = read({
       'overBy': null,
       'tips': [
-        payCardTip(cardId: 'amex', cardName: 'AMEX', fromId: 'c', fromName: 'Checking'),
-        cardSpendingTip(cardId: 'amex', cardName: 'AMEX'),
-        {...cardSpendingTip(cardId: 'amex', cardName: 'AMEX'), 'kind': 'SOMETHING_NEWER'},
+        payCardTip(cardId: 'citi', cardName: 'CITI', fromId: 'c', fromName: 'Checking'),
+        cardSpendingTip(cardId: 'citi', cardName: 'CITI'),
+        {...cardSpendingTip(cardId: 'citi', cardName: 'CITI'), 'kind': 'SOMETHING_NEWER'},
       ],
     });
 
@@ -56,7 +56,7 @@ void main() {
     ]);
     expect(advice.tips.first.interest!.amount, Decimal.parse('7'));
     expect(advice.tips.first.days, 35);
-    expect(advice.tips.every((t) => t.concerns('amex')), isTrue);
+    expect(advice.tips.every((t) => t.concerns('citi')), isTrue);
     expect(advice.tips.any((t) => t.concerns('visa')), isFalse);
   });
 }

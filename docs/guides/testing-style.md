@@ -121,7 +121,7 @@ attacked. The cost is a few extra lines; the alternative is teaching the pattern
 ## Coverage — a floor, not a target
 
 Coverage is gated in CI and a drop **fails the PR**. That is not a contradiction of "we don't
-chase a number", but it does need stating precisely, because the two ideas get confused.
+northbank a number", but it does need stating precisely, because the two ideas get confused.
 
 **What the gate is for:** catching the case where tests were not written at all. It is a smoke
 alarm, not a quality measure. Code can be 100% covered by tests that assert nothing.

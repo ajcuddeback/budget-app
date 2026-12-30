@@ -37,7 +37,7 @@ test('@doc planner: make a scenario', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner');
   await expect(page.getByRole('link', { name: /^New job in March/ })).toBeVisible();
-  await doc.capture('list', 'The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has, and the What if… tab highlighted.', {
+  await doc.capture('list', 'The What if… page: a list of two scenarios, Pay the car off early and New job in March, each with how many changes it has, and the What if… tab highlighted.', {
     highlight: page.getByRole('navigation', { name: 'Plans pages' }).getByRole('link', { name: 'What if…' }),
     step: 1,
   });

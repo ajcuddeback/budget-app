@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The weekly check-in's Bills step asks <em>Did you pay Amex?</em> for a card that is due and
+ * The weekly check-in's Bills step asks <em>Did you pay Citi?</em> for a card that is due and
  * unpaid (docs/features/money-flow.md, "Pay a card"). The rule's date arithmetic is {@code
  * CardsDueTest}; this is the rule wired to the week the caller reads.
  */
@@ -52,11 +52,11 @@ class CardPaymentCheckInIT extends CheckInTestBase {
     @Test
     void a_card_due_this_week_that_owes_and_has_not_been_paid_is_asked_about() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-250.00", today().plusDays(3).getDayOfMonth());
+        UUID citi = card(household.owner(), "Citi", "-250.00", today().plusDays(3).getDayOfMonth());
         household
                 .owner()
                 .post(
-                        "/api/accounts/" + amex + "/debt",
+                        "/api/accounts/" + citi + "/debt",
                         "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}");
 
         JsonNode step = billsStep(household.owner());
@@ -64,8 +64,8 @@ class CardPaymentCheckInIT extends CheckInTestBase {
         assertThat(step).as("the Bills step is shown for a card to ask about").isNotNull();
         JsonNode due = step.get("cardsDue");
         assertThat(due).hasSize(1);
-        assertThat(due.get(0).get("accountId").asString()).isEqualTo(amex.toString());
-        assertThat(due.get(0).get("name").asString()).isEqualTo("Amex");
+        assertThat(due.get(0).get("accountId").asString()).isEqualTo(citi.toString());
+        assertThat(due.get(0).get("name").asString()).isEqualTo("Citi");
         assertThat(due.get(0).get("owed").get("amount").asString()).isEqualTo("250.0000");
         assertThat(due.get(0).get("minimumPayment").get("amount").asString()).isEqualTo("35.0000");
         assertThat(due.get(0).get("currency").asString()).isEqualTo("GBP");
@@ -78,7 +78,7 @@ class CardPaymentCheckInIT extends CheckInTestBase {
     @Test
     void a_payment_since_the_last_statement_day_answers_it() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "-250.00", today().plusDays(3).getDayOfMonth());
+        UUID citi = card(household.owner(), "Citi", "-250.00", today().plusDays(3).getDayOfMonth());
         UUID checking = createAccount(household.owner(), "Checking", null);
         assertThat(billsStep(household.owner())).isNotNull();
 
@@ -91,7 +91,7 @@ class CardPaymentCheckInIT extends CheckInTestBase {
                                 {"fromAccountId":"%s","date":"%s",
                                  "cards":[{"accountId":"%s","amount":"50.00"}]}
                                 """
-                                        .formatted(checking, today(), amex));
+                                        .formatted(checking, today(), citi));
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
 
         assertThat(billsStep(household.owner()))
@@ -112,7 +112,7 @@ class CardPaymentCheckInIT extends CheckInTestBase {
     @Test
     void a_viewer_reads_the_question_too() {
         Household household = seedHousehold();
-        card(household.owner(), "Amex", "-250.00", today().plusDays(3).getDayOfMonth());
+        card(household.owner(), "Citi", "-250.00", today().plusDays(3).getDayOfMonth());
 
         JsonNode step = billsStep(household.viewer());
 

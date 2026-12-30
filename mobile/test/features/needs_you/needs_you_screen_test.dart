@@ -233,7 +233,7 @@ void main() {
       final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
       await open(tester, bills: shape);
 
-      await tapVisible(tester, find.text('Yes, it paid Capital One'));
+      await tapVisible(tester, find.text('Yes, it paid US Bank'));
       expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1');
       expect(shape.writes.single.$2, {'cardId': 'acc-cap1'});
     });

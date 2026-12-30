@@ -55,7 +55,7 @@ You can do it while you record the transaction, or later from the row in your li
 
 4. If the bill pays a debt, such as a car payment, **Also record this against** the debt is
    already ticked. Leave it ticked. If this payment is already on the debt, the box starts
-   unticked and says so, such as **$886.79 is already logged for this debt on Dec 25, 2026.** Tick
+   unticked and says so, such as **$852.40 is already logged for this debt on Dec 25, 2026.** Tick
    it only if this is a second, separate payment. If Nightjar Budget can't tell, it says **This may
    already be on the loan** and leaves the box ticked: save, and **Needs you** asks you which it
    is, without paying the loan down twice. Skip this step if there's no such box.
@@ -141,7 +141,7 @@ debt**. It's there for money in, too, where it links a paycheck.
    Each bill is listed once, on its due date nearest the payment, even if that date is already
    overdue. A payment made a day late goes on the date it was late for. To pick a later date,
    select **Another date**. If the payment is more or less than the bill, the card says what will
-   be recorded, such as **This records $886.79 paid, not the $441.90 budgeted. The bill stays as
+   be recorded, such as **This records $852.40 paid, not the $418.20 budgeted. The bill stays as
    it is.**
 
 5. Select **Mark paycheck received**. For a bill, it's **Mark bill paid**.

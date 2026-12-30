@@ -135,9 +135,21 @@
           {{ 'card.logFee' | t }}
         </button>
         @if (one.debtId === null) {
-          <button type="button" class="btn btn-secondary" (click)="openPlan()">
-            {{ 'card.addToPlan' | t }}
-          </button>
+          @if (one.paysDebtId; as handKept) {
+            <!-- A debt kept by hand is held at this card, so Add to debt plan would refuse it
+                 (card-has-debt). Following the card is the way on (ADR-0092). -->
+            <a
+              class="btn btn-secondary"
+              [routerLink]="['/debt-plan', handKept]"
+              [queryParams]="{ follow: one.accountId }"
+            >
+              {{ 'accounts.follow.action' | t }}
+            </a>
+          } @else {
+            <button type="button" class="btn btn-secondary" (click)="openPlan()">
+              {{ 'card.addToPlan' | t }}
+            </button>
+          }
         }
       </div>
     }

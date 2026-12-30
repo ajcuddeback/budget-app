@@ -218,7 +218,7 @@ export function weekResult(figures: Figures | null, f: Formatters): Said {
 
 // ------------------------------------------------------------------------------------ items
 
-/** "Chase •4412", or the name alone when the account has no digits recorded. */
+/** "Northbank •4412", or the name alone when the account has no digits recorded. */
 export function accountSaid(name: string | null, lastFour: string | null): Said | null {
   if (name === null) {
     return null;

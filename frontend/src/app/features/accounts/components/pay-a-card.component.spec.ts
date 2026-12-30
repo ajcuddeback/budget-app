@@ -24,7 +24,7 @@ function account(id: string, name: string, type: Account['type'], balance: strin
   } satisfies Account;
 }
 
-const AMEX = account('amex', 'Amex', 'CREDIT_CARD', '-300.0000');
+const CITI = account('citi', 'Citi', 'CREDIT_CARD', '-300.0000');
 const VISA = account('visa', 'Visa', 'CREDIT_CARD', '-50.5000');
 const STORE = account('store', 'Store Card', 'CREDIT_CARD', '0.0000');
 const EURO_CARD = account('eur', 'Euro Card', 'CREDIT_CARD', '-80.0000', { currency: 'EUR' });
@@ -44,9 +44,9 @@ async function render(options: Options = {}) {
   await TestBed.inject(I18nService).use('en-US');
   const fixture = TestBed.createComponent(PayACardComponent);
   const set = (name: string, value: unknown) => fixture.componentRef.setInput(name, value);
-  set('cards', options.cards ?? [AMEX, VISA, STORE, EURO_CARD]);
-  set('accounts', [CHECKING, EURO, AMEX, VISA]);
-  set('minimums', options.minimums ?? { amex: '35.0000' });
+  set('cards', options.cards ?? [CITI, VISA, STORE, EURO_CARD]);
+  set('accounts', [CHECKING, EURO, CITI, VISA]);
+  set('minimums', options.minimums ?? { citi: '35.0000' });
   set('initialCardId', options.initial ?? '');
   set('defaultAccountId', options.defaultAccount ?? 'checking');
   set('today', '2026-08-20');
@@ -94,7 +94,7 @@ describe('PayACardComponent', () => {
       o.textContent?.trim(),
     );
     // The first row may name any card; it is the one that sets the currency.
-    expect(cards).toEqual(['Amex', 'Visa', 'Store Card', 'Euro Card']);
+    expect(cards).toEqual(['Citi', 'Visa', 'Store Card', 'Euro Card']);
     expect(root.querySelector<HTMLSelectElement>('#pay-a-card-from')!.value).toBe('checking');
     expect(root.querySelector<HTMLInputElement>('#pay-a-card-date')!.value).toBe('2026-08-20');
     expect(radio(root, /Balance/).checked).toBe(true);
@@ -106,7 +106,7 @@ describe('PayACardComponent', () => {
       {
         fromAccountId: 'checking',
         date: '2026-08-20',
-        cards: [{ accountId: 'amex', amount: '300' }],
+        cards: [{ accountId: 'citi', amount: '300' }],
       },
     ]);
   });
@@ -117,15 +117,15 @@ describe('PayACardComponent', () => {
 
     await pick(fixture, radio(root, /Minimum/));
     submit(root);
-    expect(submitted[0]?.cards).toEqual([{ accountId: 'amex', amount: '35' }]);
+    expect(submitted[0]?.cards).toEqual([{ accountId: 'citi', amount: '35' }]);
 
-    const without = await render({ minimums: { amex: null } });
+    const without = await render({ minimums: { citi: null } });
     expect(() => radio(without.root, /Minimum/)).toThrow();
   });
 
   it('asks for the minimum of a card it has not heard about', async () => {
     const { needed } = await render({ minimums: {} });
-    expect(needed).toEqual(['amex']);
+    expect(needed).toEqual(['citi']);
   });
 
   it('takes another amount typed, refusing a malformed or zero one', async () => {
@@ -140,7 +140,7 @@ describe('PayACardComponent', () => {
 
     type(root, '#pay-a-card-amount-0', '120.25');
     submit(root);
-    expect(submitted[0]?.cards).toEqual([{ accountId: 'amex', amount: '120.25' }]);
+    expect(submitted[0]?.cards).toEqual([{ accountId: 'citi', amount: '120.25' }]);
   });
 
   it('pays a lump sum: up to five rows, one source, one date, and shows the total', async () => {
@@ -166,7 +166,7 @@ describe('PayACardComponent', () => {
         fromAccountId: 'checking',
         date: '2026-08-20',
         cards: [
-          { accountId: 'amex', amount: '300' },
+          { accountId: 'citi', amount: '300' },
           { accountId: 'visa', amount: '50.5' },
         ],
       },

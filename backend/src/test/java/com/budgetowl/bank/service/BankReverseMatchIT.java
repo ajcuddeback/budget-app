@@ -217,7 +217,7 @@ class BankReverseMatchIT extends BankTestBase {
         bank.row("in1", daysAgo(1), "900.00", "Pay").row("in2", daysAgo(1), "900.00", "Pay");
         connectAndLink(owner, "b1", account);
         UUID card = card(owner, "Visa");
-        UUID other = card(owner, "Amex");
+        UUID other = card(owner, "Citi");
         UUID debt = createDebt(owner, "Loan", "500.00", "1.000", "10.00", null);
         UUID goal =
                 id(

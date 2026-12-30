@@ -2838,7 +2838,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -4521,7 +4521,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -4586,13 +4587,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -4644,7 +4646,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -4887,7 +4890,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -6387,7 +6390,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -6452,13 +6456,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -6510,7 +6515,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -7210,7 +7216,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -8665,7 +8671,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -11607,7 +11614,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -13290,7 +13297,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -13355,13 +13363,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -13413,7 +13422,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -15889,7 +15899,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -17608,7 +17618,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -17673,13 +17684,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -17731,7 +17743,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -20061,7 +20074,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -21780,7 +21793,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -21845,13 +21859,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -21903,7 +21918,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -24300,7 +24316,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -26019,7 +26035,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -26084,13 +26101,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -26142,7 +26160,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -28503,7 +28522,7 @@
             "debtId" : "deb-0001",
             "name" : "Visa",
             "kind" : "CREDIT_CARD",
-            "servicer" : "Chase",
+            "servicer" : "Northbank",
             "balance" : "6180.0000",
             "apr" : "22.900",
             "aprDerivable" : true,
@@ -30186,7 +30205,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -30251,13 +30271,14 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
         "kind" : "CREDIT_CARD",
         "type" : "CREDIT_CARD",
-        "servicer" : "Chase",
+        "servicer" : "Northbank",
         "currency" : "USD",
         "balance" : "6180.0000",
         "balanceSource" : "CONFIRMED",
@@ -30309,7 +30330,8 @@
         "creditLimit" : null,
         "creditLimitFromCard" : false,
         "creditUsage" : null,
-        "bankCheck" : null
+        "bankCheck" : null,
+        "replacesDebtId" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",

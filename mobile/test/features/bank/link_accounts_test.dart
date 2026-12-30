@@ -438,7 +438,7 @@ void main() {
       'accounts': [
         {
           'accountKey': 'key-loan',
-          'bankName': 'SoFi',
+          'bankName': 'Riverbank',
           'name': 'Personal Loan',
           'lastFour': null,
           'currency': 'USD',

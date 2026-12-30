@@ -354,7 +354,7 @@ class CheckInConstraintsIT extends CheckInTestBase {
                                 other,
                                 canvas.id("internet"),
                                 payee,
-                                canvas.id("chase")));
+                                canvas.id("northbank")));
     }
 
     @Test

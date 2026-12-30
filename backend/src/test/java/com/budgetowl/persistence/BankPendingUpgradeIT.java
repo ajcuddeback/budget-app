@@ -75,7 +75,7 @@ class BankPendingUpgradeIT {
                     "INSERT INTO bank_account_links (id, household_id, connection_id, account_id,"
                             + " provider_account_hash, bank_name, account_name, sync_from,"
                             + " bank_balance, balance_at) VALUES (?, ?, ?, ?, repeat('a', 64),"
-                            + " 'Amex', 'Card', CURRENT_DATE - 30, -710.07, now())",
+                            + " 'Citi', 'Card', CURRENT_DATE - 30, -710.07, now())",
                     LINK,
                     DEMO,
                     CONNECTION,

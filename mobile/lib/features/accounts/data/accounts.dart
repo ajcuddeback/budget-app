@@ -186,7 +186,7 @@ final class AccountBank {
   final int leftOutRows;
   final CalendarDate? syncFrom;
 
-  /// The bank's own name, for "Chase hasn't sent anything new…"; null: say "Your bank".
+  /// The bank's own name, for "Northbank hasn't sent anything new…"; null: say "Your bank".
   final String? bankName;
 
   /// When the bank last sent something new, only while it has gone quiet (rule 33f).

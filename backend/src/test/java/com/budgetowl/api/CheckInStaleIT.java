@@ -179,7 +179,7 @@ class CheckInStaleIT extends CheckInTestBase {
                 canvas ->
                         spend(
                                 canvas.household().member(),
-                                canvas.id("chase"),
+                                canvas.id("northbank"),
                                 "2026-08-21",
                                 "-12.00",
                                 "Corner Shop",

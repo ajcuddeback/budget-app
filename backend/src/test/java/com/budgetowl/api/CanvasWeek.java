@@ -73,15 +73,15 @@ final class CanvasWeek {
         Map<String, UUID> ids = new LinkedHashMap<>();
         clock.accept(WEEK_33_SUNDAY);
 
-        UUID chase = account("Chase", "4412");
-        ids.put("chase", chase);
+        UUID northbank = account("Northbank", "4412");
+        ids.put("northbank", northbank);
         ids.put("rent", bill("Rent", "1650.00", 1, category("Rent or mortgage")));
         ids.put("car", bill("Car payment", "342.00", 24, null));
         ids.put("internet", bill("Internet", "71.99", 25, category("Phone and internet")));
         ids.put("visa", bill("Visa", "185.00", 28, null));
         ids.put("gym", bill("Gym", "42.00", 18, category("Health")));
-        ids.put("northwind", income("Northwind Systems", "2620.00", 20, chase));
-        ids.put("rivera", income("Rivera Design", "2000.00", 5, chase));
+        ids.put("northwind", income("Northwind Systems", "2620.00", 20, northbank));
+        ids.put("rivera", income("Rivera Design", "2000.00", 5, northbank));
         ids.put(
                 "groceries",
                 id(
@@ -129,22 +129,22 @@ final class CanvasWeek {
                         // Paid from the account, so the payment is the bill's own row: a category
                         // is only a label, and an unowned 1,650 would count as unplanned (#111).
                         "{\"status\":\"PAID\",\"actualAmount\":\"1650.00\","
-                                + "\"paidFromAccountId\":\"%s\"}".formatted(chase)),
+                                + "\"paidFromAccountId\":\"%s\"}".formatted(northbank)),
                 200);
 
-        spend(chase, "2026-06-19", "-71.99", "COMCAST XFINITY", "Phone and internet");
-        spend(chase, "2026-07-19", "-71.99", "COMCAST XFINITY", "Phone and internet");
-        spend(chase, "2026-07-20", "2620.00", "Northwind Systems", "Salary");
-        spend(chase, "2026-08-03", "-120.44", "Tartine", "Eating Out");
-        spend(chase, "2026-08-05", "2000.00", "Rivera Design", "Salary");
+        spend(northbank, "2026-06-19", "-71.99", "COMCAST XFINITY", "Phone and internet");
+        spend(northbank, "2026-07-19", "-71.99", "COMCAST XFINITY", "Phone and internet");
+        spend(northbank, "2026-07-20", "2620.00", "Northwind Systems", "Salary");
+        spend(northbank, "2026-08-03", "-120.44", "Tartine", "Eating Out");
+        spend(northbank, "2026-08-05", "2000.00", "Rivera Design", "Salary");
         // Logged as the Groceries envelope's own entry, so it owns the row (#111).
         ok(
                 owner.post(
                         "/api/envelopes/" + ids.get("groceries") + "/entries",
                         "{\"amount\":\"210.00\",\"date\":\"2026-08-06\","
-                                + "\"paidFromAccountId\":\"%s\"}".formatted(chase)),
+                                + "\"paidFromAccountId\":\"%s\"}".formatted(northbank)),
                 201);
-        spend(chase, "2026-08-09", "-230.00", "Target", "Shopping");
+        spend(northbank, "2026-08-09", "-230.00", "Target", "Shopping");
 
         // Week 33: the first check-in, nothing to allocate. Its completion sets week 34's target.
         ok(owner.put(W33, null), 201);
@@ -166,23 +166,27 @@ final class CanvasWeek {
                     "week 33's next-week figure is not the canvas's 550: " + target);
         }
 
-        spend(chase, "2026-08-14", "-80.00", "City Parking", "Transit");
+        spend(northbank, "2026-08-14", "-80.00", "City Parking", "Transit");
 
         clock.accept(WEEK_34_FRIDAY);
-        ids.put("tartine", spend(chase, "2026-08-17", "-42.30", "Tartine Bakery", "Eating Out"));
-        ids.put("target", spend(chase, "2026-08-18", "-156.70", "Target", "Shopping"));
+        ids.put(
+                "tartine",
+                spend(northbank, "2026-08-17", "-42.30", "Tartine Bakery", "Eating Out"));
+        ids.put("target", spend(northbank, "2026-08-18", "-156.70", "Target", "Shopping"));
         ids.put(
                 "gymCharge",
-                spend(chase, "2026-08-18", "-126.00", "Mountain Strength Co", "Health"));
+                spend(northbank, "2026-08-18", "-126.00", "Mountain Strength Co", "Health"));
         ids.put(
                 "comcast",
-                spend(chase, "2026-08-19", "-71.99", "COMCAST XFINITY", "Phone and internet"));
-        ids.put("blueBottle", spend(chase, "2026-08-19", "-18.50", "SQ *BLUE BOTTLE", null));
-        ids.put("paycheck", spend(chase, "2026-08-20", "2620.00", "Northwind Systems", "Salary"));
-        ids.put("wholeFoods", spend(chase, "2026-08-20", "-94.10", "WHOLE FOODS", null));
-        ids.put("shell", spend(chase, "2026-08-20", "-56.00", "Shell", "Fuel"));
-        ids.put("amc", spend(chase, "2026-08-21", "-38.00", "AMC Theatres", "Entertainment"));
-        ids.put("ride", spend(chase, "2026-08-21", "-81.40", "UBER *TRIP", null));
+                spend(northbank, "2026-08-19", "-71.99", "COMCAST XFINITY", "Phone and internet"));
+        ids.put("blueBottle", spend(northbank, "2026-08-19", "-18.50", "SQ *BLUE BOTTLE", null));
+        ids.put(
+                "paycheck",
+                spend(northbank, "2026-08-20", "2620.00", "Northwind Systems", "Salary"));
+        ids.put("wholeFoods", spend(northbank, "2026-08-20", "-94.10", "WHOLE FOODS", null));
+        ids.put("shell", spend(northbank, "2026-08-20", "-56.00", "Shell", "Fuel"));
+        ids.put("amc", spend(northbank, "2026-08-21", "-38.00", "AMC Theatres", "Entertainment"));
+        ids.put("ride", spend(northbank, "2026-08-21", "-81.40", "UBER *TRIP", null));
 
         // A charge rule exists only because a completed check-in wrote one (ADR-0041). The canvas
         // household's gym mapping predates the canvas month, so it is seeded as stored state. It
@@ -194,7 +198,7 @@ final class CanvasWeek {
                   FROM bills b JOIN payees p ON p.household_id = b.household_id
                  WHERE b.id = ? AND p.name = 'Mountain Strength Co'
                 """,
-                chase,
+                northbank,
                 ids.get("gym"));
         return ids;
     }
