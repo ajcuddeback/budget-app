@@ -40,14 +40,14 @@ class RuleMatcherTest {
     @Test
     void all_lists_every_rule_the_row_meets_in_order_and_none_for_no_payee() {
         // #163: a bill's statement names need every match, so two bills are seen as two.
-        Candidate broad = rule(RuleMatchKind.CONTAINS, "teco");
+        Candidate broad = rule(RuleMatchKind.CONTAINS, "volta");
         Candidate other = rule(RuleMatchKind.EXACT, "kroger");
-        Candidate narrow = rule(RuleMatchKind.STARTS_WITH, "teco peoples");
+        Candidate narrow = rule(RuleMatchKind.STARTS_WITH, "volta pioneer");
         Candidate inCard =
                 new Candidate(
                         UUID.randomUUID(),
                         RuleMatchKind.CONTAINS,
-                        "teco",
+                        "volta",
                         CARD,
                         null,
                         null,
@@ -56,8 +56,8 @@ class RuleMatcherTest {
 
         RuleMatcher matcher = RuleMatcher.of(List.of(broad, other, narrow, inCard));
 
-        assertThat(matcher.all("TECO PEOPLES GAS", CHECKING, null)).containsExactly(broad, narrow);
-        assertThat(matcher.all("TECO PEOPLES GAS", CARD, BigDecimal.ONE))
+        assertThat(matcher.all("VOLTA PIONEER GAS", CHECKING, null)).containsExactly(broad, narrow);
+        assertThat(matcher.all("VOLTA PIONEER GAS", CARD, BigDecimal.ONE))
                 .containsExactly(broad, narrow, inCard);
         assertThat(matcher.all(null, CHECKING, null)).isEmpty();
         assertThat(matcher.all("  ", CHECKING, null)).isEmpty();

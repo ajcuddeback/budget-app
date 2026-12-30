@@ -6,6 +6,7 @@
 - **Amended:** 2026-12-09 (issue #112) — see "Amendment: a charge rule also settles a bill as a charge arrives" below
 - **Amended:** 2026-12-24 (issue #97) — payee rules are the rules of ADR-0076, and also file and
   rename new imported and synced rows
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 
 ## Context
 
@@ -107,7 +108,7 @@ payment logged by hand, or by the check-in's *Mark paid* (no charge), is never t
 - **A suggestion is never the amount alone.** The attach-time suggestion is a charge rule for the
   payee and account (`RULE_MATCH`) or a payee whose name is the bill's (`NAME_MATCH`, whole words).
   `AMOUNT_MATCH` is gone; amount fit remains an informational flag. The owner's case: a $65 payment
-  to ENT was suggested as the TECO bill.
+  to ENT was suggested as the VOLTA bill.
 - **A transaction can be linked as it is saved.** `planLink` on `POST`/`PATCH /api/transactions`
   attaches in the same database transaction, by the person's choice (the form's field). That row is
   saved without the auto-attach event, so no rule claims it first. This adds no rule-written

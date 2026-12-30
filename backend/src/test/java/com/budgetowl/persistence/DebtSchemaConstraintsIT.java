@@ -1080,7 +1080,7 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
         private String name = "Visa";
         private String kind = "CREDIT_CARD";
         private String type;
-        private String servicer = "Chase";
+        private String servicer = "Northbank";
         private String currency = "GBP";
         private String apr;
         private String minimumPayment = "118.0000";

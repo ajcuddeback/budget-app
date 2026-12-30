@@ -71,14 +71,14 @@ void main() {
     await open(
       tester,
       with_: RulesServer(
-        billNames: [RulesServer.teco, RulesServer.carLoan],
+        billNames: [RulesServer.volta, RulesServer.carLoan],
         bankRows: [RulesServer.outside],
       ),
     );
 
     expect(find.text(l.rules_section_bills.toUpperCase()), findsOneWidget);
-    expect(find.text('Payee contains TECO PEOPLES'), findsOneWidget);
-    expect(find.text(l.rules_bill_paysRange('TECO', r'$60.00', r'$80.00')), findsOneWidget);
+    expect(find.text('Payee contains VOLTA PIONEER'), findsOneWidget);
+    expect(find.text(l.rules_bill_paysRange('VOLTA', r'$60.00', r'$80.00')), findsOneWidget);
     expect(find.text(l.rules_bill_records), findsNWidgets(2));
     expect(find.text(l.rules_bill_paysDown('Honda')), findsOneWidget);
     expect(find.text(l.rules_bill_remembered), findsOneWidget);
@@ -92,20 +92,22 @@ void main() {
       tester,
       with_: RulesServer(
         billNames: [
-          {...RulesServer.teco, 'id': 'name-plain', 'matchKind': 'EXACT', 'matchText': 'TECO'},
-          RulesServer.teco,
+          {...RulesServer.volta, 'id': 'name-plain', 'matchKind': 'EXACT', 'matchText': 'VOLTA'},
+          RulesServer.volta,
         ],
       ),
     );
 
-    await tapVisible(tester, find.text('Payee contains TECO PEOPLES'));
+    await tapVisible(tester, find.text('Payee contains VOLTA PIONEER'));
     await tapVisible(tester, find.text(l.rules_edit));
-    await tester.enterText(find.widgetWithText(TextFormField, l.rules_matchText), 'TECO GAS');
+    await tester.enterText(find.widgetWithText(TextFormField, l.rules_matchText), 'VOLTA GAS');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
 
-    expect(rules.writes.map((w) => w.$1), ['PATCH /api/bills/bill-teco/statement-names/name-teco']);
+    expect(rules.writes.map((w) => w.$1), [
+      'PATCH /api/bills/bill-volta/statement-names/name-volta',
+    ]);
     expect(rules.writes.single.$2, {
-      'matchText': 'TECO GAS',
+      'matchText': 'VOLTA GAS',
       'matchKind': 'CONTAINS',
       'accountId': 'acct-checking',
     });
@@ -113,15 +115,15 @@ void main() {
   });
 
   testWidgets('a bill rule is deleted through its own route, after asking', (tester) async {
-    final (_, rules) = await open(tester, with_: RulesServer(billNames: [RulesServer.teco]));
+    final (_, rules) = await open(tester, with_: RulesServer(billNames: [RulesServer.volta]));
 
-    await tapVisible(tester, find.text('Payee contains TECO PEOPLES'));
+    await tapVisible(tester, find.text('Payee contains VOLTA PIONEER'));
     await tapVisible(tester, find.text(l.rules_remove));
     expect(rules.writes, isEmpty);
     await tapVisible(tester, find.text(l.rules_remove).last);
 
     expect(rules.writes.map((w) => w.$1), [
-      'DELETE /api/bills/bill-teco/statement-names/name-teco',
+      'DELETE /api/bills/bill-volta/statement-names/name-volta',
     ]);
     expect(find.text(l.rules_bill_removed), findsOneWidget);
   });
@@ -131,14 +133,14 @@ void main() {
       tester,
       with_: RulesServer(
         billNames: [
-          {...RulesServer.carLoan, 'billName': 'Amex', 'debtName': 'Amex', 'paysACard': true},
+          {...RulesServer.carLoan, 'billName': 'Citi', 'debtName': 'Citi', 'paysACard': true},
         ],
       ),
     );
 
     expect(find.text(l.rules_bill_byCard), findsOneWidget);
     expect(find.text(l.rules_bill_records), findsNothing);
-    expect(find.text(l.rules_bill_paysDown('Amex')), findsNothing);
+    expect(find.text(l.rules_bill_paysDown('Citi')), findsNothing);
   });
 
   testWidgets('Ask again takes back a bank-row answer, after asking', (tester) async {

@@ -126,17 +126,17 @@ class BillMatchOutcomeTest {
         UUID account = UUID.randomUUID();
         UUID rule = UUID.randomUUID();
         BillStatementName made =
-                BillStatementName.of(HOME, BILL, RuleMatchKind.CONTAINS, "TECO", account, ADA);
+                BillStatementName.of(HOME, BILL, RuleMatchKind.CONTAINS, "VOLTA", account, ADA);
         assertThat(made.householdId()).isEqualTo(HOME);
         assertThat(made.billId()).isEqualTo(BILL);
         assertThat(made.matchKind()).isEqualTo(RuleMatchKind.CONTAINS);
-        assertThat(made.matchText()).isEqualTo("TECO");
+        assertThat(made.matchText()).isEqualTo("VOLTA");
         assertThat(made.accountId()).contains(account);
         assertThat(made.chargeRuleId()).isEmpty();
-        assertThat(made.toString()).doesNotContain("TECO");
+        assertThat(made.toString()).doesNotContain("VOLTA");
 
         BillStatementName copy =
-                BillStatementName.copyOf(HOME, BILL, "TECO PEOPLES", account, rule, ADA);
+                BillStatementName.copyOf(HOME, BILL, "VOLTA PIONEER", account, rule, ADA);
         assertThat(copy.matchKind()).isEqualTo(RuleMatchKind.EXACT);
         assertThat(copy.chargeRuleId()).contains(rule);
         UUID other = UUID.randomUUID();

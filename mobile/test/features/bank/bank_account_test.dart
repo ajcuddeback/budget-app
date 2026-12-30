@@ -363,7 +363,7 @@ void main() {
       expect(bank.newRows!.latest.iso, '2026-08-18');
       expect(bank.leftOutRows, 4);
       expect(bank.syncFrom!.iso, '2026-08-01');
-      expect(bank.bankName, 'SoFi');
+      expect(bank.bankName, 'Riverbank');
       expect(bank.quietSince, DateTime.utc(2026, 8, 18, 9));
 
       final link = BankLink.fromJson(
@@ -428,7 +428,7 @@ void main() {
         pendingCount: 1,
       ),
     );
-    await revealIn(tester, find.text("SoFi hasn't sent anything new since Aug 18, 2026."));
+    await revealIn(tester, find.text("Riverbank hasn't sent anything new since Aug 18, 2026."));
     expect(find.text('You may need to sign in again at SimpleFIN Bridge.'), findsOneWidget);
     expect(find.textContaining('new transaction'), findsNothing);
     expect(find.textContaining('pending at the bank.'), findsNothing);

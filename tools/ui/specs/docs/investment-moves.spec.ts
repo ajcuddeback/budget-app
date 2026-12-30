@@ -13,11 +13,11 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 const SOFI_ROW = {
   ...(DEMO_API['/api/transactions'] as { content: Record<string, unknown>[] }).content[0],
-  id: 'txn-sofi',
+  id: 'txn-riverbank',
   date: '2026-08-19',
   amount: '-500.00',
   payeeId: null,
-  payeeName: 'SOFI INVEST',
+  payeeName: 'RIVERBANK INVEST',
   status: 'CLEARED',
 };
 
@@ -49,11 +49,11 @@ test('@doc file a row as money moved to an investment', async ({ page, doc }) =>
   await mockApi(page, { session: 'owner', investments: true, moves: 'demo' });
   await withTheTransfer(page);
   await openLedger(page, '/transactions', { clock: false });
-  const panel = await openRow(page, /^SOFI INVEST/);
+  const panel = await openRow(page, /^RIVERBANK INVEST/);
   const whatWasIt = panelRow(panel, 'What was it?');
   await doc.capture(
     'row',
-    'SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.',
+    'RIVERBANK INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.',
     { highlight: whatWasIt, step: 1 },
   );
 

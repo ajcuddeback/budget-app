@@ -61,6 +61,49 @@ class DebtPlanSweepTest {
     }
 
     @Test
+    void a_debt_a_card_took_over_counts_until_the_card_starts_and_the_card_after() {
+        AccountSeries card =
+                new AccountSeries(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        AccountType.CREDIT_CARD,
+                        USD,
+                        new BigDecimal("-4812.40"),
+                        d("2026-03-01"),
+                        true,
+                        new java.util.TreeMap<>());
+        PlanDebt handKept =
+                new PlanDebt(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        USD,
+                        null,
+                        d("2026-01-01"),
+                        null,
+                        false,
+                        always(USD, "4790.00"),
+                        d("2026-03-01"));
+        PlanDebt followed =
+                new PlanDebt(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        USD,
+                        card,
+                        d("2026-03-01"),
+                        null,
+                        true,
+                        null);
+        Inputs inputs = new Inputs(List.of(handKept, followed));
+
+        assertThat(DebtPlanSweep.on(inputs, d("2026-02-28")).get(USD).amount())
+                .as("before the card's ledger starts, the hand-kept figure")
+                .isEqualByComparingTo("4790.00");
+        assertThat(DebtPlanSweep.on(inputs, d("2026-03-01")).get(USD).amount())
+                .as("from then, the card alone: never both")
+                .isEqualByComparingTo("4812.40");
+    }
+
+    @Test
     void the_total_is_the_sum_of_what_each_known_debt_owed_that_day_in_its_currency() {
         Inputs inputs =
                 new Inputs(

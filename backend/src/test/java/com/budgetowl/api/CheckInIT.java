@@ -451,7 +451,7 @@ class CheckInIT extends CheckInTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         at(WEEK_34_FRIDAY);
-        UUID account = createAccount(owner, "Chase", "4412");
+        UUID account = createAccount(owner, "Northbank", "4412");
         UUID salary = income(owner, "Northwind Systems", "2620.00", 20, account);
 
         assertThat(step(json(ok(owner.get(W34), 200)), "WHATS_NEW"))
@@ -476,7 +476,13 @@ class CheckInIT extends CheckInTestBase {
         // Week 35: another Blue Bottle, which the rule written in week 34 places.
         at(Instant.parse("2026-08-28T12:00:00Z"));
         UUID coffee =
-                spend(owner, canvas.id("chase"), "2026-08-25", "-6.50", "SQ *BLUE BOTTLE", null);
+                spend(
+                        owner,
+                        canvas.id("northbank"),
+                        "2026-08-25",
+                        "-6.50",
+                        "SQ *BLUE BOTTLE",
+                        null);
         JsonNode week = json(ok(owner.get("/api/check-ins/2026-W35"), 200));
 
         assertThat(step(week, "CATEGORIZE"))
@@ -577,7 +583,7 @@ class CheckInIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         ok(owner.put(W34, null), 201);
-        UUID old = spend(owner, canvas.id("chase"), "2026-08-02", "-9.99", "Old Shop", null);
+        UUID old = spend(owner, canvas.id("northbank"), "2026-08-02", "-9.99", "Old Shop", null);
 
         assertThat(owner.put(W34 + "/answers/cat." + old, "{\"choice\":\"LEAVE\"}").status())
                 .isEqualTo(404);

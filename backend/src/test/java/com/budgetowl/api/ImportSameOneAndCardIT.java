@@ -240,20 +240,20 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     @Test
     void a_paid_card_item_keeps_its_date_when_it_adopts() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "2211", "0.00");
+        UUID citi = card(household.owner(), "Citi", "2211", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "500.00");
-        UUID item = createTransaction(household.owner(), amex, "2026-08-11", "-40.00", null);
+        UUID item = createTransaction(household.owner(), citi, "2026-08-11", "-40.00", null);
         assertThat(
-                        payCards(household.owner(), checking, today().toString(), amex, "40.00")
+                        payCards(household.owner(), checking, today().toString(), citi, "40.00")
                                 .status())
                 .isEqualTo(201);
         byte[] file = csv("12/08/2026,SHOP,R1,-40.00");
-        JsonNode previewed = previewOf(household.owner(), amex, file);
+        JsonNode previewed = previewOf(household.owner(), citi, file);
 
         ApiResponse committed =
                 commit(
                         household.owner(),
-                        amex,
+                        citi,
                         "CSV",
                         file,
                         CSV_OPTIONS,
@@ -541,7 +541,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_cards_last_four_as_a_whole_word_suggests_that_card() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Gold", "1234", "0.00");
+        UUID citi = card(household.owner(), "Gold", "1234", "0.00");
         card(household.owner(), "Platinum", "5678", "0.00");
 
         JsonNode previewed =
@@ -558,7 +558,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(asked.get("row").asInt()).as("the first data row").isEqualTo(2);
         assertThat(asked.get("cardPayment").get("side").asString()).isEqualTo("BANK");
         assertThat(asked.get("cardPayment").get("why").asString()).isEqualTo("LAST_FOUR");
-        assertThat(asked.get("cardPayment").get("suggested").asString()).isEqualTo(amex.toString());
+        assertThat(asked.get("cardPayment").get("suggested").asString()).isEqualTo(citi.toString());
         assertThat(asked.get("cardPayment").get("cards")).hasSize(2);
         assertThat(count("transactions")).as("a preview writes nothing").isZero();
     }
@@ -595,7 +595,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         card(household.owner(), "Platinum", null, "0.00");
 
         JsonNode previewed =
-                previewOf(household.owner(), current, csv("03/08/2026,AMEX EPAYMENT,R1,-300.00"));
+                previewOf(household.owner(), current, csv("03/08/2026,CITI EPAYMENT,R1,-300.00"));
 
         JsonNode asked = previewed.get("cardPayments").get(0).get("cardPayment");
         assertThat(asked.get("suggested").isNull()).isTrue();
@@ -609,11 +609,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID current = createAccount(household.owner(), "Current", "2211");
         UUID eur = account(household.owner(), "Euro card", "CREDIT_CARD", "EUR", "0.00");
         byte[] file =
-                csv("03/08/2026,AMEX EPAYMENT,R1,-300.00", "04/08/2026,AMEX EPAYMENT,R2,50.00");
+                csv("03/08/2026,CITI EPAYMENT,R1,-300.00", "04/08/2026,CITI EPAYMENT,R2,50.00");
 
         assertThat(previewOf(household.owner(), current, file).get("cardPayments")).isEmpty();
 
-        UUID gbp = card(household.owner(), "Amex", null, "0.00");
+        UUID gbp = card(household.owner(), "Citi", null, "0.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         assertThat(previewed.get("cardPayments")).as("the outgoing row only").hasSize(1);
         assertThat(previewed.get("cardPayments").get(0).get("cardPayment").get("cards"))
@@ -634,12 +634,12 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void one_card_is_paid_exactly_as_pay_a_card_pays_it() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        UUID older = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
-        UUID newer = createTransaction(household.owner(), amex, "2026-08-03", "-30.00", null);
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-50.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        UUID older = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID newer = createTransaction(household.owner(), citi, "2026-08-03", "-30.00", null);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
+        byte[] file = csv(today().format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-50.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
 
         ApiResponse committed =
@@ -651,7 +651,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
@@ -699,8 +699,8 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_reimport_of_a_paid_line_is_a_tier_one_duplicate_and_pays_nothing_twice() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-50.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-50.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         commit(
                 household.owner(),
@@ -710,7 +710,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 CSV_OPTIONS,
                 previewed.get("previewDigest").asString(),
                 "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                        + amex
+                        + citi
                         + "\"}]");
 
         JsonNode again = previewOf(household.owner(), current, file);
@@ -725,11 +725,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void an_unanswered_or_not_a_card_payment_line_is_an_ordinary_row_as_it_always_was() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         byte[] file =
                 csv(
-                        "03/08/2026,AMEX EPAYMENT 1234,R1,-50.00",
-                        "04/08/2026,AMEX EPAYMENT 1234,R2,-60.00");
+                        "03/08/2026,CITI EPAYMENT 1234,R1,-50.00",
+                        "04/08/2026,CITI EPAYMENT 1234,R2,-60.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
 
         ApiResponse committed =
@@ -747,7 +747,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(count("transactions WHERE transfer_group_id IS NULL")).isEqualTo(2);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
         assertThat(count("import_card_rules")).as("Not a card payment saves nothing").isZero();
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("0.0000");
     }
 
     // ====================================================================== #65, split across
@@ -757,14 +757,14 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_split_pays_each_card_in_one_group_that_remembers_the_bank_line() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         UUID visa = card(household.owner(), "Visa", "5678", "0.00");
-        createTransaction(household.owner(), amex, "2026-08-01", "-100.00", null);
+        createTransaction(household.owner(), citi, "2026-08-01", "-100.00", null);
         byte[] file = csv("03/08/2026,CARD PMT 1234 5678,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         String split =
                 "\"cardPayments\":[{\"row\":2,\"kind\":\"SPLIT\",\"parts\":[{\"cardAccountId\":\"%s\",\"amount\":\"180.00\"},{\"cardAccountId\":\"%s\",\"amount\":\"120.00\"}]}]"
-                        .formatted(amex, visa);
+                        .formatted(citi, visa);
 
         ApiResponse committed =
                 commit(
@@ -787,7 +787,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         "the first leaving leg carries the line too, so the unique index covers a split")
                 .isEqualTo(1);
         assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("-200.0000");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("80.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("80.0000");
         assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("120.0000");
         assertThat(count("card_item_payments")).as("the item was paid").isEqualTo(1);
 
@@ -803,7 +803,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_split_must_be_two_to_five_offered_cards_adding_up_exactly() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         UUID visa = card(household.owner(), "Visa", "5678", "0.00");
         byte[] file = csv("03/08/2026,CARD PMT 1234 5678,R1,-300.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
@@ -814,13 +814,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         // that is not an amount, zero.
         for (String parts :
                 List.of(
-                        one.formatted(amex, "180.00") + "," + one.formatted(visa, "119.99"),
-                        one.formatted(amex, "180.00") + "," + one.formatted(visa, "120.01"),
-                        one.formatted(amex, "300.00"),
-                        one.formatted(amex, "150.00") + "," + one.formatted(amex, "150.00"),
-                        one.formatted(amex, "150.00") + "," + one.formatted(current, "150.00"),
-                        one.formatted(amex, "150.00") + "," + one.formatted(visa, "1e2"),
-                        one.formatted(amex, "300.00") + "," + one.formatted(visa, "0"))) {
+                        one.formatted(citi, "180.00") + "," + one.formatted(visa, "119.99"),
+                        one.formatted(citi, "180.00") + "," + one.formatted(visa, "120.01"),
+                        one.formatted(citi, "300.00"),
+                        one.formatted(citi, "150.00") + "," + one.formatted(citi, "150.00"),
+                        one.formatted(citi, "150.00") + "," + one.formatted(current, "150.00"),
+                        one.formatted(citi, "150.00") + "," + one.formatted(visa, "1e2"),
+                        one.formatted(citi, "300.00") + "," + one.formatted(visa, "0"))) {
             refused.add(
                     commit(
                             household.owner(),
@@ -833,7 +833,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                     .formatted(parts)));
         }
         String six =
-                String.join(",", java.util.Collections.nCopies(6, one.formatted(amex, "50.00")));
+                String.join(",", java.util.Collections.nCopies(6, one.formatted(citi, "50.00")));
         refused.add(
                 commit(
                         household.owner(),
@@ -857,13 +857,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_line_is_paired_with_the_cards_own_row_and_ends_as_a_pay_a_card_payment_does() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        UUID older = createTransaction(household.owner(), amex, "2026-08-01", "-200.00", null);
-        UUID newer = createTransaction(household.owner(), amex, "2026-08-02", "-150.00", null);
-        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        UUID older = createTransaction(household.owner(), citi, "2026-08-01", "-200.00", null);
+        UUID newer = createTransaction(household.owner(), citi, "2026-08-02", "-150.00", null);
+        UUID theirRow = createTransaction(household.owner(), citi, "2026-08-04", "300.00", null);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", null);
         byte[] file =
-                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+                csv(today().minusDays(3).format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-300.00");
         jdbc.update(
                 "UPDATE transactions SET date = ? WHERE id = ?", today().minusDays(2), theirRow);
         JsonNode previewed = previewOf(household.owner(), current, file);
@@ -881,7 +881,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
@@ -935,19 +935,19 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_cards_cash_back_is_never_offered_for_pairing_and_the_import_commits() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
         // A statement credit of the payment's amount, inside the 3-day window (#148).
         ApiResponse credit =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/cash-back",
+                                "/api/accounts/" + citi + "/cash-back",
                                 "{\"amount\":\"300.00\",\"date\":\"%s\"}"
                                         .formatted(today().minusDays(2)));
         assertThat(credit.status()).as(credit.body()).isEqualTo(201);
         UUID creditRow = UUID.fromString(credit.stringField("transactionId"));
         byte[] file =
-                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+                csv(today().minusDays(3).format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-300.00");
 
         JsonNode previewed = previewOf(household.owner(), current, file);
         JsonNode choice =
@@ -963,7 +963,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
@@ -981,20 +981,20 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void with_cash_back_and_a_real_payment_on_the_card_the_real_one_is_offered() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
         ApiResponse credit =
                 household
                         .owner()
                         .post(
-                                "/api/accounts/" + amex + "/cash-back",
+                                "/api/accounts/" + citi + "/cash-back",
                                 "{\"amount\":\"300.00\",\"date\":\"%s\"}"
                                         .formatted(today().minusDays(3)));
         assertThat(credit.status()).as(credit.body()).isEqualTo(201);
         UUID theirRow =
                 createTransaction(
-                        household.owner(), amex, today().minusDays(2).toString(), "300.00", null);
+                        household.owner(), citi, today().minusDays(2).toString(), "300.00", null);
         byte[] file =
-                csv(today().minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+                csv(today().minusDays(3).format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-300.00");
 
         JsonNode previewed = previewOf(household.owner(), current, file);
         JsonNode choice =
@@ -1011,7 +1011,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
@@ -1023,7 +1023,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
         UUID savings = createAccount(household.owner(), "Savings", null);
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
         household
                 .owner()
                 .post(
@@ -1032,13 +1032,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         {"fromAccountId":"%s","toAccountId":"%s","date":"2026-08-04",
                          "amount":"300.00"}
                         """
-                                .formatted(savings, amex));
+                                .formatted(savings, citi));
 
         JsonNode previewed =
                 previewOf(
                         household.owner(),
                         current,
-                        csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00"));
+                        csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00"));
 
         JsonNode choice =
                 previewed.get("cardPayments").get(0).get("cardPayment").get("cards").get(0);
@@ -1049,8 +1049,8 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_pair_is_only_offered_for_a_card_the_preview_matched_and_never_by_id() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
 
         ApiResponse nothingToPair =
@@ -1062,7 +1062,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         digest,
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(nothingToPair.status()).isEqualTo(400);
@@ -1077,11 +1077,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void an_incoming_row_on_a_card_offers_the_other_accounts_payment_and_pairs_on_yes() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        UUID older = createTransaction(household.owner(), amex, "2026-08-01", "-200.00", null);
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        UUID older = createTransaction(household.owner(), citi, "2026-08-01", "-200.00", null);
         UUID theirs = createTransaction(household.owner(), current, "2026-08-10", "-80.00", null);
         byte[] file = csv("12/08/2026,PAYMENT THANK YOU,R1,80.00", "13/08/2026,REFUND,R2,5.00");
-        JsonNode previewed = previewOf(household.owner(), amex, file);
+        JsonNode previewed = previewOf(household.owner(), citi, file);
         assertThat(previewed.get("cardPayments")).as("only the row that has a match").hasSize(1);
         JsonNode asked = previewed.get("cardPayments").get(0).get("cardPayment");
         assertThat(asked.get("side").asString()).isEqualTo("CARD");
@@ -1092,7 +1092,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         ApiResponse committed =
                 commit(
                         household.owner(),
-                        amex,
+                        citi,
                         "CSV",
                         file,
                         CSV_OPTIONS,
@@ -1134,7 +1134,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         // #170: that row is a loan's payment; pairing it would make it a transfer leg too.
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
         UUID theirs = createTransaction(household.owner(), current, "2026-08-10", "-80.00", null);
         ApiResponse loan =
                 household
@@ -1158,13 +1158,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
         byte[] file = csv("12/08/2026,PAYMENT THANK YOU,R1,80.00");
 
-        JsonNode previewed = previewOf(household.owner(), amex, file);
+        JsonNode previewed = previewOf(household.owner(), citi, file);
 
         assertThat(previewed.get("cardPayments")).as("nothing to pair it with").isEmpty();
         assertThat(
                         commit(
                                         household.owner(),
-                                        amex,
+                                        citi,
                                         "CSV",
                                         file,
                                         CSV_OPTIONS,
@@ -1183,16 +1183,16 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     @Test
     void an_incoming_card_row_with_no_match_imports_as_it_always_did() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         byte[] file = csv("12/08/2026,PAYMENT THANK YOU,R1,80.00");
 
-        JsonNode previewed = previewOf(household.owner(), amex, file);
+        JsonNode previewed = previewOf(household.owner(), citi, file);
 
         assertThat(previewed.get("cardPayments")).isEmpty();
         assertThat(
                         commit(
                                         household.owner(),
-                                        amex,
+                                        citi,
                                         "CSV",
                                         file,
                                         CSV_OPTIONS,
@@ -1210,7 +1210,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         UUID current = createAccount(household.owner(), "Current", "2211");
         UUID gold = card(household.owner(), "Gold", null, "0.00");
         card(household.owner(), "Platinum", null, "0.00");
-        byte[] first = csv("03/08/2026,AMEX EPAYMENT 1234567,R1,-300.00");
+        byte[] first = csv("03/08/2026,CITI EPAYMENT 1234567,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, first);
         assertThat(
                         previewed
@@ -1234,13 +1234,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         ApiResponse listed = household.owner().get("/api/accounts/" + gold + "/import-card-rules");
         assertThat(listed.status()).isEqualTo(200);
         JsonNode rule = JSON.readTree(listed.body()).get("content").get(0);
-        assertThat(rule.get("pattern").asString()).isEqualTo("AMEX EPAYMENT");
+        assertThat(rule.get("pattern").asString()).isEqualTo("CITI EPAYMENT");
 
         JsonNode next =
                 previewOf(
                         household.owner(),
                         current,
-                        csv("03/09/2026,Amex Epayment 9988776,R9,-45.00"));
+                        csv("03/09/2026,Citi Epayment 9988776,R9,-45.00"));
         JsonNode asked = next.get("cardPayments").get(0).get("cardPayment");
         assertThat(asked.get("why").asString()).isEqualTo("RULE");
         assertThat(asked.get("suggested").asString()).isEqualTo(gold.toString());
@@ -1268,7 +1268,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         previewOf(
                                         household.owner(),
                                         current,
-                                        csv("03/09/2026,Amex Epayment 9988776,R9,-45.00"))
+                                        csv("03/09/2026,Citi Epayment 9988776,R9,-45.00"))
                                 .get("cardPayments")
                                 .get(0)
                                 .get("cardPayment")
@@ -1286,7 +1286,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         for (UUID chosen : List.of(gold, platinum)) {
             byte[] file =
                     csv(
-                            "03/08/2026,AMEX EPAYMENT "
+                            "03/08/2026,CITI EPAYMENT "
                                     + (chosen == gold ? "11111" : "22222")
                                     + ",R1,-30.00");
             JsonNode previewed = previewOf(household.owner(), current, file);
@@ -1360,11 +1360,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void undoing_the_import_deletes_the_transfer_it_wrote_with_its_effects() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        UUID item = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
-        UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
-        UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-150.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        UUID item = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID bill = bill(household.owner(), "Citi payment", "100.00", 15);
+        UUID debt = manualDebt(household.owner(), "Citi debt", citi, "1000.00", "25.00", bill);
+        byte[] file = csv(today().format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-150.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         ApiResponse committed =
                 commit(
@@ -1375,7 +1375,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
         assertThat(count("debt_payments")).isEqualTo(1);
 
@@ -1403,7 +1403,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void undoing_an_import_that_split_a_payment_removes_every_transfer_and_the_group() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         UUID visa = card(household.owner(), "Visa", "5678", "0.00");
         byte[] file = csv("03/08/2026,CARD PMT 1234 5678,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
@@ -1416,7 +1416,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"SPLIT\",\"parts\":[{\"cardAccountId\":\"%s\",\"amount\":\"100.00\"},{\"cardAccountId\":\"%s\",\"amount\":\"200.00\"}]}]"
-                                .formatted(amex, visa));
+                                .formatted(citi, visa));
         assertThat(count("card_payment_groups")).isEqualTo(1);
 
         ApiResponse undone =
@@ -1437,8 +1437,8 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_card_added_after_the_preview_makes_the_preview_stale() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         card(household.owner(), "Another", null, "0.00");
 
@@ -1451,7 +1451,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(stale.status()).isEqualTo(409);
@@ -1464,17 +1464,17 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
         UUID savings = createAccount(household.owner(), "Savings", null);
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00", "04/08/2026,GROCER,R2,-9.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00", "04/08/2026,GROCER,R2,-9.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
 
         List<ApiResponse> refused =
                 List.of(
                         answer(household, current, file, digest, 1, "CARD", savings),
                         answer(household, current, file, digest, 1, "CARD", null),
-                        answer(household, current, file, digest, 2, "CARD", amex),
-                        answer(household, current, file, digest, 99, "CARD", amex),
-                        answer(household, current, file, digest, 1, "NOT_CARD", amex));
+                        answer(household, current, file, digest, 2, "CARD", citi),
+                        answer(household, current, file, digest, 99, "CARD", citi),
+                        answer(household, current, file, digest, 1, "NOT_CARD", citi));
 
         assertThat(refused).extracting(ApiResponse::status).containsOnly(400);
         assertThat(
@@ -1490,7 +1490,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                                 "\"previewDigest\":\""
                                                         + digest
                                                         + "\",\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                                        + amex
+                                                        + citi
                                                         + "\"},{\"row\":2,\"kind\":\"NOT_CARD\"}]"))
                                 .status())
                 .as("a row is answered once")
@@ -1502,9 +1502,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void another_households_card_is_a_404_and_nothing_of_theirs_is_touched() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         Theirs theirs = seedASecondHousehold();
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
 
         ApiResponse single = answer(household, current, file, digest, 1, "CARD", theirs.card());
@@ -1517,7 +1517,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         digest,
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"SPLIT\",\"parts\":[{\"cardAccountId\":\"%s\",\"amount\":\"100.00\"},{\"cardAccountId\":\"%s\",\"amount\":\"200.00\"}]}]"
-                                .formatted(amex, theirs.card()));
+                                .formatted(citi, theirs.card()));
 
         assertThat(single.status()).isEqualTo(404);
         assertThat(inASplit.status()).isEqualTo(404);
@@ -1532,7 +1532,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 .owner()
                                 .delete(
                                         "/api/accounts/"
-                                                + amex
+                                                + citi
                                                 + "/import-card-rules/"
                                                 + theirs.rule())
                                 .status())
@@ -1557,12 +1557,12 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_viewer_is_refused_before_anything_is_parsed_and_csrf_is_required() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
         String answers =
                 "\"answers\":[{\"row\":2,\"sameOne\":\"SAME\"}],\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                        + amex
+                        + citi
                         + "\"}]";
 
         ApiResponse viewer =
@@ -1601,9 +1601,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_member_over_the_bearer_transport_gets_the_same_answers() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         ApiClient phone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         JsonNode previewed = previewOf(phone, current, file);
         assertThat(previewed.get("cardPayments")).hasSize(1);
 
@@ -1616,13 +1616,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("300.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("300.0000");
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
-        assertThat(viewerPhone.get("/api/accounts/" + amex + "/import-card-rules").status())
+        assertThat(viewerPhone.get("/api/accounts/" + citi + "/import-card-rules").status())
                 .isEqualTo(200);
     }
 
@@ -1638,11 +1638,11 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "1000.00");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
-        UUID one = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
-        UUID two = createTransaction(household.owner(), amex, "2026-08-02", "-25.00", null);
-        manualDebt(household.owner(), "Amex debt", amex, "500.00", "25.00", null);
-        byte[] file = csv(today().format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-40.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
+        UUID one = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID two = createTransaction(household.owner(), citi, "2026-08-02", "-25.00", null);
+        manualDebt(household.owner(), "Citi debt", citi, "500.00", "25.00", null);
+        byte[] file = csv(today().format(DAY_FIRST) + ",CITI EPAYMENT 1234,R1,-40.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         String digest = previewed.get("previewDigest").asString();
 
@@ -1662,7 +1662,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                         CSV_OPTIONS,
                                         digest,
                                         "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
-                                                + amex
+                                                + citi
                                                 + "\"}]");
                             });
             Future<ApiResponse> paying =
@@ -1673,7 +1673,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                         household.member(),
                                         checking,
                                         today().toString(),
-                                        amex,
+                                        citi,
                                         "25.00");
                             });
             go.countDown();
@@ -1702,13 +1702,13 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
             throws Exception {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "0.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "0.00");
         UUID visa = card(household.owner(), "Visa", "5678", "0.00");
         byte[] file = csv("03/08/2026,CARD PMT 1234 5678,R1,-300.00");
         String digest = previewOf(household.owner(), current, file).get("previewDigest").asString();
         String split =
                 "\"cardPayments\":[{\"row\":2,\"kind\":\"SPLIT\",\"parts\":[{\"cardAccountId\":\"%s\",\"amount\":\"100.00\"},{\"cardAccountId\":\"%s\",\"amount\":\"200.00\"}]}]"
-                        .formatted(amex, visa);
+                        .formatted(citi, visa);
         String notACard = "\"cardPayments\":[{\"row\":2,\"kind\":\"NOT_CARD\"}]";
 
         CountDownLatch go = new CountDownLatch(1);
@@ -1838,14 +1838,14 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     @Test
     void undo_keeps_the_date_of_an_adopted_card_item_that_is_now_paid() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "Amex", "2211", "0.00");
+        UUID citi = card(household.owner(), "Citi", "2211", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "500.00");
-        UUID item = createTransaction(household.owner(), amex, "2026-08-11", "-40.00", null);
+        UUID item = createTransaction(household.owner(), citi, "2026-08-11", "-40.00", null);
         byte[] file = csv("12/08/2026,SHOP,R1,-40.00");
-        JsonNode previewed = previewOf(household.owner(), amex, file);
+        JsonNode previewed = previewOf(household.owner(), citi, file);
         commit(
                 household.owner(),
-                amex,
+                citi,
                 "CSV",
                 file,
                 CSV_OPTIONS,
@@ -1853,7 +1853,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 "\"answers\":[{\"row\":2,\"sameOne\":\"SAME\"}]");
         assertThat(dateOf(item)).isEqualTo("2026-08-12");
         assertThat(
-                        payCards(household.owner(), checking, today().toString(), amex, "40.00")
+                        payCards(household.owner(), checking, today().toString(), citi, "40.00")
                                 .status())
                 .isEqualTo(201);
 
@@ -1988,10 +1988,10 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void undo_of_a_pair_refuses_when_somebody_added_an_allocation_to_its_payment() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        createTransaction(household.owner(), amex, "2026-08-01", "-100.00", null);
-        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        createTransaction(household.owner(), citi, "2026-08-01", "-100.00", null);
+        UUID theirRow = createTransaction(household.owner(), citi, "2026-08-04", "300.00", null);
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         ApiResponse committed =
                 commit(
@@ -2002,12 +2002,12 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
         assertThat(count("import_pair_allocations")).as("the import's own, recorded").isEqualTo(1);
         // The payment is 300.00 and the import paid 100.00 of it: a person pays 50.00 more.
-        UUID later = createTransaction(household.owner(), amex, "2026-08-06", "-50.00", null);
+        UUID later = createTransaction(household.owner(), citi, "2026-08-06", "-50.00", null);
         jdbc.update(
                 "INSERT INTO card_item_payments (id, household_id, item_id, payment_id, amount)"
                         + " SELECT gen_random_uuid(), household_id, ?, ?, 50.00 FROM transactions"
@@ -2036,10 +2036,10 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     void a_pair_split_by_hand_releases_its_items_and_the_import_still_undoes_cleanly() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        createTransaction(household.owner(), amex, "2026-08-01", "-100.00", null);
-        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        createTransaction(household.owner(), citi, "2026-08-01", "-100.00", null);
+        UUID theirRow = createTransaction(household.owner(), citi, "2026-08-04", "300.00", null);
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         ApiResponse committed =
                 commit(
@@ -2050,7 +2050,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                         CSV_OPTIONS,
                         previewed.get("previewDigest").asString(),
                         "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                + amex
+                                + citi
                                 + "\"}]");
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
         assertThat(count("card_item_payments")).isEqualTo(1);
@@ -2136,9 +2136,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
             throws Exception {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
-        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
-        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
-        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        UUID citi = card(household.owner(), "Citi", "1234", "-1000.00");
+        UUID theirRow = createTransaction(household.owner(), citi, "2026-08-04", "300.00", null);
+        byte[] file = csv("03/08/2026,CITI EPAYMENT 1234,R1,-300.00");
         JsonNode previewed = previewOf(household.owner(), current, file);
         String digest = previewed.get("previewDigest").asString();
 
@@ -2163,7 +2163,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                             CSV_OPTIONS,
                                             digest,
                                             "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
-                                                    + amex
+                                                    + citi
                                                     + "\"}]"));
             awaitABackendBlockedBy(holder);
             holder.commit();

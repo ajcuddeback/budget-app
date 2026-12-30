@@ -401,7 +401,7 @@ void main() {
 
       expect(text('From which month?'), findsNothing);
 
-      await type(tester, 'Who you owe it to', 'Chase Bank');
+      await type(tester, 'Who you owe it to', 'Northbank Bank');
       expect(text('From which month?'), findsNothing, reason: 'a servicer is not dated');
 
       await type(tester, 'Minimum payment', '999');

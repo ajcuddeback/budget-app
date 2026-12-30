@@ -9,7 +9,7 @@ const item = (sameOffered: boolean): ImportAttention => ({
   kind: 'SUSPECTED_DUPLICATE',
   date: '2026-11-04',
   amount: '-120.0000',
-  payeeName: 'AMEX EPAYMENT',
+  payeeName: 'CITI EPAYMENT',
   code: null,
   column: null,
   text: null,
@@ -17,7 +17,7 @@ const item = (sameOffered: boolean): ImportAttention => ({
   likelyMatch: {
     transactionId: 't1',
     date: '2026-11-03',
-    payeeName: '<b>Amex</b>',
+    payeeName: '<b>Citi</b>',
     amount: '-120.0000',
     adoptable: { date: true, payee: false },
     sameOffered,
@@ -47,7 +47,7 @@ describe('ImportSameOneComponent', () => {
     expect(text).toContain('Nov 3, 2026');
     expect(text).toContain('$120.00');
     // The payee is text, never markup.
-    expect(text).toContain('<b>Amex</b>');
+    expect(text).toContain('<b>Citi</b>');
     expect(root.querySelector('b')).toBeNull();
     expect(radios(root).map((r) => r.labels?.[0]?.textContent?.trim())).toEqual([
       'Same one',

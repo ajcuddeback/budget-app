@@ -37,7 +37,7 @@ const VISA: Debt = {
   name: 'Visa',
   kind: 'CREDIT_CARD',
   type: 'CREDIT_CARD',
-  servicer: 'Chase',
+  servicer: 'Northbank',
   currency: 'GBP',
   balance: '6180.0000',
   balanceSource: 'CONFIRMED',
@@ -208,8 +208,8 @@ describe('the three-way PATCH', () => {
   it('clears the servicer with a null and leaves it alone when untouched', () => {
     expect(buildDebtPatch(VISA, formFor(VISA, { servicer: '   ' })).servicer).toBeNull();
     expect('servicer' in buildDebtPatch(VISA, formFor(VISA))).toBe(false);
-    expect(buildDebtPatch(VISA, formFor(VISA, { servicer: 'Chase Bank' })).servicer).toBe(
-      'Chase Bank',
+    expect(buildDebtPatch(VISA, formFor(VISA, { servicer: 'Northbank Bank' })).servicer).toBe(
+      'Northbank Bank',
     );
   });
 
@@ -463,8 +463,8 @@ describe('buildLogPayment', () => {
       buildConfirmBalance({ balance: ' 8900.00 ', balanceDate: '2026-09-01', note: '  ' }),
     ).toEqual({ balance: '8900.00', balanceDate: '2026-09-01' });
     expect(
-      buildConfirmBalance({ balance: '8900.00', balanceDate: '2026-09-01', note: 'Chase' }),
-    ).toEqual({ balance: '8900.00', balanceDate: '2026-09-01', note: 'Chase' });
+      buildConfirmBalance({ balance: '8900.00', balanceDate: '2026-09-01', note: 'Northbank' }),
+    ).toEqual({ balance: '8900.00', balanceDate: '2026-09-01', note: 'Northbank' });
   });
 });
 

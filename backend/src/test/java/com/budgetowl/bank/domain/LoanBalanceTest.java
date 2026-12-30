@@ -38,7 +38,7 @@ class LoanBalanceTest {
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 "a".repeat(64),
-                "SoFi",
+                "Riverbank",
                 "Personal Loan",
                 false);
     }
@@ -55,7 +55,7 @@ class LoanBalanceTest {
         assertThat(link.bankBalance(USD)).contains(Money.of(new BigDecimal("4800.00"), USD));
         assertThat(link.balanceAt()).isEqualTo(at);
         assertThat(link.createdDebt()).isFalse();
-        assertThat(link.toString()).doesNotContain("SoFi", "4800");
+        assertThat(link.toString()).doesNotContain("Riverbank", "4800");
     }
 
     @Test
@@ -65,13 +65,14 @@ class LoanBalanceTest {
         UUID debt = UUID.randomUUID();
 
         BankLoanLink link =
-                BankLoanLink.of(household, connection, debt, "b".repeat(64), "SoFi", "Loan", true);
+                BankLoanLink.of(
+                        household, connection, debt, "b".repeat(64), "Riverbank", "Loan", true);
 
         assertThat(link.householdId()).isEqualTo(household);
         assertThat(link.connectionId()).isEqualTo(connection);
         assertThat(link.debtId()).isEqualTo(debt);
         assertThat(link.providerAccountHash()).isEqualTo("b".repeat(64));
-        assertThat(link.bankName()).isEqualTo("SoFi");
+        assertThat(link.bankName()).isEqualTo("Riverbank");
         assertThat(link.accountName()).isEqualTo("Loan");
         assertThat(link.createdDebt()).isTrue();
         assertThat(link.id()).isNull();

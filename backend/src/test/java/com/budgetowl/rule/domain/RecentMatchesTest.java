@@ -85,19 +85,19 @@ class RecentMatchesTest {
 
     @Test
     void statement_names_count_money_out_only_and_a_shared_name_counts_for_both_bills() {
-        Candidate teco = name(RuleMatchKind.CONTAINS, "teco", null);
-        Candidate tecoGas = name(RuleMatchKind.STARTS_WITH, "TECO PEOPLES", null);
-        Candidate onCard = name(RuleMatchKind.CONTAINS, "teco", CARD);
+        Candidate volta = name(RuleMatchKind.CONTAINS, "volta", null);
+        Candidate tecoGas = name(RuleMatchKind.STARTS_WITH, "VOLTA PIONEER", null);
+        Candidate onCard = name(RuleMatchKind.CONTAINS, "volta", CARD);
         List<Row> rows =
                 List.of(
-                        row("2026-12-20", "65.00", "TECO PEOPLES GAS", CHECKING),
-                        row("2026-12-03", "-65.00", "TECO PEOPLES GAS", CHECKING),
-                        row("2026-11-03", "-61.10", "TECO", CHECKING));
+                        row("2026-12-20", "65.00", "VOLTA PIONEER GAS", CHECKING),
+                        row("2026-12-03", "-65.00", "VOLTA PIONEER GAS", CHECKING),
+                        row("2026-11-03", "-61.10", "VOLTA", CHECKING));
 
-        Map<UUID, Recent> found = RecentMatches.everyMatch(List.of(teco, tecoGas, onCard), rows);
+        Map<UUID, Recent> found = RecentMatches.everyMatch(List.of(volta, tecoGas, onCard), rows);
 
-        assertThat(found.get(teco.id()).count()).as("a refund is not a payment").isEqualTo(2);
-        assertThat(found.get(teco.id()).latest()).contains(rows.get(1));
+        assertThat(found.get(volta.id()).count()).as("a refund is not a payment").isEqualTo(2);
+        assertThat(found.get(volta.id()).latest()).contains(rows.get(1));
         assertThat(found.get(tecoGas.id()).count()).isEqualTo(1);
         assertThat(found.get(onCard.id())).as("only rows in its account").isEqualTo(Recent.NONE);
     }

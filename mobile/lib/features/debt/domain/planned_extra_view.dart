@@ -20,7 +20,7 @@ Said plannedExtraProgressSaid(PlannedExtra row, Formats f) => switch (plannedExt
 };
 
 /// Who an upcoming row is for: the debt's name, or *Let the plan decide (Visa now)* in this month
-/// and *Let the plan decide (Erica Discover in June 2027)* in a later one (#134): the rung that
+/// and *Let the plan decide (Jordan Card in June 2027)* in a later one (#134): the rung that
 /// owes changes as they clear, and the server names the one for the row's own month.
 ///
 /// [thisMonth] is the current `YYYY-MM`; [f] words the row's month.

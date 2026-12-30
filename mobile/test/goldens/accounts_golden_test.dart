@@ -41,7 +41,7 @@ Future<TestPhone> _accounts(
   return phone;
 }
 
-/// The demo household with its checking account linked to SoFi (a gap of $46.60), the car loan
+/// The demo household with its checking account linked to Riverbank (a gap of $46.60), the car loan
 /// kept from the bank, and the debt recording's debts — an estimate among them.
 Future<TestPhone> _allGroups(WidgetTester tester, Variant v, {String who = 'owner'}) async {
   final server = FixtureServer.load('demo', state: 'demo')
@@ -54,7 +54,7 @@ Future<TestPhone> _allGroups(WidgetTester tester, Variant v, {String who = 'owne
               'id': 'lln-1',
               'debtId': 'deb-0002',
               'debtName': 'Car loan',
-              'bankName': 'SoFi',
+              'bankName': 'Riverbank',
               'bankAccountName': 'Auto Loan',
               'createdDebt': false,
               'flag': null,

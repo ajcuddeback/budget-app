@@ -76,7 +76,7 @@ public class ChargeRuleService {
 
     /**
      * Every rule for these bills, for the Bills &amp; Income rows' <em>"Mapped · COMCAST XFINITY ·
-     * Chase •4412"</em> without a request per bill. A {@code VIEWER} may read.
+     * Northbank •4412"</em> without a request per bill. A {@code VIEWER} may read.
      */
     @Transactional(readOnly = true)
     public Map<UUID, List<ChargeRuleView>> forBills(UUID actorId, Set<UUID> billIds) {

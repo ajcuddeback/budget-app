@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **A card you track by hand can follow your bank's card**, so it shows once. Any debt can be removed from the plan and put back.
+
 ## [0.10.0] - 2026-12-29
 
 ### What's new

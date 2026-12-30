@@ -637,14 +637,14 @@ describe('ScenarioPage', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     root(fixture)
-      .querySelector<HTMLButtonElement>('button[aria-label="Duplicate Pay Tesla off early"]')!
+      .querySelector<HTMLButtonElement>('button[aria-label="Duplicate Pay the car off early"]')!
       .click();
     await settle(fixture);
     root(fixture).querySelector<HTMLButtonElement>('dialog button[type="submit"]')!.click();
     await settle(fixture);
 
     expect(service.create).toHaveBeenCalledWith({
-      name: 'Pay Tesla off early copy',
+      name: 'Pay the car off early copy',
       copyOf: 's1',
     });
     expect(navigate).toHaveBeenCalledWith(['/planner', 's9']);
@@ -656,7 +656,7 @@ describe('ScenarioPage', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     root(fixture)
-      .querySelector<HTMLButtonElement>('button[aria-label="Delete Pay Tesla off early"]')!
+      .querySelector<HTMLButtonElement>('button[aria-label="Delete Pay the car off early"]')!
       .click();
     await settle(fixture);
     expect(root(fixture).querySelector('dialog')?.textContent).toContain(
@@ -692,7 +692,7 @@ describe('ScenarioPage', () => {
     expect(service.get).toHaveBeenCalledWith('s1');
 
     expect(text(fixture)).toContain('Cheaper flat');
-    expect(text(fixture)).not.toContain('Pay Tesla off early');
+    expect(text(fixture)).not.toContain('Pay the car off early');
     root(fixture)
       .querySelector<HTMLButtonElement>('button[aria-label="Delete Cheaper flat"]')!
       .click();

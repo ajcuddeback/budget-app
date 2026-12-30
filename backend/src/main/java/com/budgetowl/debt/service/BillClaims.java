@@ -645,7 +645,7 @@ public class BillClaims {
      *   <li>one typed on the loan that claims no date and may pay the chosen one ({@link #mayPay}):
      *       an undecided one from before V100 with the date in its window, or the possible tier;
      *   <li>one that answers <b>the date the row's own date claims</b> ({@link #claimedDueForRow},
-     *       never a date a different row holds): the Tesla loan's $886.79 typed on 25 December
+     *       never a date a different row holds): the AutoFin loan's $852.40 typed on 25 December
      *       claims the 24th, as the bank's row of the 25th does, so that row linked to 7 January is
      *       asked about, never skipped silently (round 4, item 3);
      *   <li>one typed within {@value #WEAK_DAYS} days of the row for the row's very amount that

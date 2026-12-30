@@ -244,13 +244,15 @@ class AccountRequestsTest {
     void keepsTheDigitsOutOfTheLoggedFormOfEveryRequestBody() {
         // Spring MVC logs the deserialized body at DEBUG, and a record's generated toString would
         // print every component (ADR-0028, and the bug slice 2's disclosure test caught).
-        assertThat(create("Chase", "4412", "CHECKING", "GBP", "-1234.5678").toString())
+        assertThat(create("Northbank", "4412", "CHECKING", "GBP", "-1234.5678").toString())
                 .doesNotContain("4412")
-                .doesNotContain("Chase")
+                .doesNotContain("Northbank")
                 .doesNotContain("1234.5678");
-        assertThat(update("{\"version\":7,\"lastFour\":\"4412\",\"name\":\"Chase\"}").toString())
+        assertThat(
+                        update("{\"version\":7,\"lastFour\":\"4412\",\"name\":\"Northbank\"}")
+                                .toString())
                 .doesNotContain("4412")
-                .doesNotContain("Chase");
+                .doesNotContain("Northbank");
     }
 
     // ---------------------------------------------------------------------------------- helpers

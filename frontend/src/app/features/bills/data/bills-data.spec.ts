@@ -358,26 +358,26 @@ describe('buildBillCreate', () => {
 
 describe('Paid from on a bill', () => {
   it('is sent when chosen, and set and cleared by a patch', () => {
-    expect(buildBillCreate(billForm({ paidFromAccountId: 'amex' }))).toMatchObject({
-      paidFromAccountId: 'amex',
+    expect(buildBillCreate(billForm({ paidFromAccountId: 'citi' }))).toMatchObject({
+      paidFromAccountId: 'citi',
     });
     expect('paidFromAccountId' in buildBillCreate(billForm())).toBe(false);
-    expect(buildBillPatch(RENT, billForm({ paidFromAccountId: 'amex' }))).toEqual({
+    expect(buildBillPatch(RENT, billForm({ paidFromAccountId: 'citi' }))).toEqual({
       version: 1,
-      paidFromAccountId: 'amex',
+      paidFromAccountId: 'citi',
     });
-    expect(buildBillPatch({ ...RENT, paidFromAccountId: 'amex' }, billForm())).toEqual({
+    expect(buildBillPatch({ ...RENT, paidFromAccountId: 'citi' }, billForm())).toEqual({
       version: 1,
       paidFromAccountId: null,
     });
   });
 
   it('is what Mark paid uses, ahead of the last account, and asks again once archived', () => {
-    expect(markPaidAccount({ ...RENT, paidFromAccountId: 'amex' }, 'checking')).toBe('amex');
+    expect(markPaidAccount({ ...RENT, paidFromAccountId: 'citi' }, 'checking')).toBe('citi');
     expect(markPaidAccount(RENT, 'checking')).toBe('checking');
     expect(
       markPaidAccount(
-        { ...RENT, paidFromAccountId: 'amex', paidFromAccountArchived: true },
+        { ...RENT, paidFromAccountId: 'citi', paidFromAccountArchived: true },
         'checking',
       ),
     ).toBeNull();

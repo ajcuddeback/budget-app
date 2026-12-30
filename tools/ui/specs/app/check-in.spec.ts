@@ -97,7 +97,7 @@ test.describe('the weekly check-in, as an owner', () => {
     }
 
     // Step 3: the repeating Comcast charge, mapped to Internet.
-    await expect(page.getByText(/A repeating \$71\.99 has hit Chase •4412/)).toBeVisible();
+    await expect(page.getByText(/A repeating \$71\.99 has hit Northbank •4412/)).toBeVisible();
     await page.getByRole('button', { name: 'Yes, add it' }).click();
     await expect(page.getByText(/Attached to Internet/)).toBeVisible();
     await expect(page.locator('ul.bill-rows')).toBeVisible();

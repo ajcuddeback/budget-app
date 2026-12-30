@@ -6,7 +6,7 @@ needs no category, and it stays out of every spending and income total.
 
 You can do it two ways:
 
-- **File a row you already have.** Your bank sent a row like "SOFI INVEST −500.00". Mark it as
+- **File a row you already have.** Your bank sent a row like "RIVERBANK INVEST −500.00". Mark it as
   money moved to (or from) the investment.
 - **Add or take out money on the investment.** Nightjar Budget records the row in your account for
   you. When your bank later sends the same row, Nightjar knows it is the same one.
@@ -27,7 +27,7 @@ These steps are for the web app. The app on your phone has the same screens,
 
 1. Go to **Transactions**, select the row, then select **What was it?** in its details.
 
-   ![SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.](../images/move-money-to-and-from-an-investment--row.png)
+   ![RIVERBANK INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.](../images/move-money-to-and-from-an-investment--row.png)
 
    The edit window opens.
 

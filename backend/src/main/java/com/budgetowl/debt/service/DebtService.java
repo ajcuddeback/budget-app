@@ -19,10 +19,12 @@ import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.domain.DebtTermsRow;
 import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
+import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -121,6 +123,7 @@ public class DebtService {
     private final PlannedExtraLedger plannedExtras;
     private final CardUsageService cardUsage;
     private final DebtBankFeed bankFeed;
+    private final DebtPlannedExtraRepository plannedExtraRows;
 
     public DebtService(
             MembershipService memberships,
@@ -133,7 +136,8 @@ public class DebtService {
             DebtTermsHistoryService termHistory,
             PlannedExtraLedger plannedExtras,
             CardUsageService cardUsage,
-            DebtBankFeed bankFeed) {
+            DebtBankFeed bankFeed,
+            DebtPlannedExtraRepository plannedExtraRows) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -145,6 +149,7 @@ public class DebtService {
         this.plannedExtras = plannedExtras;
         this.cardUsage = cardUsage;
         this.bankFeed = bankFeed;
+        this.plannedExtraRows = plannedExtraRows;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -445,7 +450,9 @@ public class DebtService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
 
-        Account card = links.requireAccount(accountId, household.id());
+        // Held until the transaction ends (L1): two adds, a follow or a put-back at one card queue
+        // here, cards before debts as every card path takes them.
+        Account card = links.lockAccount(accountId, household.id());
         if (!card.isCard()) {
             throw new NotFoundException("no such card");
         }
@@ -494,18 +501,10 @@ public class DebtService {
         Money minimum =
                 AmountText.parse(
                         minimumPayment, currency, AmountText.Sign.NOT_NEGATIVE, "minimumPayment");
-        Debt debt = Debt.of(household, name, DebtKind.CREDIT_CARD, owed, balances.today(), minimum);
+        Debt debt = cardBacked(household, card, name, owed, minimum);
         DebtTermsRow first = DebtTermsRow.startingWith(household.id(), minimum.amount());
         first.enterApr(apr);
-        debt.heldAt(card.id());
-        debt.takeBalanceFromAccount();
-
-        requireWithinDegreesOfFreedom(first);
-        requireDeterminedAtCreation(first);
-        termHistory.mirror(debt, first);
-        Debt saved = save(debt);
-        termHistory.writeFirst(saved, first);
-        requireSolvableTerms(saved, first);
+        Debt saved = saveNew(debt, first);
         log.info(
                 "card added to the debt plan householdId={} debtId={} accountId={} byUserId={}",
                 household.id(),
@@ -513,6 +512,202 @@ public class DebtService {
                 card.id(),
                 actorId);
         return detail(household, saved);
+    }
+
+    /**
+     * <b>Follow the linked card</b> (ADR-0092): a hand-kept card debt becomes one that reads its
+     * balance from the household's card account, in one transaction.
+     *
+     * <p>The hand-kept debt is <b>archived, not rewritten</b>: its payments, kept balances, terms
+     * and paid planned extras stay on it exactly as they were, so every figure it ever showed still
+     * means what it meant, and it leaves the plan and net worth as any archived debt does. A new
+     * debt is created as <b>Add to debt plan</b> creates one (held at the card, balance from its
+     * ledger, {@code CONFIRMED} today), with the old debt's name, type, servicer, pay address,
+     * place in a custom order, roll-over choice, and the minimum, APR and extra per month in force
+     * this month. It names the old debt in {@code replaces_debt_id}.
+     *
+     * <p>What moves, explicitly:
+     *
+     * <ul>
+     *   <li>the <b>bill link</b> moves to the new debt (a card-backed debt may name a bill,
+     *       ADR-0058) and is cleared on the old one, which {@code ux_debts_bill_id} requires;
+     *   <li><b>planned extras</b> of this month or later with nothing paid against them move to the
+     *       new debt. One with a payment linked stays with the old debt, as the planned-extra rules
+     *       already hold such a row to its debt; it is archived with it and counts for nothing, so
+     *       the payment and the plan never count it twice (ADR-0058);
+     *   <li><b>logged payments</b> stay on the old debt. The card's ledger already holds the money
+     *       that reached the card, so nothing is copied.
+     * </ul>
+     *
+     * @param version the hand-kept debt's version, as read
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException if the debt or the card is not this household's, or the account is
+     *     not a card
+     * @throws ConflictException {@code stale-version}, {@code debt-archived}, {@code
+     *     debt-paid-off}, {@code card-in-debt-plan} (the debt already reads its card, or the card
+     *     already has a card-backed debt), {@code card-has-debt} (another hand-kept debt is held at
+     *     the card), {@code account-archived}, {@code debt-limit-reached}
+     * @throws InvalidRequestException {@code validation-failed} naming {@code accountId} (not a
+     *     card debt, another currency) or {@code apr} (no rate to carry), {@code terms-unsolvable}
+     *     for a card that owes nothing
+     */
+    @Transactional
+    public DebtDetailView followCard(UUID actorId, UUID debtId, UUID accountId, long version) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        // The debt is read first, unlocked, so another household's debt is a 404 before any card is
+        // looked at. Then the card is held, and then the debt, in the order every card path takes
+        // them (cards, then debts): a payment logged on the old debt while it is archived would
+        // land
+        // on a debt that has just left the plan, and two follows of one card would both pass.
+        require(debtId, household.id());
+        Account card = links.lockAccount(accountId, household.id());
+        Debt handKept = locks.lock(debtId, household.id());
+        requireCurrentVersion(handKept.version(), version);
+        if (handKept.isBalanceFromAccount()) {
+            throw new ConflictException(
+                    ErrorCode.CARD_IN_DEBT_PLAN, "this debt already reads its card");
+        }
+        if (handKept.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_ARCHIVED, "this debt is archived; put it back first");
+        }
+        requireNotSettled(handKept);
+        if (handKept.kind() != DebtKind.CREDIT_CARD) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only a card or line of credit can follow a card",
+                    Map.of("field", "accountId", "reason", "not-a-card-debt"));
+        }
+
+        if (!card.isCard()) {
+            throw new NotFoundException("no such card");
+        }
+        if (card.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED, "the card is archived; un-archive it first");
+        }
+        Currency currency = handKept.currency();
+        if (!card.currency().equals(currency)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this card is in a different currency from this debt",
+                    Map.of("field", "accountId", "reason", "currency-mismatch"));
+        }
+        if (debts.existsByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
+                household.id(), card.id())) {
+            throw new ConflictException(
+                    ErrorCode.CARD_IN_DEBT_PLAN, "this card is already in the debt plan");
+        }
+        if (debts.findHeldAt(household.id(), card.id()).stream()
+                .anyMatch(held -> !held.isArchived() && !held.id().equals(handKept.id()))) {
+            throw new ConflictException(
+                    ErrorCode.CARD_HAS_DEBT, "another debt is already tracked at this card");
+        }
+        if (debts.countByHouseholdId(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_LIMIT_REACHED,
+                    "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " debts");
+        }
+        Money owed = balances.owedByCard(card);
+        if (!owed.isPositive()) {
+            throw new InvalidRequestException(
+                    ErrorCode.TERMS_UNSOLVABLE,
+                    "the card owes nothing to plan for",
+                    Map.of("field", "balance"));
+        }
+
+        YearMonth month = YearMonth.from(balances.today());
+        DebtTermsRow inForce = termHistory.inForce(handKept, month);
+        BigDecimal apr = inForce.apr().orElse(card.cardTerms().apr());
+        if (apr == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "neither the debt nor the card has an APR; enter one on the debt first",
+                    Map.of("field", "apr"));
+        }
+        Money minimum = Money.of(inForce.minimumPayment(), currency);
+        UUID bill = handKept.billId().orElse(null);
+
+        // The old debt leaves the plan first, and gives up its bill, so the bill's unique link is
+        // free when the new debt takes it in the same flush.
+        handKept.minimumPaidBy(null);
+        handKept.archive(balances.now());
+        save(handKept);
+
+        Debt followed = cardBacked(household, card, handKept.name(), owed, minimum);
+        followed.retype(handKept.type());
+        handKept.servicer().ifPresent(followed::servicedBy);
+        handKept.payUrl().ifPresent(followed::payAt);
+        handKept.customOrder().ifPresent(followed::placeAt);
+        followed.takeNoRollOver(handKept.noRollOver());
+        followed.takeOverFrom(handKept);
+        followed.minimumPaidBy(bill);
+        DebtTermsRow first = DebtTermsRow.startingWith(household.id(), minimum.amount());
+        first.enterApr(apr);
+        inForce.extraPerMonth().ifPresent(first::setExtraPerMonth);
+        Debt saved = saveNew(followed, first);
+
+        int moved = moveUnpaidPlannedExtras(household.id(), handKept.id(), saved.id(), month);
+        if (moved > 0) {
+            plans.snapshotAfterPlannedExtraChange(household);
+        }
+        log.info(
+                "debt follows its card householdId={} debtId={} replacedDebtId={} accountId={}"
+                        + " plannedExtrasMoved={} byUserId={}",
+                household.id(),
+                saved.id(),
+                handKept.id(),
+                card.id(),
+                moved,
+                actorId);
+        return detail(household, saved);
+    }
+
+    /**
+     * Moves the old debt's planned extras of {@code current} or later with nothing paid against
+     * them to the new debt. A row with a payment linked keeps its debt, as {@code
+     * PlannedExtraService} holds it there, and a past row is history.
+     *
+     * @return how many moved
+     */
+    private int moveUnpaidPlannedExtras(
+            UUID householdId, UUID fromDebtId, UUID toDebtId, YearMonth current) {
+        int moved = 0;
+        for (PlannedExtraBook.Row row : plannedExtras.book(householdId, current).rows()) {
+            if (fromDebtId.equals(row.debtId())
+                    && !row.month().isBefore(current)
+                    && row.paid().signum() == 0) {
+                DebtPlannedExtra extra =
+                        plannedExtraRows
+                                .findOne(householdId, row.id())
+                                .orElseThrow(() -> new NotFoundException("no such planned extra"));
+                extra.retarget(toDebtId);
+                plannedExtraRows.saveAndFlush(extra);
+                moved++;
+            }
+        }
+        return moved;
+    }
+
+    /** A new debt held at {@code card} that reads its balance from the card's ledger. */
+    private Debt cardBacked(
+            Household household, Account card, String name, Money owed, Money minimum) {
+        Debt debt = Debt.of(household, name, DebtKind.CREDIT_CARD, owed, balances.today(), minimum);
+        debt.heldAt(card.id());
+        debt.takeBalanceFromAccount();
+        return debt;
+    }
+
+    /** Saves a new debt with its first terms row, refusing terms that cannot be solved. */
+    private Debt saveNew(Debt debt, DebtTermsRow first) {
+        requireWithinDegreesOfFreedom(first);
+        requireDeterminedAtCreation(first);
+        termHistory.mirror(debt, first);
+        Debt saved = save(debt);
+        termHistory.writeFirst(saved, first);
+        requireSolvableTerms(saved, first);
+        return saved;
     }
 
     /**
@@ -1114,7 +1309,8 @@ public class DebtService {
                 card.isPresent(),
                 creditUsage(debt, card, facts.balance(), limits.thresholds()),
                 limits.bankChecks().get(debt.id()),
-                debt.version());
+                debt.version(),
+                debt.replacesDebtId().orElse(null));
     }
 
     /**
@@ -1467,10 +1663,18 @@ public class DebtService {
     private DebtDetailView setArchived(UUID actorId, UUID debtId, boolean archived) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        Debt debt = require(debtId, household.id());
+        Debt read = require(debtId, household.id());
+        // A debt at a card holds the card first (L1), as every card path does, so a put-back and a
+        // follow or an Add to debt plan at the same card queue rather than both passing the checks.
+        read.accountId().ifPresent(account -> links.lockAccount(account, household.id()));
+        Debt debt = locks.lock(debtId, household.id());
         if (archived) {
-            debt.archive();
+            debt.archive(balances.now());
         } else {
+            if (debt.isArchived()) {
+                requireAloneAtItsCard(household.id(), debt);
+                takeBackItsBill(household.id(), debt);
+            }
             debt.unarchive();
         }
         Debt saved = save(debt);
@@ -1892,6 +2096,60 @@ public class DebtService {
         }
     }
 
+    /**
+     * Putting a debt back must not make two records of one card (ADR-0058, ADR-0092): a hand-kept
+     * debt and the card-backed debt that took it over, or a hand-kept debt and a card-backed debt
+     * held at the same card. Refused rather than counted twice; the person removes one first.
+     */
+    private void requireAloneAtItsCard(UUID householdId, Debt debt) {
+        if (debts.existsByHouseholdIdAndReplacesDebtIdAndArchivedFalse(householdId, debt.id())) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_FOLLOWS_CARD,
+                    "the card-backed debt that took this one over is in the plan");
+        }
+        Optional<UUID> replaced = debt.replacesDebtId();
+        if (replaced.isPresent()
+                && debts.findByIdAndHouseholdId(replaced.get(), householdId)
+                        .filter(other -> !other.isArchived())
+                        .isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_FOLLOWS_CARD, "the debt this one took over is in the plan");
+        }
+        Optional<UUID> account = debt.accountId();
+        if (account.isPresent()
+                && debts.findHeldAt(householdId, account.get()).stream()
+                        .anyMatch(
+                                held ->
+                                        !held.id().equals(debt.id())
+                                                && !held.isArchived()
+                                                && (held.isBalanceFromAccount()
+                                                        || debt.isBalanceFromAccount()))) {
+            throw new ConflictException(
+                    ErrorCode.CARD_HAS_DEBT, "another debt in the plan already tracks this card");
+        }
+    }
+
+    /**
+     * Putting back a debt that followed a card gives it back the bill the card-backed debt took
+     * (M1): that follower is out of the plan, so its bill link would otherwise leave the bill
+     * paying a debt nobody plans, and the old debt's minimum counted beside the bill. Only from an
+     * archived follower, and only when the old debt names no bill of its own.
+     */
+    private void takeBackItsBill(UUID householdId, Debt debt) {
+        if (debt.billId().isPresent()) {
+            return;
+        }
+        for (Debt follower : debts.findByHouseholdIdAndReplacesDebtId(householdId, debt.id())) {
+            Optional<UUID> bill = follower.billId();
+            if (follower.isArchived() && bill.isPresent()) {
+                follower.minimumPaidBy(null);
+                save(follower);
+                debt.minimumPaidBy(bill.get());
+                return;
+            }
+        }
+    }
+
     /** A card in the plan is paid, and its balance moved, from the card's own page. */
     static ConflictException fromItsCard() {
         return new ConflictException(
@@ -1920,6 +2178,12 @@ public class DebtService {
             if (mentions(violation, "ux_debts_bill_id")) {
                 throw new ConflictException(
                         ErrorCode.CONFLICT, "that bill already pays another debt's minimum");
+            }
+            if (mentions(violation, "ux_debts_replaces_debt")) {
+                // Two follows of one hand-kept debt at once: the second is told it already has one.
+                throw new ConflictException(
+                        ErrorCode.DEBT_FOLLOWS_CARD,
+                        "a card-backed debt in the plan already took this debt over");
             }
             if (mentions(violation, "ux_debts_account_balance_from_account")) {
                 // Two members pressing Add to debt plan at once both passed the look-up.

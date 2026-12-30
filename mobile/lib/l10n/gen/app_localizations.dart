@@ -476,6 +476,18 @@ abstract class AppLocalizations {
   /// **'Your role in this household is read-only, so someone else will need to add them.'**
   String get accounts_emptyReadOnly;
 
+  /// Web en.json "accounts.follow.action".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow this card'**
+  String get accounts_follow_action;
+
+  /// Web en.json "accounts.follow.note".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} in your debt plan is kept by hand.'**
+  String accounts_follow_note(String name);
+
   /// Web en.json "accounts.group.CASH".
   ///
   /// In en, this message translates to:
@@ -12560,6 +12572,72 @@ abstract class AppLocalizations {
   /// **'Add a debt'**
   String get debt_addTitle;
 
+  /// Web en.json "debt.archive.confirmBody".
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the plan and net worth. Its history is kept, and you can put it back.'**
+  String get debt_archive_confirmBody;
+
+  /// Web en.json "debt.archive.confirmTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the plan?'**
+  String debt_archive_confirmTitle(String name);
+
+  /// Web en.json "debt.archive.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get debt_archive_heading;
+
+  /// Web en.json "debt.archive.here".
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the plan and net worth. Its history is kept.'**
+  String get debt_archive_here;
+
+  /// Web en.json "debt.archive.hide".
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get debt_archive_hide;
+
+  /// Web en.json "debt.archive.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the plan and net worth. Put one back to count it again.'**
+  String get debt_archive_note;
+
+  /// Web en.json "debt.archive.putBack".
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get debt_archive_putBack;
+
+  /// Web en.json "debt.archive.putBackDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Back in the plan.'**
+  String get debt_archive_putBackDone;
+
+  /// Web en.json "debt.archive.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from plan'**
+  String get debt_archive_remove;
+
+  /// Web en.json "debt.archive.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the plan. Its history is kept.'**
+  String get debt_archive_removed;
+
+  /// Web en.json "debt.archive.show".
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} archived'**
+  String debt_archive_show(String count);
+
   /// Web en.json "debt.arrangeHint".
   ///
   /// In en, this message translates to:
@@ -13736,6 +13814,114 @@ abstract class AppLocalizations {
   /// **'Cards and credit lines can grow again. Every other type is a loan you pay down.'**
   String get debt_field_typeHint;
 
+  /// Web en.json "debt.follow.action".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the linked card'**
+  String get debt_follow_action;
+
+  /// Web en.json "debt.follow.archives".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is archived with its history, so the card counts once.'**
+  String get debt_follow_archives;
+
+  /// Web en.json "debt.follow.card".
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get debt_follow_card;
+
+  /// Web en.json "debt.follow.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow this card'**
+  String get debt_follow_confirm;
+
+  /// Web en.json "debt.follow.differenceBank".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will use the bank\'s {card} instead of {debt}.'**
+  String debt_follow_differenceBank(String card, String debt);
+
+  /// Web en.json "debt.follow.differenceHand".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will use the card\'s {card} instead of {debt}.'**
+  String debt_follow_differenceHand(String card, String debt);
+
+  /// Web en.json "debt.follow.done".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan now follows the card. The old debt is archived with its history.'**
+  String get debt_follow_done;
+
+  /// Web en.json "debt.follow.keeps".
+  ///
+  /// In en, this message translates to:
+  /// **'Its name, rate and minimum stay. Payments into the card count from now on.'**
+  String get debt_follow_keeps;
+
+  /// Web en.json "debt.follow.notCarried".
+  ///
+  /// In en, this message translates to:
+  /// **'Not carried over:'**
+  String get debt_follow_notCarried;
+
+  /// Web en.json "debt.follow.notCarriedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'The unpaid rest of a planned extra you\'ve paid part of'**
+  String get debt_follow_notCarriedExtra;
+
+  /// Web en.json "debt.follow.notCarriedSplit".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bill\'s split, if it has one. You\'ll confirm it again.'**
+  String get debt_follow_notCarriedSplit;
+
+  /// Web en.json "debt.follow.notCarriedTerms".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of terms you set for later months'**
+  String get debt_follow_notCarriedTerms;
+
+  /// Web en.json "debt.follow.offerBank".
+  ///
+  /// In en, this message translates to:
+  /// **'{card} is linked to your bank. The plan can use its balance.'**
+  String debt_follow_offerBank(String card);
+
+  /// Web en.json "debt.follow.offerHand".
+  ///
+  /// In en, this message translates to:
+  /// **'{card} is in your accounts. The plan can use its balance.'**
+  String debt_follow_offerHand(String card);
+
+  /// Web en.json "debt.follow.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Open it'**
+  String get debt_follow_open;
+
+  /// Web en.json "debt.follow.replacedBy".
+  ///
+  /// In en, this message translates to:
+  /// **'The card\'s own debt took this one over.'**
+  String get debt_follow_replacedBy;
+
+  /// Web en.json "debt.follow.replaces".
+  ///
+  /// In en, this message translates to:
+  /// **'This took over from a debt kept by hand, archived with its history.'**
+  String get debt_follow_replaces;
+
+  /// Web en.json "debt.follow.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow {card}?'**
+  String debt_follow_title(String card);
+
   /// Web en.json "debt.footer".
   ///
   /// In en, this message translates to:
@@ -14137,6 +14323,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debts in several currencies are worked out per currency, never converted.'**
   String get debt_mixedCurrency;
+
+  /// Web en.json "debt.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get debt_more;
 
   /// Web en.json "debt.more.heading".
   ///
@@ -16190,11 +16382,23 @@ abstract class AppLocalizations {
   /// **'This debt\'s bill already recorded the payment for that date.'**
   String get error_debt_already_paid_this_month;
 
+  /// Web en.json "error.debt-archived".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is archived. Put it back first.'**
+  String get error_debt_archived;
+
   /// Web en.json "error.debt-balance-from-account".
   ///
   /// In en, this message translates to:
   /// **'A card\'s balance comes from its transactions. Pay or log interest on the card\'s page.'**
   String get error_debt_balance_from_account;
+
+  /// Web en.json "error.debt-follows-card".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt and the card debt that took it over can\'t both be in the plan.'**
+  String get error_debt_follows_card;
 
   /// Web en.json "error.debt-paid-off".
   ///

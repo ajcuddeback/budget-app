@@ -23,7 +23,7 @@ class NameMatchTest {
     void aSubstringThatIsNotAWholeWordIsNotAMatch() {
         // The owner's case: a $65 payment to ENT must not look like Entergy.
         assertThat(NameMatch.matches("ENT", "Entergy")).isFalse();
-        assertThat(NameMatch.matches("TECO", "ENT")).isFalse();
+        assertThat(NameMatch.matches("VOLTA", "ENT")).isFalse();
         assertThat(NameMatch.matches("Gymnasium", "Gym")).isFalse();
     }
 

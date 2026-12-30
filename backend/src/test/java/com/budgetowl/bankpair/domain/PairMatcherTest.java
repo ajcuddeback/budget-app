@@ -338,11 +338,11 @@ class PairMatcherTest {
     @Test
     void theCardsLineMustReadAsAPaymentEvenWhenTheBanksDoes() {
         Row credit = row(CARD, "60", DAY, "USD", "THANK YOU");
-        Row outflow = row(CHECKING, "-60", DAY, "USD", "AMEX EPAYMENT");
+        Row outflow = row(CHECKING, "-60", DAY, "USD", "CITI EPAYMENT");
         assertThat(match(credit, outflow).automatic()).hasSize(1);
 
         Row plain = row(CARD, "61", DAY, "USD", null);
-        Row epay = row(CHECKING, "-61", DAY, "USD", "AMEX EPAYMENT");
+        Row epay = row(CHECKING, "-61", DAY, "USD", "CITI EPAYMENT");
         Outcome asked = match(plain, epay);
         assertThat(asked.automatic()).isEmpty();
         assertThat(asked.questions())
@@ -371,7 +371,7 @@ class PairMatcherTest {
                         "USD",
                         new BigDecimal("-43.00"),
                         DAY,
-                        "AMEX EPAYMENT",
+                        "CITI EPAYMENT",
                         true);
 
         Outcome outcome = match(credit, filed);
@@ -420,7 +420,7 @@ class PairMatcherTest {
         Outcome card =
                 match(
                         row(CARD, "500", DAY, "USD", "PAYMENT THANK YOU"),
-                        row(CHECKING, "-500", DAY.plusDays(2), "USD", "AMEX EPAYMENT"));
+                        row(CHECKING, "-500", DAY.plusDays(2), "USD", "CITI EPAYMENT"));
         Outcome transfer =
                 match(row(SAVINGS, "80", DAY, "USD", null), row(CHECKING, "-80", DAY, "USD", null));
 

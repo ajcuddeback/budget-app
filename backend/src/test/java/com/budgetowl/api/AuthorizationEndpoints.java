@@ -369,6 +369,10 @@ final class AuthorizationEndpoints {
                         "POST",
                         "/api/accounts/" + any + "/debt",
                         "{\"minimumPayment\":\"25.00\",\"apr\":\"19.9\"}"),
+                new Endpoint(
+                        "POST",
+                        "/api/debts/" + any + "/follow-card",
+                        "{\"accountId\":\"" + any + "\",\"version\":0}"),
                 new Endpoint("GET", "/api/debts/" + any + "/balances", null),
                 new Endpoint(
                         "POST",

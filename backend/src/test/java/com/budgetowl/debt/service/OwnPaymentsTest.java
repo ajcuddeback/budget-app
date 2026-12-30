@@ -88,7 +88,7 @@ class OwnPaymentsTest {
     void a_fortnightly_bill_pays_twenty_six_times_a_year_three_times_in_two_months() {
         Recurrence everyOtherFriday =
                 Recurrence.fortnightly(DayOfWeek.FRIDAY, LocalDate.of(2027, 1, 8));
-        OwnPayments tesla =
+        OwnPayments carLoan =
                 new OwnPayments(
                         usd("650.00"),
                         everyOtherFriday,
@@ -98,7 +98,7 @@ class OwnPaymentsTest {
         Money year = Money.zero(USD);
         int threePaymentMonths = 0;
         for (int month = 1; month <= 12; month++) {
-            Money paid = tesla.paymentIn(YearMonth.of(2027, month));
+            Money paid = carLoan.paymentIn(YearMonth.of(2027, month));
             year = year.plus(paid);
             if (paid.equals(usd("975.00"))) {
                 threePaymentMonths++;
@@ -112,7 +112,7 @@ class OwnPaymentsTest {
     void an_unconfirmed_fortnightly_bill_pays_the_minimum_a_year_on_its_dates() {
         Recurrence everyOtherFriday =
                 Recurrence.fortnightly(DayOfWeek.FRIDAY, LocalDate.of(2027, 1, 8));
-        OwnPayments tesla =
+        OwnPayments carLoan =
                 new OwnPayments(
                         usd("650.00"),
                         everyOtherFriday,
@@ -121,7 +121,7 @@ class OwnPaymentsTest {
 
         Money year = Money.zero(USD);
         for (int month = 1; month <= 12; month++) {
-            year = year.plus(tesla.paymentIn(YearMonth.of(2027, month)));
+            year = year.plus(carLoan.paymentIn(YearMonth.of(2027, month)));
         }
         assertThat(year).isEqualTo(usd("650.00").times(12));
     }

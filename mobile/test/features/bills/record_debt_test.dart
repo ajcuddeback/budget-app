@@ -34,7 +34,7 @@ void main() {
         _bill({'debtId': 'deb-1', 'debtName': 'Car loan', 'debtPrompt': true}),
       );
       final card = Bill.fromJson(
-        _bill({'debtId': 'deb-2', 'debtName': 'Amex', 'debtPrompt': false}),
+        _bill({'debtId': 'deb-2', 'debtName': 'Citi', 'debtPrompt': false}),
       );
       final older = Bill.fromJson(_bill({'debtId': 'deb-1', 'debtName': 'Car loan'}));
       expect(RecordDebtTile.offeredFor(loan), isTrue);

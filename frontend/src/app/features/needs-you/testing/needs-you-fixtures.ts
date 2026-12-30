@@ -125,12 +125,12 @@ export const ASK: BillAsk = {
   transactionId: 'row-1',
   date: '2026-11-03',
   amount: '142.1000',
-  payeeName: 'TECO PEOPLES',
+  payeeName: 'VOLTA PIONEER',
   accountName: 'Current',
   choices: [
     {
-      billId: 'teco',
-      billName: 'TECO',
+      billId: 'volta',
+      billName: 'VOLTA',
       dueDate: '2026-11-01',
       low: '60.0000',
       high: '80.0000',
@@ -144,7 +144,7 @@ export const SHARED_ASK: BillAsk = {
   ...ASK,
   id: 'ask-2',
   reason: 'SEVERAL_BILLS',
-  choices: [ASK.choices[0], { ...ASK.choices[0], billId: 'gas', billName: 'TECO Gas' }],
+  choices: [ASK.choices[0], { ...ASK.choices[0], billId: 'gas', billName: 'VOLTA Gas' }],
 };
 
 /** No unpaid date near the charge: only Not this bill. */
@@ -155,7 +155,7 @@ export const NO_DATE_ASK: BillAsk = {
   choices: [{ ...ASK.choices[0], dueDate: null }],
 };
 
-/** "Count the extra?": both answers mark TECO paid. */
+/** "Count the extra?": both answers mark VOLTA paid. */
 export const EXTRA_ASK: BillAsk = {
   ...ASK,
   id: 'ask-4',
@@ -163,8 +163,8 @@ export const EXTRA_ASK: BillAsk = {
     plannedExtraId: 'pe-1',
     month: '2026-11',
     amount: '62.1000',
-    debtId: 'deb-teco',
-    debtName: 'TECO loan',
+    debtId: 'deb-volta',
+    debtName: 'VOLTA loan',
   },
 };
 
@@ -218,9 +218,9 @@ export const CARD_PAYMENT: CardPaymentAsk = {
   date: '2026-11-12',
   amount: '900.0000',
   currency: 'GBP',
-  payeeName: 'CAPITAL ONE ONLINE PMT',
+  payeeName: 'US BANK ONLINE PMT',
   accountName: 'Current',
-  cards: [{ cardId: 'cap1', cardName: 'Capital One' }],
+  cards: [{ cardId: 'cap1', cardName: 'US Bank' }],
 };
 
 export const MARK: BillMark = {
@@ -254,7 +254,7 @@ function pairRow(over: Partial<BankPairRow>): BankPairRow {
 
 export const CREDIT = pairRow({
   transactionId: 'credit',
-  accountName: 'Amex',
+  accountName: 'Citi',
   amount: '500.0000',
   date: '2026-11-05',
 });
@@ -276,12 +276,12 @@ export const PAIRS: BankPairOverview = {
   questions: [{ row: CREDIT, candidates: [FROM_CURRENT] }],
   waiting: [
     {
-      row: pairRow({ transactionId: 'ask', accountName: 'Amex', amount: '90.0000' }),
+      row: pairRow({ transactionId: 'ask', accountName: 'Citi', amount: '90.0000' }),
       state: 'ASK',
       askFrom: '2026-11-09',
     },
     {
-      row: pairRow({ transactionId: 'wait', accountName: 'Amex', amount: '40.0000' }),
+      row: pairRow({ transactionId: 'wait', accountName: 'Citi', amount: '40.0000' }),
       state: 'WAITING',
       askFrom: '2026-11-25',
     },

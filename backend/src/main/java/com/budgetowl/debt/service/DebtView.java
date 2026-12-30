@@ -100,7 +100,8 @@ public record DebtView(
         boolean creditLimitFromCard,
         CreditUsage creditUsage,
         BankCheck bankCheck,
-        long version) {
+        long version,
+        UUID replacesDebtId) {
 
     /**
      * Redacted, as every view in this codebase is: a generated one carries the debt's name, its

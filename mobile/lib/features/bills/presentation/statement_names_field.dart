@@ -176,7 +176,7 @@ class _StatementNamesFieldState extends ConsumerState<StatementNamesField> {
           decoration: InputDecoration(
             labelText: l.billMatch_field_label,
             hintText: l.billMatch_field_placeholder(
-              widget.billName.trim().isEmpty ? 'TECO' : widget.billName.trim(),
+              widget.billName.trim().isEmpty ? 'VOLTA' : widget.billName.trim(),
             ),
             helperText: l.billMatch_field_hint,
             helperMaxLines: 3,

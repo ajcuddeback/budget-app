@@ -9,16 +9,16 @@ import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// Where a card payment shows up beyond the card itself (docs/features/money-flow.md, "Pay a
-/// card", #66): the check-in's *"Did you pay Amex?"*, a debt payment a card payment logged, and a
+/// card", #66): the check-in's *"Did you pay Citi?"*, a debt payment a card payment logged, and a
 /// bill it marked paid. The recordings carry the new fields as `null`/empty, so each test fills
 /// one in and reads what the phone draws from it.
 void main() {
   group('the check-in question', () {
-    const amexPage = (
+    const citiPage = (
       status: 200,
       body: {
-        'accountId': 'acc-amex',
-        'name': 'Amex',
+        'accountId': 'acc-citi',
+        'name': 'Citi',
         'lastFour': '1005',
         'archived': false,
         'currency': 'USD',
@@ -47,8 +47,8 @@ void main() {
           'content': [
             ...(body as JsonMap)['content']! as List<Object?>,
             {
-              'id': 'acc-amex',
-              'name': 'Amex',
+              'id': 'acc-citi',
+              'name': 'Citi',
               'lastFour': '1005',
               'type': 'CREDIT_CARD',
               'currency': 'USD',
@@ -75,8 +75,8 @@ void main() {
                   ...(step as JsonMap),
                   'cardsDue': [
                     {
-                      'accountId': 'acc-amex',
-                      'name': 'Amex',
+                      'accountId': 'acc-citi',
+                      'name': 'Citi',
                       'dueDate': '2026-08-24',
                       'owed': {'amount': '412.8000', 'currency': 'USD'},
                       'minimumPayment': {'amount': '35.0000', 'currency': 'USD'},
@@ -101,7 +101,7 @@ void main() {
       final server = FixtureServer.load('check-in', state: state)
         ..transform = withAmexDue
         ..intercept = (method, uri, body) {
-          if (method == 'GET' && uri.path == '/api/accounts/acc-amex/card') return amexPage;
+          if (method == 'GET' && uri.path == '/api/accounts/acc-citi/card') return citiPage;
           if (method == 'POST' && uri.path == '/api/card-payments') {
             sent.add(body);
             return (
@@ -112,7 +112,7 @@ void main() {
                 'currency': 'USD',
                 'payments': [
                   {
-                    'accountId': 'acc-amex',
+                    'accountId': 'acc-citi',
                     'transferGroupId': 'tg-1',
                     'amount': '412.8000',
                     'debtPaymentId': null,
@@ -140,10 +140,10 @@ void main() {
       return server;
     }
 
-    testWidgets('asks "Did you pay Amex?" with what it owes and the minimum', (tester) async {
+    testWidgets('asks "Did you pay Citi?" with what it owes and the minimum', (tester) async {
       await bills(tester);
 
-      expect(find.text('Did you pay Amex?'), findsOneWidget);
+      expect(find.text('Did you pay Citi?'), findsOneWidget);
       expect(
         find.text(r'It owes $412.80, due Aug 24, 2026. The minimum is $35.00.'),
         findsOneWidget,
@@ -157,7 +157,7 @@ void main() {
 
       await tapVisible(tester, find.text('Not yet').last);
 
-      expect(find.text('Did you pay Amex?'), findsNothing);
+      expect(find.text('Did you pay Citi?'), findsNothing);
       expect(server.served.where((s) => !s.startsWith('GET')), isEmpty);
     });
 
@@ -168,19 +168,19 @@ void main() {
 
       await tapVisible(tester, find.text('Pay it now').last);
       expect(find.text(r'Owes $412.80'), findsOneWidget);
-      expect(find.text('Amex •1005'), findsWidgets);
+      expect(find.text('Citi •1005'), findsWidgets);
       await tapVisible(tester, find.text('Choose an account').last);
-      await tapVisible(tester, find.text('Chase •4412').last);
+      await tapVisible(tester, find.text('Northbank •4412').last);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
 
       expect(server.served, contains('POST /api/card-payments'));
-      expect(find.text(r'Paid Amex $412.80.', skipOffstage: false), findsOneWidget);
+      expect(find.text(r'Paid Citi $412.80.', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('a viewer sees the question and neither button', (tester) async {
       await bills(tester, state: 'viewer-draft', who: 'viewer');
 
-      expect(find.text('Did you pay Amex?'), findsOneWidget);
+      expect(find.text('Did you pay Citi?'), findsOneWidget);
       expect(find.text('Pay it now'), findsNothing);
       expect(find.text('Not yet'), findsNothing);
     });
@@ -203,7 +203,7 @@ void main() {
                     ...(rows.first! as JsonMap),
                     'fromCardPayment': {
                       'transferGroupId': 'tg-1',
-                      'fromAccountName': 'SoFi Checking',
+                      'fromAccountName': 'Riverbank Checking',
                     },
                   },
                   ...rows.skip(1),
@@ -233,7 +233,10 @@ void main() {
     testWidgets('says it came from a card payment, and where to undo it', (tester) async {
       await payments(tester);
 
-      expect(find.text('From a card payment · SoFi Checking', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text('From a card payment · Riverbank Checking', skipOffstage: false),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('To undo it, undo the payment', skipOffstage: false),
         findsOneWidget,

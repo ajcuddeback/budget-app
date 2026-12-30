@@ -39,7 +39,7 @@ class AccountDisclosureIT extends ApiTestBase {
 
     private static final String OTHER_DIGITS = "1009";
     private static final String REJECTED_DIGITS = "98765";
-    private static final String ACCOUNT_NAME = "Chase Sapphire";
+    private static final String ACCOUNT_NAME = "Northbank Sapphire";
     private static final String AMOUNT = "-9876.5432";
 
     private final ListAppender<ILoggingEvent> captured = new ListAppender<>();

@@ -61,7 +61,7 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, '/planner');
 
       await expect(page.getByRole('heading', { name: 'What if…', level: 1 })).toBeVisible();
-      await expect(page.getByRole('link', { name: /Pay Tesla off early/ })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Pay the car off early/ })).toBeVisible();
       const row = page.getByRole('link', { name: /New job in March/ });
       await expect(row).toContainText('Sam Rivera · 6 changes');
       await expect(row).toContainText('2 need a look');
@@ -130,29 +130,29 @@ for (const theme of ['light', 'dark'] as const) {
       const calls = await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner/scn-0001');
 
-      await page.getByRole('button', { name: 'Rename Pay Tesla off early' }).click();
-      await dialog(page).getByLabel('Name').fill('Tesla gone');
+      await page.getByRole('button', { name: 'Rename Pay the car off early' }).click();
+      await dialog(page).getByLabel('Name').fill('Car gone');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('heading', { name: 'Tesla gone', level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Car gone', level: 2 })).toBeVisible();
       expect(
         calls.find((c) => c.method === 'PATCH' && c.path.startsWith('/api/scenarios/'))?.body,
-      ).toEqual({ name: 'Tesla gone', version: 0 });
+      ).toEqual({ name: 'Car gone', version: 0 });
 
-      await page.getByRole('button', { name: 'Duplicate Tesla gone' }).click();
+      await page.getByRole('button', { name: 'Duplicate Car gone' }).click();
       await dialog(page).getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('heading', { name: 'Tesla gone copy', level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Car gone copy', level: 2 })).toBeVisible();
       await expect(page).toHaveURL(/\/planner\/scn-/);
       expect(
         calls.find((c) => c.method === 'POST' && c.path === '/api/scenarios')?.body,
-      ).toMatchObject({ name: 'Tesla gone copy', copyOf: 'scn-0001' });
+      ).toMatchObject({ name: 'Car gone copy', copyOf: 'scn-0001' });
 
-      await page.getByRole('button', { name: 'Delete Tesla gone copy' }).click();
+      await page.getByRole('button', { name: 'Delete Car gone copy' }).click();
       await expect(dialog(page)).toContainText("Your real budget isn't affected.");
       await ui.shot(`planner-delete-confirm-${theme}`);
       expect(await ui.a11y(`delete confirm, ${theme}`)).toBe(0);
       await dialog(page).getByRole('button', { name: 'Delete' }).click();
       await expect(page.getByText('Deleted.')).toBeVisible();
-      await expect(page.getByRole('link', { name: /Tesla gone copy/ })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: /Car gone copy/ })).toHaveCount(0);
       ui.noErrors();
     });
 

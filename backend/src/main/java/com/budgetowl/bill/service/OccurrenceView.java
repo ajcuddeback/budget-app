@@ -16,7 +16,7 @@ import java.util.UUID;
  * @param surprising whether a paid amount is further from what was budgeted than the bill's
  *     tolerance allows. False for a bill with a fixed amount that was paid as expected, and false
  *     for anything unpaid — a bill that has not been paid cannot have been paid oddly
- * @param paidFromAccountId the account the linked transaction is in, or null — "Paid from SoFi
+ * @param paidFromAccountId the account the linked transaction is in, or null — "Paid from Riverbank
  *     Checking"
  * @param recordedTransaction true when marking it paid wrote that transaction ("Paid from"), so
  *     un-paying deletes it

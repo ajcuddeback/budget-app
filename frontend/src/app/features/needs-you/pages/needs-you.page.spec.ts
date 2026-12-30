@@ -149,7 +149,7 @@ describe('NeedsYouPage', () => {
 
       const all = text(root);
       const at = [
-        'TECO: £142.10',
+        'VOLTA: £142.10',
         'Your bank paid Mortgage',
         'CORNER SHOP',
         'Which account paid this?',
@@ -207,7 +207,7 @@ describe('NeedsYouPage', () => {
 
       expect(root.querySelector('[role="alert"]')).not.toBeNull();
       expect(text(root)).toContain('Kept by hand · Gym');
-      expect(text(root)).toContain('TECO: £142.10');
+      expect(text(root)).toContain('VOLTA: £142.10');
       expect(text(root)).not.toContain('CORNER SHOP');
     });
 
@@ -276,11 +276,11 @@ describe('NeedsYouPage', () => {
 
       button(root, 'Mark paid').click();
       const write = http.expectOne({ method: 'POST', url: '/api/bill-matches/ask-1/mark-paid' });
-      expect(write.request.body).toEqual({ billId: 'teco', dueDate: '2026-11-01' });
+      expect(write.request.body).toEqual({ billId: 'volta', dueDate: '2026-11-01' });
       write.flush(null);
       await serve(fixture, http, needsYouRoutes());
 
-      expect(text(root)).not.toContain('TECO');
+      expect(text(root)).not.toContain('VOLTA');
     });
 
     it('Mark paid with several bills marks the one chosen', async () => {
@@ -292,7 +292,7 @@ describe('NeedsYouPage', () => {
       button(root, 'Mark paid').click();
       await settle(fixture);
       expect(writes(http)).toEqual([]);
-      button(root, 'Mark TECO Gas paid').click();
+      button(root, 'Mark VOLTA Gas paid').click();
 
       const write = http.expectOne({ method: 'POST', url: '/api/bill-matches/ask-2/mark-paid' });
       expect(write.request.body).toEqual({ billId: 'gas', dueDate: '2026-11-01' });
@@ -323,7 +323,7 @@ describe('NeedsYouPage', () => {
 
       const write = http.expectOne({ method: 'POST', url: '/api/bill-matches/ask-4/mark-paid' });
       expect(write.request.body).toEqual({
-        billId: 'teco',
+        billId: 'volta',
         dueDate: '2026-11-01',
         countExtra: true,
       });
@@ -398,7 +398,7 @@ describe('NeedsYouPage', () => {
         needsYouRoutes({ '/api/bill-matches': inbox({ cardPaymentAsks: [CARD_PAYMENT] }) }),
       );
 
-      button(root, 'Yes, it paid Capital One').click();
+      button(root, 'Yes, it paid US Bank').click();
 
       const write = http.expectOne({ method: 'POST', url: '/api/card-payments/from-row/row-card' });
       expect(write.request.body).toEqual({ cardId: 'cap1' });
@@ -419,7 +419,7 @@ describe('NeedsYouPage', () => {
       const reads = await serve(fixture, http, needsYouRoutes());
 
       expect(reads).toEqual(['/api/bill-matches']);
-      expect(text(root)).not.toContain('TECO: £142.10');
+      expect(text(root)).not.toContain('VOLTA: £142.10');
     });
   });
 
@@ -952,7 +952,7 @@ describe('NeedsYouPage', () => {
         'a bill ask with one bill',
         { '/api/bill-matches': inbox({ asks: [ASK] }) },
         'Mark paid',
-        'Marks TECO paid with this charge. No new money is recorded.',
+        'Marks VOLTA paid with this charge. No new money is recorded.',
       ],
       [
         'a bill ask with several bills',
@@ -964,7 +964,7 @@ describe('NeedsYouPage', () => {
         'Count the extra',
         { '/api/bill-matches': inbox({ asks: [EXTRA_ASK] }) },
         'Yes, count it',
-        'Marks TECO paid with this charge. No new money is recorded.',
+        'Marks VOLTA paid with this charge. No new money is recorded.',
       ],
       [
         'a card payment’s extra',
@@ -987,8 +987,8 @@ describe('NeedsYouPage', () => {
       [
         'a payment to one card',
         { '/api/bill-matches': inbox({ cardPaymentAsks: [CARD_PAYMENT] }) },
-        'Yes, it paid Capital One',
-        'Makes this charge the payment to Capital One. No new money is recorded.',
+        'Yes, it paid US Bank',
+        'Makes this charge the payment to US Bank. No new money is recorded.',
       ],
       [
         'a payment to one of several cards',
@@ -997,7 +997,7 @@ describe('NeedsYouPage', () => {
             cardPaymentAsks: [
               {
                 ...CARD_PAYMENT,
-                cards: [...CARD_PAYMENT.cards, { cardId: 'amex', cardName: 'Amex' }],
+                cards: [...CARD_PAYMENT.cards, { cardId: 'citi', cardName: 'Citi' }],
               },
             ],
           }),
@@ -1164,7 +1164,7 @@ describe('NeedsYouPage', () => {
       const { root } = await open('VIEWER', everything());
 
       expect(text(root)).toContain('An owner or member answers these.');
-      expect(text(root)).toContain('TECO: £142.10');
+      expect(text(root)).toContain('VOLTA: £142.10');
       expect(text(root)).toContain('CORNER SHOP');
       expect(text(root)).toContain('Kept by hand · Gym');
       expect(text(root)).toContain('Netflix looks like a monthly bill');

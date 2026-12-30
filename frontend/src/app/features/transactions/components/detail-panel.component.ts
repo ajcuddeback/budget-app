@@ -117,7 +117,7 @@ export class DetailPanelComponent {
   });
 
   /**
-   * *"Synced from AMEX · checked today at 4:01 AM."*: the bank by its own name (`bank.bankName`),
+   * *"Synced from CITI · checked today at 4:01 AM."*: the bank by its own name (`bank.bankName`),
    * and the connection's last successful check (`bank.lastSyncedAt`). 0.9.1, owner request 5.
    */
   protected readonly syncedFrom = computed<CheckSaid>(() => {

@@ -144,7 +144,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 10. **Reconnect** replaces the credential with a new setup token and keeps the links that still
     match an account. A link whose account the new token does not return is flagged, not moved.
 11. **Checking and savings** are separate SimpleFIN accounts, so each links on its own.
-12. **Vaults and buckets** (for example SoFi Vaults), to be confirmed against real data at the
+12. **Vaults and buckets** (for example Riverbank Vaults), to be confirmed against real data at the
     first connection: if the bank feeds them as separate accounts, link them like any account. If
     not (likely), link the savings account once and model each vault as a
     [Goal](goals.md) funded from it (ADR-0045).
@@ -288,7 +288,7 @@ household id in MDC.
     - **the same payee**, never the amount alone: the recorded row's payee and the bank's text (or
       the name a household rule renames it to), folded as file import's card rules fold text
       (upper case, punctuation and runs of 5+ digits removed), are equal or one is found whole
-      inside the other (*Olive Garden* in *OLIVE GARDEN #1234 TAMPA FL*). A row with no payee is
+      inside the other (*Olive Garden* in *OLIVE GARDEN #1234 MAPLETON FL*). A row with no payee is
       never asked.
 
     One to one, closest first: fewest days apart, then the smallest change, then the earlier row.
@@ -627,7 +627,7 @@ on `POST /api/transfers`.
     SimpleFIN, but SimpleFIN has nothing newer from the bank, most often because its own connection
     to the bank needs signing in again. `BankCheck.quietSince` decides. It is **not a failure**: the
     state, the schedule and the link are untouched, and nothing is suspended. Shown on the account
-    and on Bank connections: *"Chase hasn't sent anything new since Dec 25. You may need to sign in
+    and on Bank connections: *"Northbank hasn't sent anything new since Dec 25. You may need to sign in
     again at SimpleFIN Bridge."* (the bank's own name, or *Your bank*).
 33g. **One calm status line per linked account** (#184). Rules 33d to 33f and pending rows are said
     in **one** line on the account and card page, under the bank's figures, never as banners. The
@@ -1289,7 +1289,7 @@ to D go into one release.
 
 Each is answered by the owner's first real connection or SimpleFIN's current documentation.
 
-- Do SoFi Vaults arrive as separate accounts?
+- Do Riverbank Vaults arrive as separate accounts?
 - SimpleFIN's rate limit: answered by its developer guide, 24 `/accounts` requests a day, with
   warnings in `errors` before a token is disabled (rule 17a).
 - SimpleFIN's history window: a request covers at most 90 days; history per bank varies (17a).

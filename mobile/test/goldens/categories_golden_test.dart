@@ -64,7 +64,7 @@ final List<Scenario> scenarios = [
       tester,
       v,
       rules: RulesServer(
-        billNames: [RulesServer.teco, RulesServer.carLoan],
+        billNames: [RulesServer.volta, RulesServer.carLoan],
         bankRows: [RulesServer.outside],
       ),
     );

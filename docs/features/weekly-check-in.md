@@ -149,7 +149,7 @@ check-in card adds them to its count and then says *"n waiting on you."*
 
 **Bill questions (#163).** The same list holds a bill's statement-name questions
 (`GET /api/bill-matches`, [bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)):
-*"TECO: $142.10 on Nov 3"* with one line of why, and **Mark paid** / **Not this bill**, answered at
+*"VOLTA: $142.10 on Nov 3"* with one line of why, and **Mark paid** / **Not this bill**, answered at
 once outside the draft, like the bank's. They count on Home's check-in card, which then shows on a
 completed week too; the server's step counts do not include them.
 
@@ -173,7 +173,7 @@ every install.
 As a **hint only**, a not-received line names the positive, non-transfer row in the window that
 looks like the paycheck: in the source's account when it names one, else any base-currency
 account, nearest the paycheck's amount, ties to the earlier date, each row used once (*"A deposit
-of $2,620.00 on Aug 20, 2026 in Chase •4412 looks like it."*). The hint never marks anything
+of $2,620.00 on Aug 20, 2026 in Northbank •4412 looks like it."*). The hint never marks anything
 received and never files a row.
 
 **A bill that never appeared.** An occurrence still `DUE` whose due date is on or before the
@@ -316,7 +316,7 @@ or *In 3 days*. Below it is the outstanding figure Bills & Income already report
 2. **A rule match outside tolerance.** This is asked: *"COMCAST XFINITY charged $89.99 — your
    Internet bill is $71.99. Attach it?"*, with **Attach** and **Leave it**.
 3. **A recurring charge with no rule.** The canvas's *"A repeating $71.99 from COMCAST XFINITY
-   has hit Chase •4412 three months running. Map it to your Internet bill? · Map it · Different
+   has hit Northbank •4412 three months running. Map it to your Internet bill? · Map it · Different
    bill"*. "Recurring" means one outflow from the same payee and account in each of the three
    calendar months ending with the month of the window's end, each within 10% of the latest,
    with the latest falling inside the window. *Assumed:* the three months and the 10%. The
@@ -738,7 +738,7 @@ Rules are **created only by completing a check-in** (decisions 3 and 4). There i
 `PATCH`: a rule is replaced by answering differently, or removed.
 
 `GET /api/bills?period=` gains, per bill, its charge rules' `payeeName` and `accountId`. That is
-enough for the *"Mapped · COMCAST XFINITY · Chase •4412"* label without a request per bill.
+enough for the *"Mapped · COMCAST XFINITY · Northbank •4412"* label without a request per bill.
 `GET /api/periods/{period}/summary`'s `goalsSetAside` follows decision 6.
 
 **Item keys** are issued by the server in every `GET` and parsed strictly, at most 100
@@ -905,7 +905,7 @@ never the only thing telling you where you are."*
   available.
 - **Rules.** The categories page gains a **Payee rules** disclosure (*"SQ \*BLUE BOTTLE →
   Dining · Remove"*). On Bills & Income, each bill row shows its mapping (*"COMCAST XFINITY ·
-  Chase •4412 · exact match"*, or *"amount varies ±$4"*) with **Unmap**. These are the canvas's
+  Northbank •4412 · exact match"*, or *"amount varies ±$4"*) with **Unmap**. These are the canvas's
   own Bills & Income rows. A `VIEWER` sees both with no Remove and no Unmap.
 
 **Dark mode.** There is no dark check-in artboard, so the screens use the role tokens, which step
@@ -1237,7 +1237,7 @@ that reads the week.
 - **"Same as the last six deposits."** The comparison is with the income source's own amount
   (*"as expected"*), because that is the plan figure the household entered. Counting past
   deposits would be a second definition of "expected".
-- **"Covered by what's in Chase"** under the bills step is not built. A bill has no account
+- **"Covered by what's in Northbank"** under the bills step is not built. A bill has no account
   (`bills-and-income.md`, Data model), so which balance "covers" it would be a guess.
 - **"Dining was the whole difference."** Not built. Attributing a week's variance to a category
   needs a per-category weekly baseline that nothing defines. That is the claim reporting

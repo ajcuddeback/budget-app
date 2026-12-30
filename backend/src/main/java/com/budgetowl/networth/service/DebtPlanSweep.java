@@ -47,7 +47,22 @@ public final class DebtPlanSweep {
             LocalDate firstKnown,
             LocalDate settledOn,
             boolean held,
-            Function<LocalDate, Money> balanceOn) {}
+            Function<LocalDate, Money> balanceOn,
+            LocalDate countsUntil) {
+
+        /** A debt in the plan, counted on every day it is known. */
+        public PlanDebt(
+                UUID id,
+                String name,
+                Currency currency,
+                AccountSeries card,
+                LocalDate firstKnown,
+                LocalDate settledOn,
+                boolean held,
+                Function<LocalDate, Money> balanceOn) {
+            this(id, name, currency, card, firstKnown, settledOn, held, balanceOn, null);
+        }
+    }
 
     /** The unarchived debts, in a stable order. */
     public record Inputs(List<PlanDebt> debts) {
@@ -113,6 +128,9 @@ public final class DebtPlanSweep {
         Map<Currency, Money> totals = new LinkedHashMap<>();
         for (PlanDebt debt : inputs.debts()) {
             if (debt.firstKnown() == null || debt.firstKnown().isAfter(day)) {
+                continue;
+            }
+            if (debt.countsUntil() != null && !day.isBefore(debt.countsUntil())) {
                 continue;
             }
             Money zero = Money.zero(debt.currency());

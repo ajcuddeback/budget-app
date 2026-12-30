@@ -17,11 +17,11 @@ class PayUrlIT extends ApiTestBase {
     void a_bill_keeps_its_address_and_shows_its_host() {
         Household household = seedHousehold();
 
-        ApiResponse created = bill(household.owner(), "\"https://www.tesla.com/pay?x=1\"");
+        ApiResponse created = bill(household.owner(), "\"https://www.autofin.com/pay?x=1\"");
 
         assertThat(created.status()).isEqualTo(201);
-        assertThat(created.stringField("payUrl")).isEqualTo("https://www.tesla.com/pay?x=1");
-        assertThat(created.stringField("payAtHost")).isEqualTo("tesla.com");
+        assertThat(created.stringField("payUrl")).isEqualTo("https://www.autofin.com/pay?x=1");
+        assertThat(created.stringField("payAtHost")).isEqualTo("autofin.com");
     }
 
     @ParameterizedTest
@@ -58,13 +58,13 @@ class PayUrlIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID bill =
                 UUID.fromString(
-                        bill(household.owner(), "\"https://tesla.com/pay\"").stringField("id"));
+                        bill(household.owner(), "\"https://autofin.com/pay\"").stringField("id"));
         UUID debt = createDebt(household.owner(), "Car loan", "18400.00", "6.400", "342.00", bill);
 
         ApiResponse onDebt = household.owner().get("/api/debts/" + debt);
         assertThat(onDebt.body()).contains("\"payUrl\":null");
-        assertThat(onDebt.stringField("payAtUrl")).isEqualTo("https://tesla.com/pay");
-        assertThat(onDebt.stringField("payAtHost")).isEqualTo("tesla.com");
+        assertThat(onDebt.stringField("payAtUrl")).isEqualTo("https://autofin.com/pay");
+        assertThat(onDebt.stringField("payAtHost")).isEqualTo("autofin.com");
 
         ApiResponse own =
                 household
@@ -83,7 +83,7 @@ class PayUrlIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID bill =
                 UUID.fromString(
-                        bill(household.owner(), "\"https://tesla.com/pay\"").stringField("id"));
+                        bill(household.owner(), "\"https://autofin.com/pay\"").stringField("id"));
 
         assertThat(
                         household
@@ -92,7 +92,7 @@ class PayUrlIT extends ApiTestBase {
                                 .status())
                 .isEqualTo(403);
         assertThat(household.viewer().get("/api/bills?period=2099-01").body())
-                .contains("\"payAtHost\":\"tesla.com\"");
+                .contains("\"payAtHost\":\"autofin.com\"");
     }
 
     private ApiResponse bill(ApiClient client, String payUrl) {

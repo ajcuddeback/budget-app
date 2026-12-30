@@ -98,7 +98,7 @@ public final class CheckInViews {
      * @param more uncategorised rows beyond the 200 shown (step 2)
      * @param bankQuestions step 1 only, and only when above zero: open bank "Same one?" questions.
      *     They are counted in {@code questions}; they are answered at {@code /api/bank-matches}
-     * @param cardsDue the Bills step's <em>Did you pay Amex?</em> questions: null on every other
+     * @param cardsDue the Bills step's <em>Did you pay Citi?</em> questions: null on every other
      *     step. Nothing is stored for them, and they are not part of the week's basis
      */
     public record StepView(

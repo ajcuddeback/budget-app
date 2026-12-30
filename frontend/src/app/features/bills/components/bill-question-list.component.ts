@@ -284,7 +284,7 @@ export class BillQuestionListComponent {
     ];
   }
 
-  /** One card: "Was this a payment to Amex?". Several: "Was this a card payment?". */
+  /** One card: "Was this a payment to Citi?". Several: "Was this a card payment?". */
   protected cardPaymentTitle(ask: CardPaymentAsk): string {
     return ask.cards.length === 1
       ? this.i18n.t('billMatch.cardPayment.titleOne', { card: ask.cards[0].cardName })

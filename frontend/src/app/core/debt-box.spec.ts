@@ -48,7 +48,7 @@ describe('debtBoxDebt (#176, L6)', () => {
   });
 
   it('offers none where the server says it does not, as for a debt held at a card', () => {
-    expect(debtBoxDebt({ debtName: 'Amex', debtPrompt: false })).toBeNull();
+    expect(debtBoxDebt({ debtName: 'Citi', debtPrompt: false })).toBeNull();
   });
 
   it('reads the debt alone from a server a release behind', () => {

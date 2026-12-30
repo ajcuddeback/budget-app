@@ -618,7 +618,7 @@ void main() {
       final p = await detail(tester, state: 'payment-logged');
 
       await p.tap('Edit terms');
-      await type(tester, 'Who you owe it to', 'Chase Bank');
+      await type(tester, 'Who you owe it to', 'Northbank Bank');
       await p.tap('Save');
 
       expect(p.writes, ['PATCH /api/debts/deb-0001']);

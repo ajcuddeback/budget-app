@@ -49,7 +49,7 @@ public record BillsForPeriod(
     }
 
     /**
-     * The bills one account pays: "On AMEX: Netflix, Spotify, Phone · $187.00 this month".
+     * The bills one account pays: "On CITI: Netflix, Spotify, Phone · $187.00 this month".
      *
      * @param total what those bills come to this month, by the rule {@link #total} uses
      */

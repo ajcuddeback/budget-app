@@ -1231,7 +1231,7 @@ void main() {
     });
   });
 
-  /// The Tesla loan (0.8.2): a date skipped before the bill started.
+  /// The AutoFin loan (0.8.2): a date skipped before the bill started.
   group('a date before the bill started (0.8.2)', () {
     testWidgets('a date skipped before the bill started is one plain chip', (tester) async {
       await bills(

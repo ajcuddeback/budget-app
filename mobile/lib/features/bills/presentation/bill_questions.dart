@@ -377,7 +377,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     );
   }
 
-  /// "Was this a payment to Capital One?" (#176, G11).
+  /// "Was this a payment to US Bank?" (#176, G11).
   Widget _cardPaymentItem(
     BuildContext context,
     CardPaymentAsk ask, {

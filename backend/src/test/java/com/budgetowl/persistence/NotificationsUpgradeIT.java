@@ -50,7 +50,7 @@ class NotificationsUpgradeIT {
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
     private static final UUID SAVINGS = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
-    private static final UUID AMEX = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
+    private static final UUID CITI = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
     private static final UUID RENT = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
     private static final UUID PHONE = UUID.fromString("00000000-0000-0000-0000-0000000000d2");
     private static final UUID CARD_BILL = UUID.fromString("00000000-0000-0000-0000-0000000000d3");
@@ -81,7 +81,7 @@ class NotificationsUpgradeIT {
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
-                            + " VALUES (?, ?, 'SoFi Checking', 'CHECKING', 'USD', 3000),"
+                            + " VALUES (?, ?, 'Riverbank Checking', 'CHECKING', 'USD', 3000),"
                             + " (?, ?, 'Ally Savings', 'SAVINGS', 'USD', 5000)",
                     CHECKING,
                     DEMO,
@@ -90,9 +90,9 @@ class NotificationsUpgradeIT {
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance,"
-                            + " due_day, apr) VALUES (?, ?, 'AMEX', 'CREDIT_CARD', 'USD', 0, ?,"
+                            + " due_day, apr) VALUES (?, ?, 'CITI', 'CREDIT_CARD', 'USD', 0, ?,"
                             + " 24.99)",
-                    AMEX,
+                    CITI,
                     DEMO,
                     today().getDayOfMonth());
             UpgradeDatabase.update(
@@ -104,7 +104,7 @@ class NotificationsUpgradeIT {
                     CHECKING,
                     today(),
                     DEMO,
-                    AMEX,
+                    CITI,
                     today().minusDays(20));
             String bill =
                     "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
@@ -113,13 +113,13 @@ class NotificationsUpgradeIT {
             int due = today().plusDays(1).getDayOfMonth();
             UpgradeDatabase.update(owner, bill, RENT, DEMO, "Rent", "1200.00", due);
             UpgradeDatabase.update(owner, bill, PHONE, DEMO, "Phone", "45.00", due);
-            UpgradeDatabase.update(owner, bill, CARD_BILL, DEMO, "AMEX payment", "35.00", due);
+            UpgradeDatabase.update(owner, bill, CARD_BILL, DEMO, "CITI payment", "35.00", due);
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                             + " minimum_payment, payment, months_left, bill_id, escrow_per_payment,"
                             + " anchor_balance, anchor_date, balance_source) VALUES"
-                            + " (gen_random_uuid(), ?, 'AMEX', 'CREDIT_CARD', 'CREDIT_CARD', 'USD',"
+                            + " (gen_random_uuid(), ?, 'CITI', 'CREDIT_CARD', 'CREDIT_CARD', 'USD',"
                             + " 24.99, 35.00, 35.00, NULL, ?, NULL, 1240.00, DATE '2026-06-01',"
                             + " 'CONFIRMED')",
                     DEMO,

@@ -5,6 +5,7 @@
 - **Deciders:** Repository owner (issue #163), implemented for 0.8.0
 - **Amends:** [bank-connections.md](../features/bank-connections.md) rule 27 ("never attaches"),
   for bills only; [ADR-0076](0076-rules-label-new-imported-and-synced-rows.md) is unchanged
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 
 ## Context
 
@@ -16,7 +17,7 @@ by hand. The owner wants that done for them, safely:
 > something along those lines. And if the bill is over or under the expected range a bill can be,
 > it won't auto mark it and will instead flag it on home page."
 
-An earlier suggestion matched on amount alone and picked TECO for a $65 payment to ENT (#115). The
+An earlier suggestion matched on amount alone and picked VOLTA for a $65 payment to ENT (#115). The
 check-in's charge rules (ADR-0041) and "Looks like a bill" (#98) already tie a payee and an account
 to a bill, but only for rows typed by hand or imported from a file, and only by payee id.
 
@@ -59,7 +60,7 @@ to a bill, but only for rows typed by hand or imported from a file, and only by 
 
 | Option | Why not |
 |---|---|
-| Match on amount | The owner's own case: TECO for a $65 payment to ENT |
+| Match on amount | The owner's own case: VOLTA for a $65 payment to ENT |
 | A rule action "Pays bill X" in `payee_rules` | Rules are first-match-wins and only label (ADR-0076); a bill needs every match to see when two bills share a name, and an attach is not a label |
 | Pick the nearest bill or date when there are two | A guess; the owner asked for a flag |
 | A wide window (the month either side) | A weekly or fortnightly bill then always has two unpaid dates and nothing is ever automatic |

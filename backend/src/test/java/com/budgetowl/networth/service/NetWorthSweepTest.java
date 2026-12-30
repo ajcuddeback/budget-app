@@ -102,6 +102,32 @@ class NetWorthSweepTest {
     }
 
     @Test
+    void a_debt_removed_from_the_plan_counts_on_the_days_before_it_left_and_not_after() {
+        DebtSeries removed =
+                new DebtSeries(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        DebtType.CREDIT_CARD,
+                        USD,
+                        null,
+                        null,
+                        d("2026-01-01"),
+                        null,
+                        false,
+                        day -> usd("4790.00"),
+                        false,
+                        d("2026-03-15"));
+        Inputs inputs = inputs(List.of(), List.of(removed), List.of());
+
+        assertThat(NetWorthSweep.on(inputs, d("2026-03-14")).counted().debts().amount())
+                .as("the day before it left: still owed then")
+                .isEqualByComparingTo("4790.00");
+        assertThat(NetWorthSweep.on(inputs, d("2026-03-15")).counted().debts().amount())
+                .as("from the day it left, or the day a card took it over")
+                .isEqualByComparingTo("0");
+    }
+
+    @Test
     void an_account_is_its_opening_balance_plus_every_transaction_on_or_before_the_day() {
         AccountSeries checking =
                 account(

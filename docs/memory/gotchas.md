@@ -671,7 +671,7 @@ root logger at `DEBUG` — what an operator turns on when something is wrong —
 nothing in our own code could have prevented:
 
 - **`org.hibernate.orm.core`** prints every column of every flushed entity through Hibernate's own
-  `EntityPrinter`: `name=Chase Sapphire, lastFour=4412, openingBalance=-9876.5432`. It reads the
+  `EntityPrinter`: `name=Northbank Sapphire, lastFour=4412, openingBalance=-9876.5432`. It reads the
   values off the persister, so a redacted `toString` on the entity (which `Account` has) changes
   nothing.
 
@@ -1939,3 +1939,14 @@ What happened: a widget test looked for `find.text('Give it a category')` and fo
 `Overline` (`shared/widgets/screen.dart`) renders `text.toUpperCase()` (#196).
 
 What to do: find a section heading with `find.text(l.key.toUpperCase())`. *Added 2026-12-29.*
+
+## A new read the phone makes is a miss in every widget test that predates it
+
+What happened: 0.10.1's debt screens read `GET /api/debts?includeArchived=true` (Show archived,
+Follow the linked card). No recording has it, so every debt and accounts widget test would have
+failed on an unrecorded request, though nothing about those screens had changed.
+
+What to do: teach `test/support/fixture_server.dart` a fallback that says what the server would
+answer for the recorded households, as it does for `includeArchived=true` (the plan's own list: none
+of them has archived a debt), and answer the new states a test needs by hand in a `*_shape.dart`.
+Record the read in the backend's fixture generator when a CI round is available. *Added 2026-12-30.*

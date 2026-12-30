@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * A card the weekly check-in asks about: <em>Did you pay Amex?</em>
+ * A card the weekly check-in asks about: <em>Did you pay Citi?</em>
  *
  * @param minimumPayment the minimum in force of the debt the card is linked to, or null
  */

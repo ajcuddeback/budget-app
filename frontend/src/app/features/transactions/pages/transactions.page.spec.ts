@@ -342,16 +342,16 @@ describe('TransactionsPage', () => {
     await settle(fixture);
   }
 
-  const AMEX: Account = {
+  const CITI: Account = {
     ...CURRENT,
     id: 'c1',
-    name: 'Amex',
+    name: 'Citi',
     type: 'CREDIT_CARD',
     balance: '-300.0000',
   };
 
   it('offers Pay a card to an owner when the household has an open card', async () => {
-    const fixture = await render({ accounts: [CURRENT, AMEX] });
+    const fixture = await render({ accounts: [CURRENT, CITI] });
     expect(buttonNamed(root(fixture), 'Pay a card')).toBeTruthy();
   });
 
@@ -361,12 +361,12 @@ describe('TransactionsPage', () => {
   });
 
   it('offers no Pay a card for an archived card alone', async () => {
-    const archived = await render({ accounts: [CURRENT, { ...AMEX, archived: true }] });
+    const archived = await render({ accounts: [CURRENT, { ...CITI, archived: true }] });
     expect(() => buttonNamed(root(archived), 'Pay a card')).toThrow();
   });
 
   it('gives a viewer no Pay a card, with a card in the household', async () => {
-    const fixture = await render({ role: 'VIEWER', accounts: [CURRENT, AMEX] });
+    const fixture = await render({ role: 'VIEWER', accounts: [CURRENT, CITI] });
     expect(() => buttonNamed(root(fixture), 'Pay a card')).toThrow();
   });
 
@@ -545,7 +545,7 @@ describe('TransactionsPage', () => {
   });
 
   it('offers a viewer no header action at all', async () => {
-    const fixture = await render({ role: 'VIEWER', accounts: [CURRENT, AMEX] });
+    const fixture = await render({ role: 'VIEWER', accounts: [CURRENT, CITI] });
 
     for (const action of [/Move money/, /Pay a card/, /Add spending/]) {
       expect(() => buttonNamed(root(fixture), action)).toThrow();
@@ -1223,19 +1223,19 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('already counts this transaction');
     });
 
-    it('offers each bill on its nearest date, ticks the loan, and says the amount differs (the Tesla loan, 0.8.2)', async () => {
+    it('offers each bill on its nearest date, ticks the loan, and says the amount differs (the AutoFin loan, 0.8.2)', async () => {
       const loanDate = (dueDate: string, overdue = false) => ({
-        billId: 'tesla',
-        billName: 'Tesla Loan',
+        billId: 'autofin',
+        billName: 'AutoFin Loan',
         dueDate,
-        expectedAmount: '441.9000',
+        expectedAmount: '418.2000',
         tolerance: null,
         overdue,
         amountMatches: false,
         suggested: false,
         suggestedBy: null,
         debtId: 'd1',
-        debtName: 'Tesla Loan',
+        debtName: 'AutoFin Loan',
         debtPrompt: true,
         existingPayment: null,
       });
@@ -1277,7 +1277,7 @@ describe('TransactionsPage', () => {
       buttonNamed(root(fixture), /Mark bill paid/).click();
       await settle(fixture);
       expect(planLinks.attach).toHaveBeenCalledWith('t1', {
-        billId: 'tesla',
+        billId: 'autofin',
         dueDate: '2026-12-24',
         recordDebtPayment: true,
       });
@@ -1292,13 +1292,13 @@ describe('TransactionsPage', () => {
           bills: [
             {
               ...BILLS.bills[0],
-              billId: 'tesla',
-              billName: 'Tesla Loan',
+              billId: 'autofin',
+              billName: 'AutoFin Loan',
               dueDate: '2027-01-07',
               debtId: 'd1',
-              debtName: 'Tesla Loan',
+              debtName: 'AutoFin Loan',
               debtPrompt: true,
-              existingPayment: { amount: '886.7900', date: '2026-12-25' },
+              existingPayment: { amount: '852.4000', date: '2026-12-25' },
             },
           ],
         }),
@@ -1324,7 +1324,7 @@ describe('TransactionsPage', () => {
       buttonNamed(root(fixture), /Mark bill paid/).click();
       await settle(fixture);
       expect(planLinks.attach).toHaveBeenCalledWith('t1', {
-        billId: 'tesla',
+        billId: 'autofin',
         dueDate: '2027-01-07',
         recordDebtPayment: true,
         secondDebtPayment: true,
@@ -2374,7 +2374,7 @@ describe('TransactionsPage', () => {
 
     it('opens filtered from ?newFromBank=1, with the account picked in its list', async () => {
       const fixture = await render({
-        accounts: [LINKED, AMEX],
+        accounts: [LINKED, CITI],
         transactions: [FRESH],
         query: { accountId: 'a1', newFromBank: '1' },
       });
@@ -2410,15 +2410,15 @@ describe('TransactionsPage', () => {
       root(fixture).querySelector<HTMLElement>('[data-testid="sync-line"]');
 
     it('says when the banks were last synced, and which, only once one is linked', async () => {
-      const plain = await render({ accounts: [CURRENT, AMEX] });
+      const plain = await render({ accounts: [CURRENT, CITI] });
       expect(syncLine(plain)).toBeNull();
       TestBed.resetTestingModule();
 
       const linked = await render({
-        accounts: [{ ...LINKED, bank: { ...LINKED.bank!, bankName: 'SoFi' } }, AMEX],
+        accounts: [{ ...LINKED, bank: { ...LINKED.bank!, bankName: 'Riverbank' } }, CITI],
       });
       const line = syncLine(linked);
-      expect(line?.textContent).toContain('SoFi');
+      expect(line?.textContent).toContain('Riverbank');
       expect(line?.textContent).toMatch(/^\s*Synced /);
       expect(line?.classList.contains('sync-stale')).toBe(false);
       expect(line?.querySelector('a')).toBeNull();
@@ -2427,22 +2427,22 @@ describe('TransactionsPage', () => {
     it('says which bank is behind, with the way to Bank connections', async () => {
       const fixture = await render({
         accounts: [
-          { ...LINKED, bank: { ...LINKED.bank!, bankName: 'SoFi', checkFailing: true } },
-          AMEX,
+          { ...LINKED, bank: { ...LINKED.bank!, bankName: 'Riverbank', checkFailing: true } },
+          CITI,
         ],
       });
       const line = syncLine(fixture);
-      expect(line?.textContent).toContain("Couldn't reach SoFi since");
+      expect(line?.textContent).toContain("Couldn't reach Riverbank since");
       expect(line?.classList.contains('sync-stale')).toBe(true);
       expect(line?.querySelector('a')?.getAttribute('href')).toBe('/bank-connections');
     });
 
     it('is offered once an account is linked, and not before', async () => {
-      const plain = await render({ accounts: [CURRENT, AMEX] });
+      const plain = await render({ accounts: [CURRENT, CITI] });
       expect(filterButton(plain)).toBeNull();
       TestBed.resetTestingModule();
 
-      const linked = await render({ accounts: [LINKED, AMEX] });
+      const linked = await render({ accounts: [LINKED, CITI] });
       expect(filterButton(linked)?.getAttribute('aria-pressed')).toBe('false');
     });
 

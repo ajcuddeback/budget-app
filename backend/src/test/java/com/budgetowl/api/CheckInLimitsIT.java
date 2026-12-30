@@ -126,7 +126,7 @@ class CheckInLimitsIT extends CheckInTestBase {
                 ChargeRuleService.MAXIMUM_PER_HOUSEHOLD - 1,
                 household,
                 canvas.id("rent"),
-                canvas.id("chase"));
+                canvas.id("northbank"));
         // The basis counts charge rules, so the person re-reads before finishing, as they would.
         ApiResponse refused = complete(owner);
 
@@ -161,7 +161,7 @@ class CheckInLimitsIT extends CheckInTestBase {
                 SELECT gen_random_uuid(), ?, ?, 'CATEGORIZE', 'LEAVE', id FROM made
                 """,
                 household,
-                canvas.id("chase"),
+                canvas.id("northbank"),
                 seededCategoryId("Shopping"),
                 CheckInService.MAXIMUM_ANSWERS_PER_CHECK_IN,
                 household,
@@ -183,7 +183,7 @@ class CheckInLimitsIT extends CheckInTestBase {
                 SELECT gen_random_uuid(), ?, ?, DATE '2026-08-17' + (n % 7), -1.00, 'CLEARED'
                   FROM generate_series(1, ?) n
                 """,
-                household, canvas.id("chase"), rows);
+                household, canvas.id("northbank"), rows);
     }
 
     private UUID categoryOf(UUID transaction) {

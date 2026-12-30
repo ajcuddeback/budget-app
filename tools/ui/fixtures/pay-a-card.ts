@@ -9,7 +9,7 @@
  *
  * The frozen demo day is 2026-08-20. In `demo` mode:
  *
- * - a second card, `acc-0006` Amex Gold, owes $250.00 and reports no minimum;
+ * - a second card, `acc-0006` Citi Gold, owes $250.00 and reports no minimum;
  * - the Travel Card (`acc-0003`) reports a minimum, a next due date and what was paid, and its
  *   payments list holds one that was part of a lump sum;
  * - the Visa (`deb-0001`) is held at the Travel Card, and one of its payments came from a card
@@ -23,7 +23,7 @@ export const PAY_A_CARD_TODAY = '2026-08-20';
 /** A second card, so a lump sum has something to add. */
 export const AMEX_ACCOUNT = {
   id: 'acc-0006',
-  name: 'Amex Gold',
+  name: 'Citi Gold',
   lastFour: '1005',
   type: 'CREDIT_CARD',
   currency: 'USD',
@@ -40,7 +40,7 @@ export const AMEX_ACCOUNT = {
   version: 0,
 } as const;
 
-/** The Amex's page: it reports no minimum, which is how a card that is not in the plan reads. */
+/** The Citi's page: it reports no minimum, which is how a card that is not in the plan reads. */
 export const AMEX_CARD = {
   accountId: AMEX_ACCOUNT.id,
   name: AMEX_ACCOUNT.name,
@@ -57,7 +57,7 @@ export const AMEX_CARD = {
   unpaidCount: 1,
   items: [
     {
-      transactionId: 'txn-amex-0001',
+      transactionId: 'txn-citi-0001',
       date: '2026-08-12',
       payeeName: 'Hardware Store',
       note: null,
@@ -103,7 +103,7 @@ export const TRAVEL_CARD_EFFECTS = {
   billPaid: { billId: 'bil-9101', name: 'Travel Card payment' },
 } as const;
 
-/** What it did for the Amex, whose debt refused it: the payment stands, and the reason is said. */
+/** What it did for the Citi, whose debt refused it: the payment stands, and the reason is said. */
 export const AMEX_EFFECTS = {
   debtPaymentId: null,
   debtNotUpdated: 'invalid-date',

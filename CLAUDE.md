@@ -64,6 +64,9 @@ than digging through git history.
 1. **No secrets in the repo.** No passwords, keys, tokens, or connection strings in source,
    config, tests, or docs. Configuration comes from environment variables. A hook blocks
    commits of likely secrets; do not work around it.
+   No real household data either: no names, institutions, employers or amounts from the
+   owner's accounts, even when a brief or screenshot contains them. Use the demo household
+   (`tools/ui/fixtures/demo-data.ts`) or invented values.
 2. **Every endpoint is authenticated and authorized by default.** Public routes are an explicit,
    reviewed exception. Every query that touches financial data filters by a **household the
    authenticated user is a verified member of** — never trust an ID from the request body or

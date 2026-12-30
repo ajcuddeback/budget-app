@@ -81,7 +81,7 @@ describe('PlannerPage', () => {
   it('names who made each scenario, how many changes it has, and which need a look', async () => {
     const fixture = await render();
 
-    expect(text(fixture)).toContain('Pay Tesla off early Alex · 1 change');
+    expect(text(fixture)).toContain('Pay the car off early Alex · 1 change');
     expect(text(fixture)).toContain('New job Alex · 3 changes 1 needs a look');
   });
 
@@ -91,7 +91,7 @@ describe('PlannerPage', () => {
       membersFail: true,
     });
 
-    expect(text(fixture)).toContain('Pay Tesla off early 2 changes');
+    expect(text(fixture)).toContain('Pay the car off early 2 changes');
     expect(text(fixture)).not.toContain('Alex');
   });
 

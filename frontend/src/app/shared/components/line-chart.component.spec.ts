@@ -382,7 +382,7 @@ describe('LineChartComponent', () => {
     host.markers = [
       { month: '2027-02', label: 'Visa · Feb 2027' },
       { month: '2027-04', label: 'Car · Apr 2027' },
-      { month: '2027-04', label: 'Tesla · Apr 2027' },
+      { month: '2027-04', label: 'Truck · Apr 2027' },
       { month: '2027-03', label: 'Loan · Mar 2027' },
     ];
     const year = Array.from({ length: 12 }, (_, index) => `${(11 - index) * 100}.0000`);
@@ -395,7 +395,7 @@ describe('LineChartComponent', () => {
     expect(labels.map((label) => label.style.insetBlockStart)).toEqual(['0rem', '1.25rem', '0rem']);
     expect(
       Array.from(root.querySelectorAll('.chart-markers li')).map((item) => item.textContent),
-    ).toEqual(['Visa · Feb 2027', 'Car · Apr 2027', 'Tesla · Apr 2027', 'Loan · Mar 2027']);
+    ).toEqual(['Visa · Feb 2027', 'Car · Apr 2027', 'Truck · Apr 2027', 'Loan · Mar 2027']);
     expect(root.querySelector('.chart-markers')?.getAttribute('aria-label')).toBe(
       'When each debt clears',
     );

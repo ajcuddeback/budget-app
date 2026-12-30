@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 /**
  * <b>Where a bill is paid, what it is paid from, and the debt it pays off never reach a log.</b>
  *
- * <p>A pay address names a lender or a utility ({@code tesla.com} says there is a car loan), an
+ * <p>A pay address names a lender or a utility ({@code autofin.com} says there is a car loan), an
  * account name says where a household banks, and a debt created from a bill carries its name, its
  * balance and its rate (docs/features/bills-and-income.md, "Where to pay", "A bill says which
  * account it is paid from", "A bill can pay off a debt"). They are returned to the household that

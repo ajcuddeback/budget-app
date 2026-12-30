@@ -17,12 +17,12 @@ const RANGE: BillAsk = {
   transactionId: 't1',
   date: '2026-11-03',
   amount: '142.1000',
-  payeeName: 'TECO PEOPLES',
+  payeeName: 'VOLTA PIONEER',
   accountName: 'Checking',
   choices: [
     {
       billId: 'b1',
-      billName: 'TECO',
+      billName: 'VOLTA',
       dueDate: '2026-11-01',
       low: '60.0000',
       high: '80.0000',
@@ -38,7 +38,7 @@ const SHARED: BillAsk = {
   amount: '65.0000',
   choices: [
     { ...RANGE.choices[0], low: '65.0000', high: '65.0000' },
-    { ...RANGE.choices[0], billId: 'b2', billName: 'TECO Gas', low: '65.0000', high: '65.0000' },
+    { ...RANGE.choices[0], billId: 'b2', billName: 'VOLTA Gas', low: '65.0000', high: '65.0000' },
   ],
 };
 
@@ -84,7 +84,7 @@ describe('BillQuestionListComponent (#163)', () => {
     const fixture = await render();
     const first = (fixture.nativeElement as HTMLElement).querySelectorAll('li')[0];
 
-    expect(first.textContent).toContain('TECO: $142.10 on Nov 3, 2026');
+    expect(first.textContent).toContain('VOLTA: $142.10 on Nov 3, 2026');
     expect(first.textContent).toContain('Usually $60.00–$80.00. Is it this bill?');
   });
 
@@ -95,15 +95,15 @@ describe('BillQuestionListComponent (#163)', () => {
     expect(buttons(el, 0)).toEqual(['Mark paid', 'Not this bill']);
     // Two answers at most, as every Needs you item (the shared inbox item).
     expect(buttons(el, 1)).toEqual(['Mark paid', 'Not this bill']);
-    expect(el.querySelectorAll('li')[1].textContent).toContain('It matches TECO and TECO Gas.');
+    expect(el.querySelectorAll('li')[1].textContent).toContain('It matches VOLTA and VOLTA Gas.');
 
     (el.querySelectorAll('li')[1].querySelectorAll('button')[0] as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(buttons(el, 1)).toEqual([
       'Mark paid',
       'Not this bill',
-      'Mark TECO paid',
-      'Mark TECO Gas paid',
+      'Mark VOLTA paid',
+      'Mark VOLTA Gas paid',
     ]);
   });
 
@@ -112,7 +112,7 @@ describe('BillQuestionListComponent (#163)', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(buttons(el, 2)).toEqual(['Not this bill']);
-    expect(el.querySelectorAll('li')[2].textContent).toContain('No unpaid TECO bill near then.');
+    expect(el.querySelectorAll('li')[2].textContent).toContain('No unpaid VOLTA bill near then.');
   });
 
   it('answers with the choice tapped, or none for Not this bill', async () => {
@@ -139,24 +139,24 @@ describe('BillQuestionListComponent (#163)', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('button')).toHaveLength(0);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('TECO');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('VOLTA');
   });
 });
 
 describe('sameNames', () => {
-  const teco: StatementNameDraft = { matchText: 'TECO', matchKind: 'CONTAINS', accountId: null };
+  const volta: StatementNameDraft = { matchText: 'VOLTA', matchKind: 'CONTAINS', accountId: null };
 
   it('ignores case, spaces and order', () => {
-    expect(sameNames([teco], [{ ...teco, matchText: ' teco ' }])).toBe(true);
+    expect(sameNames([volta], [{ ...volta, matchText: ' volta ' }])).toBe(true);
     expect(
-      sameNames([teco, { ...teco, matchText: 'b' }], [{ ...teco, matchText: 'B' }, teco]),
+      sameNames([volta, { ...volta, matchText: 'b' }], [{ ...volta, matchText: 'B' }, volta]),
     ).toBe(true);
   });
 
   it('sees a kind, an account or a count that changed', () => {
-    expect(sameNames([teco], [{ ...teco, matchKind: 'EXACT' }])).toBe(false);
-    expect(sameNames([teco], [{ ...teco, accountId: 'a1' }])).toBe(false);
-    expect(sameNames([teco], [])).toBe(false);
+    expect(sameNames([volta], [{ ...volta, matchKind: 'EXACT' }])).toBe(false);
+    expect(sameNames([volta], [{ ...volta, accountId: 'a1' }])).toBe(false);
+    expect(sameNames([volta], [])).toBe(false);
   });
 });
 
@@ -170,7 +170,7 @@ describe('BillMatchesStore', () => {
         id: 'm1',
         transactionId: 't9',
         billId: 'b1',
-        billName: 'TECO',
+        billName: 'VOLTA',
         dueDate: '2026-11-01',
         date: '2026-11-03',
         amount: '65.0000',
@@ -254,7 +254,7 @@ describe('BillMatchesStore', () => {
 
 @Component({
   imports: [StatementNamesFieldComponent],
-  template: `<app-statement-names-field [(names)]="names" billName="TECO" currency="USD" />`,
+  template: `<app-statement-names-field [(names)]="names" billName="VOLTA" currency="USD" />`,
 })
 class FieldHost {
   names: StatementNameDraft[] = [];
@@ -272,15 +272,15 @@ describe('StatementNamesFieldComponent', () => {
 
     const box = el.querySelector<HTMLInputElement>('input[type=text]')!;
     expect(el.querySelector('label')?.textContent).toContain('How it shows on your statement');
-    expect(box.placeholder).toBe('For example, TECO');
+    expect(box.placeholder).toBe('For example, VOLTA');
     expect(el.querySelector('summary')?.textContent).toContain('More options');
 
-    box.value = 'TECO PEOPLES';
+    box.value = 'VOLTA PIONEER';
     box.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
     expect(fixture.componentInstance.names).toEqual([
-      { matchText: 'TECO PEOPLES', matchKind: 'CONTAINS', accountId: null },
+      { matchText: 'VOLTA PIONEER', matchKind: 'CONTAINS', accountId: null },
     ]);
     TestBed.inject(HttpTestingController).match(() => true);
   });

@@ -130,7 +130,7 @@ the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahea
 
 Checking and savings are separate accounts at SimpleFIN, so you link each one on its own.
 
-Some banks let you split savings into "vaults" or "buckets", as SoFi does. Your bank may report
+Some banks let you split savings into "vaults" or "buckets", as Riverbank does. Your bank may report
 only one savings account. If the vaults aren't listed, link the savings account **once**, and make
 a [goal](save-towards-a-goal.md) for each vault. The goals keep track of what each pot is for.
 
