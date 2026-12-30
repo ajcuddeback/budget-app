@@ -24,6 +24,7 @@ import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/debt/data/debt_repository.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
 import 'package:nightjar/features/debt/domain/detail_view.dart';
+import 'package:nightjar/features/debt/domain/follow_card.dart';
 import 'package:nightjar/features/debt/domain/history.dart';
 import 'package:nightjar/features/debt/domain/plan_view.dart';
 import 'package:nightjar/features/debt/domain/planned_extra.dart';
@@ -33,6 +34,7 @@ import 'package:nightjar/features/debt/presentation/confirm_estimate_sheet.dart'
 import 'package:nightjar/features/debt/presentation/debt_formats.dart';
 import 'package:nightjar/features/debt/presentation/debt_plan_screen.dart' show beforeAfterCharts;
 import 'package:nightjar/features/debt/presentation/debt_sheet.dart';
+import 'package:nightjar/features/debt/presentation/follow_card_sheet.dart';
 import 'package:nightjar/features/debt/presentation/log_payment_sheet.dart';
 import 'package:nightjar/features/debt/presentation/old_statement_sheet.dart';
 import 'package:nightjar/features/debt/presentation/planned_extra_actions.dart';
@@ -42,6 +44,7 @@ import 'package:nightjar/features/transactions/presentation/transactions_screen.
 import 'package:nightjar/shared/said.dart';
 import 'package:nightjar/shared/snapshots.dart';
 import 'package:nightjar/shared/widgets/credit_usage_view.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart' show RowAction, showRowActions;
 import 'package:nightjar/shared/widgets/months_line_chart.dart';
 import 'package:nightjar/shared/widgets/pay_link.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
@@ -58,9 +61,13 @@ import 'package:nightjar/shared/year_month.dart';
 /// solved; the at-minimum line named as the comparison; every payment row saying how it got here,
 /// in the server's order; and a `VIEWER` with every figure and no control.
 class DebtDetailScreen extends ConsumerStatefulWidget {
-  const DebtDetailScreen({required this.id, this.tab, super.key});
+  const DebtDetailScreen({required this.id, this.tab, this.follow, super.key});
 
   final String id;
+
+  /// The `follow` query parameter (ADR-0092): a card's id from its row on Accounts, `ask` from a
+  /// plan row's More, which open the follow sheet; or `done` after a follow landed here.
+  final String? follow;
 
   /// The `tab` query parameter as written: possibly absent, possibly nonsense.
   final String? tab;
@@ -71,9 +78,107 @@ class DebtDetailScreen extends ConsumerStatefulWidget {
 
 typedef _Detail = ({DebtDetail detail, DebtPaymentPage payments});
 
+enum _More { follow, remove }
+
 class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   String? _notice;
   AppError? _actionError;
+
+  /// The follow sheet a link asked for, opened once the debt and the cards are read.
+  late String? _followAsked = widget.follow == 'done' ? null : widget.follow;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.follow == 'done') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _said(context.l10n.debt_follow_done);
+      });
+    }
+  }
+
+  List<Debt> get _everyDebt => ref.read(allDebtsProvider).data?.debts ?? const [];
+
+  /// **More**: the quiet actions — Follow the linked card where a card may be followed, and
+  /// Remove from plan on every debt.
+  Future<void> _more(Debt debt) async {
+    final l = context.l10n;
+    final cards = followCandidates(debt, _accounts, _everyDebt);
+    final choice = await showRowActions<_More>(
+      context,
+      title: l.transactions_actionsFor(debt.name),
+      online: canWriteNowFrom(ref),
+      actions: [
+        if (cards.isNotEmpty)
+          RowAction(_More.follow, Icons.credit_card_outlined, l.debt_follow_action),
+        RowAction(_More.remove, Icons.archive_outlined, l.debt_archive_remove),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case _More.follow:
+        await _follow(debt);
+      case _More.remove:
+        await _remove(debt);
+    }
+  }
+
+  /// Remove from plan, after a confirm that says what happens.
+  Future<void> _remove(Debt debt) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    final sure = await confirmAction(
+      context,
+      heading: l.debt_archive_confirmTitle(debt.name),
+      message: l.debt_archive_confirmBody,
+      action: l.debt_archive_remove,
+    );
+    if (!sure || !mounted) return;
+    await _write(() => ref.read(debtWriterProvider).archive(debt), l.debt_archive_removed);
+  }
+
+  /// Put back: it returns to the plan. Losing nothing, it does not ask first.
+  Future<void> _putBack(Debt debt) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    await _write(() => ref.read(debtWriterProvider).unarchive(debt), l.debt_archive_putBackDone);
+  }
+
+  Future<void> _write(Future<void> Function() request, String done) async {
+    setState(() {
+      _actionError = null;
+      _notice = null;
+    });
+    try {
+      await request();
+      _said(done);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = error);
+    }
+  }
+
+  /// Follow the linked card (ADR-0092): the sheet, then the card-backed debt that took over.
+  Future<void> _follow(Debt debt, {String? start}) async {
+    if (_offline()) return;
+    final cards = followCandidates(debt, _accounts, _everyDebt);
+    if (cards.isEmpty) return;
+    final id = await openSheet(
+      context,
+      FollowCardSheet(debt: debt, cards: cards, start: start ?? suggestedCard(debt, cards)?.id),
+    );
+    if (id != null && mounted) context.go('/more/debt-plan/${Uri.encodeComponent(id)}?follow=done');
+  }
+
+  /// Opens the sheet a link asked for, once: the debt and both lists are read by now.
+  void _openAskedFollow(Debt debt) {
+    final asked = _followAsked;
+    if (asked == null) return;
+    if (ref.read(allDebtsProvider).data == null || ref.read(accountsProvider).data == null) return;
+    _followAsked = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_follow(debt, start: asked));
+    });
+  }
 
   /// A refused remove, said beside the list: the confirm dialog has no room for a sentence.
   AppError? _keptError;
@@ -271,6 +376,8 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     // The siblings, for the stepper; the accounts, for "paid from"; the bills, for the edit sheet.
     final siblings = ref.watch(debtsProvider).data;
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
+    // Every debt, the archived too: Follow the linked card checks a card against them (ADR-0092).
+    final every = ref.watch(allDebtsProvider).data?.debts ?? const <Debt>[];
     ref.watch(billsProvider(_activeBills(ref)));
     final page = combineSnapshots<_Detail>([
       detail,
@@ -278,6 +385,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     ], () => (detail: detail.data!, payments: payments.data!));
     final error = _actionError;
     final debt = detail.data?.debt;
+    if (debt != null && canWrite) _openAskedFollow(debt);
 
     return Screen(
       title: debt?.name ?? l.debt_title,
@@ -307,6 +415,14 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
           canWrite: canWrite,
           notice: _notice,
           tab: widget.tab,
+          followCards: followCandidates(data.detail.debt, accounts, every),
+          replacedBy: every
+              .where((other) => other.replacesDebtId == data.detail.debt.id)
+              .firstOrNull
+              ?.id,
+          onMore: () => _more(data.detail.debt),
+          onFollow: () => _follow(data.detail.debt),
+          onPutBack: () => _putBack(data.detail.debt),
           errorText: error == null
               ? null
               : writeErrorText(context, ref.watch(reachabilityProvider), error),
@@ -348,6 +464,11 @@ class _DetailBody extends ConsumerWidget {
     required this.canWrite,
     required this.notice,
     required this.tab,
+    required this.followCards,
+    required this.replacedBy,
+    required this.onMore,
+    required this.onFollow,
+    required this.onPutBack,
     required this.errorText,
     required this.onLog,
     required this.onPayExtra,
@@ -372,6 +493,15 @@ class _DetailBody extends ConsumerWidget {
   final bool canWrite;
   final String? notice;
   final String? tab;
+
+  /// The cards this debt may follow (ADR-0092); empty for any other debt.
+  final List<Account> followCards;
+
+  /// The card-backed debt that took this archived one over, or null.
+  final String? replacedBy;
+  final VoidCallback onMore;
+  final VoidCallback onFollow;
+  final VoidCallback onPutBack;
   final String? errorText;
   final VoidCallback onLog;
   final VoidCallback onPayExtra;
@@ -442,6 +572,42 @@ class _DetailBody extends ConsumerWidget {
           ),
         // A card read from its ledger is paid from the card's page (money-flow.md).
         if (debt.balanceFromAccount) Lede(l.debt_detail_fromCard),
+        // Removed from the plan: still readable, out of every total, and put back here.
+        if (debt.archived)
+          _QuietCard(
+            text: l.debt_archive_here,
+            more: replacedBy == null
+                ? null
+                : TextButton(
+                    onPressed: () =>
+                        context.go('/more/debt-plan/${Uri.encodeComponent(replacedBy!)}'),
+                    child: Text('${l.debt_follow_replacedBy} ${l.debt_follow_open}'),
+                  ),
+            action: canWrite
+                ? OutlinedButton(onPressed: onPutBack, child: Text(l.debt_archive_putBack))
+                : null,
+          ),
+        if (debt.replacesDebtId case final older?)
+          Gutter(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l.debt_follow_replaces),
+                TextButton(
+                  onPressed: () => context.go('/more/debt-plan/${Uri.encodeComponent(older)}'),
+                  child: Text(l.debt_follow_open),
+                ),
+              ],
+            ),
+          ),
+        // Follow the linked card (ADR-0092): offered here only when one card looks like this debt.
+        if (suggestedCard(debt, followCards) case final card? when canWrite)
+          _QuietCard(
+            text: card.bank != null
+                ? l.debt_follow_offerBank(card.name)
+                : l.debt_follow_offerHand(card.name),
+            action: OutlinedButton(onPressed: onFollow, child: Text(l.debt_follow_action)),
+          ),
         if (canWrite)
           Gutter(
             child: Wrap(
@@ -465,6 +631,13 @@ class _DetailBody extends ConsumerWidget {
                 OutlinedButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
                 if (debt.estimated)
                   OutlinedButton(onPressed: onConfirm, child: Text(l.debt_detail_confirmBalance)),
+                if (!debt.archived)
+                  Semantics(
+                    button: true,
+                    label: '${l.debt_more} ${debt.name}',
+                    excludeSemantics: true,
+                    child: TextButton(onPressed: onMore, child: Text(l.debt_more)),
+                  ),
               ],
             ),
           ),
@@ -1559,4 +1732,37 @@ class _HistoryCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A quiet card on the debt's page: a line, then what to do about it (ADR-0092).
+class _QuietCard extends StatelessWidget {
+  const _QuietCard({required this.text, this.more, this.action});
+
+  final String text;
+  final Widget? more;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      SpaceTokens.s4,
+      SpaceTokens.s2,
+      SpaceTokens.s4,
+      SpaceTokens.s2,
+    ),
+    child: Card(
+      margin: EdgeInsetsDirectional.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Sentence(text),
+            ?more,
+            if (action != null) ...[const SizedBox(height: SpaceTokens.s2), action!],
+          ],
+        ),
+      ),
+    ),
+  );
 }

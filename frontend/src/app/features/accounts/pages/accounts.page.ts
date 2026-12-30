@@ -63,6 +63,7 @@ import type { BankConnection } from '../../bank/data/bank.models';
 import { localDay } from '../../bank/data/bank-check';
 import { syncBlockedBy } from '../../bank/data/bank-text';
 import { DebtsService } from '../../debt/data/debts.service';
+import { handKeptLike } from '../../debt/data/follow-card';
 import type { Debt } from '../../debt/data/debt.models';
 
 /** A read beside the list: its rows, or that it failed. `null` before it answers. */
@@ -193,6 +194,30 @@ export class AccountsPage {
   protected readonly worth = signal<Side<NetWorth>>(null);
 
   protected readonly debtsFailed = computed(() => this.debts()?.ok === false);
+
+  /**
+   * Each open card's hand-kept look-alike in the debt plan (ADR-0092), for the row's **Follow this
+   * card**. Empty while the debts are unread or failed: the offer is never a guess on no data.
+   */
+  protected readonly followsByCard = computed<ReadonlyMap<string, { id: string; name: string }>>(
+    () => {
+      const debts = this.debts();
+      const found = new Map<string, { id: string; name: string }>();
+      if (!debts?.ok) {
+        return found;
+      }
+      for (const card of this.accounts()) {
+        if (card.type !== 'CREDIT_CARD' || card.archived) {
+          continue;
+        }
+        const debt = handKeptLike(card, this.accounts(), debts.value);
+        if (debt) {
+          found.set(card.id, { id: debt.id, name: debt.name });
+        }
+      }
+      return found;
+    },
+  );
   private readonly connectionList = computed(() => {
     const read = this.connections();
     return read?.ok ? read.value : [];

@@ -158,3 +158,15 @@
   color: var(--negative);
   background: var(--negative-soft);
 }
+
+/* Follow this card (ADR-0092): a line and a button under a card a hand-kept debt looks like. */
+.follow-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.follow-note > p {
+  margin: 0;
+}

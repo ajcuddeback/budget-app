@@ -537,6 +537,10 @@ debt-balance-from-account` (a bill may be linked, since #66: it is marked paid b
 debt takes the card out of the plan. A card not in the plan is never counted as debt. Debts linked
 to an account before this keep the balance they had (`balance_from_account` false).
 
+A debt kept by hand for the same card can **follow the linked card** (0.10.1, ADR-0092): it is
+archived with its history and a card-backed debt takes its place, so Add to debt plan's
+`card-has-debt` dead end has a way on. See `debt-plan.md`, *Follow the linked card*.
+
 ## Pay a card (#66, 0.6.0)
 
 Paying a card already exists on the card's page (**Pay from**, one transfer, above). #66 makes it a

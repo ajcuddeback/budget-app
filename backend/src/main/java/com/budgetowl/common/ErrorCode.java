@@ -502,6 +502,19 @@ public enum ErrorCode {
      */
     CARD_HAS_DEBT("card-has-debt", 409, "This card is already tracked by a debt"),
 
+    /**
+     * An archived debt is out of the plan; Follow the linked card converts a debt in it. Put it
+     * back first (ADR-0092).
+     */
+    DEBT_ARCHIVED("debt-archived", 409, "This debt is archived"),
+
+    /**
+     * A hand-kept debt and the card-backed debt that took it over (Follow the linked card) are
+     * never both in the plan: the card would be counted twice (ADR-0092). Remove one first.
+     */
+    DEBT_FOLLOWS_CARD(
+            "debt-follows-card", 409, "This debt and the card that took it over are both open"),
+
     DEBT_PAYMENT_FROM_CARD(
             "debt-payment-from-card", 409, "This payment was logged by a card payment"),
 

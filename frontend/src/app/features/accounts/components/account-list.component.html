@@ -37,6 +37,24 @@
         </div>
       }
 
+      @if (canWrite() && !account.archived) {
+        @if (follows().get(account.id); as debt) {
+          <!-- A hand-kept debt that looks like this card (ADR-0092): Add to debt plan refuses the
+               card while it is there, so the way on is to let that debt follow the card. -->
+          <div class="row-wide follow-note">
+            <p class="small">{{ 'accounts.follow.note' | t: { name: debt.name } }}</p>
+            <a
+              class="btn btn-secondary btn-small"
+              [routerLink]="['/debt-plan', debt.id]"
+              [queryParams]="{ follow: account.id }"
+            >
+              {{ 'accounts.follow.action' | t }}
+              <span class="visually-hidden">{{ account.name }}</span>
+            </a>
+          </div>
+        }
+      }
+
       <!--
         The row's one bank status line (redesign-a.md, 0.8.2 additions 1, 2 and 4): 0.8.2's
         app-bank-status takes this slot whole (the last sync, "N new", pending at the bank, rows

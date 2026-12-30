@@ -415,6 +415,32 @@ describe('AccountsPage', () => {
       expect(owed?.querySelector<HTMLElement>('.bar-fill')?.style.inlineSize).toBe('41%');
     });
 
+    it('offers Follow this card on a card a hand-kept debt looks like, and not to a viewer', async () => {
+      const handKept = {
+        ...LOAN,
+        id: 'd7',
+        name: 'Chase Credit Card',
+        kind: 'CREDIT_CARD',
+        type: 'CREDIT_CARD',
+        accountId: null,
+        balanceFromAccount: false,
+      };
+      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      await answer(fixture, [handKept]);
+      const cards = section(fixture, 'Credit cards');
+
+      expect(cards?.textContent).toContain('Chase Credit Card in your debt plan is kept by hand.');
+      const follow = Array.from(cards?.querySelectorAll<HTMLAnchorElement>('a') ?? []).find(
+        (link) => link.textContent?.includes('Follow this card'),
+      );
+      expect(follow?.getAttribute('href')).toBe('/debt-plan/d7?follow=a1');
+
+      TestBed.resetTestingModule();
+      const viewer = await render({ role: 'VIEWER', accounts: [CHASE, SAVINGS] });
+      await answer(viewer, [handKept]);
+      expect(section(viewer, 'Credit cards')?.textContent).not.toContain('Follow this card');
+    });
+
     it('says the minimum when a debt has no payment of its own, and Bank for a bank loan', async () => {
       const fixture = await render({ accounts: [SAVINGS] });
       const banked = { ...connection(), loans: [{ id: 'l1', debtId: 'd1' }] };

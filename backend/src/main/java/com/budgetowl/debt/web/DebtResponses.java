@@ -55,6 +55,8 @@ public final class DebtResponses {
      * @param creditLimit a revolving debt's own limit (#64), or null; ignored while {@code
      *     creditLimitFromCard}, when the limit is the card's
      * @param creditUsage the balance against the limit in force, or null (installment, no limit)
+     * @param replacesDebtId the hand-kept debt this card-backed one took over from, by Follow the
+     *     linked card (ADR-0092), or null. Absent from a server a release behind
      * @param bankCheck for a loan the bank keeps, when Nightjar Budget last reached the bank and
      *     whether it is failing to now (#174, bank-connections.md rule 33b); null for any other
      *     debt, and absent from a server a release behind
@@ -116,7 +118,8 @@ public final class DebtResponses {
             BigDecimal creditLimit,
             boolean creditLimitFromCard,
             CreditUsageResponse creditUsage,
-            BankCheckResponse bankCheck) {
+            BankCheckResponse bankCheck,
+            UUID replacesDebtId) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -176,7 +179,8 @@ public final class DebtResponses {
                     plainAmount(debt.creditLimit()),
                     debt.creditLimitFromCard(),
                     CreditUsageResponse.of(debt.creditUsage()),
-                    BankCheckResponse.of(debt.bankCheck()));
+                    BankCheckResponse.of(debt.bankCheck()),
+                    debt.replacesDebtId());
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */

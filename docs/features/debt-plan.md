@@ -1818,7 +1818,8 @@ existed:
 | `GET` | `/api/debts/{id}` | Terms (each field flagged `ENTERED`, `SOLVED` or `FROM_PLAN`), progress, projection, chart series |
 | `PATCH` | `/api/debts/{id}` | The terms editor. Carries the entered set and `version` |
 | `DELETE` | `/api/debts/{id}` | `204`. Takes its payments, no transactions |
-| `POST` | `/api/debts/{id}/archive` · `/unarchive` | Retire without deleting, as accounts do |
+| `POST` | `/api/debts/{id}/archive` · `/unarchive` | Retire without deleting, as accounts do. *Remove from plan* and *Put back* on both clients (0.10.1). Put back is refused when it would count a card twice (`409 debt-follows-card`, `card-has-debt`) |
+| `POST` | `/api/debts/{id}/follow-card` | *Follow the linked card* (0.10.1, ADR-0092): `{accountId, version}`, `201` with the card-backed debt that takes this hand-kept one's place |
 | `GET` | `/api/debts/{id}/payments` | The history, **paginated** (page envelope, `api-style.md`) |
 | `POST` | `/api/debts/{id}/payments` | Log one. Accepts an optional `transactionId` |
 | `POST` | `/api/debts/{id}/payments/preview` | What logging `{"amount", "paidDate"?}` **would** record — the split, the resulting balance, and `monthInterest` / `interestMonth` (ADR-0043) — writing nothing. Built through the same code path as logging, so it cannot disagree with it. A `POST` to keep the amount out of URLs; a `VIEWER` is refused it, as for any non-`GET` |
@@ -3441,4 +3442,102 @@ The Accounts list's **Loans** tab lists every open installment debt (`CAR_LOAN`,
 *"41% paid · Gone March 2029"* and a progress bar, and links here. A revolving debt (`CREDIT_CARD`,
 `LINE_OF_CREDIT`) with no card account behind it is on the **Credit cards** tab. Nothing on this
 page changed; see `accounts.md`, *Tabs by type (0.9.1)*.
+
+## Follow the linked card, Remove from plan and Put back (0.10.1)
+
+A household's Accounts could show one card twice (example figures): the bank-linked card (*−$4,812.40, Matches your bank*)
+and a credit-card debt typed in by hand earlier (*$4,790.00, 24.99%, $96.00 a month*). A card is
+shown and counted once only when its debt reads the card (`balanceFromAccount`, set by **Add to debt
+plan**). Add to debt plan refused the card (`409 card-has-debt`) while a hand-kept debt was held at
+it, and neither client could archive a debt, so there was no way out. ADR-0092 records the design.
+
+### Follow the linked card
+
+`POST /api/debts/{id}/follow-card` `{accountId, version}` — household-scoped; `OWNER`/`MEMBER`; a
+`VIEWER` is `403`; another household's debt or card `404`. In one transaction it **archives the
+hand-kept debt** and **creates a card-backed debt** exactly as Add to debt plan does (held at the
+card, balance from its ledger, `CONFIRMED` today), with the old debt's name, type, servicer, pay
+address, custom place, roll-over choice, and the minimum, APR and extra per month in force this month
+(the card's APR when the debt has none). The new debt names the old in `debts.replaces_debt_id` (V101,
+composite FK, unique, `ON DELETE SET NULL`); `replacesDebtId` is a new optional field on every debt.
+`balance_from_account` stays `updatable = false`: the hand-kept row is never reinterpreted.
+
+What happens to each thing on the old debt:
+
+| On the hand-kept debt | After following |
+| --- | --- |
+| Logged payments, kept balances, statement corrections, terms rows | Stay on it, unchanged and readable on its page; archived, so counted nowhere. Nothing is copied: the card's ledger already holds the money that reached the card |
+| Planned extras this month or later with nothing paid | Move to the new debt |
+| A planned extra with a payment linked (this month's, part paid) | Stays with the old debt with its payment, as `PlannedExtraService` holds such a row to its debt; archived, it counts for nothing, so the payment and the plan never count it twice (ADR-0058). Its unpaid rest is no longer planned |
+| Past planned extras | Stay, as history |
+| The bill link (`minimumPaidBy`) | **Moves** to the new debt (a card-backed debt may name a bill, ADR-0058) and is cleared on the old one |
+| Its own credit limit | Not carried: a debt held at a card uses the card's |
+| Terms changes scheduled for a later month | Not carried; the new debt starts from this month's terms |
+
+Refused: a debt that already reads a card (`409 card-in-debt-plan`), is archived (`409
+debt-archived`) or paid off; a debt not of the revolving kind (`400 validation-failed`, `reason:
+not-a-card-debt`); an account that is not the household's card (`404`), is archived, or is in another
+currency; a card that already has a card-backed debt, archived or not (`409 card-in-debt-plan`); a
+card another hand-kept debt is held at (`409 card-has-debt`); a stale version.
+
+After a follow, a payment into the card writes no debt payment on the archived debt
+(`CardDebtLinks.manualDebt` skips archived debts and any card in the plan), and the card-backed debt
+moves with the card's ledger.
+
+### Remove from plan and Put back
+
+Any debt, any kind. **Remove from plan** is a quiet item in the debt's **More** — on its page and on
+each row of the plan, web and phone — with a plain confirm: *"It leaves the plan and net worth. Its
+history is kept, and you can put it back."* The plan lists archived debts behind **Show N archived**
+(also under the empty state when every debt is archived), each with **Put back**; an archived debt's
+page says *"Out of the plan and net worth. Its history is kept."* with **Put back**. A `VIEWER` sees
+the list and no button. Hard delete stays off both clients.
+
+**Put back is refused when it would count a card twice:** while the other half of a follow is in the
+plan (`409 debt-follows-card`), or for a hand-kept debt held at a card whose card-backed debt is in
+the plan, or the reverse (`409 card-has-debt`). Unarchiving had no such check before.
+
+### Where Follow is offered
+
+- **The debt's page:** for a hand-kept card debt (`CREDIT_CARD` kind, not reading a card, not
+  archived or paid off) when a candidate card exists: the household's open cards in its currency that
+  no card-backed debt reads (archived or not) and no other debt in the plan is held at. When exactly
+  one candidate looks like the debt — the card it is held at, the same name ignoring case, punctuation
+  and the words *credit* and *card*, or its last four digits in the debt's name — the page says
+  *"{card} is linked to your bank. The plan can use its balance."* (or *"is in your accounts"*) with
+  **Follow the linked card**; otherwise it is in **More**. One confirm names the card and both
+  balances: *"The plan will use the bank's $4,812.40 instead of $4,790.00."* The look-alike is a
+  suggestion the person confirms, never a link (*The minimum is counted once*).
+- **Accounts, Credit cards tab:** a card a hand-kept debt looks like says *"{name} in your debt plan
+  is kept by hand."* with **Follow this card**, opening the debt's page with the dialog on that card
+  (`?follow={accountId}`).
+- **The card's page:** where Add to debt plan would refuse (a hand-kept debt is held at the card,
+  `paysDebtId`), the button is **Follow this card** instead.
+
+The rules are `data/follow-card.ts` (web) and `domain/follow_card.dart` (phone), the same cases.
+
+### Net worth, checked
+
+`NetWorthRules` leaves a debt out only when a counted card carries it: held at the card, or reading
+it. A hand-kept debt **not** held at the card is counted beside the card's balance, so such a household's
+net worth counted Store Card twice (−$4,812.40 and −$4,790.00); `NetWorthHistoryEngine` applies the
+same rule to every past day. Nothing on such a debt says it is that card, and the plan never links by
+name, so the rule is not changed: following the card is the fix. After it the archived debt counts
+for nothing on any day (archived debts carry no archive date) and the card counts once, today and in
+the history; past points lose the double count when the history is rebuilt.
+
+### Upgrade
+
+V101 is additive: every existing debt reads `replaces_debt_id` NULL, and no balance, payment, plan or
+net-worth figure moves. An older phone ignores `replacesDebtId` and has no Follow or Remove from plan;
+the server needs nothing from it. Unarchiving gained the two refusals above.
+
+### Tests
+
+`DebtFollowsCardIT` (both shapes of the duplicated card with net worth, card and plan figures before
+and after; a card payment counted once afterwards; the bill link; planned extras; put-back refusals;
+archive out of and back into net worth; refusals; cross-household `404`; `VIEWER` `403`), `DebtIT`'s
+route sweeps, `DebtTest`. Web: `follow-card.spec.ts`, the detail, plan and accounts page specs, and
+`tools/ui/specs/app/follow-card.spec.ts` in both viewports and dark. Phone: `follow_card_test.dart`
+and `follow_card_golden_test.dart`.
 

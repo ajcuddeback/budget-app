@@ -851,3 +851,12 @@ the account, exactly as *What you owe* did. Archived and paid-off debts are not 
   goldens, and `tools/ui/specs/app/accounts.spec.ts` in both viewports. The UI test helper
   `openAccountMenu` opens the tab that holds the account first (`showAccountTab`).
 
+## Follow this card (0.10.1)
+
+On the **Credit cards** tab, a card that a hand-kept debt in the plan looks like (held at it, the
+same name, or its last four in the debt's name) says *"{name} in your debt plan is kept by hand."*
+with **Follow this card**, which opens the debt's page with *Follow the linked card* on this card.
+Until it is followed the card and the debt are two rows, and net worth counts both when the debt is
+not held at the card. See `debt-plan.md`, *Follow the linked card* (ADR-0092). Not offered to a
+`VIEWER` or on an archived card.
+
