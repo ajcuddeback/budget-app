@@ -473,11 +473,24 @@ class PairMatcherTest {
 
     @Test
     void lastFourCountOnlyAsANumberOfTheirOwnAndOnlyWhenTheAccountsAreKnown() {
+        // Named as an account number.
         assertThat(PairMatcher.namesLastFour("To Joint Checking 4412", "4412")).isTrue();
         assertThat(PairMatcher.namesLastFour("TO CHK x4412", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("TO CHK XXXX4412", "4412")).isTrue();
         assertThat(PairMatcher.namesLastFour("TO CHK •4412.", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("To acct ending 4412", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("To account *4412,", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("Transfer to (…4412)", "4412")).isTrue();
+        // Never inside something else.
+        assertThat(PairMatcher.namesLastFour("REF IB0A4412CD", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("REF 144120", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("REF 44123", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("Paid 4412.00 to savings", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("Transfer 12/28/2026", "2026")).isFalse();
+        assertThat(PairMatcher.namesLastFour("Call 800-555-4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("Oakland CA 94103-4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("REF:4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("TIME 12:4412", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("To 4412", null)).isFalse();
         assertThat(PairMatcher.namesLastFour(null, "4412")).isFalse();
 
@@ -489,6 +502,40 @@ class PairMatcherTest {
         assertThat(outcome.questions())
                 .singleElement()
                 .satisfies(q -> assertThat(q.transfer()).isTrue());
+    }
+
+    @Test
+    void aCheckOrAStoreNumberIsNoTransferWithoutAWordThatSaysMoneyMoved() {
+        Row in = bankRow(JOINT_CHECKING, "4412.00", "From savings", true, "4412");
+        for (String line :
+                List.of(
+                        "CHECK 4412",
+                        "SHELL #4412",
+                        "REF IB0A4412CD",
+                        "PAID 4412.00",
+                        "POS 12/28/4412",
+                        "CALL 800-555-4412",
+                        "MAIL 94103-4412")) {
+            Row out = bankRow(JOINT_SAVINGS, "-4412.00", line, true, "2201");
+            assertThat(PairMatcher.namesTheOther(out, in)).as(line).isFalse();
+            assertThat(match(out, in).automatic()).as(line).isEmpty();
+        }
+        // The transfer word must be on the leaving line, and the digits must still be a token.
+        assertThat(
+                        PairMatcher.namesTheOther(
+                                bankRow(
+                                        JOINT_SAVINGS,
+                                        "-4412.00",
+                                        "To checking 4412",
+                                        true,
+                                        "2201"),
+                                in))
+                .isTrue();
+        assertThat(
+                        PairMatcher.namesTheOther(
+                                bankRow(JOINT_SAVINGS, "-4412.00", "Checking 4412", true, "2201"),
+                                in))
+                .isFalse();
     }
 
     @Test

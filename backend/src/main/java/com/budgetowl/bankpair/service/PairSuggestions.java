@@ -102,7 +102,7 @@ public class PairSuggestions {
             return List.of();
         }
         List<Transaction> found =
-                rows.candidates(householdId, open.keySet(), from).stream()
+                rows.candidatesBetween(householdId, open.keySet(), from, to).stream()
                         .filter(other -> !other.id().equals(row.id()))
                         .filter(other -> !other.accountId().equals(row.accountId()))
                         .filter(
@@ -111,7 +111,6 @@ public class PairSuggestions {
                                                 .currency()
                                                 .equals(own.currency()))
                         .filter(other -> other.amount().compareTo(row.amount().negate()) == 0)
-                        .filter(other -> !other.date().isAfter(to))
                         .toList();
         if (found.isEmpty()) {
             return List.of();

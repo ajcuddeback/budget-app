@@ -537,7 +537,6 @@ public class BankPairService {
             BankRowAnswer.Kind kind,
             Snapshot now) {
         boolean asked = now.outcome().questionAbout(transactionId).isPresent();
-        boolean waiting = now.outcome().waitingFor(transactionId).isPresent();
         // "Paid from an account Nightjar Budget doesn't track?" is about money arriving on a card;
         // a bank's side waiting for its card (amended 2026-12-30) is never answered that way.
         boolean cardWaiting =
@@ -545,7 +544,9 @@ public class BankPairService {
                         .waitingFor(transactionId)
                         .filter(one -> one.row().arriving())
                         .isPresent();
-        if (kind == BankRowAnswer.Kind.OUTSIDE ? !cardWaiting : !(asked || waiting)) {
+        // Nor is "None of these": a bank's side waiting for its card is asked nothing, and
+        // remembering it would leave the card's side to be asked "paid from outside" later.
+        if (kind == BankRowAnswer.Kind.OUTSIDE ? !cardWaiting : !(asked || cardWaiting)) {
             throw stale();
         }
         answers.saveAndFlush(BankRowAnswer.of(householdId, transactionId, kind));
@@ -650,9 +651,11 @@ public class BankPairService {
                         ? Map.of()
                         : payees.findAllByHouseholdIdAndIdIn(householdId, payeeIds).stream()
                                 .collect(Collectors.toMap(Payee::id, Payee::name));
-        // A last four names an account only when no other open linked account shares it.
+        // A last four names an account only when no other account of the household shares it:
+        // archived, unlinked and kept by hand included, so a hand-kept card with the same four
+        // makes the digits ambiguous.
         Map<String, Long> fours =
-                open.values().stream()
+                accounts.findEveryByHouseholdId(householdId).stream()
                         .map(Account::lastFour)
                         .flatMap(Optional::stream)
                         .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));

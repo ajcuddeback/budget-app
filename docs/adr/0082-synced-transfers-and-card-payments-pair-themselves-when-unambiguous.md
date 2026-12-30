@@ -138,11 +138,23 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
 
 1. **A line that names the other account is clearly one movement.** Between two bank accounts
    (neither a card), a mutual, unique pair is made automatically even when a rule, a person or the
-   bank filed a row under a category, when either row's line names the other row's account by its
-   **last four digits** as a number of its own (`4412`, `x4412`, `•4412`; never inside `144120`),
-   and **no other linked account of the household has the same last four**. Neither line may name a
-   refund, a reward or interest. The category and payee are kept aside exactly as before (`V69`),
-   so **Undo** puts them back and remembers the two rows. `PairMatcher.namesTheOther`.
+   bank filed a row under a category, when all of these hold (`PairMatcher.namesTheOther`):
+   - the **leaving** line says money moved: one of the words `TRANSFER`, `TRANSFERS`, `XFER`,
+     `XFR`, `OVERDRAFT`, `TO`, `FROM`, as a whole word;
+   - either line names the other row's account by its **last four digits** as a whitespace-separated
+     token that is exactly those four digits, optionally after a mask (`x…`, `*…`, `•…`, `#`, `…`
+     or two or more dots), with at most an opening bracket before it and a closing bracket, comma,
+     semicolon or full stop ending the token after it (`To Joint Checking 4412`, `x4412`, `•4412`,
+     `acct ending 4412`). Digits inside a longer token never count: `IB0A4412CD`, `4412.00`,
+     `12/28/2026`, `800-555-4412`, `94103-4412`, `REF:4412`. A check or store number (`CHECK 4412`,
+     `SHELL #4412`) is refused by the transfer-word rule;
+   - **no other account of the household** has the same last four: every account counts, archived,
+     unlinked and kept by hand included, so a hand-kept card ending in the same four makes the digits
+     no evidence;
+   - neither line names a refund, a reward or interest.
+
+   The category and payee are kept aside exactly as before (`V69`), so **Undo** puts them back on
+   both rows and remembers the two rows.
 2. **Always asked, never silent, about the row that reads as spending.** A mutual, unique pair
    between two bank accounts that is not clearly one movement is asked about the **leaving** row:
    *"Is this a transfer to {account}?"*, with **Yes, pair them** (the one candidate, through the
@@ -160,11 +172,13 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    reads as a card payment, with no partner, while the household has an open bank-linked card in
    its currency, is shown as *Card payment · waiting for the card's side* for the 5 days of the
    window (`waiting[].side: BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked
-   about and never answered *paid from outside* (`409 bank-pair-stale`); after the window it is an
-   ordinary row again. **It still counts in the month's figures while it waits** (see *Proposed*).
+   about and never answered *paid from outside* or *None of these* (`409 bank-pair-stale`), because
+   remembering it would leave the card's side to be asked *paid from outside* later; after the window
+   it is an ordinary row again. **It still counts in the month's figures while it waits** (see *Proposed*).
 5. **The hand path suggests, and only for a synced row.** `GET /api/bank-pairs/rows/{id}/suggestions`
    lists, for a row a sync wrote, the synced rows the pair would take that are equal and opposite
-   in another open account of the same currency, within 31 days, nearest date first, never a pair
+   in another open account of the same currency, dated within 31 days either way (bounded in the
+   query), nearest date first, never a pair
    somebody undid or split, at most 10. *This is a transfer…* lists them first, tagged *Same
    amount*, then the ledger's rows in ledger order, on the web and the phone. **Nothing is
    preselected or applied**; the person still taps a row and *Pair these two rows*. The list on
@@ -172,7 +186,12 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    leg, not a balance correction); a row in another currency stays listed, because a transfer may
    cross currencies (ADR-0033). **A typed or imported row keeps rule 12**: nothing is suggested or
    ranked for it, and a typed row is never suggested.
-6. **Existing rows: no migration.** The matcher already re-decides every candidate in its 30-day
+6. **A pair of two synced rows split by hand is remembered**, like an undone match: the split
+   publishes `SyncedTransferSplit` in its own transaction, and `SplitPairMemory` writes a
+   `bank_auto_pairs` record, chosen and undone at once, unless one already names the two rows. The
+   matcher never pairs them on its own again and the hand path never suggests them. No migration;
+   the record shows no notice.
+7. **Existing rows: no migration.** The matcher already re-decides every candidate in its 30-day
    look-back on every sync, so the first sync after the upgrade pairs what (1) now makes clear, and
    the questions of (2) show at once, because `GET /api/bank-pairs` is derived when read. Nothing is
    paired by the upgrade itself; rows older than 30 days are left to the hand path, which now

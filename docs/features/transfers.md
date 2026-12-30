@@ -104,7 +104,9 @@ currency stays listed, unranked (ADR-0033). The person still picks a row and con
 `POST /api/transfers/{id}/split` (with the pair's `version`) undoes it, for any transfer however it
 was made: both rows lose the `transfer_group_id` and nothing else changes. They come back with **no
 category and no payee**, because nothing stored the old ones. A split is allowed when an account
-has since been archived, as editing and deleting are. A `VIEWER` is refused both.
+has since been archived, as editing and deleting are. A `VIEWER` is refused both. When both rows
+came from a bank sync, the split is remembered (`bank_auto_pairs`, chosen and undone): the bank
+matcher never pairs those two on its own again (ADR-0082, amended 2026-12-30).
 
 ### The two accounts must differ
 

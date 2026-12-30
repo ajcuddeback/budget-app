@@ -21,10 +21,12 @@ linked accounts, the same amount going out of one and into the other, no more th
   oldest unpaid purchases, as **Pay a card** does. Pairing a card payment yourself does the same.
 - **When there's more than one, or it isn't clear**, it never guesses. It asks you (below). A
   card payment is clear when the card's line says it's a payment. A move between two
-  bank accounts is clear when neither side has a category yet, or when one side names the other
-  account by its last four digits, such as **Overdraft: To Joint Checking 4412**. For that, add the
-  last four digits to each account (see [Add an account](add-an-account.md)). If a rule gave one
+  bank accounts is clear when neither side has a category yet, or when the money that left says
+  it's a transfer and one side names the other account by its last four digits, such as
+  **Overdraft: To Joint Checking 4412**. For that, add the last four digits to each account (see
+  [Add an account](add-an-account.md)), and give each account different ones. If a rule gave one
   side a category, **Undo** puts that category back.
+- **If you split a matched pair yourself**, Nightjar Budget never pairs those two again.
 - **Refunds, rewards, cash back and interest** on a card are never matched.
 - Transactions you typed in or imported from a file are never matched on their own. Pair those
   yourself with [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md).

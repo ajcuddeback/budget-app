@@ -72,6 +72,15 @@ public final class PairMatcher {
 
     private static final Pattern FOUR_DIGITS = Pattern.compile("[0-9]{4}");
 
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+
+    /**
+     * Words a leaving line must carry before a last four may override a category: it says money
+     * moved, not that something was bought (amended 2026-12-30).
+     */
+    private static final List<String> TRANSFER_WORDS =
+            List.of("TRANSFER", "TRANSFERS", "XFER", "XFR", "OVERDRAFT", "TO", "FROM");
+
     private PairMatcher() {}
 
     /**
@@ -342,36 +351,50 @@ public final class PairMatcher {
     }
 
     /**
-     * Whether either row's line names the other row's account by its last four digits, as a number
-     * of its own ({@code To Joint Checking 4412}, {@code x4412}, {@code •4412}; never inside {@code
-     * 144120}), and neither line names a refund, a reward or interest (amended 2026-12-30).
+     * Whether a mutual, unique pair between two bank accounts is one movement whatever category it
+     * has (amended 2026-12-30): the leaving line says it moved money ({@link #TRANSFER_WORDS}), one
+     * line names the other row's account by its last four digits as a token of its own ({@link
+     * #namesLastFour}), and neither line names a refund, a reward or interest.
      */
     public static boolean namesTheOther(Row out, Row in) {
         if (mentionsNonPayment(out.text()) || mentionsNonPayment(in.text())) {
             return false;
         }
+        String leaving = words(out.text());
+        if (leaving == null
+                || TRANSFER_WORDS.stream().noneMatch(word -> leaving.contains(" " + word + " "))) {
+            return false;
+        }
         return namesLastFour(out.text(), in.lastFour()) || namesLastFour(in.text(), out.lastFour());
     }
 
-    /** Whether {@code text} carries these four digits with no digit either side. */
+    /**
+     * Whether {@code text} names these four digits as an account number: one whitespace-separated
+     * token that is the four digits exactly, optionally after a mask ({@code x}, {@code *}, {@code
+     * •}, {@code #}, {@code …} or two or more dots), with at most an opening bracket before it and
+     * a closing bracket, comma, semicolon or full stop that ends the token after it. So {@code To
+     * Joint Checking 4412}, {@code x4412}, {@code •4412} and {@code acct ending 4412} name it;
+     * {@code IB0A4412CD}, {@code 4412.00}, {@code 12/28/4412}, {@code 800-555-4412}, {@code
+     * 94103-4412} and {@code REF:4412} never do.
+     */
     static boolean namesLastFour(String text, String lastFour) {
         if (text == null || lastFour == null || !FOUR_DIGITS.matcher(lastFour).matches()) {
             return false;
         }
-        int from = 0;
-        while (true) {
-            int at = text.indexOf(lastFour, from);
-            if (at < 0) {
-                return false;
+        Pattern token = Pattern.compile("(?i)(?:x+|\\*+|•+|#|…|\\.{2,})?" + lastFour);
+        for (String raw : WHITESPACE.split(text.strip())) {
+            String word = raw;
+            if (word.startsWith("(")) {
+                word = word.substring(1);
             }
-            int end = at + lastFour.length();
-            boolean before = at == 0 || !Character.isDigit(text.charAt(at - 1));
-            boolean after = end == text.length() || !Character.isDigit(text.charAt(end));
-            if (before && after) {
+            if (!word.isEmpty() && ").,;".indexOf(word.charAt(word.length() - 1)) >= 0) {
+                word = word.substring(0, word.length() - 1);
+            }
+            if (token.matcher(word).matches()) {
                 return true;
             }
-            from = at + 1;
         }
+        return false;
     }
 
     /**

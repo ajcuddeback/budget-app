@@ -7,6 +7,8 @@ import com.budgetowl.api.ApiResponse;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -25,6 +27,8 @@ import tools.jackson.databind.json.JsonMapper;
 class BankTransferEvidenceIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    @Autowired PlatformTransactionManager transactionManager;
 
     private record World(Household home, UUID connection, UUID savings, UUID checking, UUID card) {}
 
@@ -240,6 +244,16 @@ class BankTransferEvidenceIT extends BankTestBase {
         UUID payee =
                 jdbc.queryForObject(
                         "SELECT unpaired_payee_id FROM transactions WHERE id = ?", UUID.class, b2);
+        UUID outPayee =
+                jdbc.queryForObject(
+                        "SELECT unpaired_payee_id FROM transactions WHERE id = ?", UUID.class, b1);
+        assertThat(outPayee).as("the savings row's payee is kept aside too").isNotNull();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT unpaired_category_id FROM transactions WHERE id = ?",
+                                UUID.class,
+                                b2))
+                .isEqualTo(category);
         assertThat(groupOf(b1)).isNotNull().isEqualTo(groupOf(b2));
         assertThat(groupOf(rowIn(world.savings(), "a1"))).isNotNull();
         assertThat(count("bank_auto_pairs")).isEqualTo(2);
@@ -268,10 +282,25 @@ class BankTransferEvidenceIT extends BankTestBase {
         assertThat(groupOf(b1)).isNull();
         assertThat(groupOf(b2)).isNull();
         assertThat(categoryOf(b2)).isEqualTo(category);
+        assertThat(categoryOf(b1)).as("the savings row had none, and has none").isNull();
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT payee_id FROM transactions WHERE id = ?", UUID.class, b2))
                 .isEqualTo(payee);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT payee_id FROM transactions WHERE id = ?", UUID.class, b1))
+                .isEqualTo(outPayee);
+        for (UUID row : java.util.List.of(b1, b2)) {
+            assertThat(
+                            jdbc.queryForObject(
+                                    "SELECT unpaired_payee_id IS NULL AND unpaired_category_id IS NULL"
+                                            + " FROM transactions WHERE id = ?",
+                                    Boolean.class,
+                                    row))
+                    .as("nothing is left kept aside on %s", row)
+                    .isTrue();
+        }
 
         // Remembered: never paired again, and not asked about either.
         sync(world);
@@ -323,6 +352,142 @@ class BankTransferEvidenceIT extends BankTestBase {
         UUID b1 = rowIn(world.savings(), "b1");
         assertThat(groupOf(b1)).isNull();
         assertThat(overview(world.home().owner()).get("questions")).hasSize(1);
+    }
+
+    @Test
+    void aHandKeptCardWithTheSameLastFourMakesTheDigitsNoEvidence() {
+        World world = world(true, false);
+        overdraftRule(world);
+        // A store card kept by hand, never linked, ending in checking's four.
+        account(world.home().owner(), "Store Card", "CREDIT_CARD", "4412");
+        twoMoves(true);
+        sync(world);
+
+        UUID b1 = rowIn(world.savings(), "b1");
+        assertThat(groupOf(b1)).as("4412 names two accounts now").isNull();
+        JsonNode questions = overview(world.home().owner()).get("questions");
+        assertThat(questions).hasSize(1);
+        assertThat(questions.get(0).get("kind").asString()).isEqualTo("IS_TRANSFER");
+        assertThat(questions.get(0).get("row").get("transactionId").asString())
+                .isEqualTo(b1.toString());
+    }
+
+    @Test
+    void aPairOfSyncedRowsSplitByHandIsNeverPairedAgain() {
+        World world = world(false, false);
+        bank("s1", "Saver").row("h1", daysAgo(2), "-90.00", "To checking");
+        bank("k1", "Everyday").row("h2", daysAgo(2), "90.00", "From savings");
+        sync(world);
+        UUID out = rowIn(world.savings(), "h1");
+        UUID in = rowIn(world.checking(), "h2");
+        UUID group = groupOf(out);
+        assertThat(group).isNotNull();
+        // Forget the matcher's own record: as if the person had paired the two by hand.
+        jdbc.update("DELETE FROM bank_auto_pairs");
+
+        long version = world.home().owner().get("/api/transfers/" + group).numberField("version");
+        ApiResponse split =
+                world.home()
+                        .member()
+                        .post(
+                                "/api/transfers/" + group + "/split",
+                                "{\"version\":" + version + "}");
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        assertThat(groupOf(out)).isNull();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bank_auto_pairs WHERE out_transaction_id = ?"
+                                        + " AND in_transaction_id = ? AND undone_at IS NOT NULL",
+                                Long.class,
+                                out,
+                                in))
+                .isEqualTo(1);
+
+        sync(world);
+        assertThat(groupOf(out)).as("a split by hand is remembered").isNull();
+        assertThat(overview(world.home().owner()).get("questions")).isEmpty();
+        assertThat(overview(world.home().owner()).get("paired")).isEmpty();
+    }
+
+    @Test
+    void aViewerIsRefusedIsThisATransferOnTheBearerTransportToo() {
+        World world = world(false, false);
+        overdraftRule(world);
+        twoMoves(false);
+        sync(world);
+        UUID b1 = rowIn(world.savings(), "b1");
+        UUID b2 = rowIn(world.checking(), "b2");
+
+        ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Viewer phone");
+        assertThat(answer(viewerPhone, b1, "PAIR", b2).status()).isEqualTo(403);
+        assertThat(groupOf(b1)).isNull();
+        assertThat(count("bank_row_answers")).isZero();
+    }
+
+    @Test
+    void aCandidateFromAnotherHouseholdPairsNothing() {
+        World world = world(false, false);
+        overdraftRule(world);
+        twoMoves(false);
+        sync(world);
+        UUID b1 = rowIn(world.savings(), "b1");
+        UUID theirs = seedTheirSyncedRow();
+        try {
+            ApiResponse refused = answer(world.home().owner(), b1, "PAIR", theirs);
+            assertThat(refused.status()).as(refused.body()).isIn(404, 409);
+            assertThat(groupOf(b1)).isNull();
+            assertThat(groupOf(theirs)).isNull();
+            assertThat(count("bank_auto_pairs")).isEqualTo(1);
+        } finally {
+            jdbc.update(
+                    "DELETE FROM households WHERE id = (SELECT household_id FROM transactions"
+                            + " WHERE id = ?)",
+                    theirs);
+            jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+        }
+    }
+
+    /** Another household's synced +612.40, in plain SQL. */
+    private UUID seedTheirSyncedRow() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID checking = UUID.randomUUID();
+        UUID row = UUID.randomUUID();
+        new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name) VALUES (?, ?, 'Grace')",
+                                    owner,
+                                    "grace-elsewhere@example.com");
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, 'Theirs', 'GBP')",
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id, role)"
+                                            + " VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Their checking',"
+                                            + " 'CHECKING', 'GBP', 0)",
+                                    checking,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO transactions (id, household_id, account_id, date,"
+                                            + " amount, external_id) VALUES (?, ?, ?, ?::date,"
+                                            + " 612.40, ?)",
+                                    row,
+                                    household,
+                                    checking,
+                                    day(1),
+                                    "sfin1:" + "6".repeat(64));
+                        });
+        return row;
     }
 
     @Test
@@ -382,6 +547,24 @@ class BankTransferEvidenceIT extends BankTestBase {
                 .isEqualByComparingTo("815.80");
         assertThat(accountBalance(world.home().owner(), world.card()))
                 .isEqualByComparingTo("184.20");
+    }
+
+    @Test
+    void aBankSideWaitingForItsCardIsNotAnsweredSoTheCardIsNeverAskedPaidFromOutside() {
+        World world = world(false, true);
+        bank("k1", "Everyday").row("c0", daysAgo(1), "-184.20", "Northbank Credit Card");
+        sync(world);
+        UUID out = rowIn(world.checking(), "c0");
+
+        ApiResponse none = answer(world.home().owner(), out, "NONE", null);
+        assertThat(none.status()).as(none.body()).isEqualTo(409);
+        assertThat(count("bank_row_answers")).isZero();
+
+        bank("c1", "Card").row("c9", daysAgo(0), "184.20", "PAYMENT THANK YOU");
+        sync(world);
+        UUID card = rowIn(world.card(), "c9");
+        assertThat(groupOf(out)).isNotNull().isEqualTo(groupOf(card));
+        assertThat(answer(world.home().owner(), card, "OUTSIDE", null).status()).isEqualTo(409);
     }
 
     @Test

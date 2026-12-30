@@ -372,9 +372,14 @@ household id in MDC.
       candidate. A card credit naming a refund, reward, cash back or interest is never matched.
     - **Amended 2026-12-30 (ADR-0082's amendment).** Between two bank accounts, a mutual, unique pair
       is also clearly one movement, **whatever category a rule, a person or the bank gave either
-      row**, when either line names the other account by its **last four digits** as a number of
-      its own and no other linked account shares those four, and neither line names a refund, a
-      reward or interest; the category and payee are kept aside (`V69`) and Undo restores them.
+      row**, when the leaving line carries a transfer word (`TRANSFER`, `XFER`, `XFR`, `OVERDRAFT`,
+      `TO`, `FROM`), either line names the other account by its **last four digits** as a token of
+      its own (`4412`, `x4412`, `•4412`, `acct ending 4412`; never inside `IB0A4412CD`, `4412.00`,
+      a date, a phone number or a ZIP+4), no other account of the household (archived, unlinked and
+      hand-kept included) shares those four, and neither line names a refund, a reward or interest
+      (ADR-0082's amendment has the exact rule); the category and payee are kept aside (`V69`) and
+      Undo restores them. A pair of two synced rows split by hand is remembered the same way and
+      never paired automatically again.
       Otherwise the pair is asked about the **leaving** row: *"Is this a transfer to {account}?"*,
       **Yes, pair them** or **No** (`questions[].kind: IS_TRANSFER`). A row leaving a bank account
       reads as a card payment also with `CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`, `CARDPMT` or `CC
@@ -384,7 +389,7 @@ household id in MDC.
       a bank account, reading as a card payment, no partner, and the household has an open linked
       card in its currency: the ledger row says *Card payment · waiting for the card's side* for 5
       days (`waiting[].side: BANK`, only `WAITING`), then is an ordinary row again. Never asked
-      about, never *paid from outside*. It still counts in the month's figures while it waits.
+      about, never *paid from outside* or *None of these* (`409 bank-pair-stale`). It still counts in the month's figures while it waits.
     - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
       to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
       the account** opens the candidates (account · date), and one tap pairs them as above; **None
