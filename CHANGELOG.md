@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Upgrading no longer fills your server's disk.** It clears out old build files after each good upgrade, and stops safely before starting if space is low.
+
 ## [0.10.1] - 2026-12-30
 
 ### What's new

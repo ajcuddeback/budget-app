@@ -1950,3 +1950,23 @@ What to do: teach `test/support/fixture_server.dart` a fallback that says what t
 answer for the recorded households, as it does for `includeArchived=true` (the plan's own list: none
 of them has archived a debt), and answer the new states a test needs by hand in a `*_shape.dart`.
 Record the read in the backend's fixture generator when a CI round is available. *Added 2026-12-30.*
+
+## Docker's build cache grows with every upgrade, and nothing removes it
+
+What happened: `deploy/upgrade.sh` runs `docker compose build --pull` on every upgrade, and each
+build adds to Docker's build cache. On the classic image store, it also leaves the replaced images
+behind as dangling `<none>` images. Docker removes neither by itself. On one real install the build
+cache reached 21.6 GB, the disk filled, Postgres stopped, and the 0.10.1 upgrade left the app down.
+A second install had 16 GB.
+
+What to do: `upgrade.sh` now checks free space before the backup, and cleans up after a healthy
+upgrade (`check_disk_space` and `clean_up_after_upgrade` in `deploy/lib.sh`; deployment.md rules
+26a and 28a). Three things surprised us:
+
+- `--reserved-space` on its own keeps **nothing**, and from Docker 28 `--keep-storage` is an alias
+  of it. Cap the cache with `--max-used-space`, and fall back to `--keep-storage` only on 24 to 27.
+- Cache that a dangling image still holds cannot be freed. Prune the images first.
+- dockerd mounts its data root onto itself, so compare disks by device, not by `df`'s mount point.
+
+Never reach for `docker system prune`, `--volumes` or `-a` to free space here: the database is in a
+volume. *Added 2026-12-30.*
