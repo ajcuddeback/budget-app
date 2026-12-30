@@ -879,8 +879,10 @@ public class IncomeService {
      *
      * <p>The caller ({@code PlanLinkService#replaceRecordedDeposit}) has locked both rows in id
      * order, checked the bank's row may be linked and the recorded deposit may go. The source is
-     * locked here, after them, as every paycheck write takes it; the receipt is then read again,
-     * and a deposit that changed in between is {@code 409 conflict}.
+     * locked here, after them, as every paycheck write takes it. The source and receipt come back
+     * as the copies the caller already read, not fresh reads: a receipt changed in between fails
+     * its {@code @Version} check on save ({@code 409 stale-version}), and a source renamed or moved
+     * in between can only make an untouched deposit read as replaceable, never lose an edit.
      *
      * @throws NotFoundException for a source or a date with nothing received
      * @throws ConflictException {@code conflict} when the receipt no longer holds {@code
@@ -905,7 +907,8 @@ public class IncomeService {
         }
         // Asked again now that the source is locked too (security review of 408b0b1a, L2): a tag,
         // a split or a link added since the caller asked refuses here rather than being deleted.
-        // The row itself has been locked since before the caller's check, so its own fields stand.
+        // The row itself was locked and refreshed by the caller, so its own fields stand. Children
+        // (tags, splits, links) take FOR KEY SHARE on it, so none can land while we hold it.
         Transaction recorded =
                 deposits.findByIdAndHouseholdIdForUpdate(recordedId, householdId)
                         .orElseThrow(
