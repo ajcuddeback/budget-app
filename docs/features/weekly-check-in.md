@@ -384,6 +384,9 @@ or a bill's category but not linked to it counts in full.
 - The weekly figure and What's left are the same sum over different windows, so a month's weeks
   and its `notInPlan` cannot disagree. Rent paid by direct debit is owned by its bill occurrence
   once it is marked paid, and groceries logged as envelope entries are owned by those entries.
+- **A card payment waiting for its card's side counts here** (ADR-0082, amended 2026-12-30):
+  What's left holds it out for up to 5 days, the check-in does not, so `weekSpending` includes it
+  and the surplus can only be under-stated, never over-stated.
 
 `weekTarget` is the previous week's completed check-in's `next_week_target`, or `null`.
 `surplus = weekTarget − weekSpending` when there is a target. It is positive when the week came

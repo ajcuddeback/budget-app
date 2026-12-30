@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/bank/domain/bank_pairs.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';
@@ -35,6 +36,72 @@ void main() {
     expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/credit/answer');
     expect(shape.writes.single.$2, {'answer': 'PAIR', 'withTransactionId': 'from-savings'});
     await revealIn(tester, find.textContaining('Paired.'));
+  });
+
+  /// The overdraft from savings into checking whose checking side a rule filed (2026-12-30).
+  Map<String, Object?> transferQuestion() => pairOverview(
+    questions: [
+      {
+        'row': pairRow('overdraft-out', accountName: 'Joint Savings', amount: '-612.4000'),
+        'candidates': [pairRow('overdraft-in', accountName: 'Joint Checking', amount: '612.4000')],
+        'kind': 'IS_TRANSFER',
+      },
+    ],
+  );
+
+  test("a bank's card payment waiting for the card's side is a label, never a question", () {
+    final overview = BankPairOverview.fromJson(
+      pairOverview(
+        waiting: [
+          {
+            'row': pairRow('bank-side', amount: '-184.2000'),
+            'state': 'WAITING',
+            'askFrom': '2026-08-25',
+            'side': 'BANK',
+          },
+          {
+            'row': pairRow('card-side', accountName: 'Citi', amount: '40.0000'),
+            'state': 'WAITING',
+            'askFrom': '2026-08-25',
+          },
+        ],
+      ),
+    );
+
+    expect(overview.waitingForCardIds, {'bank-side'});
+    expect(overview.waitingIds, {'card-side'});
+    expect(overview.waitingAskFrom.keys, ['card-side']);
+    expect(overview.needsYou, 0);
+  });
+
+  testWidgets('Transfer to {account}? pairs it with one tap', (tester) async {
+    final shape = BankShape(pairs: transferQuestion());
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
+    expect(find.textContaining(r'$612.40 from Joint Savings'), findsOneWidget);
+    expect(find.text('Choose the account'), findsNothing);
+    await tapVisible(tester, find.text('Yes'));
+    expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/overdraft-out/answer');
+    expect(shape.writes.single.$2, {'answer': 'PAIR', 'withTransactionId': 'overdraft-in'});
+    await revealIn(tester, find.textContaining('Paired.'));
+  });
+
+  testWidgets('No to Is this a transfer is None of these, remembered', (tester) async {
+    final shape = BankShape(pairs: transferQuestion());
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
+    await tapVisible(tester, find.text('No'));
+    expect(shape.writes.single.$2, {'answer': 'NONE', 'withTransactionId': null});
+  });
+
+  testWidgets('a viewer reads Is this a transfer and has nothing to press', (tester) async {
+    final shape = BankShape(pairs: transferQuestion());
+    await bankPhone(tester, shape, who: 'viewer');
+    await openBank(tester);
+    await revealIn(tester, find.text('Transfer to Joint Checking?'));
+    expect(find.text('Yes'), findsNothing);
   });
 
   testWidgets('None of these and paid from outside are one tap each', (tester) async {
@@ -80,19 +147,19 @@ void main() {
   testWidgets('Home says once what was matched, and a member may hide the line', (tester) async {
     final shape = BankShape(pairs: busyPairs());
     await bankPhone(tester, shape);
-    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
+    await revealIn(tester, find.text('1 matched from your bank'));
     await tapVisible(tester, find.text('Hide'));
     expect(shape.writes.single.$1, 'POST /api/bank-pairs/dismiss');
     expect(shape.writes.single.$2, {
       'ids': ['p-1'],
     });
     await settle(tester);
-    expect(find.text('Nightjar Budget matched 1 thing from your bank'), findsNothing);
+    expect(find.text('1 matched from your bank'), findsNothing);
   });
 
   testWidgets('Home gives a viewer the line and nothing to hide', (tester) async {
     await bankPhone(tester, BankShape(pairs: busyPairs()), who: 'viewer');
-    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
+    await revealIn(tester, find.text('1 matched from your bank'));
     expect(find.text('Hide'), findsNothing);
   });
 

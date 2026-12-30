@@ -31,6 +31,7 @@ final class Account {
     this.statementDay,
     this.dueDay,
     this.apr,
+    this.creditLimit,
   });
 
   factory Account.fromJson(JsonMap json) {
@@ -65,6 +66,8 @@ final class Account {
       statementDay: json['statementDay'] == null ? null : json.integer('statementDay'),
       dueDay: json['dueDay'] == null ? null : json.integer('dueDay'),
       apr: json.stringOrNull('apr'),
+      // A card's limit, as the server sent it; null when not set, and from an older server.
+      creditLimit: json.stringOrNull('creditLimit'),
     );
   }
 
@@ -97,6 +100,9 @@ final class Account {
   final int? statementDay;
   final int? dueDay;
   final String? apr;
+
+  /// A card's credit limit as the wire string (`5000.0000`), or null: Home's limit bar.
+  final String? creditLimit;
 
   Money get openingBalance => Money.fromWire(openingBalanceWire, currency);
 

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// The repository's VERSION file is the release; tools/verify.sh fails when this, pubspec.yaml or
 /// the server's copies disagree with it.
-const appVersion = '0.10.1';
+const appVersion = '0.11.0';
 
 /// [appVersion], as every screen that shows or remembers it reads it.
 ///

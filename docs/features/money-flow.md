@@ -130,6 +130,11 @@ that already existed (put in an envelope, a check-in's charge).
   a transfer counts as merely linked: un-paying only unlinks it, and naming an account or
   re-stating the payment is refused (`409 bill-payment-linked`) rather than recording it twice.
   Naming an account on a payment merely linked to a charge is refused the same way.
+- **A paycheck's recorded deposit, replaced by the bank's row (0.10.2).** *Use this bank deposit
+  instead* re-points the receipt at the bank's row and deletes the deposit the receipt recorded, and
+  only it, in one save, so the account counts the money once. It is refused when that deposit is
+  reconciled, a bank row, half of a transfer, or has details a person gave it
+  (`bills-and-income.md`, "Matching a bank deposit to income").
 - **A link the plan item did not make** is never deleted by it: deleting the entry only takes the
   transaction out of the envelope, and un-paying a bill only unlinks it. Deleting a linked
   transaction leaves the entry and its amount, as it always has.

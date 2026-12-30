@@ -287,6 +287,82 @@ describe('DetailPanelComponent: an ordinary row', () => {
     );
   });
 
+  describe('money in (0.10.2)', () => {
+    const DEPOSIT: Transaction = { ...SHOP, amount: '2150.0000', payeeName: 'Northwind Pay' };
+    const paycheck = (name: string, payDate: string, suggested: boolean) => ({
+      incomeSourceId: `s-${name}`,
+      incomeSourceName: name,
+      payDate,
+      plannedAmount: '2000.0000',
+      amountMatches: false,
+      suggested,
+      suggestedBy: suggested ? ('NAME_MATCH' as const) : null,
+      amountDifference: '150.0000',
+    });
+    const INCOME: PlanCandidates = { ...CANDIDATES, kind: 'INCOME', bills: [], income: [] };
+
+    it('asks to match a paycheck, not a bill or debt', async () => {
+      const { root } = await render(DEPOSIT, { candidates: INCOME });
+
+      expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
+        'No paychecks near this date',
+      );
+      expect(root.textContent).not.toContain('Match to a bill or debt');
+      expect(root.textContent).not.toContain('Nothing due near this date');
+    });
+
+    it('names the nearest paycheck when nothing is suggested, rather than saying nothing is near', async () => {
+      const { root } = await render(DEPOSIT, {
+        candidates: { ...INCOME, income: [paycheck('Paycheck', '2026-11-11', false)] },
+      });
+
+      expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
+        'Maybe Paycheck, 11 Nov',
+      );
+    });
+
+    it('names the suggested paycheck as expected, never as due', async () => {
+      const { root } = await render(DEPOSIT, {
+        candidates: {
+          ...INCOME,
+          income: [
+            paycheck('Bonus', '2026-11-10', false),
+            paycheck('Northwind Pay', '2026-11-11', true),
+          ],
+        },
+      });
+
+      expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
+        'Maybe Northwind Pay, 11 Nov',
+      );
+    });
+
+    it('names a paycheck already marked received that this deposit could stand in for', async () => {
+      const { root } = await render(DEPOSIT, {
+        candidates: {
+          ...INCOME,
+          received: [
+            {
+              incomeSourceId: 's1',
+              incomeSourceName: 'Northwind Pay',
+              payDate: '2026-11-11',
+              receivedAmount: '2000.0000',
+              depositId: 'd1',
+              depositDate: '2026-11-11',
+              depositAccountName: 'Current',
+              replaceable: true,
+              notReplaceable: null,
+            },
+          ],
+        },
+      });
+
+      expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
+        'Maybe Northwind Pay, 11 Nov (received)',
+      );
+    });
+  });
+
   it('says what is set on the row, in place of Optional', async () => {
     const { root } = await render({
       ...SHOP,

@@ -284,7 +284,7 @@ test.describe('import: pairing two rows into a transfer', () => {
     const panel = await openRow(page, 'ONLINE TRANSFER TO SAVINGS');
     await panel.getByRole('button', { name: 'This is a transfer…' }).click();
 
-    const dialog = page.getByRole('dialog', { name: /Pair this with the other half/ });
+    const dialog = page.getByRole('dialog', { name: 'Pair as a transfer' });
     await expect(dialog).toBeVisible();
     const radios = dialog.getByRole('radio');
     // Only rows that went the other way, in another account, and are not already a transfer.
@@ -294,7 +294,7 @@ test.describe('import: pairing two rows into a transfer', () => {
       await expect(radio).not.toBeChecked();
     }
     await expect(dialog.getByRole('button', { name: 'Pair these two rows' })).toBeDisabled();
-    await expect(dialog).toContainText('lose category and payee');
+    await expect(dialog).toContainText('Clears category · not spending');
 
     await ui.shot('import-pair-sheet');
     expect(await ui.a11y('the pairing sheet')).toBe(0);

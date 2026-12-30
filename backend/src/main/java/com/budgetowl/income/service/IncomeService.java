@@ -28,6 +28,7 @@ import com.budgetowl.income.persistence.IncomeTermsRepository;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.planlink.persistence.PlanLinkRepository;
 import com.budgetowl.planlink.service.PlanLinkGate;
+import com.budgetowl.planlink.service.RecordedDeposits;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -109,6 +110,7 @@ public class IncomeService {
     private final Clock clock;
 
     private final BankRows bankRows;
+    private final RecordedDeposits recordedDeposits;
 
     public IncomeService(
             IncomeSourceRepository sources,
@@ -123,8 +125,10 @@ public class IncomeService {
             PlanLinkRepository links,
             PlanLinkGate gate,
             Clock clock,
-            BankRows bankRows) {
+            BankRows bankRows,
+            RecordedDeposits recordedDeposits) {
         this.bankRows = bankRows;
+        this.recordedDeposits = recordedDeposits;
         this.sources = sources;
         this.terms = terms;
         this.receipts = receipts;
@@ -488,7 +492,7 @@ public class IncomeService {
 
         IncomeReceipt receipt = existing;
         if (receipt == null) {
-            if (!source.payDatesIn(YearMonth.from(payDate)).contains(payDate)) {
+            if (!source.takesReceiptOn(payDate)) {
                 throw new NotFoundException("this income source has no paycheck on that date");
             }
             if (receipts.countForSource(household.id(), sourceId) >= MAXIMUM_RECEIPTS_PER_SOURCE) {
@@ -863,6 +867,85 @@ public class IncomeService {
             saveReceiptDistinctly(filled);
         }
         return received;
+    }
+
+    /**
+     * "Use this bank deposit instead" (0.10.2): a paycheck already received, whose receipt recorded
+     * its own deposit, takes the bank's row in that deposit's place. In this one save the receipt
+     * is re-pointed at the bank's row, at the row's amount, as a link it did not record, and the
+     * deposit it recorded is deleted: only that one (ADR-0045: what an item recorded, it owns;
+     * undoing removes only that). The bank's row already moved its account, so the money is counted
+     * once, and unlinking it later returns the paycheck to expected, as any link does.
+     *
+     * <p>The caller ({@code PlanLinkService#replaceRecordedDeposit}) has locked both rows in id
+     * order, checked the bank's row may be linked and the recorded deposit may go. The source is
+     * locked here, after them, as every paycheck write takes it. The source and receipt come back
+     * as the copies the caller already read, not fresh reads: a receipt changed in between fails
+     * its {@code @Version} check on save ({@code 409 stale-version}), and a source renamed or moved
+     * in between can only make an untouched deposit read as replaceable, never lose an edit.
+     *
+     * @throws NotFoundException for a source or a date with nothing received
+     * @throws ConflictException {@code conflict} when the receipt no longer holds {@code
+     *     recordedId} as its own; {@code deposit-not-replaceable} for a deposit the bank settled
+     */
+    @Transactional
+    public PaycheckView replaceRecordedDeposit(
+            UUID actorId, UUID sourceId, LocalDate payDate, UUID recordedId, Transaction bankRow) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        UUID householdId = household.id();
+        CalendarRange.within(payDate, "payDate");
+        IncomeSource source = requireLocked(sourceId, householdId);
+        IncomeReceipt receipt =
+                receipts.findOne(householdId, sourceId, payDate)
+                        .orElseThrow(
+                                () -> new NotFoundException("nothing is received for that date"));
+        if (!receipt.recordedTransaction()
+                || !receipt.transactionId().equals(Optional.of(recordedId))
+                || !ownsDeposit(householdId, receipt)) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "this paycheck's deposit changed a moment ago");
+        }
+        // Asked again now that the source is locked too (security review of 408b0b1a, L2): a tag,
+        // a split or a link added since the caller asked refuses here rather than being deleted.
+        // The row itself was locked and refreshed by the caller, so its own fields stand. Children
+        // (tags, splits, links) take FOR KEY SHARE on it, so none can land while we hold it.
+        Transaction recorded =
+                deposits.findByIdAndHouseholdIdForUpdate(recordedId, householdId)
+                        .orElseThrow(
+                                () ->
+                                        new ConflictException(
+                                                ErrorCode.CONFLICT,
+                                                "this paycheck's deposit changed a moment ago"));
+        RecordedDeposits.requireReplaceable(
+                recordedDeposits.refusal(
+                        householdId,
+                        recorded,
+                        payDate,
+                        source.name(),
+                        source.accountId().orElse(null)),
+                payDate,
+                bankRow.date());
+        Currency currency = household.baseCurrency();
+        Money amount = Money.of(bankRow.amount(), currency);
+        receipt.receive(amount, bankRow.id(), false, currency);
+        IncomeReceipt saved = saveReceiptDistinctly(receipt);
+        transactions.deleteRecordedUnlessSettled(
+                householdId, recordedId, ErrorCode.DEPOSIT_NOT_REPLACEABLE);
+        log.info(
+                "paycheck deposit replaced by a bank row householdId={} incomeSourceId={}"
+                        + " payDate={} removedTransactionId={} linkedTransactionId={} byUserId={}",
+                householdId,
+                sourceId,
+                payDate,
+                recordedId,
+                bankRow.id(),
+                actorId);
+        return IncomePlan.paycheck(
+                IncomeSourceRow.of(source),
+                payDate,
+                planned(source, payDate, currency),
+                saved,
+                currency);
     }
 
     /** A paycheck returned to expected by detaching its deposit. */

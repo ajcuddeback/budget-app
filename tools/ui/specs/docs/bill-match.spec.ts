@@ -47,11 +47,11 @@ test('@doc statement names: the bill form, Home and Needs you', async ({ page, d
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   await page.goto('/home');
-  const line = page.getByText('Nightjar Budget matched 2 things from your bank');
+  const line = page.getByText('2 matched from your bank');
   await expect(line).toBeVisible();
   await doc.capture(
     'home-line',
-    'Home, with one line under the check-in: Nightjar Budget matched 2 things from your bank, and Review.',
+    'Home, with one line under the check-in: 2 matched from your bank, and Review.',
     { highlight: page.getByRole('link', { name: 'Review' }), step: 1 },
   );
 

@@ -1,27 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NOTHING_PLANNED, SUMMARY } from '../testing/home-fixtures';
-import { daysLeft, firstName, greetingKey, heroCase, nothingPlanned } from './hero';
+import { daysLeft, firstName, heroCase, nothingPlanned } from './hero';
 
-/** Home's hero (`dashboard.md`, *The hero*): which sentence, which greeting, how many days. */
-
-const at = (hours: number, minutes: number) => new Date(2026, 10, 20, hours, minutes);
-
-describe('greetingKey', () => {
-  it('says good morning up to 11:59', () => {
-    expect(greetingKey(at(0, 0))).toBe('home.hero.morning');
-    expect(greetingKey(at(11, 59))).toBe('home.hero.morning');
-  });
-
-  it('says good afternoon from 12:00 to 17:59', () => {
-    expect(greetingKey(at(12, 0))).toBe('home.hero.afternoon');
-    expect(greetingKey(at(17, 59))).toBe('home.hero.afternoon');
-  });
-
-  it('says good evening from 18:00', () => {
-    expect(greetingKey(at(18, 0))).toBe('home.hero.evening');
-    expect(greetingKey(at(23, 59))).toBe('home.hero.evening');
-  });
-});
+/** Home's hero (`dashboard.md`, *The hero*): which headline, and how many days. */
 
 describe('firstName', () => {
   it('takes the first word of the display name, spaces trimmed', () => {

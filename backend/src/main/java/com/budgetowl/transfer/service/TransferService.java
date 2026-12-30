@@ -44,6 +44,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,6 +105,7 @@ public class TransferService {
     private final TransactionSplits splits;
     private final InvestmentMoveRepository investmentMoves;
     private final CardSettlementAllocationRepository settlements;
+    private final ApplicationEventPublisher events;
 
     public TransferService(
             TransactionRepository transactions,
@@ -118,7 +120,9 @@ public class TransferService {
             CardCashBackRepository cashBacks,
             TransactionSplits splits,
             InvestmentMoveRepository investmentMoves,
-            CardSettlementAllocationRepository settlements) {
+            CardSettlementAllocationRepository settlements,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.cashBacks = cashBacks;
         this.splits = splits;
         this.investmentMoves = investmentMoves;
@@ -639,6 +643,13 @@ public class TransferService {
         cardPayments.settleGroup(householdId, cardPaymentGroupId);
         if (reverted.isPresent()) {
             cardPayments.rematch(actorId, householdId, reverted.get(), cardsOf(legs, householdId));
+        }
+        // Two rows a bank sync wrote, split by hand: the matcher must never pair them again.
+        if (saved.stream().allMatch(Transaction::isFromBank)) {
+            Transaction out = saved.get(0).amount().signum() < 0 ? saved.get(0) : saved.get(1);
+            Transaction in = out == saved.get(0) ? saved.get(1) : saved.get(0);
+            events.publishEvent(
+                    new SyncedTransferSplit(householdId, transferGroupId, out.id(), in.id()));
         }
         log.info(
                 "transfer split householdId={} transferGroupId={} byUserId={}",

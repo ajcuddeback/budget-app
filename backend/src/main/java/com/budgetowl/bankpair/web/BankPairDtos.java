@@ -90,27 +90,46 @@ public final class BankPairDtos {
         }
     }
 
-    /** "Which account paid this?": the row, and its candidates closest date first. */
-    public record QuestionResponse(RowResponse row, List<RowResponse> candidates) {
+    /**
+     * "Which account paid this?": the row, and its candidates closest date first. {@code kind} is
+     * {@code WHICH_ACCOUNT}, or {@code IS_TRANSFER} for "Transfer to {account}?": money that left a
+     * bank account, with its one candidate in another (2026-12-30; absent before, which reads as
+     * {@code WHICH_ACCOUNT}).
+     */
+    public record QuestionResponse(RowResponse row, List<RowResponse> candidates, String kind) {
 
         static QuestionResponse of(BankPairService.Question question) {
             return new QuestionResponse(
                     RowResponse.of(question.row()),
-                    question.candidates().stream().map(RowResponse::of).toList());
+                    question.candidates().stream().map(RowResponse::of).toList(),
+                    question.transfer() ? "IS_TRANSFER" : "WHICH_ACCOUNT");
         }
     }
 
     /**
      * A card payment with nothing to match: {@code WAITING} until {@code askFrom}, then {@code
-     * ASK}.
+     * ASK}. {@code side} is {@code CARD} for the card's arriving side, waiting for the bank's, and
+     * {@code BANK} for a bank's leaving side waiting for a linked card's, which is only ever {@code
+     * WAITING} (2026-12-30; absent before, which reads as {@code CARD}).
      */
-    public record WaitingResponse(RowResponse row, String state, LocalDate askFrom) {
+    public record WaitingResponse(RowResponse row, String state, LocalDate askFrom, String side) {
 
         static WaitingResponse of(BankPairService.Waiting waiting) {
             return new WaitingResponse(
-                    RowResponse.of(waiting.row()), waiting.state().name(), waiting.askFrom());
+                    RowResponse.of(waiting.row()),
+                    waiting.state().name(),
+                    waiting.askFrom(),
+                    waiting.row().amount().amount().signum() > 0 ? "CARD" : "BANK");
         }
     }
+
+    /**
+     * The likely other half of a synced row, nearest date first, each as the ledger lists it: the
+     * hand pairing lists these first, tagged <em>Same amount</em>, and preselects none.
+     */
+    public record SuggestionsResponse(
+            List<com.budgetowl.transaction.web.TransactionResponses.TransactionResponse>
+                    suggestions) {}
 
     public record OverviewResponse(
             List<PairedResponse> paired,

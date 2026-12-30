@@ -114,29 +114,37 @@ It only asks about a new transaction, and it only warns. It never blocks you.
 
 ## Link a transaction you recorded earlier
 
-Any transaction on **Transactions** can be linked from its details, with **Match to a bill or
-debt**. It's there for money in, too, where it links a paycheck.
+Any transaction on **Transactions** can be linked from its details. For money out the row is
+called **Match to a bill or debt**. For money in it's **Match to a paycheck**.
 
 1. Go to **Transactions**.
 
 2. Select the deposit in the list.
 
-   Its details open. **Match to a bill or debt** shows what Nightjar Budget thinks it is, such as
-   **Looks like Salary, due** and a date, or **Nothing due near this date**.
+   Its details open. **Match to a paycheck** names the likely paycheck, such as **Maybe Salary,
+   Aug 1**. It reads **No paychecks near this date** only when none is.
 
-3. Select **Match to a bill or debt**.
+3. Select **Match to a paycheck**.
 
-   ![The details of a Northwind Systems deposit of $3,200.00, with Match to a bill or debt circled.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-button.png)
+   ![The details of a Northwind Systems deposit of $3,200.00, with Match to a paycheck circled.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-button.png)
 
-   **Is this a paycheck you expected?** opens in the details. For money out, it's **Is this a
-   bill?** instead. Select **Back** to return to the transaction.
+   **Which paycheck is this?** opens in the details. For money out, it's **Is this a bill?**
+   instead. Select **Back** to return to the transaction.
 
-4. Check the paycheck under **Which paycheck?**
+4. Check the paycheck.
 
-   ![The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png)
+   ![The Which paycheck is this? card with the Salary paycheck picked and Mark paycheck received below it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png)
 
    Nightjar Budget picks the likely one for you and says why, such as **Suggested: the name matches**.
-   For a bill, you can also tick **Remember** here.
+   If nothing is picked, choose the paycheck yourself. For a bill, you can also tick **Remember**
+   here.
+
+   A deposit that's more or less than the paycheck planned is still listed, with the difference
+   beside it, such as **+$150.00**. Linking counts what arrived, so the extra is money this month.
+   The paycheck's plan for later dates stays as it is.
+
+   If the paycheck you want isn't in the list, select **Show all paychecks**. The list then covers
+   every paycheck from your income for several months either side.
 
    Each bill is listed once, on its due date nearest the payment, even if that date is already
    overdue. A payment made a day late goes on the date it was late for. To pick a later date,
@@ -156,6 +164,24 @@ in** on **Budget** says **No deposit**. You can still link the deposit when it s
 In the steps above, that paycheck is in the list with the tag **Received, no deposit**. Pick it and
 select **Mark paycheck received**. The paycheck is counted once, at the amount of the deposit, and
 the **No deposit** tag goes.
+
+### A paycheck you marked received, and the bank's deposit arrived too
+
+If you marked a paycheck received and let Nightjar Budget add the deposit, then your bank's own
+deposit arrived as well, the money is counted twice. In the steps above, that paycheck is under
+**Already received**, such as **Bonus · Aug 3 · $3,200.00**, with **Use this deposit instead**.
+
+1. Pick the paycheck under **Already received**.
+2. Select **Use this deposit instead**.
+
+   You'll see **Linked. The paycheck uses this deposit.** Only the deposit
+   Nightjar Budget added when you marked it received is removed. Your bank's deposit stays, and the
+   paycheck is received at its amount.
+
+If you changed the deposit it added (a category, a note, tags, the date, the payee or the account),
+or something else counts it, or it's reconciled, the paycheck says why in a few words, such as
+**Has your changes, so it stays.**, and can't be picked. Delete that deposit in **Transactions**
+first, then link the bank's one. The bank's deposit must be within two weeks of the pay date.
 
 ## If a payment went on the wrong date
 
@@ -244,6 +270,11 @@ bill paid from an account, so the bill made that transaction and owns it. Go to 
 **Budget** and undo the payment there, under **More** on its row under **Paid**. A paycheck says the same with "Undo
 the paycheck on Budget instead.": select **More** on the paycheck's row under **Coming in**, then
 **Undo**. See [Mark a bill paid](mark-a-bill-paid.md).
+
+**The paycheck isn't in the list.**
+Select **Show all paychecks**. If it's still not there, the paycheck may already be received with
+another deposit, or the income isn't on **Budget** yet. Add it, then link the deposit. An income
+you set to **Irregular** is offered on the deposit's own date.
 
 **The bill I paid isn't in the list.**
 The list shows only bills that are still to pay near the date of the transaction. Choose the nearest

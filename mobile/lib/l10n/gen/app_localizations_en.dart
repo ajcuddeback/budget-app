@@ -3103,11 +3103,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bank_home_matched(String count) {
-    return 'Nightjar Budget matched $count things from your bank';
+    return '$count matched from your bank';
   }
 
   @override
-  String get bank_home_matchedOne => 'Nightjar Budget matched 1 thing from your bank';
+  String get bank_home_matchedOne => '1 matched from your bank';
 
   @override
   String get bank_home_review => 'Review';
@@ -3542,6 +3542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_question_out => 'Which account did this go to?';
 
   @override
+  String bank_pairs_question_transfer(String account) {
+    return 'Transfer to $account?';
+  }
+
+  @override
   String bank_pairs_rowIn(String amount, String account, String date) {
     return '$amount into $account · $date';
   }
@@ -3552,6 +3557,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_pairs_transferNo => 'No';
+
+  @override
+  String get bank_pairs_transferYes => 'Yes';
+
+  @override
   String get bank_pairs_undo => 'Undo';
 
   @override
@@ -3559,6 +3570,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_pairs_waiting => 'Card payment · waiting for your bank account';
+
+  @override
+  String get bank_pairs_waitingCard => 'Waiting for the card\'s side';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';
@@ -9994,6 +10008,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment\'s transaction is matched to your bank, so it can\'t change here.';
 
   @override
+  String get error_deposit_not_replaceable =>
+      'That deposit can\'t be replaced. Delete it in Transactions first.';
+
+  @override
   String get error_envelope_entry_transaction_linked =>
       'This entry is matched to your bank, so it can\'t be removed here.';
 
@@ -11597,11 +11615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get health_yes => 'Yes';
 
   @override
-  String home_accounts_all(String count) {
-    return 'All accounts ($count)';
-  }
-
-  @override
   String get home_accounts_bank => 'Bank';
 
   @override
@@ -11619,9 +11632,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_accounts_heading => 'Accounts';
 
   @override
+  String home_accounts_limit(String limit) {
+    return 'of $limit limit';
+  }
+
+  @override
+  String home_accounts_overLimit(String limit) {
+    return 'Over the $limit limit';
+  }
+
+  @override
   String home_allCount(String count) {
     return 'All $count';
   }
+
+  @override
+  String get home_bar_bills => 'Bills';
+
+  @override
+  String home_bar_caption(String month) {
+    return '$month: what comes in and where it is planned';
+  }
+
+  @override
+  String home_bar_comingIn(String amount) {
+    return 'Coming in $amount';
+  }
+
+  @override
+  String get home_bar_debtPayments => 'Debt payments';
+
+  @override
+  String get home_bar_empty => 'Your paychecks and bills fill this bar';
+
+  @override
+  String get home_bar_envelopes => 'Envelopes';
+
+  @override
+  String get home_bar_goals => 'Goals';
+
+  @override
+  String get home_bar_investments => 'Moved to investments';
+
+  @override
+  String home_bar_left(String amount) {
+    return 'Left $amount';
+  }
+
+  @override
+  String get home_bar_leftHeading => 'Left';
+
+  @override
+  String get home_bar_notInPlan => 'Not in plan';
+
+  @override
+  String get home_bar_overspent => 'Overspent';
 
   @override
   String get home_checkIn_title => 'Weekly check-in · due Sunday';
@@ -11642,13 +11707,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_comingUp_heading => 'Coming up';
 
   @override
-  String home_comingUp_inDays(String count) {
-    return 'In $count days';
-  }
+  String get home_comingUp_list => 'Coming up in the next two weeks';
 
   @override
-  String home_comingUp_into(String whenValue, String account) {
-    return '$whenValue · into $account';
+  String get home_comingUp_moneyIn => 'Money in';
+
+  @override
+  String get home_comingUp_moneyOut => 'Money out';
+
+  @override
+  String home_comingUp_more(String count) {
+    return '+$count more';
   }
 
   @override
@@ -11656,14 +11725,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_comingUp_today => 'Today';
-
-  @override
-  String get home_comingUp_tomorrow => 'Tomorrow';
-
-  @override
-  String home_comingUp_wasDue(String date) {
-    return 'Was due $date';
-  }
 
   @override
   String get home_comingUp_window => 'Next 2 weeks';
@@ -11685,21 +11746,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_debt_seePlan => 'See the plan';
 
   @override
-  String home_envelopes_all(String count) {
-    return 'All envelopes ($count)';
-  }
-
-  @override
   String home_envelopes_empty(String month) {
     return 'No envelopes for $month';
   }
 
   @override
+  String get home_envelopes_foot => 'Bars show what\'s left in each envelope.';
+
+  @override
   String get home_envelopes_heading => 'Envelopes';
 
   @override
-  String home_envelopes_left(String amount) {
-    return '$amount left';
+  String home_envelopes_leftOf(String amount, String total) {
+    return '$amount left of $total';
   }
 
   @override
@@ -11717,6 +11776,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_goals_empty => 'No goals yet';
+
+  @override
+  String home_goalsDebt_chart(String owed, String month) {
+    return 'What\'s owed on the plan: $owed now, nothing by $month';
+  }
 
   @override
   String home_goalsDebt_debtFree(String month) {
@@ -11737,6 +11801,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_goalsDebt_heading => 'Goals and debt';
 
   @override
+  String get home_goalsDebt_now => 'Now';
+
+  @override
   String home_goalsDebt_owed(String owed, String count) {
     return '$owed owed across $count debts';
   }
@@ -11753,45 +11820,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_hero_addPaycheck => 'Add a paycheck';
 
   @override
-  String home_hero_afternoon(String name, String date) {
-    return 'Good afternoon, $name · $date';
-  }
-
-  @override
-  String home_hero_billsOf(String outstanding, String bills) {
-    return '$outstanding of $bills';
-  }
-
-  @override
-  String get home_hero_billsToPay => 'Bills still to pay';
+  String get home_hero_billsToPay => 'Bills to pay';
 
   @override
   String get home_hero_comingIn => 'Coming in';
 
   @override
-  String get home_hero_counted => 'Bills, envelopes, debt payments and goals are already counted.';
-
-  @override
-  String home_hero_covered(String month, String amount) {
-    return 'You\'re covered for $month, with $amount still free.';
-  }
-
-  @override
   String home_hero_daysLeft(String count) {
-    return '$count days to go.';
+    return '$count days to go';
   }
 
   @override
-  String get home_hero_daysLeftOne => '1 day to go.';
+  String get home_hero_daysLeftOne => '1 day to go';
 
   @override
   String home_hero_empty(String month) {
     return 'Nothing planned for $month yet.';
-  }
-
-  @override
-  String home_hero_evening(String name, String date) {
-    return 'Good evening, $name · $date';
   }
 
   @override
@@ -11801,30 +11845,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_hero_help =>
-      'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.';
+      'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals. The bar shows each part, and the empty end is what\'s left.';
 
   @override
   String home_hero_lastDay(String month) {
-    return 'Last day of $month.';
+    return 'Last day of $month';
   }
 
   @override
-  String home_hero_morning(String name, String date) {
-    return 'Good morning, $name · $date';
+  String home_hero_left(String amount, String month) {
+    return '$amount left for $month';
   }
 
   @override
-  String home_hero_over(String month, String amount) {
-    return '$month is over plan by $amount.';
-  }
-
-  @override
-  String home_hero_planned(String month) {
-    return 'Everything coming in for $month is planned.';
+  String home_hero_overPlan(String amount) {
+    return '$amount over plan';
   }
 
   @override
   String get home_hero_plannedOut => 'Planned out';
+
+  @override
+  String home_hero_when(String date, String days) {
+    return '$date · $days';
+  }
 
   @override
   String home_matched_namesMore(String first, String second, String count) {
@@ -11842,7 +11886,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String home_netWorth_chart(String from, String day, String to) {
+    return 'Net worth: $from on $day, $to today';
+  }
+
+  @override
   String get home_netWorth_heading => 'Net worth';
+
+  @override
+  String get home_netWorth_today => 'Today';
 
   @override
   String home_openCard(String name) {
@@ -13911,9 +13963,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get needsYou_home_lede => 'Only things Nightjar Budget couldn\'t be sure about.';
-
-  @override
   String needsYou_home_next(String time) {
     return 'Next check around $time';
   }
@@ -14466,29 +14515,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pairing_candidatesLabel => 'Rows to choose from';
-
-  @override
-  String get pairing_chooseFirst => 'Choose the other row first.';
+  String get pairing_candidatesLabel => 'Other half';
 
   @override
   String get pairing_confirm => 'Pair these two rows';
 
   @override
-  String get pairing_intro => 'Choose the row in your other account this money moved to or from.';
+  String get pairing_filter => 'Filter';
 
   @override
   String get pairing_loading => 'Finding rows…';
 
   @override
-  String get pairing_loss =>
-      'Both rows lose category and payee and stop counting as income or spending.';
+  String get pairing_loss => 'Clears category · not spending';
 
   @override
-  String get pairing_none => 'No rows match. Try another account or other dates.';
+  String get pairing_none => 'No rows to pair.';
 
   @override
   String get pairing_paired => 'Paired into a transfer.';
+
+  @override
+  String get pairing_sameAmount => 'Same amount';
 
   @override
   String get pairing_split => 'Split';
@@ -14504,10 +14552,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both rows stay but lose category and payee, so they return to Needs a category.';
 
   @override
-  String get pairing_thisRow => 'This row';
+  String pairing_thisRow(String amount, String account, String date) {
+    return '$amount · $account · $date';
+  }
 
   @override
-  String get pairing_title => 'Pair this with the other half of a transfer';
+  String get pairing_title => 'Pair as a transfer';
 
   @override
   String get password_current => 'Current password';
@@ -14598,28 +14648,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_doneIncome => 'Linked. The paycheck is marked received.';
 
   @override
-  String planLink_dueOn(String date, String amount) {
-    return 'due $date, $amount';
-  }
+  String get planLink_doneReplaced => 'Linked. The paycheck uses this deposit.';
 
   @override
-  String planLink_expectedOn(String date, String amount) {
-    return '$date, $amount planned';
+  String planLink_dueOn(String date, String amount) {
+    return 'due $date, $amount';
   }
 
   @override
   String get planLink_fewerDates => 'Only the nearest dates';
 
   @override
-  String planLink_incomeLede(String amount, String payee, String date) {
-    return '$amount from $payee, $date. Pick the paycheck it was. Nothing new is recorded.';
+  String get planLink_incomeTitle => 'Which paycheck is this?';
+
+  @override
+  String planLink_lessThanPlanned(String amount) {
+    return '−$amount';
   }
-
-  @override
-  String get planLink_incomeLegend => 'Which paycheck?';
-
-  @override
-  String get planLink_incomeTitle => 'Is this a paycheck you expected?';
 
   @override
   String get planLink_linkBill => 'Mark bill paid';
@@ -14649,11 +14694,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planLink_moreThanPlanned(String amount) {
+    return '+$amount';
+  }
+
+  @override
   String get planLink_none =>
       'There is no unpaid bill or expected paycheck near this date to link it to.';
 
   @override
+  String get planLink_noneIncome => 'No paychecks near this date.';
+
+  @override
+  String get planLink_noneWider => 'No open paychecks. Add the income on Budget.';
+
+  @override
   String get planLink_notNow => 'Not now';
+
+  @override
+  String get planLink_notReplaceable_EDITED => 'Has your changes, so it stays.';
+
+  @override
+  String get planLink_notReplaceable_FROM_BANK => 'From your bank, so it stays.';
+
+  @override
+  String get planLink_notReplaceable_RECONCILED => 'Reconciled, so it stays.';
+
+  @override
+  String get planLink_notReplaceable_TRANSFER => 'Part of a transfer, so it stays.';
 
   @override
   String get planLink_open_bill => 'Link to a bill';
@@ -14679,10 +14747,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_overdue => 'Overdue';
 
   @override
+  String planLink_paycheckRow(String name, String date) {
+    return '$name · $date';
+  }
+
+  @override
   String get planLink_phone_suggested => 'Suggested';
 
   @override
+  String planLink_planned(String amount) {
+    return '$amount planned';
+  }
+
+  @override
+  String get planLink_receivedLegend => 'Already received';
+
+  @override
   String get planLink_receivedNoDeposit => 'Received, no deposit';
+
+  @override
+  String planLink_receivedRow(String name, String date, String amount) {
+    return '$name · $date · $amount';
+  }
 
   @override
   String planLink_recordDebt(String debt) {
@@ -14713,6 +14799,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planLink_showAllPaychecks => 'Show all paychecks';
+
+  @override
   String get planLink_suggestedName => 'Suggested: the name matches';
 
   @override
@@ -14726,6 +14815,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_unlinked => 'Unlinked. The transaction stays and counts as unplanned again.';
+
+  @override
+  String get planLink_useBankDeposit => 'Use this deposit instead';
 
   @override
   String get plannedExtra_add => 'Add a planned extra';
@@ -17168,10 +17260,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_match => 'Match to a bill or debt';
 
   @override
+  String get transactions_panel_matchIncome => 'Match to a paycheck';
+
+  @override
+  String transactions_panel_maybePaycheck(String name, String date) {
+    return 'Maybe $name, $date';
+  }
+
+  @override
+  String transactions_panel_maybePaycheckReceived(String name, String date) {
+    return 'Maybe $name, $date (received)';
+  }
+
+  @override
   String get transactions_panel_more => 'More for this row';
 
   @override
   String get transactions_panel_nothingDue => 'Nothing due near this date';
+
+  @override
+  String get transactions_panel_nothingExpected => 'No paychecks near this date';
 
   @override
   String get transactions_panel_optional => 'Optional';

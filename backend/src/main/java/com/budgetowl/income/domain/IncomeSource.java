@@ -204,6 +204,23 @@ public class IncomeSource implements HouseholdOwned {
                 .toList();
     }
 
+    /**
+     * Whether a paycheck may be received on {@code date}: one the schedule puts there, or, for an
+     * {@code IRREGULAR} source, which projects nothing by definition, any date within the start and
+     * end dates (0.10.2). Receiving it brings that paycheck into being, as recording an irregular
+     * bill's payment does (ADR-0032); before, an irregular source could never be received at all.
+     */
+    public boolean takesReceiptOn(LocalDate date) {
+        if (schedule == ScheduleKind.IRREGULAR) {
+            if (!active && endDate == null) {
+                return false;
+            }
+            return (startDate == null || !date.isBefore(startDate))
+                    && (endDate == null || !date.isAfter(endDate));
+        }
+        return payDatesIn(YearMonth.from(date)).contains(date);
+    }
+
     public Instant createdAt() {
         return createdAt;
     }

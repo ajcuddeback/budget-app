@@ -171,7 +171,8 @@ class TransactionLockOrderTest {
                         mock(com.budgetowl.investmove.persistence.InvestmentMoveRepository.class),
                         mock(
                                 com.budgetowl.card.persistence.CardSettlementAllocationRepository
-                                        .class));
+                                        .class),
+                        event -> {});
         return new Transfer(service, transactions, accounts, household);
     }
 

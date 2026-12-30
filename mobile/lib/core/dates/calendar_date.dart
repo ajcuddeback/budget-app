@@ -43,6 +43,9 @@ final class CalendarDate implements Comparable<CalendarDate> {
   /// "20 Aug 2026" / "Aug 20, 2026", by locale.
   String medium(String locale) => DateFormat.yMMMd(locale).format(_utc);
 
+  /// "Aug 20" / "20 Aug", by locale: as short as a date goes, no weekday, no year.
+  String short(String locale) => DateFormat.MMMd(locale).format(_utc);
+
   /// "Thursday 20 August" / "Thursday, August 20", by locale — a ledger's day heading.
   String heading(String locale) => DateFormat.MMMMEEEEd(locale).format(_utc);
 

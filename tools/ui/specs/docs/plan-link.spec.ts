@@ -144,18 +144,18 @@ test('@doc link money in to a paycheck', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   await openLedger(page);
   const panel = await openRow(page, /^Northwind Systems/);
-  const match = panelRow(panel, 'Match to a bill or debt');
+  const match = panelRow(panel, 'Match to a paycheck');
   await doc.capture(
     'paycheck-button',
-    'The details of a Northwind Systems deposit of $3,200.00, with Match to a bill or debt circled.',
+    'The details of a Northwind Systems deposit of $3,200.00, with Match to a paycheck circled.',
     { highlight: match, step: 3 },
   );
   await match.click();
-  const question = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
+  const question = page.getByRole('region', { name: 'Which paycheck is this?' });
   await expect(question).toBeVisible();
   await doc.capture(
     'paycheck-question',
-    'The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.',
+    'The Which paycheck is this? card with the Salary paycheck picked and Mark paycheck received below it.',
     { focus: question, step: 4 },
   );
 });

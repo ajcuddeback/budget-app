@@ -112,15 +112,58 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
                 RadioListTile<String>(
                   value: paycheck.key,
                   contentPadding: EdgeInsetsDirectional.zero,
+                  // One short line each (0.10.2): "Northwind Systems · Aug 1", then the plan.
                   title: Text(
-                    '${paycheck.incomeSourceName} · ${l.planLink_expectedOn(context.date(paycheck.payDate), context.money(paycheck.plannedAmount))}',
+                    l.planLink_paycheckRow(
+                      paycheck.incomeSourceName,
+                      paycheck.payDate.short(context.localeName),
+                    ),
                   ),
                   subtitle: _tags(
                     context,
+                    lead: l.planLink_planned(context.money(paycheck.plannedAmount)),
                     suggested: paycheck.suggested,
                     suggestedBy: paycheck.suggestedBy,
                     differs: !paycheck.amountMatches,
+                    difference: _differenceTag(context, paycheck),
                     receivedWithoutDeposit: paycheck.receivedWithoutDeposit,
+                  ),
+                ),
+              // 0.10.2: a paycheck marked received by hand, whose own deposit this row can take
+              // the place of. A refused one says why and cannot be chosen.
+              if (candidates.received.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.planLink_receivedLegend,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                    ),
+                  ),
+                ),
+              for (final paycheck in candidates.received)
+                RadioListTile<String>(
+                  value: paycheck.key,
+                  enabled: paycheck.replaceable,
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(
+                    l.planLink_receivedRow(
+                      paycheck.incomeSourceName,
+                      paycheck.payDate.short(context.localeName),
+                      context.money(paycheck.receivedAmount),
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                    child: Text(
+                      paycheck.replaceable
+                          ? l.planLink_useBankDeposit
+                          : _notReplaceable(context, paycheck.notReplaceable),
+                    ),
                   ),
                 ),
             ],
@@ -181,6 +224,28 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
   }
 }
 
+/// "$150.00 more than planned" / "$50.00 less than planned" for a paycheck (0.10.2), or null.
+String? _differenceTag(BuildContext context, IncomeCandidate paycheck) {
+  final difference = paycheck.differs;
+  if (difference == null) return null;
+  final l = context.l10n;
+  final size = context.money(difference.abs());
+  return difference.isNegative
+      ? l.planLink_lessThanPlanned(size)
+      : l.planLink_moreThanPlanned(size);
+}
+
+/// Why a received paycheck's recorded deposit stays, in words.
+String _notReplaceable(BuildContext context, NotReplaceable? reason) {
+  final l = context.l10n;
+  return switch (reason) {
+    NotReplaceable.reconciled => l.planLink_notReplaceable_RECONCILED,
+    NotReplaceable.fromBank => l.planLink_notReplaceable_FROM_BANK,
+    NotReplaceable.transfer => l.planLink_notReplaceable_TRANSFER,
+    _ => l.planLink_notReplaceable_EDITED,
+  };
+}
+
 /// The chips under a choice, or nothing when there is nothing to say (a null subtitle keeps the
 /// row one line).
 Widget? _tags(
@@ -188,12 +253,19 @@ Widget? _tags(
   required bool suggested,
   required bool differs,
   SuggestedBy? suggestedBy,
+  String? difference,
+  String? lead,
   bool overdue = false,
   bool paidWithoutTransaction = false,
   bool receivedWithoutDeposit = false,
 }) {
   final l = context.l10n;
-  if (!suggested && !overdue && !differs && !paidWithoutTransaction && !receivedWithoutDeposit) {
+  if (lead == null &&
+      !suggested &&
+      !overdue &&
+      !differs &&
+      !paidWithoutTransaction &&
+      !receivedWithoutDeposit) {
     return null;
   }
   return Padding(
@@ -201,12 +273,14 @@ Widget? _tags(
     child: Wrap(
       spacing: SpaceTokens.s2,
       runSpacing: SpaceTokens.s1,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (lead != null) Text(lead),
         if (suggested) Tag(suggestedBy.tag(l), strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
         if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
         if (overdue) Tag(l.planLink_overdue),
-        if (differs) Tag(l.planLink_amountDiffers),
+        if (difference != null) Tag(difference) else if (differs) Tag(l.planLink_amountDiffers),
       ],
     ),
   );

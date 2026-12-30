@@ -83,8 +83,8 @@ Your payment to the lender comes in from your bank as a row in **Everyday Checki
 
 **Best: tell the bill how it shows on your statement.** On **Budget**, select **Edit** on the
 bill and fill in **How it shows on your statement**. From then on, each time your bank syncs,
-Nightjar Budget marks the bill paid and pays the loan down by itself. You see it on **Home**: *"Nightjar matched 2 things
-from your bank"*, with **Review** and **Undo**. See
+Nightjar Budget marks the bill paid and pays the loan down by itself. You see it on **Home**: *"2 matched from
+your bank"*, with **Review** and **Undo**. See
 [Match bills to your bank statement](match-bills-to-your-bank-statement.md).
 
 **Without a statement name**, mark the bill paid with the bank's row: select **Mark paid**, then

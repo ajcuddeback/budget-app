@@ -98,10 +98,12 @@ test('@doc import: importing a bank statement', async ({ page, doc }) => {
   );
 
   await confirm.click();
-  await expect(page.getByText('Imported 6 transactions into Everyday Checking •4417.')).toBeVisible();
+  await expect(
+    page.getByText('Imported 6 transactions into Everyday Checking •4417.'),
+  ).toBeVisible();
   await doc.capture(
     'done',
-    'Imported 6 transactions into Everyday Checking •4417. They\'re in Needs a category, ready for you to sort. Below: See them in the ledger, Import another file and Undo this import.',
+    "Imported 6 transactions into Everyday Checking •4417. They're in Needs a category, ready for you to sort. Below: See them in the ledger, Import another file and Undo this import.",
   );
 
   await page.getByRole('button', { name: 'Undo this import' }).click();
@@ -133,7 +135,7 @@ test('@doc import: a CSV file, and a file from another account', async ({ page, 
   await expect(mapping).toBeVisible();
   await doc.capture(
     'csv-mapping',
-    'How to read it, for a CSV file: Nightjar\'s guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.',
+    "How to read it, for a CSV file: Nightjar's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.",
     { focus: mapping },
   );
 
@@ -170,27 +172,25 @@ test('@doc import: pairing two rows into a transfer', async ({ page, doc }) => {
   );
 
   await pair.click();
-  const sheet = page.getByRole('dialog', { name: /Pair this with the other half/ });
+  const sheet = page.getByRole('dialog', { name: 'Pair as a transfer' });
   await expect(sheet).toBeVisible();
   await doc.capture(
     'sheet',
-    'The Pair this with the other half of a transfer window: This row, Aug 18, 2026 · Everyday Checking · ONLINE TRANSFER TO SAVINGS · -$300.00; Other account, From and To; and Rows to choose from, with Aug 19, 2026 · Emergency Fund · TRANSFER FROM CHK 4417 · $300.00 not ticked. Pair these two rows is greyed out.',
+    'The Pair as a transfer window: the row you started from, then Other half, with Aug 19, 2026 · Emergency Fund · TRANSFER FROM CHK 4417 · $300.00 not ticked. Pair these two rows is greyed out.',
   );
 
   await sheet.getByRole('radio', { name: /TRANSFER FROM CHK 4417/ }).check();
   await doc.capture(
     'chosen',
-    'The Emergency Fund row ticked; underneath, a box saying both rows will lose their category and payee and stop counting as income or spending; and Pair these two rows, circled, ready to select.',
+    'The Emergency Fund row ticked, the line Clears category · not spending, and Pair these two rows, circled, ready to select.',
     { highlight: sheet.getByRole('button', { name: 'Pair these two rows' }), step: 5 },
   );
 
   await sheet.getByRole('button', { name: 'Pair these two rows' }).click();
   await expect(page.getByText('Paired into a transfer.')).toBeVisible();
-  await doc.capture(
-    'paired',
-    'The banner Paired into a transfer., as it appears above the list.',
-    { focus: page.getByRole('status').filter({ hasText: 'Paired into a transfer.' }) },
-  );
+  await doc.capture('paired', 'The banner Paired into a transfer., as it appears above the list.', {
+    focus: page.getByRole('status').filter({ hasText: 'Paired into a transfer.' }),
+  });
 
   const transfer = await openRow(page, /^Moved to /);
   const splitButton = transfer.getByRole('button', { name: 'Split into two rows' });

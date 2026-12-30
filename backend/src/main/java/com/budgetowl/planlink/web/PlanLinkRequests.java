@@ -1,8 +1,11 @@
 package com.budgetowl.planlink.web;
 
+import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.planlink.service.PlanLinkTarget;
 import jakarta.validation.constraints.AssertTrue;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -25,6 +28,11 @@ public final class PlanLinkRequests {
      * second payment on the loan where one already answers this real payment. Absent, the bill is
      * linked and nothing more is logged ({@code debtPaymentSkipped: ALREADY_LOGGED}).
      *
+     * <p>{@code replaceRecordedDeposit}, optional (0.10.2), belongs to a paycheck already received
+     * whose receipt recorded its own deposit: that deposit is removed and this transaction becomes
+     * the paycheck's, in one save ("Use this bank deposit instead"). Only on the hand attach; the
+     * entry form refuses it.
+     *
      * <p>The household is never a field: it is the caller's own, and every id here is looked up
      * through it.
      */
@@ -35,7 +43,28 @@ public final class PlanLinkRequests {
             LocalDate payDate,
             Boolean rememberRule,
             Boolean recordDebtPayment,
-            Boolean secondDebtPayment) {
+            Boolean secondDebtPayment,
+            Boolean replaceRecordedDeposit) {
+
+        /** The shape before {@code replaceRecordedDeposit} (0.10.2). */
+        public AttachToPlanRequest(
+                UUID billId,
+                LocalDate dueDate,
+                UUID incomeSourceId,
+                LocalDate payDate,
+                Boolean rememberRule,
+                Boolean recordDebtPayment,
+                Boolean secondDebtPayment) {
+            this(
+                    billId,
+                    dueDate,
+                    incomeSourceId,
+                    payDate,
+                    rememberRule,
+                    recordDebtPayment,
+                    secondDebtPayment,
+                    null);
+        }
 
         @AssertTrue(
                 message =
@@ -49,11 +78,26 @@ public final class PlanLinkRequests {
             if (strayBill || strayPaycheck || bill == paycheck) {
                 return false;
             }
+            if (replacesRecordedDeposit() && !paycheck) {
+                return false;
+            }
             return !paycheck || (!Boolean.TRUE.equals(rememberRule) && !recordsDebtPayment());
+        }
+
+        /** "Use this bank deposit instead": the paycheck's own recorded deposit gives way. */
+        public boolean replacesRecordedDeposit() {
+            return Boolean.TRUE.equals(replaceRecordedDeposit);
         }
 
         /** The service-level target; only valid once {@link #isExactlyOneTarget} has passed. */
         public PlanLinkTarget toTarget() {
+            if (replacesRecordedDeposit()) {
+                // A new or edited row is not a bank deposit to put in a recorded one's place.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "replaceRecordedDeposit is for linking a transaction already saved",
+                        Map.of("field", "planLink.replaceRecordedDeposit"));
+            }
             return new PlanLinkTarget(
                     billId,
                     dueDate,

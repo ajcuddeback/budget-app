@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
 import { ChipComponent } from '../../../shared/components/chip.component';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
@@ -8,6 +9,7 @@ import { amountFraction } from '../../../core/money';
 import { Plan } from '../../debt/data/debt.models';
 import { Goal, GoalPage } from '../../goals/data/goal.models';
 import { CardState } from './home-card.component';
+import { SparklineComponent } from './sparkline.component';
 
 const MOST = 3;
 
@@ -23,15 +25,17 @@ interface Said {
  */
 @Component({
   selector: 'app-goals-debt-card',
-  imports: [ChipComponent, RouterLink, TranslatePipe],
+  imports: [AvatarComponent, ChipComponent, RouterLink, SparklineComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (goals().length === 0) {
+      <span class="bar ghost" aria-hidden="true"></span>
       <p class="card-note">{{ 'home.goals.empty' | t }}</p>
     } @else {
       <ul class="rows">
         @for (goal of goals(); track goal.id) {
           <li class="row goal">
+            <app-avatar size="sm" icon="target" [name]="goal.name" />
             <a class="row-link" [routerLink]="['/goals', goal.id]">
               <span class="row-head">
                 <span class="row-title" dir="auto">{{ goal.name }}</span>
@@ -62,10 +66,25 @@ interface Said {
       @case ('ready') {
         @if (debt(); as said) {
           <a class="row-link debt" routerLink="/debt-plan">
-            <span class="row-title">{{ said.title }}</span>
-            <span class="row-sub">{{ said.owed }}</span>
+            <span class="debt-head">
+              <span class="row-title">{{ said.title }}</span>
+              <span class="row-sub">{{ said.owed }}</span>
+            </span>
             @if (others(); as more) {
               <span class="row-sub">{{ more.key | t: more.params }}</span>
+            }
+            @if (payoff(); as line) {
+              <app-sparkline
+                class="payoff"
+                tone="out"
+                [amounts]="line.amounts"
+                [fromZero]="true"
+                [label]="line.label"
+              />
+              <span class="axis" aria-hidden="true">
+                <span>{{ 'home.goalsDebt.now' | t }}</span>
+                <span>{{ line.end }}</span>
+              </span>
             }
           </a>
         }
@@ -92,7 +111,32 @@ interface Said {
       gap: var(--space-2);
     }
     .row {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: var(--space-3);
       padding-block: var(--space-3);
+    }
+    .bar.ghost {
+      margin-block-end: var(--space-3);
+      background: transparent;
+      border: 1px solid var(--line-strong);
+    }
+    .debt-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+    }
+    .payoff {
+      --spark-h: var(--space-14);
+      margin-block-start: var(--space-3);
+    }
+    .axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-micro);
+      color: var(--ink-3);
     }
     .bar {
       display: block;
@@ -155,6 +199,28 @@ export class GoalsDebtCardComponent {
         plan.debtCount === 1
           ? this.i18n.t('home.goalsDebt.owedOne', { owed })
           : this.i18n.t('home.goalsDebt.owed', { owed, count: plan.debtCount }),
+    };
+  });
+
+  /**
+   * The selected strategy's balance falling to zero, from the `series` the plan already sends.
+   * Drawn only when the plan clears, so the line always ends at its debt-free month.
+   */
+  protected readonly payoff = computed(() => {
+    const group = this.group();
+    const month = group?.selected.debtFreeMonth;
+    const series = group?.selected.series ?? [];
+    if (!group || !month || series.length < 2 || (this.plan()?.debtCount ?? 0) === 0) {
+      return null;
+    }
+    const end = this.i18n.formatMonth(month);
+    return {
+      amounts: series.map((point) => point.balance),
+      end: this.i18n.formatMonthShort(month),
+      label: this.i18n.t('home.goalsDebt.chart', {
+        owed: this.i18n.formatMoney(series[0].balance, group.currency),
+        month: end,
+      }),
     };
   });
 

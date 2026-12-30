@@ -430,6 +430,10 @@ if [ -n "$PACKAGING" ]; then
       run "backup, destroy the volume, restore (tools/deploy-check.sh)" tools/deploy-check.sh
     else
       missing "backup and restore round trip" "Docker is not running"
+      # Its upgrade checks (disk space first, clean-up only after a healthy upgrade) use a
+      # stand-in docker, so they run anyway.
+      run "upgrade disk guard and clean-up, stand-in docker (tools/deploy-check.sh --upgrade-only)" \
+        tools/deploy-check.sh --upgrade-only
     fi
 
     # Only the web port reaches the host, and only on loopback by default.

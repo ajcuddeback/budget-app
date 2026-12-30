@@ -33,6 +33,7 @@ String chipText(AppLocalizations l, RowChip chip) => switch (chip.kind) {
   ChipKind.alreadyTyped => l.transactions_chip_alreadyTyped,
   ChipKind.whichAccount => l.transactions_chip_whichAccount,
   ChipKind.waiting => l.bank_pairs_waiting,
+  ChipKind.waitingForCard => l.bank_pairs_waitingCard,
   ChipKind.needsCategory => l.transactions_needsCategory,
   ChipKind.paidBill => l.transactions_chip_paidBill(chip.name!),
   ChipKind.envelope => l.transactions_chip_envelope(chip.name!),

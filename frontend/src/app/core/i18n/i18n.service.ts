@@ -146,6 +146,18 @@ export class I18nService {
     return this.formatWithWeekday(iso, 'long');
   }
 
+  /** "Sep 1": a calendar date as a short axis label, with no weekday and no year. */
+  formatShortDate(iso: string | null | undefined): string {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(iso));
+  }
+
   /** "Thursday, Aug 20" — a calendar date as a ledger's day heading, with no year. */
   formatDayHeading(iso: string | null | undefined): string {
     return this.formatWithWeekday(iso, 'short');

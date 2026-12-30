@@ -4610,7 +4610,7 @@
   "@bank_home_hide": {
     "description": "Web en.json \"bank.home.hide\"."
   },
-  "bank_home_matched": "Nightjar Budget matched {count} things from your bank",
+  "bank_home_matched": "{count} matched from your bank",
   "@bank_home_matched": {
     "description": "Web en.json \"bank.home.matched\".",
     "placeholders": {
@@ -4619,7 +4619,7 @@
       }
     }
   },
-  "bank_home_matchedOne": "Nightjar Budget matched 1 thing from your bank",
+  "bank_home_matchedOne": "1 matched from your bank",
   "@bank_home_matchedOne": {
     "description": "Web en.json \"bank.home.matchedOne\"."
   },
@@ -5240,6 +5240,15 @@
   "@bank_pairs_question_out": {
     "description": "Web en.json \"bank.pairs.question.out\"."
   },
+  "bank_pairs_question_transfer": "Transfer to {account}?",
+  "@bank_pairs_question_transfer": {
+    "description": "Web en.json \"bank.pairs.question.transfer\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bank_pairs_rowIn": "{amount} into {account} · {date}",
   "@bank_pairs_rowIn": {
     "description": "Web en.json \"bank.pairs.rowIn\".",
@@ -5270,6 +5279,14 @@
       }
     }
   },
+  "bank_pairs_transferNo": "No",
+  "@bank_pairs_transferNo": {
+    "description": "Web en.json \"bank.pairs.transferNo\"."
+  },
+  "bank_pairs_transferYes": "Yes",
+  "@bank_pairs_transferYes": {
+    "description": "Web en.json \"bank.pairs.transferYes\"."
+  },
   "bank_pairs_undo": "Undo",
   "@bank_pairs_undo": {
     "description": "Web en.json \"bank.pairs.undo\"."
@@ -5281,6 +5298,10 @@
   "bank_pairs_waiting": "Card payment · waiting for your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
+  },
+  "bank_pairs_waitingCard": "Waiting for the card's side",
+  "@bank_pairs_waitingCard": {
+    "description": "Web en.json \"bank.pairs.waitingCard\"."
   },
   "bank_pending_heading": "Pending at the bank",
   "@bank_pending_heading": {
@@ -15547,6 +15568,10 @@
   "@error_debt_payment_transaction_linked": {
     "description": "Web en.json \"error.debt-payment-transaction-linked\"."
   },
+  "error_deposit_not_replaceable": "That deposit can't be replaced. Delete it in Transactions first.",
+  "@error_deposit_not_replaceable": {
+    "description": "Web en.json \"error.deposit-not-replaceable\"."
+  },
   "error_envelope_entry_transaction_linked": "This entry is matched to your bank, so it can't be removed here.",
   "@error_envelope_entry_transaction_linked": {
     "description": "Web en.json \"error.envelope-entry-transaction-linked\"."
@@ -17791,15 +17816,6 @@
   "@health_yes": {
     "description": "Web en.json \"health.yes\"."
   },
-  "home_accounts_all": "All accounts ({count})",
-  "@home_accounts_all": {
-    "description": "Web en.json \"home.accounts.all\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "home_accounts_bank": "Bank",
   "@home_accounts_bank": {
     "description": "Web en.json \"home.accounts.bank\"."
@@ -17825,6 +17841,24 @@
   "@home_accounts_heading": {
     "description": "Web en.json \"home.accounts.heading\"."
   },
+  "home_accounts_limit": "of {limit} limit",
+  "@home_accounts_limit": {
+    "description": "Web en.json \"home.accounts.limit\".",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "home_accounts_overLimit": "Over the {limit} limit",
+  "@home_accounts_overLimit": {
+    "description": "Web en.json \"home.accounts.overLimit\".",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "home_allCount": "All {count}",
   "@home_allCount": {
     "description": "Web en.json \"home.allCount\".",
@@ -17833,6 +17867,69 @@
         "type": "String"
       }
     }
+  },
+  "home_bar_bills": "Bills",
+  "@home_bar_bills": {
+    "description": "Web en.json \"home.bar.bills\"."
+  },
+  "home_bar_caption": "{month}: what comes in and where it is planned",
+  "@home_bar_caption": {
+    "description": "Web en.json \"home.bar.caption\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_bar_comingIn": "Coming in {amount}",
+  "@home_bar_comingIn": {
+    "description": "Web en.json \"home.bar.comingIn\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_bar_debtPayments": "Debt payments",
+  "@home_bar_debtPayments": {
+    "description": "Web en.json \"home.bar.debtPayments\"."
+  },
+  "home_bar_empty": "Your paychecks and bills fill this bar",
+  "@home_bar_empty": {
+    "description": "Web en.json \"home.bar.empty\"."
+  },
+  "home_bar_envelopes": "Envelopes",
+  "@home_bar_envelopes": {
+    "description": "Web en.json \"home.bar.envelopes\"."
+  },
+  "home_bar_goals": "Goals",
+  "@home_bar_goals": {
+    "description": "Web en.json \"home.bar.goals\"."
+  },
+  "home_bar_investments": "Moved to investments",
+  "@home_bar_investments": {
+    "description": "Web en.json \"home.bar.investments\"."
+  },
+  "home_bar_left": "Left {amount}",
+  "@home_bar_left": {
+    "description": "Web en.json \"home.bar.left\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_bar_leftHeading": "Left",
+  "@home_bar_leftHeading": {
+    "description": "Web en.json \"home.bar.leftHeading\"."
+  },
+  "home_bar_notInPlan": "Not in plan",
+  "@home_bar_notInPlan": {
+    "description": "Web en.json \"home.bar.notInPlan\"."
+  },
+  "home_bar_overspent": "Overspent",
+  "@home_bar_overspent": {
+    "description": "Web en.json \"home.bar.overspent\"."
   },
   "home_checkIn_title": "Weekly check-in · due Sunday",
   "@home_checkIn_title": {
@@ -17858,23 +17955,23 @@
   "@home_comingUp_heading": {
     "description": "Web en.json \"home.comingUp.heading\"."
   },
-  "home_comingUp_inDays": "In {count} days",
-  "@home_comingUp_inDays": {
-    "description": "Web en.json \"home.comingUp.inDays\".",
+  "home_comingUp_list": "Coming up in the next two weeks",
+  "@home_comingUp_list": {
+    "description": "Web en.json \"home.comingUp.list\"."
+  },
+  "home_comingUp_moneyIn": "Money in",
+  "@home_comingUp_moneyIn": {
+    "description": "Web en.json \"home.comingUp.moneyIn\"."
+  },
+  "home_comingUp_moneyOut": "Money out",
+  "@home_comingUp_moneyOut": {
+    "description": "Web en.json \"home.comingUp.moneyOut\"."
+  },
+  "home_comingUp_more": "+{count} more",
+  "@home_comingUp_more": {
+    "description": "Web en.json \"home.comingUp.more\".",
     "placeholders": {
       "count": {
-        "type": "String"
-      }
-    }
-  },
-  "home_comingUp_into": "{whenValue} · into {account}",
-  "@home_comingUp_into": {
-    "description": "Web en.json \"home.comingUp.into\".",
-    "placeholders": {
-      "whenValue": {
-        "type": "String"
-      },
-      "account": {
         "type": "String"
       }
     }
@@ -17886,19 +17983,6 @@
   "home_comingUp_today": "Today",
   "@home_comingUp_today": {
     "description": "Web en.json \"home.comingUp.today\"."
-  },
-  "home_comingUp_tomorrow": "Tomorrow",
-  "@home_comingUp_tomorrow": {
-    "description": "Web en.json \"home.comingUp.tomorrow\"."
-  },
-  "home_comingUp_wasDue": "Was due {date}",
-  "@home_comingUp_wasDue": {
-    "description": "Web en.json \"home.comingUp.wasDue\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "home_comingUp_window": "Next 2 weeks",
   "@home_comingUp_window": {
@@ -17930,15 +18014,6 @@
   "@home_debt_seePlan": {
     "description": "Web en.json \"home.debt.seePlan\"."
   },
-  "home_envelopes_all": "All envelopes ({count})",
-  "@home_envelopes_all": {
-    "description": "Web en.json \"home.envelopes.all\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "home_envelopes_empty": "No envelopes for {month}",
   "@home_envelopes_empty": {
     "description": "Web en.json \"home.envelopes.empty\".",
@@ -17948,15 +18023,22 @@
       }
     }
   },
+  "home_envelopes_foot": "Bars show what's left in each envelope.",
+  "@home_envelopes_foot": {
+    "description": "Web en.json \"home.envelopes.foot\"."
+  },
   "home_envelopes_heading": "Envelopes",
   "@home_envelopes_heading": {
     "description": "Web en.json \"home.envelopes.heading\"."
   },
-  "home_envelopes_left": "{amount} left",
-  "@home_envelopes_left": {
-    "description": "Web en.json \"home.envelopes.left\".",
+  "home_envelopes_leftOf": "{amount} left of {total}",
+  "@home_envelopes_leftOf": {
+    "description": "Web en.json \"home.envelopes.leftOf\".",
     "placeholders": {
       "amount": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     }
@@ -17986,6 +18068,18 @@
   "home_goals_empty": "No goals yet",
   "@home_goals_empty": {
     "description": "Web en.json \"home.goals.empty\"."
+  },
+  "home_goalsDebt_chart": "What's owed on the plan: {owed} now, nothing by {month}",
+  "@home_goalsDebt_chart": {
+    "description": "Web en.json \"home.goalsDebt.chart\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "home_goalsDebt_debtFree": "Debt-free {month}",
   "@home_goalsDebt_debtFree": {
@@ -18027,6 +18121,10 @@
   "@home_goalsDebt_heading": {
     "description": "Web en.json \"home.goalsDebt.heading\"."
   },
+  "home_goalsDebt_now": "Now",
+  "@home_goalsDebt_now": {
+    "description": "Web en.json \"home.goalsDebt.now\"."
+  },
   "home_goalsDebt_owed": "{owed} owed across {count} debts",
   "@home_goalsDebt_owed": {
     "description": "Web en.json \"home.goalsDebt.owed\".",
@@ -18056,31 +18154,7 @@
   "@home_hero_addPaycheck": {
     "description": "Web en.json \"home.hero.addPaycheck\"."
   },
-  "home_hero_afternoon": "Good afternoon, {name} · {date}",
-  "@home_hero_afternoon": {
-    "description": "Web en.json \"home.hero.afternoon\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "home_hero_billsOf": "{outstanding} of {bills}",
-  "@home_hero_billsOf": {
-    "description": "Web en.json \"home.hero.billsOf\".",
-    "placeholders": {
-      "outstanding": {
-        "type": "String"
-      },
-      "bills": {
-        "type": "String"
-      }
-    }
-  },
-  "home_hero_billsToPay": "Bills still to pay",
+  "home_hero_billsToPay": "Bills to pay",
   "@home_hero_billsToPay": {
     "description": "Web en.json \"home.hero.billsToPay\"."
   },
@@ -18088,23 +18162,7 @@
   "@home_hero_comingIn": {
     "description": "Web en.json \"home.hero.comingIn\"."
   },
-  "home_hero_counted": "Bills, envelopes, debt payments and goals are already counted.",
-  "@home_hero_counted": {
-    "description": "Web en.json \"home.hero.counted\"."
-  },
-  "home_hero_covered": "You're covered for {month}, with {amount} still free.",
-  "@home_hero_covered": {
-    "description": "Web en.json \"home.hero.covered\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "home_hero_daysLeft": "{count} days to go.",
+  "home_hero_daysLeft": "{count} days to go",
   "@home_hero_daysLeft": {
     "description": "Web en.json \"home.hero.daysLeft\".",
     "placeholders": {
@@ -18113,7 +18171,7 @@
       }
     }
   },
-  "home_hero_daysLeftOne": "1 day to go.",
+  "home_hero_daysLeftOne": "1 day to go",
   "@home_hero_daysLeftOne": {
     "description": "Web en.json \"home.hero.daysLeftOne\"."
   },
@@ -18122,18 +18180,6 @@
     "description": "Web en.json \"home.hero.empty\".",
     "placeholders": {
       "month": {
-        "type": "String"
-      }
-    }
-  },
-  "home_hero_evening": "Good evening, {name} · {date}",
-  "@home_hero_evening": {
-    "description": "Web en.json \"home.hero.evening\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
         "type": "String"
       }
     }
@@ -18147,11 +18193,11 @@
       }
     }
   },
-  "home_hero_help": "What's left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.",
+  "home_hero_help": "What's left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals. The bar shows each part, and the empty end is what's left.",
   "@home_hero_help": {
     "description": "Web en.json \"home.hero.help\"."
   },
-  "home_hero_lastDay": "Last day of {month}.",
+  "home_hero_lastDay": "Last day of {month}",
   "@home_hero_lastDay": {
     "description": "Web en.json \"home.hero.lastDay\".",
     "placeholders": {
@@ -18160,35 +18206,23 @@
       }
     }
   },
-  "home_hero_morning": "Good morning, {name} · {date}",
-  "@home_hero_morning": {
-    "description": "Web en.json \"home.hero.morning\".",
+  "home_hero_left": "{amount} left for {month}",
+  "@home_hero_left": {
+    "description": "Web en.json \"home.hero.left\".",
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "home_hero_over": "{month} is over plan by {amount}.",
-  "@home_hero_over": {
-    "description": "Web en.json \"home.hero.over\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
       "amount": {
         "type": "String"
+      },
+      "month": {
+        "type": "String"
       }
     }
   },
-  "home_hero_planned": "Everything coming in for {month} is planned.",
-  "@home_hero_planned": {
-    "description": "Web en.json \"home.hero.planned\".",
+  "home_hero_overPlan": "{amount} over plan",
+  "@home_hero_overPlan": {
+    "description": "Web en.json \"home.hero.overPlan\".",
     "placeholders": {
-      "month": {
+      "amount": {
         "type": "String"
       }
     }
@@ -18196,6 +18230,18 @@
   "home_hero_plannedOut": "Planned out",
   "@home_hero_plannedOut": {
     "description": "Web en.json \"home.hero.plannedOut\"."
+  },
+  "home_hero_when": "{date} · {days}",
+  "@home_hero_when": {
+    "description": "Web en.json \"home.hero.when\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
   },
   "home_matched_namesMore": "{first}, {second} and {count} more are marked paid.",
   "@home_matched_namesMore": {
@@ -18233,9 +18279,28 @@
       }
     }
   },
+  "home_netWorth_chart": "Net worth: {from} on {day}, {to} today",
+  "@home_netWorth_chart": {
+    "description": "Web en.json \"home.netWorth.chart\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "home_netWorth_heading": "Net worth",
   "@home_netWorth_heading": {
     "description": "Web en.json \"home.netWorth.heading\"."
+  },
+  "home_netWorth_today": "Today",
+  "@home_netWorth_today": {
+    "description": "Web en.json \"home.netWorth.today\"."
   },
   "home_openCard": "Open {name}",
   "@home_openCard": {
@@ -21327,10 +21392,6 @@
       }
     }
   },
-  "needsYou_home_lede": "Only things Nightjar Budget couldn't be sure about.",
-  "@needsYou_home_lede": {
-    "description": "Web en.json \"needsYou.home.lede\"."
-  },
   "needsYou_home_next": "Next check around {time}",
   "@needsYou_home_next": {
     "description": "Web en.json \"needsYou.home.next\".",
@@ -22216,37 +22277,37 @@
       }
     }
   },
-  "pairing_candidatesLabel": "Rows to choose from",
+  "pairing_candidatesLabel": "Other half",
   "@pairing_candidatesLabel": {
     "description": "Web en.json \"pairing.candidatesLabel\"."
-  },
-  "pairing_chooseFirst": "Choose the other row first.",
-  "@pairing_chooseFirst": {
-    "description": "Web en.json \"pairing.chooseFirst\"."
   },
   "pairing_confirm": "Pair these two rows",
   "@pairing_confirm": {
     "description": "Web en.json \"pairing.confirm\"."
   },
-  "pairing_intro": "Choose the row in your other account this money moved to or from.",
-  "@pairing_intro": {
-    "description": "Web en.json \"pairing.intro\"."
+  "pairing_filter": "Filter",
+  "@pairing_filter": {
+    "description": "Web en.json \"pairing.filter\"."
   },
   "pairing_loading": "Finding rows…",
   "@pairing_loading": {
     "description": "Web en.json \"pairing.loading\"."
   },
-  "pairing_loss": "Both rows lose category and payee and stop counting as income or spending.",
+  "pairing_loss": "Clears category · not spending",
   "@pairing_loss": {
     "description": "Web en.json \"pairing.loss\"."
   },
-  "pairing_none": "No rows match. Try another account or other dates.",
+  "pairing_none": "No rows to pair.",
   "@pairing_none": {
     "description": "Web en.json \"pairing.none\"."
   },
   "pairing_paired": "Paired into a transfer.",
   "@pairing_paired": {
     "description": "Web en.json \"pairing.paired\"."
+  },
+  "pairing_sameAmount": "Same amount",
+  "@pairing_sameAmount": {
+    "description": "Web en.json \"pairing.sameAmount\"."
   },
   "pairing_split": "Split",
   "@pairing_split": {
@@ -22264,11 +22325,22 @@
   "@pairing_splitMessage": {
     "description": "Web en.json \"pairing.splitMessage\"."
   },
-  "pairing_thisRow": "This row",
+  "pairing_thisRow": "{amount} · {account} · {date}",
   "@pairing_thisRow": {
-    "description": "Web en.json \"pairing.thisRow\"."
+    "description": "Web en.json \"pairing.thisRow\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
-  "pairing_title": "Pair this with the other half of a transfer",
+  "pairing_title": "Pair as a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
   },
@@ -22403,21 +22475,13 @@
   "@planLink_doneIncome": {
     "description": "Web en.json \"planLink.doneIncome\"."
   },
+  "planLink_doneReplaced": "Linked. The paycheck uses this deposit.",
+  "@planLink_doneReplaced": {
+    "description": "Web en.json \"planLink.doneReplaced\"."
+  },
   "planLink_dueOn": "due {date}, {amount}",
   "@planLink_dueOn": {
     "description": "Web en.json \"planLink.dueOn\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planLink_expectedOn": "{date}, {amount} planned",
-  "@planLink_expectedOn": {
-    "description": "Web en.json \"planLink.expectedOn\".",
     "placeholders": {
       "date": {
         "type": "String"
@@ -22431,28 +22495,18 @@
   "@planLink_fewerDates": {
     "description": "Web en.json \"planLink.fewerDates\"."
   },
-  "planLink_incomeLede": "{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.",
-  "@planLink_incomeLede": {
-    "description": "Web en.json \"planLink.incomeLede\".",
+  "planLink_incomeTitle": "Which paycheck is this?",
+  "@planLink_incomeTitle": {
+    "description": "Web en.json \"planLink.incomeTitle\"."
+  },
+  "planLink_lessThanPlanned": "−{amount}",
+  "@planLink_lessThanPlanned": {
+    "description": "Web en.json \"planLink.lessThanPlanned\".",
     "placeholders": {
       "amount": {
         "type": "String"
-      },
-      "payee": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
       }
     }
-  },
-  "planLink_incomeLegend": "Which paycheck?",
-  "@planLink_incomeLegend": {
-    "description": "Web en.json \"planLink.incomeLegend\"."
-  },
-  "planLink_incomeTitle": "Is this a paycheck you expected?",
-  "@planLink_incomeTitle": {
-    "description": "Web en.json \"planLink.incomeTitle\"."
   },
   "planLink_linkBill": "Mark bill paid",
   "@planLink_linkBill": {
@@ -22506,13 +22560,46 @@
       }
     }
   },
+  "planLink_moreThanPlanned": "+{amount}",
+  "@planLink_moreThanPlanned": {
+    "description": "Web en.json \"planLink.moreThanPlanned\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "planLink_none": "There is no unpaid bill or expected paycheck near this date to link it to.",
   "@planLink_none": {
     "description": "Web en.json \"planLink.none\"."
   },
+  "planLink_noneIncome": "No paychecks near this date.",
+  "@planLink_noneIncome": {
+    "description": "Web en.json \"planLink.noneIncome\"."
+  },
+  "planLink_noneWider": "No open paychecks. Add the income on Budget.",
+  "@planLink_noneWider": {
+    "description": "Web en.json \"planLink.noneWider\"."
+  },
   "planLink_notNow": "Not now",
   "@planLink_notNow": {
     "description": "Web en.json \"planLink.notNow\"."
+  },
+  "planLink_notReplaceable_EDITED": "Has your changes, so it stays.",
+  "@planLink_notReplaceable_EDITED": {
+    "description": "Web en.json \"planLink.notReplaceable.EDITED\"."
+  },
+  "planLink_notReplaceable_FROM_BANK": "From your bank, so it stays.",
+  "@planLink_notReplaceable_FROM_BANK": {
+    "description": "Web en.json \"planLink.notReplaceable.FROM_BANK\"."
+  },
+  "planLink_notReplaceable_RECONCILED": "Reconciled, so it stays.",
+  "@planLink_notReplaceable_RECONCILED": {
+    "description": "Web en.json \"planLink.notReplaceable.RECONCILED\"."
+  },
+  "planLink_notReplaceable_TRANSFER": "Part of a transfer, so it stays.",
+  "@planLink_notReplaceable_TRANSFER": {
+    "description": "Web en.json \"planLink.notReplaceable.TRANSFER\"."
   },
   "planLink_open_bill": "Link to a bill",
   "@planLink_open_bill": {
@@ -22550,13 +22637,53 @@
   "@planLink_overdue": {
     "description": "Web en.json \"planLink.overdue\"."
   },
+  "planLink_paycheckRow": "{name} · {date}",
+  "@planLink_paycheckRow": {
+    "description": "Web en.json \"planLink.paycheckRow\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "planLink_phone_suggested": "Suggested",
   "@planLink_phone_suggested": {
     "description": "Mobile only (l10n/mobile.en.json \"planLink.phone.suggested\")."
   },
+  "planLink_planned": "{amount} planned",
+  "@planLink_planned": {
+    "description": "Web en.json \"planLink.planned\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planLink_receivedLegend": "Already received",
+  "@planLink_receivedLegend": {
+    "description": "Web en.json \"planLink.receivedLegend\"."
+  },
   "planLink_receivedNoDeposit": "Received, no deposit",
   "@planLink_receivedNoDeposit": {
     "description": "Web en.json \"planLink.receivedNoDeposit\"."
+  },
+  "planLink_receivedRow": "{name} · {date} · {amount}",
+  "@planLink_receivedRow": {
+    "description": "Web en.json \"planLink.receivedRow\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "planLink_recordDebt": "Also record this against {debt}",
   "@planLink_recordDebt": {
@@ -22608,6 +22735,10 @@
       }
     }
   },
+  "planLink_showAllPaychecks": "Show all paychecks",
+  "@planLink_showAllPaychecks": {
+    "description": "Web en.json \"planLink.showAllPaychecks\"."
+  },
   "planLink_suggestedName": "Suggested: the name matches",
   "@planLink_suggestedName": {
     "description": "Web en.json \"planLink.suggestedName\"."
@@ -22627,6 +22758,10 @@
   "planLink_unlinked": "Unlinked. The transaction stays and counts as unplanned again.",
   "@planLink_unlinked": {
     "description": "Web en.json \"planLink.unlinked\"."
+  },
+  "planLink_useBankDeposit": "Use this deposit instead",
+  "@planLink_useBankDeposit": {
+    "description": "Web en.json \"planLink.useBankDeposit\"."
   },
   "plannedExtra_add": "Add a planned extra",
   "@plannedExtra_add": {
@@ -26441,6 +26576,34 @@
   "@transactions_panel_match": {
     "description": "Web en.json \"transactions.panel.match\"."
   },
+  "transactions_panel_matchIncome": "Match to a paycheck",
+  "@transactions_panel_matchIncome": {
+    "description": "Web en.json \"transactions.panel.matchIncome\"."
+  },
+  "transactions_panel_maybePaycheck": "Maybe {name}, {date}",
+  "@transactions_panel_maybePaycheck": {
+    "description": "Web en.json \"transactions.panel.maybePaycheck\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_maybePaycheckReceived": "Maybe {name}, {date} (received)",
+  "@transactions_panel_maybePaycheckReceived": {
+    "description": "Web en.json \"transactions.panel.maybePaycheckReceived\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_panel_more": "More for this row",
   "@transactions_panel_more": {
     "description": "Web en.json \"transactions.panel.more\"."
@@ -26448,6 +26611,10 @@
   "transactions_panel_nothingDue": "Nothing due near this date",
   "@transactions_panel_nothingDue": {
     "description": "Web en.json \"transactions.panel.nothingDue\"."
+  },
+  "transactions_panel_nothingExpected": "No paychecks near this date",
+  "@transactions_panel_nothingExpected": {
+    "description": "Web en.json \"transactions.panel.nothingExpected\"."
   },
   "transactions_panel_optional": "Optional",
   "@transactions_panel_optional": {

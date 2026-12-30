@@ -17,6 +17,7 @@ import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { debtBoxTicked } from '../../../core/debt-box';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -26,6 +27,8 @@ import {
   BillCandidate,
   IncomeCandidate,
   PlanCandidates,
+  ReceivedPaycheck,
+  amountDifferenceOf,
   billCandidateOf,
   billChoiceKey,
   buildAttach,
@@ -33,13 +36,14 @@ import {
   incomeChoiceKey,
   nearestBillDates,
   otherBillDates,
+  replaceChoiceKey,
   SuggestedBy,
   suggestedByKey,
   suggestedCandidate,
 } from '../data/plan-link.models';
 
 /**
- * "Is this a bill?" / "Is this a paycheck you expected?" (#112).
+ * "Is this a bill?" / "Which paycheck is this?" (#112).
  *
  * An inline card on the ledger, not a modal: the transaction is already saved, so this is a
  * follow-up question that can be ignored with "Not now" and never blocks recording the next one.
@@ -58,6 +62,7 @@ import {
 })
 export class PlanLinkPanelComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly i18n = inject(I18nService);
 
   readonly transaction = input.required<Transaction>();
   /** `null` while loading, or when the candidates could not be read. */
@@ -69,6 +74,8 @@ export class PlanLinkPanelComponent {
   readonly attached = output<AttachRequest>();
   readonly unlinked = output<void>();
   readonly dismissed = output<void>();
+  /** "Show all paychecks" (0.10.2): the owner re-reads the candidates with `wider=true`. */
+  readonly widerRequested = output<void>();
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
@@ -111,6 +118,23 @@ export class PlanLinkPanelComponent {
   protected readonly incomeChoices = computed<readonly IncomeCandidate[]>(
     () => this.candidates()?.income ?? [],
   );
+  /** Paychecks already marked received that this row may stand in for (0.10.2). */
+  protected readonly receivedChoices = computed<readonly ReceivedPaycheck[]>(
+    () => this.candidates()?.received ?? [],
+  );
+  /** The received paycheck chosen, whose recorded deposit gives way to this row. */
+  protected readonly chosenReplace = computed(
+    () => this.receivedChoices().find((one) => replaceChoiceKey(one) === this.chosen()) ?? null,
+  );
+  /** "Aug 1": a paycheck's date, as short as it goes. */
+  protected shortDate(iso: string): string {
+    return this.i18n.formatShortDate(iso);
+  }
+  /** "Show all paychecks": money in, until the wider list is the one shown. */
+  protected readonly canWiden = computed(() => {
+    const found = this.candidates();
+    return !this.outgoing() && found !== null && found.kind === 'INCOME' && !found.wider;
+  });
   protected readonly asking = computed(() => hasCandidates(this.candidates()));
   protected readonly linkedBill = computed(() => this.transaction().bill ?? null);
   /** Already counted by something in the plan, so the question is "unlink?" and not "which?". */
@@ -142,8 +166,36 @@ export class PlanLinkPanelComponent {
         : 'planLink.incomeTitle',
   );
   protected readonly submitKey = computed<MessageKey>(() =>
-    this.outgoing() ? 'planLink.linkBill' : 'planLink.linkIncome',
+    this.outgoing()
+      ? 'planLink.linkBill'
+      : this.chosenReplace()
+        ? 'planLink.useBankDeposit'
+        : 'planLink.linkIncome',
   );
+  /** What the empty list says: money out as before; money in offers the wider list (0.10.2). */
+  protected readonly noneKey = computed<MessageKey>(() =>
+    this.outgoing() || this.candidates()?.kind !== 'INCOME'
+      ? 'planLink.none'
+      : this.candidates()?.wider
+        ? 'planLink.noneWider'
+        : 'planLink.noneIncome',
+  );
+  protected readonly replaceKey = replaceChoiceKey;
+  protected readonly differenceOf = amountDifferenceOf;
+
+  /** Why a received paycheck's deposit cannot be replaced, in words. */
+  protected notReplaceableKey(paycheck: ReceivedPaycheck): MessageKey {
+    switch (paycheck.notReplaceable) {
+      case 'RECONCILED':
+        return 'planLink.notReplaceable.RECONCILED';
+      case 'FROM_BANK':
+        return 'planLink.notReplaceable.FROM_BANK';
+      case 'TRANSFER':
+        return 'planLink.notReplaceable.TRANSFER';
+      default:
+        return 'planLink.notReplaceable.EDITED';
+    }
+  }
   protected readonly billKey = billChoiceKey;
   protected readonly incomeKey = incomeChoiceKey;
 

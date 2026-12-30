@@ -1289,6 +1289,75 @@ public final class MoneyMovements {
                                             becomes("row.Acme", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
+                    // 0.10.2: "Use this bank deposit instead". The paycheck was marked received by
+                    // hand, recording its own $3,000.00, and the bank's $3,100.00 then arrived as
+                    // a second row. The swap deletes only the recorded deposit and links the bank's
+                    // row, so the money counts once and the month counts what arrived.
+                    row("a paycheck's recorded deposit replaced by the bank's row")
+                            .covers(
+                                    "PlanLinkService#replaceRecordedDeposit",
+                                    "IncomeService#replaceRecordedDeposit")
+                            .prepare(
+                                    world -> {
+                                        receive(world, "{\"recordDeposit\":true}");
+                                        world.typed("Checking", "3100.00", "ACME DIRECT DEP");
+                                        return undo -> {};
+                                    })
+                            .perform(
+                                    world -> {
+                                        UUID bank =
+                                                world.jdbc()
+                                                        .queryForObject(
+                                                                "SELECT t.id FROM transactions t"
+                                                                        + " JOIN payees p ON p.id ="
+                                                                        + " t.payee_id WHERE"
+                                                                        + " t.account_id = ? AND"
+                                                                        + " p.name = 'ACME DIRECT"
+                                                                        + " DEP'",
+                                                                UUID.class,
+                                                                world.id("Checking"));
+                                        world.ok(
+                                                world.owner()
+                                                        .post(
+                                                                "/api/transactions/"
+                                                                        + bank
+                                                                        + "/plan-link",
+                                                                "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\",\"replaceRecordedDeposit\":true}"
+                                                                        .formatted(
+                                                                                world.id("Acme"),
+                                                                                world.due())));
+                                        // Unlink the bank's row, then receive by hand again: the
+                                        // recorded deposit the swap removed is written afresh.
+                                        return undo -> {
+                                            undo.ok(
+                                                    undo.owner()
+                                                            .delete(
+                                                                    "/api/transactions/"
+                                                                            + bank
+                                                                            + "/plan-link"),
+                                                    204);
+                                            receive(undo, "{\"recordDeposit\":true}");
+                                        };
+                                    })
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-3000")))
+                            .expect(Consumer.DEBT, unchanged())
+                            .expect(Consumer.PLANNED_EXTRA, unchanged())
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.PAYCHECK, moves(becomes(PAYCHECK, "3100.0000 linked")))
+                            .expect(Consumer.GOAL, unchanged())
+                            .expect(Consumer.ENVELOPE, unchanged())
+                            .expect(
+                                    Consumer.BUDGET_LEFT,
+                                    moves(delta("income", "100"), delta("left", "100")))
+                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(delta("netWorth", "-3000"), delta("history", "-3000")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedIn", "-3000")))
+                            .expect(Consumer.CHECK_IN, moves(becomes("row.Acme", null)))
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
                     row("a received paycheck's amount corrected")
                             .covers("TransactionService#amendRecordedDeposit")
                             .prepare(

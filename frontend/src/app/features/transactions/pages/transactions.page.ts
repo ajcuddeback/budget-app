@@ -1319,6 +1319,30 @@ export class TransactionsPage {
     }
   }
 
+  /**
+   * "Show all paychecks" (0.10.2): the same question over the wider list. A read that fails keeps
+   * the list shown and says so; one that lands after the question closed is dropped.
+   */
+  protected async widenPlanLink(): Promise<void> {
+    const target = this.planTarget();
+    if (!target) {
+      return;
+    }
+    this.planError.set(null);
+    this.planLoading.set(true);
+    try {
+      const wider = await firstValueFrom(this.planLinks.candidates(target.id, true));
+      if (this.planTarget() === target) {
+        // A server a release behind ignores the ask: say this is the list there is.
+        this.planCandidates.set({ ...wider, wider: true });
+      }
+    } catch (thrown) {
+      this.planError.set(asApiError(thrown));
+    } finally {
+      this.planLoading.set(false);
+    }
+  }
+
   protected closePlanLink(): void {
     this.planTarget.set(null);
     this.planCandidates.set(null);
@@ -1337,7 +1361,9 @@ export class TransactionsPage {
       this.closePlanLink();
       this.notice.set(
         'incomeSourceId' in request
-          ? 'planLink.doneIncome'
+          ? request.replaceRecordedDeposit
+            ? 'planLink.doneReplaced'
+            : 'planLink.doneIncome'
           : linked.debtPaymentRecorded
             ? 'planLink.doneBillDebt'
             : linked.debtPaymentSkipped === 'ALREADY_LOGGED'
@@ -1627,6 +1653,8 @@ export class TransactionsPage {
   protected readonly pairTarget = signal<Transaction | null>(null);
   protected readonly pairFilter = signal<PairFilter>({ accountId: '', from: '', to: '' });
   protected readonly pairCandidates = signal<readonly Transaction[]>([]);
+  /** A synced row's likely other half, listed first and tagged; never chosen for the person. */
+  protected readonly pairSuggestions = signal<readonly Transaction[]>([]);
   protected readonly pairLoading = signal(false);
   protected readonly pairBusy = signal(false);
   protected readonly pairError = signal<ApiError | null>(null);
@@ -1652,7 +1680,8 @@ export class TransactionsPage {
 
   /**
    * Opens "This is a transfer…" for a row. The list starts unfiltered, in ledger order; nothing
-   * is suggested or preselected (rule 12).
+   * is preselected. A synced row's likely other half is listed first, tagged (2026-12-30); a typed or
+   * imported row's list is never ranked (rule 12).
    */
   protected async openPair(row: Transaction): Promise<void> {
     this.resetTransferState();
@@ -1661,13 +1690,26 @@ export class TransactionsPage {
     this.pairError.set(null);
     this.pairFilter.set({ accountId: '', from: '', to: '' });
     this.pairPageIndex.set(0);
+    this.pairSuggestions.set([]);
     this.pairTarget.set(row);
-    await this.loadPairCandidates();
+    await Promise.all([this.loadPairCandidates(), this.loadPairSuggestions(row)]);
+  }
+
+  /** Only a synced row is ever suggested a partner (rule 12 keeps typed and imported rows manual). */
+  private async loadPairSuggestions(row: Transaction): Promise<void> {
+    if (row.synced !== true) {
+      return;
+    }
+    const found = await firstValueFrom(this.bankPairs.suggestions(row.id));
+    if (this.pairTarget()?.id === row.id) {
+      this.pairSuggestions.set(found);
+    }
   }
 
   protected closePair(): void {
     this.pairTarget.set(null);
     this.pairCandidates.set([]);
+    this.pairSuggestions.set([]);
     this.pairError.set(null);
   }
 

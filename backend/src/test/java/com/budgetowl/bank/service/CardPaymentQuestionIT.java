@@ -209,6 +209,26 @@ class CardPaymentQuestionIT extends BankTestBase {
     }
 
     @Test
+    void a_banks_own_card_payment_line_naming_only_the_card_is_asked_about_too() {
+        // 2026-12-30: "ACH: NORTHBANK CREDIT CRD" carries no payment word, so before it sat in
+        // Needs a
+        // category and counted as spending, with nothing asked.
+        World world = world();
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-184.20", "ACH: NORTHBANK CREDIT CRD");
+        bank("b1", "Everyday").row("o2", daysAgo(2), "-4.20", "Corner Cafe");
+        sync(world);
+        UUID row = rowIn(world.checking(), "o1");
+
+        JsonNode asked = asks(world.home().owner());
+        assertThat(asked).hasSize(1);
+        assertThat(asked.get(0).get("transactionId").asString()).isEqualTo(row.toString());
+        assertThat(asked.get(0).get("cards").get(0).get("cardName").asString())
+                .isEqualTo("US Bank");
+        assertThat(accountBalance(world.home().owner(), world.checking()))
+                .isEqualByComparingTo("-88.40");
+    }
+
+    @Test
     void no_stops_asking_and_moves_nothing() {
         World world = world();
         bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "US BANK ONLINE PMT");

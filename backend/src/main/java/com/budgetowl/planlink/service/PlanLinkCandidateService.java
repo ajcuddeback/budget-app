@@ -8,6 +8,7 @@ import com.budgetowl.checkin.service.ChargeDetection;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
@@ -24,6 +25,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.Candidates;
 import com.budgetowl.planlink.service.PlanLinkViews.IncomeCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.planlink.service.PlanLinkViews.Reason;
+import com.budgetowl.planlink.service.PlanLinkViews.ReceivedPaycheck;
 import com.budgetowl.planlink.service.PlanLinkViews.SuggestedBy;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPick;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
@@ -84,6 +86,12 @@ public class PlanLinkCandidateService {
     /** The picker's window: this many days either side of the due date. */
     public static final int PICK_DAYS = 14;
 
+    /**
+     * The wider read a person asks for when nothing near the date is right (0.10.2): this many
+     * months either side of the deposit's own, for money in.
+     */
+    static final int WIDER_MONTHS_EACH_SIDE = 6;
+
     private final MembershipService memberships;
     private final TransactionRepository transactions;
     private final ChargeRuleRepository chargeRules;
@@ -96,6 +104,7 @@ public class PlanLinkCandidateService {
     private final AccountRepository accounts;
     private final PayeeRepository payees;
     private final IncomeSourceRepository sources;
+    private final RecordedDeposits recordedDeposits;
     private final Clock clock;
 
     public PlanLinkCandidateService(
@@ -111,6 +120,7 @@ public class PlanLinkCandidateService {
             AccountRepository accounts,
             PayeeRepository payees,
             IncomeSourceRepository sources,
+            RecordedDeposits recordedDeposits,
             Clock clock) {
         this.memberships = memberships;
         this.transactions = transactions;
@@ -124,6 +134,7 @@ public class PlanLinkCandidateService {
         this.accounts = accounts;
         this.payees = payees;
         this.sources = sources;
+        this.recordedDeposits = recordedDeposits;
         this.clock = clock;
     }
 
@@ -390,6 +401,16 @@ public class PlanLinkCandidateService {
 
     @Transactional(readOnly = true)
     public Candidates candidates(UUID actorId, UUID transactionId) {
+        return candidates(actorId, transactionId, false);
+    }
+
+    /**
+     * {@link #candidates(UUID, UUID)}, or for money in with {@code wider}, every active source's
+     * open paychecks over {@link #WIDER_MONTHS_EACH_SIDE} months either side: the way forward when
+     * nothing near the date is the one (0.10.2). Money out reads the same either way.
+     */
+    @Transactional(readOnly = true)
+    public Candidates candidates(UUID actorId, UUID transactionId, boolean wider) {
         Household household = memberships.requireMembership(actorId).household();
         Transaction transaction =
                 transactions
@@ -432,8 +453,10 @@ public class PlanLinkCandidateService {
                         transaction.date(),
                         transaction.amount(),
                         payeeName,
-                        MONTHS_EACH_SIDE,
-                        null);
+                        wider ? WIDER_MONTHS_EACH_SIDE : MONTHS_EACH_SIDE,
+                        null,
+                        true,
+                        wider);
     }
 
     /**
@@ -595,9 +618,47 @@ public class PlanLinkCandidateService {
             String payeeName,
             int monthsEachSide,
             Integer withinDays) {
+        return incomeCandidates(
+                actorId,
+                household,
+                transactionId,
+                date,
+                deposit,
+                payeeName,
+                monthsEachSide,
+                withinDays,
+                false,
+                false);
+    }
+
+    /**
+     * {@link #incomeCandidates(UUID, Household, UUID, LocalDate, BigDecimal, String, int,
+     * Integer)}, and for a deposit already in the ledger ({@code offerReplacements}) the paychecks
+     * near it that a receipt already recorded a deposit for, which this row may stand in for
+     * (0.10.2).
+     *
+     * <p><b>The amount never keeps a paycheck out</b>: a deposit larger or smaller than planned is
+     * offered with {@code amountMatches: false} and its {@code amountDifference}. Linking counts
+     * the deposit's own amount as received. An {@code IRREGULAR} source projects no dates, so it
+     * offers one paycheck on the deposit's own date, which linking brings into being, as an
+     * irregular bill does.
+     */
+    Candidates incomeCandidates(
+            UUID actorId,
+            Household household,
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal deposit,
+            String payeeName,
+            int monthsEachSide,
+            Integer withinDays,
+            boolean offerReplacements,
+            boolean wider) {
         String currency = household.baseCurrency().getCurrencyCode();
         YearMonth month = YearMonth.from(date);
         List<IncomeCandidate> all = new ArrayList<>();
+        List<PaycheckView> recorded = new ArrayList<>();
+        Map<UUID, IncomeView> sourceNames = new HashMap<>();
         Set<String> seen = new HashSet<>();
         for (int offset = -monthsEachSide; offset <= monthsEachSide; offset++) {
             for (IncomeView source :
@@ -605,7 +666,21 @@ public class PlanLinkCandidateService {
                 if (!source.active()) {
                     continue;
                 }
+                sourceNames.put(source.id(), source);
+                if (offset == 0 && irregularIsOpenOn(source, date)) {
+                    seen.add(source.id() + "@" + date);
+                    all.add(
+                            incomeCandidate(
+                                    source, date, source.amount(), false, deposit, household));
+                }
                 for (PaycheckView paycheck : source.paychecks()) {
+                    if (paycheck.received()
+                            && paycheck.recordedTransaction()
+                            && paycheck.transactionId() != null
+                            // The swap's own window, one rule for the list and the write.
+                            && RecordedDeposits.withinWindow(paycheck.payDate(), date)) {
+                        recorded.add(paycheck);
+                    }
                     if ((paycheck.received() && !paycheck.receivedWithoutDeposit())
                             || (withinDays != null
                                     && Math.abs(ChronoUnit.DAYS.between(paycheck.payDate(), date))
@@ -615,24 +690,14 @@ public class PlanLinkCandidateService {
                     }
                     boolean filling = paycheck.receivedWithoutDeposit();
                     Money expected = filling ? paycheck.receivedAmount() : paycheck.plannedAmount();
-                    BigDecimal low = expected.amount();
-                    BigDecimal high =
-                            filling || source.maxAmount() == null
-                                    ? low
-                                    : source.maxAmount().amount();
-                    boolean matches =
-                            deposit != null
-                                    && deposit.compareTo(low) >= 0
-                                    && deposit.compareTo(high) <= 0;
                     all.add(
-                            new IncomeCandidate(
-                                    source.id(),
-                                    source.name(),
+                            incomeCandidate(
+                                    source,
                                     paycheck.payDate(),
                                     expected,
-                                    matches,
-                                    null,
-                                    filling));
+                                    filling,
+                                    deposit,
+                                    household));
                 }
             }
         }
@@ -668,7 +733,121 @@ public class PlanLinkCandidateService {
                 currency,
                 List.of(),
                 List.copyOf(listed),
-                truncated);
+                truncated,
+                offerReplacements ? received(household, recorded, sourceNames, date) : List.of(),
+                wider);
+    }
+
+    /**
+     * One open paycheck as a candidate. The plan figure (up to {@code maxAmount} for ranged pay)
+     * contains the deposit, or the difference says by how much it does not.
+     */
+    private static IncomeCandidate incomeCandidate(
+            IncomeView source,
+            LocalDate payDate,
+            Money expected,
+            boolean filling,
+            BigDecimal deposit,
+            Household household) {
+        BigDecimal low = expected.amount();
+        BigDecimal high = filling || source.maxAmount() == null ? low : source.maxAmount().amount();
+        boolean matches =
+                deposit != null && deposit.compareTo(low) >= 0 && deposit.compareTo(high) <= 0;
+        BigDecimal difference =
+                deposit == null || matches
+                        ? null
+                        : deposit.compareTo(low) < 0
+                                ? deposit.subtract(low)
+                                : deposit.subtract(high);
+        return new IncomeCandidate(
+                source.id(),
+                source.name(),
+                payDate,
+                expected,
+                matches,
+                null,
+                filling,
+                difference == null ? null : Money.of(difference, household.baseCurrency()));
+    }
+
+    /**
+     * An irregular source projects nothing, so it is offered on the deposit's own date while it is
+     * running then and nothing is received on that date yet.
+     */
+    private static boolean irregularIsOpenOn(IncomeView source, LocalDate date) {
+        return source.recurrence().kind() == ScheduleKind.IRREGULAR
+                && (source.startDate() == null || !date.isBefore(source.startDate()))
+                && (source.endDate() == null || !date.isAfter(source.endDate()))
+                && source.paychecks().stream().noneMatch(each -> each.payDate().equals(date));
+    }
+
+    /**
+     * The paychecks whose receipt recorded its own deposit, nearest the date first, each saying
+     * whether that deposit may give way to this row ({@link RecordedDeposits}).
+     */
+    private List<ReceivedPaycheck> received(
+            Household household,
+            List<PaycheckView> recorded,
+            Map<UUID, IncomeView> sourceNames,
+            LocalDate date) {
+        if (recorded.isEmpty()) {
+            return List.of();
+        }
+        Set<String> seen = new HashSet<>();
+        List<PaycheckView> unique = new ArrayList<>();
+        for (PaycheckView each : recorded) {
+            if (seen.add(each.incomeSourceId() + "@" + each.payDate())) {
+                unique.add(each);
+            }
+        }
+        unique.sort(
+                Comparator.comparingLong(
+                                (PaycheckView each) ->
+                                        Math.abs(ChronoUnit.DAYS.between(each.payDate(), date)))
+                        .thenComparing(PaycheckView::payDate));
+        List<PaycheckView> shown = unique.size() > MAXIMUM ? unique.subList(0, MAXIMUM) : unique;
+        Map<UUID, Transaction> deposits = new HashMap<>();
+        Set<UUID> accountIds = new HashSet<>();
+        for (PaycheckView each : shown) {
+            transactions
+                    .findByIdAndHouseholdId(each.transactionId(), household.id())
+                    .ifPresent(
+                            row -> {
+                                deposits.put(row.id(), row);
+                                accountIds.add(row.accountId());
+                            });
+        }
+        Map<UUID, String> accountNames = new HashMap<>();
+        if (!accountIds.isEmpty()) {
+            accounts.findAllByHouseholdIdAndIdIn(household.id(), accountIds)
+                    .forEach(account -> accountNames.put(account.id(), account.name()));
+        }
+        List<ReceivedPaycheck> listed = new ArrayList<>(shown.size());
+        for (PaycheckView each : shown) {
+            Transaction deposit = deposits.get(each.transactionId());
+            if (deposit == null) {
+                continue;
+            }
+            IncomeView source = sourceNames.get(each.incomeSourceId());
+            listed.add(
+                    new ReceivedPaycheck(
+                            each.incomeSourceId(),
+                            source.name(),
+                            each.payDate(),
+                            each.receivedAmount(),
+                            deposit.id(),
+                            deposit.date(),
+                            accountNames.get(deposit.accountId()),
+                            recordedDeposits
+                                    .refusal(
+                                            household.id(),
+                                            deposit,
+                                            each.payDate(),
+                                            source.name(),
+                                            source.accountId())
+                                    .orElse(null)));
+        }
+        return List.copyOf(listed);
     }
 
     /**

@@ -29,6 +29,7 @@ class PlanLinkCard extends StatefulWidget {
     this.busy = false,
     this.online = true,
     this.error,
+    this.onWiden,
     super.key,
   });
 
@@ -45,6 +46,10 @@ class PlanLinkCard extends StatefulWidget {
   final void Function(Map<String, Object> body) onAttach;
   final VoidCallback onUnlink;
   final VoidCallback onDismiss;
+
+  /// "Show every paycheck" (0.10.2): the owner re-reads the candidates over the wider window.
+  /// Null offers nothing.
+  final VoidCallback? onWiden;
 
   @override
   State<PlanLinkCard> createState() => _PlanLinkCardState();
@@ -119,10 +124,27 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
         : _outgoing
         ? l.planLink_billTitle
         : l.planLink_incomeTitle;
-    final lede = _outgoing
-        ? l.planLink_billLede(figure, payee, context.date(_t.date))
-        : l.planLink_incomeLede(figure, payee, context.date(_t.date));
+    // Money in asks one short question, the sheet's own title (0.10.2): no lede, no legend.
+    final lede = _outgoing ? l.planLink_billLede(figure, payee, context.date(_t.date)) : null;
     final asking = candidates != null && candidates.hasQuestion;
+    // Money in, until the wider list is the one shown (0.10.2).
+    final widen = widget.onWiden;
+    final canWiden =
+        widen != null &&
+        !_outgoing &&
+        candidates != null &&
+        candidates.kind == PlanLinkKind.income &&
+        !candidates.wider;
+    final showAll = canWiden
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              style: _tall,
+              onPressed: widget.busy ? null : widen,
+              child: Text(l.planLink_showAllPaychecks),
+            ),
+          )
+        : null;
     final text = Theme.of(context).textTheme;
 
     final Widget body;
@@ -166,13 +188,8 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              _outgoing ? l.planLink_billLegend : l.planLink_incomeLegend,
-              style: text.labelLarge,
-            ),
-          ),
+          if (_outgoing)
+            Semantics(header: true, child: Text(l.planLink_billLegend, style: text.labelLarge)),
           PlanCandidateOptions(
             candidates: candidates,
             choice: _choice,
@@ -190,6 +207,7 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
             recordDebt: _recordDebt,
             onRecordDebt: (on) => setState(() => _recordDebt = on),
           ),
+          ?showAll,
           const SizedBox(height: SpaceTokens.s2),
           Wrap(
             spacing: SpaceTokens.s2,
@@ -203,6 +221,8 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
                       ? l.common_saving
                       : _outgoing
                       ? l.planLink_linkBill
+                      : candidates.replaceFor(_choice) != null
+                      ? l.planLink_useBankDeposit
                       : l.planLink_linkIncome,
                 ),
               ),
@@ -219,36 +239,57 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
     } else {
       // Candidates that could not be read are an error already shown, not "nothing near this date".
       final unread = candidates == null;
+      // Money in says what it can do next (0.10.2): the wider list, or where to add the income.
+      final none = _outgoing || candidates?.kind != PlanLinkKind.income
+          ? l.planLink_none
+          : candidates!.wider
+          ? l.planLink_noneWider
+          : l.planLink_noneIncome;
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!unread) Text(l.planLink_none, style: text.bodyMedium?.copyWith(color: c.ink2)),
+          if (!unread) Text(none, style: text.bodyMedium?.copyWith(color: c.ink2)),
           const SizedBox(height: SpaceTokens.s2),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              style: _tall,
-              onPressed: widget.onDismiss,
-              child: Text(l.common_close),
-            ),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s2,
+            children: [
+              if (canWiden)
+                FilledButton(
+                  style: _tall,
+                  onPressed: widget.busy ? null : widen,
+                  child: Text(l.planLink_showAllPaychecks),
+                ),
+              TextButton(style: _tall, onPressed: widget.onDismiss, child: Text(l.common_close)),
+            ],
           ),
         ],
       );
     }
 
-    return PlanCard(
-      title: title,
-      children: [
-        // Not once it is linked: "Pick the bill it paid" would contradict "Counted in your plan".
-        if (!_linked) Sentence(lede),
-        if (widget.error != null) ...[
-          const SizedBox(height: SpaceTokens.s3),
-          NoticeBanner(text: widget.error!, icon: Icons.error_outline),
-        ],
-        if (!_linked || widget.error != null) const SizedBox(height: SpaceTokens.s3),
-        body,
+    final children = [
+      // Not once it is linked: "Pick the bill it paid" would contradict "Counted in your plan".
+      if (!_linked && lede != null) ...[Sentence(lede), const SizedBox(height: SpaceTokens.s3)],
+      if (widget.error != null) ...[
+        NoticeBanner(text: widget.error!, icon: Icons.error_outline),
+        const SizedBox(height: SpaceTokens.s3),
       ],
-    );
+      body,
+    ];
+    // Money in, not yet linked (0.10.2): the sheet's title asks "Which paycheck is this?", so
+    // the list stands under it with no card title repeating the question.
+    if (!_outgoing && !_linked) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SpaceTokens.s4,
+          SpaceTokens.s2,
+          SpaceTokens.s4,
+          SpaceTokens.s2,
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+    }
+    return PlanCard(title: title, children: children);
   }
 
   static final ButtonStyle _tall = ButtonStyle(

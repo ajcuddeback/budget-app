@@ -614,6 +614,107 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
+### Matching a bank deposit to income (0.10.2)
+
+The owner's report, from the phone: a synced deposit (*Northwind Pay*, +$2,150.00, Riverbank
+Checking •4412, Dec 29) opened a detail sheet whose row read *Match to a bill or debt* and
+*Nothing due near this date*. "I can't link this to income?" The paycheck had not been marked
+received, and the deposit was more than it planned. What the code did:
+
+- **The amount never kept a paycheck out.** `incomeCandidates` has no amount filter: `amountMatches`
+  was informational, and a $2,150.00 deposit against a $2,000.00 paycheck was listed, nearest first.
+  The suggestion is by name only (`NAME_MATCH`), so a payee the source is not named like (a bank's
+  *NORTHWIND PAY PAYROLL* against a source called *Paycheck*) suggests nothing.
+- **The real cause: the row's line showed only the suggestion.** Both clients' detail line
+  (`_matchLine`, web `matchLine`) read the `suggested` candidate and otherwise said *Nothing due near
+  this date*, even with paychecks in the list, and its label said *bill or debt* for money in. The
+  owner stopped at the line. Tapping it would have listed the paycheck.
+- **An `IRREGULAR` source could never be matched, or received at all.** It projects no dates, so it
+  was never a candidate, and `receive` refused every date (`404`). The income form offers
+  *Irregular*.
+- **A paycheck marked received by hand is not offered again.** Its receipt recorded its own deposit
+  (rule 13), so when the bank's row arrives as a second row (a different amount, or more than the
+  *Same one?* window apart, answered *New one*), the money counts twice and the paycheck is no longer
+  open. Nothing offered a way out but Undo, then linking.
+- **Pay date outside the window: ruled out** for a repeating source (the transaction's month and the
+  months either side always hold a weekly, fortnightly or monthly date). A one-time source months
+  away, or a source whose start date is later, is outside it.
+
+What changed, all additive:
+
+- **`amountDifference`** on each income candidate (both candidate reads): the deposit less the plan
+  figure (above the top of ranged pay, below its bottom), signed, `null` within the plan or with no
+  amount. Clients tag it *"+$150.00"* / *"−$50.00"* in place of *Amount differs*, and say nothing
+  more (the owner found the first build too wordy). Linking already received at the deposit's own
+  amount; **the month's income is
+  received amounts plus the plan of what is not received** (above), so the extra $150.00 is more
+  income this month and What's left rises by it. The account does not move: the bank's row already
+  moved it (`DepositToPaycheckIT` asserts all three). The paycheck's plan is not changed.
+- **Nothing is pre-picked on the date alone.** The suggestion stays a name or a rule (owner's
+  decision 1, #115): a $30 refund near payday must not be one tap from becoming the paycheck. The
+  list is nearest first, so the only paycheck near the date is first.
+- **The row's line** (both clients) for money in: label *Match to a paycheck*; one short form,
+  *"Maybe {name}, {date}"* (the suggestion, else the nearest listed, date as *"Aug 1"*); else a
+  received one this row could replace, *"Maybe {name}, {date} (received)"*; else *"No paychecks
+  near this date"*. Money out is unchanged.
+- **An irregular source** is offered on the deposit's own date while it is running then and nothing
+  is received there, at its current amount, and **receiving it on any date within its start and end
+  dates is accepted** (`IncomeSource.takesReceiptOn`), as recording an irregular bill is. The receipt
+  shows in its month as a paycheck on that date (`Projection` keeps rows no date matches).
+- **"Show all paychecks"**: `GET /api/transactions/{id}/plan-candidates?wider=true` reads every
+  active source's open paychecks over six months either side, nearest first, capped at 50, and says
+  `wider: true`. Money out ignores it. Any member may read it. Offered under the list and in the empty
+  state for money in until the wider list is shown; an older server ignores the parameter and the
+  client treats its answer as the wider one. With nothing even then: *"No open paychecks. Add the
+  income on Budget."*
+- **"Use this deposit instead"** (`received`, on `plan-candidates` only, never the form's read):
+  paychecks within `RecordedDeposits.WINDOW_DAYS` (14) days of the row, in the wider read too,
+  received with a deposit **their receipt
+  recorded** (`recordedTransaction`), each with `receivedAmount`, `depositId`, `depositDate`,
+  `depositAccountName`, `replaceable` and `notReplaceable`. Attached with
+  `POST /api/transactions/{id}/plan-link {incomeSourceId, payDate, replaceRecordedDeposit: true}`:
+  in **one database transaction** the receipt is re-pointed at the bank's row, at the row's amount,
+  as a link it did not record, and the deposit it recorded is deleted, **only that one** (ADR-0045:
+  the item owns what it recorded; undo removes only that). The account counts the money once.
+  Unlinking the bank's row later returns the paycheck to expected and leaves the row, as any link.
+  - **Refused, with nothing changed:** `409 deposit-not-replaceable` with `params.reason`
+    `RECONCILED` (a statement's close), `FROM_BANK` (an `external_id`: it is itself a bank row),
+    `TRANSFER` (paired since), `TOO_FAR` (the bank's row is more than 14 days from the pay date: the
+    list leaves such a paycheck out, so only a write says it), or `EDITED`: the deposit is no longer
+    exactly what the receipt wrote, so deleting it could lose a person's change. `EDITED` is any of:
+    a category, a note, tags or a split on it; a date other than the pay date; a payee other than
+    the one named like the source (a source renamed since reads as edited too, the safe side); an
+    account other than the source's, when the source has one (a source moved to another account
+    since reads the same); or anything besides the receipt holding it (a bill, a debt payment, a goal
+    contribution, an envelope entry, a metal entry, a sold asset, a cash back, an investment move).
+    The list says the same before anyone taps (`RecordedDeposits`, one rule and one window for
+    both); the bank's row as the recorded deposit itself is `409 transaction-already-planned`. A paycheck with no deposit of its own
+    is `409 conflict`; another household's source is `404`; a `VIEWER` is `403`; the bank's row must
+    pass the hand attach's gate (unowned, money in, base currency, not a transfer).
+  - **Lock order:** both rows in id order, then the source: the paycheck `PUT`'s order. Neither row
+    is read before its lock, and each is refreshed under it, so a pairing that commits while the swap
+    waits is seen (security review of 408b0b1a, M1: a row read first came back from the lock as it
+    was). The receipt is read again under the source's lock (a deposit that changed in between is
+    `409 conflict`), and the whole replaceable check and the window are asked again there, so a tag,
+    split or link added meanwhile refuses rather than being deleted.
+  - The entry form's `planLink` refuses `replaceRecordedDeposit` (`400`): a row being typed is not a
+    bank deposit to put in a recorded one's place.
+  - Considered and not built: reusing *Same one?* (it adopts the bank's line into the recorded row,
+    but only for an equal or near amount within days, and a paycheck holds its amount there, rule
+    22a), and Undo-then-link (two steps, and a moment where the paycheck reads unreceived).
+- **Clients** (web `PlanLinkPanelComponent`, phone `PlanLinkCard`), one short line per item and no
+  sentence explaining what the app does (the owner's call): titled *"Which paycheck is this?"*,
+  no lede; each open paycheck *"Northwind Systems · Aug 1"* over *"$3,000.00 planned"* and its
+  tags; then *Already received*, each *"Bonus · Aug 3 · $3,200.00"* over *"Use this deposit
+  instead"*, or one short reason it stays (*"Has your changes, so it stays."*, *"Reconciled, so it
+  stays."*, *"From your bank, so it stays."*, *"Part of a transfer, so it stays."*), a refused one
+  not choosable; the button reads *Use this deposit instead* when one is chosen, and the notice
+  *"Linked. The paycheck uses this deposit."* A `VIEWER` still has no Match. Offline, the phone's
+  sheet is disabled as before.
+- **Upgrade.** No migration; every field is new and optional. An older phone ignores `received`,
+  `wider` and `amountDifference` and behaves as before. A new phone against an older server gets no
+  `received` and never sends `replaceRecordedDeposit`; *Show all paychecks* re-reads the same list.
+
 ### What 0.8.2 already linked is left as it is
 
 There is no migration and no automatic repair: a bank row 0.8.2 linked to a far date, with the
@@ -1773,7 +1874,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - An envelope entry, a goal contribution or a debt payment cannot link a transaction a bill or a
   paycheck already owns (`409 transaction-already-planned`); each takes the transaction's row lock
   first, as attaching does, so the two cannot both succeed.
-- An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
+- An `IRREGULAR` income source projects no paychecks. Since 0.10.2 it takes a receipt on any date
+  within its start and end dates, and is offered for a deposit on that deposit's own date.
 
 ## Testing notes
 

@@ -5279,13 +5279,13 @@ abstract class AppLocalizations {
   /// Web en.json "bank.home.matched".
   ///
   /// In en, this message translates to:
-  /// **'Nightjar Budget matched {count} things from your bank'**
+  /// **'{count} matched from your bank'**
   String bank_home_matched(String count);
 
   /// Web en.json "bank.home.matchedOne".
   ///
   /// In en, this message translates to:
-  /// **'Nightjar Budget matched 1 thing from your bank'**
+  /// **'1 matched from your bank'**
   String get bank_home_matchedOne;
 
   /// Web en.json "bank.home.review".
@@ -6032,6 +6032,12 @@ abstract class AppLocalizations {
   /// **'Which account did this go to?'**
   String get bank_pairs_question_out;
 
+  /// Web en.json "bank.pairs.question.transfer".
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {account}?'**
+  String bank_pairs_question_transfer(String account);
+
   /// Web en.json "bank.pairs.rowIn".
   ///
   /// In en, this message translates to:
@@ -6043,6 +6049,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} from {account} · {date}'**
   String bank_pairs_rowOut(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.transferNo".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get bank_pairs_transferNo;
+
+  /// Web en.json "bank.pairs.transferYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get bank_pairs_transferYes;
 
   /// Web en.json "bank.pairs.undo".
   ///
@@ -6061,6 +6079,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card payment · waiting for your bank account'**
   String get bank_pairs_waiting;
+
+  /// Web en.json "bank.pairs.waitingCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the card\'s side'**
+  String get bank_pairs_waitingCard;
 
   /// Web en.json "bank.pending.heading".
   ///
@@ -16418,6 +16442,12 @@ abstract class AppLocalizations {
   /// **'This payment\'s transaction is matched to your bank, so it can\'t change here.'**
   String get error_debt_payment_transaction_linked;
 
+  /// Web en.json "error.deposit-not-replaceable".
+  ///
+  /// In en, this message translates to:
+  /// **'That deposit can\'t be replaced. Delete it in Transactions first.'**
+  String get error_deposit_not_replaceable;
+
   /// Web en.json "error.envelope-entry-transaction-linked".
   ///
   /// In en, this message translates to:
@@ -18962,12 +18992,6 @@ abstract class AppLocalizations {
   /// **'Yes'**
   String get health_yes;
 
-  /// Web en.json "home.accounts.all".
-  ///
-  /// In en, this message translates to:
-  /// **'All accounts ({count})'**
-  String home_accounts_all(String count);
-
   /// Web en.json "home.accounts.bank".
   ///
   /// In en, this message translates to:
@@ -18998,11 +19022,95 @@ abstract class AppLocalizations {
   /// **'Accounts'**
   String get home_accounts_heading;
 
+  /// Web en.json "home.accounts.limit".
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit} limit'**
+  String home_accounts_limit(String limit);
+
+  /// Web en.json "home.accounts.overLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the {limit} limit'**
+  String home_accounts_overLimit(String limit);
+
   /// Web en.json "home.allCount".
   ///
   /// In en, this message translates to:
   /// **'All {count}'**
   String home_allCount(String count);
+
+  /// Web en.json "home.bar.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get home_bar_bills;
+
+  /// Web en.json "home.bar.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: what comes in and where it is planned'**
+  String home_bar_caption(String month);
+
+  /// Web en.json "home.bar.comingIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in {amount}'**
+  String home_bar_comingIn(String amount);
+
+  /// Web en.json "home.bar.debtPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get home_bar_debtPayments;
+
+  /// Web en.json "home.bar.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Your paychecks and bills fill this bar'**
+  String get home_bar_empty;
+
+  /// Web en.json "home.bar.envelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get home_bar_envelopes;
+
+  /// Web en.json "home.bar.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get home_bar_goals;
+
+  /// Web en.json "home.bar.investments".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to investments'**
+  String get home_bar_investments;
+
+  /// Web en.json "home.bar.left".
+  ///
+  /// In en, this message translates to:
+  /// **'Left {amount}'**
+  String home_bar_left(String amount);
+
+  /// Web en.json "home.bar.leftHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get home_bar_leftHeading;
+
+  /// Web en.json "home.bar.notInPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in plan'**
+  String get home_bar_notInPlan;
+
+  /// Web en.json "home.bar.overspent".
+  ///
+  /// In en, this message translates to:
+  /// **'Overspent'**
+  String get home_bar_overspent;
 
   /// Web en.json "home.checkIn.title".
   ///
@@ -19040,17 +19148,29 @@ abstract class AppLocalizations {
   /// **'Coming up'**
   String get home_comingUp_heading;
 
-  /// Web en.json "home.comingUp.inDays".
+  /// Web en.json "home.comingUp.list".
   ///
   /// In en, this message translates to:
-  /// **'In {count} days'**
-  String home_comingUp_inDays(String count);
+  /// **'Coming up in the next two weeks'**
+  String get home_comingUp_list;
 
-  /// Web en.json "home.comingUp.into".
+  /// Web en.json "home.comingUp.moneyIn".
   ///
   /// In en, this message translates to:
-  /// **'{whenValue} · into {account}'**
-  String home_comingUp_into(String whenValue, String account);
+  /// **'Money in'**
+  String get home_comingUp_moneyIn;
+
+  /// Web en.json "home.comingUp.moneyOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get home_comingUp_moneyOut;
+
+  /// Web en.json "home.comingUp.more".
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String home_comingUp_more(String count);
 
   /// Web en.json "home.comingUp.overdue".
   ///
@@ -19063,18 +19183,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get home_comingUp_today;
-
-  /// Web en.json "home.comingUp.tomorrow".
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get home_comingUp_tomorrow;
-
-  /// Web en.json "home.comingUp.wasDue".
-  ///
-  /// In en, this message translates to:
-  /// **'Was due {date}'**
-  String home_comingUp_wasDue(String date);
 
   /// Web en.json "home.comingUp.window".
   ///
@@ -19106,17 +19214,17 @@ abstract class AppLocalizations {
   /// **'See the plan'**
   String get home_debt_seePlan;
 
-  /// Web en.json "home.envelopes.all".
-  ///
-  /// In en, this message translates to:
-  /// **'All envelopes ({count})'**
-  String home_envelopes_all(String count);
-
   /// Web en.json "home.envelopes.empty".
   ///
   /// In en, this message translates to:
   /// **'No envelopes for {month}'**
   String home_envelopes_empty(String month);
+
+  /// Web en.json "home.envelopes.foot".
+  ///
+  /// In en, this message translates to:
+  /// **'Bars show what\'s left in each envelope.'**
+  String get home_envelopes_foot;
 
   /// Web en.json "home.envelopes.heading".
   ///
@@ -19124,11 +19232,11 @@ abstract class AppLocalizations {
   /// **'Envelopes'**
   String get home_envelopes_heading;
 
-  /// Web en.json "home.envelopes.left".
+  /// Web en.json "home.envelopes.leftOf".
   ///
   /// In en, this message translates to:
-  /// **'{amount} left'**
-  String home_envelopes_left(String amount);
+  /// **'{amount} left of {total}'**
+  String home_envelopes_leftOf(String amount, String total);
 
   /// Web en.json "home.envelopes.overBy".
   ///
@@ -19154,6 +19262,12 @@ abstract class AppLocalizations {
   /// **'No goals yet'**
   String get home_goals_empty;
 
+  /// Web en.json "home.goalsDebt.chart".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s owed on the plan: {owed} now, nothing by {month}'**
+  String home_goalsDebt_chart(String owed, String month);
+
   /// Web en.json "home.goalsDebt.debtFree".
   ///
   /// In en, this message translates to:
@@ -19177,6 +19291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goals and debt'**
   String get home_goalsDebt_heading;
+
+  /// Web en.json "home.goalsDebt.now".
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get home_goalsDebt_now;
 
   /// Web en.json "home.goalsDebt.owed".
   ///
@@ -19202,22 +19322,10 @@ abstract class AppLocalizations {
   /// **'Add a paycheck'**
   String get home_hero_addPaycheck;
 
-  /// Web en.json "home.hero.afternoon".
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon, {name} · {date}'**
-  String home_hero_afternoon(String name, String date);
-
-  /// Web en.json "home.hero.billsOf".
-  ///
-  /// In en, this message translates to:
-  /// **'{outstanding} of {bills}'**
-  String home_hero_billsOf(String outstanding, String bills);
-
   /// Web en.json "home.hero.billsToPay".
   ///
   /// In en, this message translates to:
-  /// **'Bills still to pay'**
+  /// **'Bills to pay'**
   String get home_hero_billsToPay;
 
   /// Web en.json "home.hero.comingIn".
@@ -19226,28 +19334,16 @@ abstract class AppLocalizations {
   /// **'Coming in'**
   String get home_hero_comingIn;
 
-  /// Web en.json "home.hero.counted".
-  ///
-  /// In en, this message translates to:
-  /// **'Bills, envelopes, debt payments and goals are already counted.'**
-  String get home_hero_counted;
-
-  /// Web en.json "home.hero.covered".
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re covered for {month}, with {amount} still free.'**
-  String home_hero_covered(String month, String amount);
-
   /// Web en.json "home.hero.daysLeft".
   ///
   /// In en, this message translates to:
-  /// **'{count} days to go.'**
+  /// **'{count} days to go'**
   String home_hero_daysLeft(String count);
 
   /// Web en.json "home.hero.daysLeftOne".
   ///
   /// In en, this message translates to:
-  /// **'1 day to go.'**
+  /// **'1 day to go'**
   String get home_hero_daysLeftOne;
 
   /// Web en.json "home.hero.empty".
@@ -19255,12 +19351,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing planned for {month} yet.'**
   String home_hero_empty(String month);
-
-  /// Web en.json "home.hero.evening".
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening, {name} · {date}'**
-  String home_hero_evening(String name, String date);
 
   /// Web en.json "home.hero.failed".
   ///
@@ -19271,38 +19361,38 @@ abstract class AppLocalizations {
   /// Web en.json "home.hero.help".
   ///
   /// In en, this message translates to:
-  /// **'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.'**
+  /// **'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals. The bar shows each part, and the empty end is what\'s left.'**
   String get home_hero_help;
 
   /// Web en.json "home.hero.lastDay".
   ///
   /// In en, this message translates to:
-  /// **'Last day of {month}.'**
+  /// **'Last day of {month}'**
   String home_hero_lastDay(String month);
 
-  /// Web en.json "home.hero.morning".
+  /// Web en.json "home.hero.left".
   ///
   /// In en, this message translates to:
-  /// **'Good morning, {name} · {date}'**
-  String home_hero_morning(String name, String date);
+  /// **'{amount} left for {month}'**
+  String home_hero_left(String amount, String month);
 
-  /// Web en.json "home.hero.over".
+  /// Web en.json "home.hero.overPlan".
   ///
   /// In en, this message translates to:
-  /// **'{month} is over plan by {amount}.'**
-  String home_hero_over(String month, String amount);
-
-  /// Web en.json "home.hero.planned".
-  ///
-  /// In en, this message translates to:
-  /// **'Everything coming in for {month} is planned.'**
-  String home_hero_planned(String month);
+  /// **'{amount} over plan'**
+  String home_hero_overPlan(String amount);
 
   /// Web en.json "home.hero.plannedOut".
   ///
   /// In en, this message translates to:
   /// **'Planned out'**
   String get home_hero_plannedOut;
+
+  /// Web en.json "home.hero.when".
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {days}'**
+  String home_hero_when(String date, String days);
 
   /// Web en.json "home.matched.namesMore".
   ///
@@ -19322,11 +19412,23 @@ abstract class AppLocalizations {
   /// **'{first} and {second} are marked paid.'**
   String home_matched_namesTwo(String first, String second);
 
+  /// Web en.json "home.netWorth.chart".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth: {from} on {day}, {to} today'**
+  String home_netWorth_chart(String from, String day, String to);
+
   /// Web en.json "home.netWorth.heading".
   ///
   /// In en, this message translates to:
   /// **'Net worth'**
   String get home_netWorth_heading;
+
+  /// Web en.json "home.netWorth.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get home_netWorth_today;
 
   /// Mobile only (l10n/mobile.en.json "home.openCard").
   ///
@@ -22843,12 +22945,6 @@ abstract class AppLocalizations {
   /// **'Banks checked {time}'**
   String needsYou_home_checked(String time);
 
-  /// Web en.json "needsYou.home.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'Only things Nightjar Budget couldn\'t be sure about.'**
-  String get needsYou_home_lede;
-
   /// Web en.json "needsYou.home.next".
   ///
   /// In en, this message translates to:
@@ -23722,14 +23818,8 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.candidatesLabel".
   ///
   /// In en, this message translates to:
-  /// **'Rows to choose from'**
+  /// **'Other half'**
   String get pairing_candidatesLabel;
-
-  /// Web en.json "pairing.chooseFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the other row first.'**
-  String get pairing_chooseFirst;
 
   /// Web en.json "pairing.confirm".
   ///
@@ -23737,11 +23827,11 @@ abstract class AppLocalizations {
   /// **'Pair these two rows'**
   String get pairing_confirm;
 
-  /// Web en.json "pairing.intro".
+  /// Web en.json "pairing.filter".
   ///
   /// In en, this message translates to:
-  /// **'Choose the row in your other account this money moved to or from.'**
-  String get pairing_intro;
+  /// **'Filter'**
+  String get pairing_filter;
 
   /// Web en.json "pairing.loading".
   ///
@@ -23752,13 +23842,13 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.loss".
   ///
   /// In en, this message translates to:
-  /// **'Both rows lose category and payee and stop counting as income or spending.'**
+  /// **'Clears category · not spending'**
   String get pairing_loss;
 
   /// Web en.json "pairing.none".
   ///
   /// In en, this message translates to:
-  /// **'No rows match. Try another account or other dates.'**
+  /// **'No rows to pair.'**
   String get pairing_none;
 
   /// Web en.json "pairing.paired".
@@ -23766,6 +23856,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paired into a transfer.'**
   String get pairing_paired;
+
+  /// Web en.json "pairing.sameAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Same amount'**
+  String get pairing_sameAmount;
 
   /// Web en.json "pairing.split".
   ///
@@ -23794,13 +23890,13 @@ abstract class AppLocalizations {
   /// Web en.json "pairing.thisRow".
   ///
   /// In en, this message translates to:
-  /// **'This row'**
-  String get pairing_thisRow;
+  /// **'{amount} · {account} · {date}'**
+  String pairing_thisRow(String amount, String account, String date);
 
   /// Web en.json "pairing.title".
   ///
   /// In en, this message translates to:
-  /// **'Pair this with the other half of a transfer'**
+  /// **'Pair as a transfer'**
   String get pairing_title;
 
   /// Web en.json "password.current".
@@ -23959,17 +24055,17 @@ abstract class AppLocalizations {
   /// **'Linked. The paycheck is marked received.'**
   String get planLink_doneIncome;
 
+  /// Web en.json "planLink.doneReplaced".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The paycheck uses this deposit.'**
+  String get planLink_doneReplaced;
+
   /// Web en.json "planLink.dueOn".
   ///
   /// In en, this message translates to:
   /// **'due {date}, {amount}'**
   String planLink_dueOn(String date, String amount);
-
-  /// Web en.json "planLink.expectedOn".
-  ///
-  /// In en, this message translates to:
-  /// **'{date}, {amount} planned'**
-  String planLink_expectedOn(String date, String amount);
 
   /// Web en.json "planLink.fewerDates".
   ///
@@ -23977,23 +24073,17 @@ abstract class AppLocalizations {
   /// **'Only the nearest dates'**
   String get planLink_fewerDates;
 
-  /// Web en.json "planLink.incomeLede".
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.'**
-  String planLink_incomeLede(String amount, String payee, String date);
-
-  /// Web en.json "planLink.incomeLegend".
-  ///
-  /// In en, this message translates to:
-  /// **'Which paycheck?'**
-  String get planLink_incomeLegend;
-
   /// Web en.json "planLink.incomeTitle".
   ///
   /// In en, this message translates to:
-  /// **'Is this a paycheck you expected?'**
+  /// **'Which paycheck is this?'**
   String get planLink_incomeTitle;
+
+  /// Web en.json "planLink.lessThanPlanned".
+  ///
+  /// In en, this message translates to:
+  /// **'−{amount}'**
+  String planLink_lessThanPlanned(String amount);
 
   /// Web en.json "planLink.linkBill".
   ///
@@ -24037,17 +24127,59 @@ abstract class AppLocalizations {
   /// **'This may already be on the loan: {amount} on {date}. We\'ll ask you in Needs you.'**
   String planLink_mayBeLogged(String amount, String date);
 
+  /// Web en.json "planLink.moreThanPlanned".
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String planLink_moreThanPlanned(String amount);
+
   /// Web en.json "planLink.none".
   ///
   /// In en, this message translates to:
   /// **'There is no unpaid bill or expected paycheck near this date to link it to.'**
   String get planLink_none;
 
+  /// Web en.json "planLink.noneIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'No paychecks near this date.'**
+  String get planLink_noneIncome;
+
+  /// Web en.json "planLink.noneWider".
+  ///
+  /// In en, this message translates to:
+  /// **'No open paychecks. Add the income on Budget.'**
+  String get planLink_noneWider;
+
   /// Web en.json "planLink.notNow".
   ///
   /// In en, this message translates to:
   /// **'Not now'**
   String get planLink_notNow;
+
+  /// Web en.json "planLink.notReplaceable.EDITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Has your changes, so it stays.'**
+  String get planLink_notReplaceable_EDITED;
+
+  /// Web en.json "planLink.notReplaceable.FROM_BANK".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank, so it stays.'**
+  String get planLink_notReplaceable_FROM_BANK;
+
+  /// Web en.json "planLink.notReplaceable.RECONCILED".
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled, so it stays.'**
+  String get planLink_notReplaceable_RECONCILED;
+
+  /// Web en.json "planLink.notReplaceable.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a transfer, so it stays.'**
+  String get planLink_notReplaceable_TRANSFER;
 
   /// Web en.json "planLink.open.bill".
   ///
@@ -24091,17 +24223,41 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get planLink_overdue;
 
+  /// Web en.json "planLink.paycheckRow".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date}'**
+  String planLink_paycheckRow(String name, String date);
+
   /// Mobile only (l10n/mobile.en.json "planLink.phone.suggested").
   ///
   /// In en, this message translates to:
   /// **'Suggested'**
   String get planLink_phone_suggested;
 
+  /// Web en.json "planLink.planned".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} planned'**
+  String planLink_planned(String amount);
+
+  /// Web en.json "planLink.receivedLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Already received'**
+  String get planLink_receivedLegend;
+
   /// Web en.json "planLink.receivedNoDeposit".
   ///
   /// In en, this message translates to:
   /// **'Received, no deposit'**
   String get planLink_receivedNoDeposit;
+
+  /// Web en.json "planLink.receivedRow".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date} · {amount}'**
+  String planLink_receivedRow(String name, String date, String amount);
 
   /// Web en.json "planLink.recordDebt".
   ///
@@ -24139,6 +24295,12 @@ abstract class AppLocalizations {
   /// **'Another amount from {payee} is asked about in Needs you, never marked paid.'**
   String planLink_rememberHint(String payee);
 
+  /// Web en.json "planLink.showAllPaychecks".
+  ///
+  /// In en, this message translates to:
+  /// **'Show all paychecks'**
+  String get planLink_showAllPaychecks;
+
   /// Web en.json "planLink.suggestedName".
   ///
   /// In en, this message translates to:
@@ -24168,6 +24330,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlinked. The transaction stays and counts as unplanned again.'**
   String get planLink_unlinked;
+
+  /// Web en.json "planLink.useBankDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Use this deposit instead'**
+  String get planLink_useBankDeposit;
 
   /// Web en.json "plannedExtra.add".
   ///
@@ -28219,6 +28387,24 @@ abstract class AppLocalizations {
   /// **'Match to a bill or debt'**
   String get transactions_panel_match;
 
+  /// Web en.json "transactions.panel.matchIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Match to a paycheck'**
+  String get transactions_panel_matchIncome;
+
+  /// Web en.json "transactions.panel.maybePaycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe {name}, {date}'**
+  String transactions_panel_maybePaycheck(String name, String date);
+
+  /// Web en.json "transactions.panel.maybePaycheckReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe {name}, {date} (received)'**
+  String transactions_panel_maybePaycheckReceived(String name, String date);
+
   /// Web en.json "transactions.panel.more".
   ///
   /// In en, this message translates to:
@@ -28230,6 +28416,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing due near this date'**
   String get transactions_panel_nothingDue;
+
+  /// Web en.json "transactions.panel.nothingExpected".
+  ///
+  /// In en, this message translates to:
+  /// **'No paychecks near this date'**
+  String get transactions_panel_nothingExpected;
 
   /// Web en.json "transactions.panel.optional".
   ///

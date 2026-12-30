@@ -33,6 +33,11 @@ interface Bar {
   template: `
     @if (group(); as group) {
       @if (bars().length === 0 && group.uncategorised.count === 0) {
+        <!-- Empty tracks where the bars will be: the card says what will fill it, not a blank. -->
+        <div class="ghosts" aria-hidden="true">
+          <span class="track ghost"></span>
+          <span class="track ghost"></span>
+        </div>
         <p class="card-note">{{ 'home.spending.empty' | t: { month: monthName() } }}</p>
       } @else {
         <p class="headline">
@@ -144,12 +149,14 @@ interface Bar {
       border-radius: var(--radius-sm);
     }
 
+    /* Two series side by side: --chart-2 and --chart-4 pass the dataviz validator in both themes
+       (--chart-1 beside --chart-3 did not in dark). Each is named by its month beside it. */
     .versus-fill.this {
-      background: var(--chart-1);
+      background: var(--chart-2);
     }
 
     .versus-fill.last {
-      background: var(--chart-3);
+      background: var(--chart-4);
     }
 
     .bars {
@@ -181,6 +188,18 @@ interface Bar {
       height: var(--space-2);
       background: var(--bar-track);
       border-radius: var(--radius-sm);
+    }
+
+    .ghosts {
+      display: grid;
+      gap: var(--space-4);
+      margin-block-end: var(--space-4);
+    }
+
+    .track.ghost {
+      height: var(--space-3);
+      background: transparent;
+      border: 1px solid var(--line-strong);
     }
 
     .fill {

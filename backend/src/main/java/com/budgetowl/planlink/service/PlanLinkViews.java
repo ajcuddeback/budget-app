@@ -83,6 +83,11 @@ public final class PlanLinkViews {
     /**
      * @param reason set only when {@code kind} is {@code NONE}
      * @param truncated more candidates exist than were returned; the nearest are first
+     * @param received money in only: paychecks near the date already received with a deposit their
+     *     receipt recorded, which this row may replace ("Use this bank deposit instead"); empty
+     *     otherwise, and always empty for the entry form
+     * @param wider the list is the wider one a person asked for ({@code wider=true}): every active
+     *     source's open paychecks over {@code WIDER_MONTHS_EACH_SIDE} months either side
      */
     public record Candidates(
             UUID transactionId,
@@ -91,7 +96,21 @@ public final class PlanLinkViews {
             String currency,
             List<BillCandidate> bills,
             List<IncomeCandidate> income,
-            boolean truncated) {
+            boolean truncated,
+            List<ReceivedPaycheck> received,
+            boolean wider) {
+
+        /** The shape before the received list and the wider read (0.10.2). */
+        public Candidates(
+                UUID transactionId,
+                Kind kind,
+                Reason reason,
+                String currency,
+                List<BillCandidate> bills,
+                List<IncomeCandidate> income,
+                boolean truncated) {
+            this(transactionId, kind, reason, currency, bills, income, truncated, List.of(), false);
+        }
 
         @Override
         public String toString() {
@@ -182,6 +201,9 @@ public final class PlanLinkViews {
      *     received
      * @param receivedWithoutDeposit already received with no deposit behind it (#116): linking
      *     fills it in
+     * @param amountDifference the deposit less the plan figure (above the top of ranged pay, below
+     *     its bottom), signed: what linking adds to, or takes from, the month's income. Null when
+     *     the deposit is within the plan, or not known yet (0.10.2)
      */
     public record IncomeCandidate(
             UUID incomeSourceId,
@@ -190,7 +212,8 @@ public final class PlanLinkViews {
             Money plannedAmount,
             boolean amountMatches,
             SuggestedBy suggestedBy,
-            boolean receivedWithoutDeposit) {
+            boolean receivedWithoutDeposit,
+            Money amountDifference) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -204,12 +227,67 @@ public final class PlanLinkViews {
                     plannedAmount,
                     amountMatches,
                     by,
-                    receivedWithoutDeposit);
+                    receivedWithoutDeposit,
+                    amountDifference);
         }
 
         @Override
         public String toString() {
             return "IncomeCandidate[incomeSourceId="
+                    + incomeSourceId
+                    + ", payDate="
+                    + payDate
+                    + "]";
+        }
+    }
+
+    /** Why a paycheck's recorded deposit cannot be swapped for this row. */
+    public enum NotReplaceable {
+        /** Reconciled against a statement: the bank's word is on it already. */
+        RECONCILED,
+        /** Matched to a bank or statement line (an {@code external_id}): it is a bank row. */
+        FROM_BANK,
+        /**
+         * No longer exactly what the receipt wrote, so removing it could lose a person's change: it
+         * has a category, a note, tags or a split; a date other than the pay date; a payee other
+         * than the one named like the source; an account other than the source's (when the source
+         * has one); or something besides the receipt holds it (a bill, a debt payment, a goal
+         * contribution, an envelope entry, a metal entry, a sold asset, a cash back or an
+         * investment move). See {@link RecordedDeposits#refusal}.
+         */
+        EDITED,
+        /** Paired into a transfer since: no longer the paycheck's alone. */
+        TRANSFER,
+        /**
+         * The bank's row is more than {@link RecordedDeposits#WINDOW_DAYS} days from the pay date.
+         * Only a write says it: the {@code received} list leaves such a paycheck out.
+         */
+        TOO_FAR
+    }
+
+    /**
+     * A paycheck already received whose receipt recorded its own deposit (#87), near a deposit
+     * nothing owns: the bank's row may stand in for it (0.10.2). Swapping removes only that
+     * recorded deposit (ADR-0045) and links this row, so the money is counted once.
+     *
+     * @param receivedAmount what the paycheck was received at
+     * @param depositId the deposit the receipt recorded
+     * @param depositAccountName where it was recorded
+     * @param notReplaceable null when the swap is offered, else why not
+     */
+    public record ReceivedPaycheck(
+            UUID incomeSourceId,
+            String incomeSourceName,
+            LocalDate payDate,
+            Money receivedAmount,
+            UUID depositId,
+            LocalDate depositDate,
+            String depositAccountName,
+            NotReplaceable notReplaceable) {
+
+        @Override
+        public String toString() {
+            return "ReceivedPaycheck[incomeSourceId="
                     + incomeSourceId
                     + ", payDate="
                     + payDate

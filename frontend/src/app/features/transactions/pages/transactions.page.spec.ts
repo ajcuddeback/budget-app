@@ -1030,7 +1030,7 @@ describe('TransactionsPage', () => {
   describe('Linking a recorded transaction to a bill or paycheck (#112)', () => {
     /** "Match to a bill or debt" in the panel: the plan-link question opens inside it. */
     async function openMatch(fixture: ComponentFixture<TransactionsPage>, payee: string) {
-      buttonNamed(await openRow(fixture, payee), /Match to a bill or debt/).click();
+      buttonNamed(await openRow(fixture, payee), /Match to a (bill or debt|paycheck)/).click();
       await settle(fixture);
       expect(panelOf(fixture)?.querySelector('app-plan-link-panel')).not.toBeNull();
     }
@@ -1050,7 +1050,7 @@ describe('TransactionsPage', () => {
       expect(rowNamed(fixture, 'Tesco').textContent).toContain('Acme pay received');
     });
 
-    it('asks "Is this a paycheck you expected?" for money in, from the row, and links it without a rule', async () => {
+    it('asks "Which paycheck is this?" for money in, from the row, and links it without a rule', async () => {
       const deposit: Transaction = { ...SHOP, id: 't9', amount: '1200.0000', payeeName: 'Acme' };
       const fixture = await render({ transactions: [deposit] });
       planLinks.candidates.mockReturnValue(
@@ -1076,7 +1076,7 @@ describe('TransactionsPage', () => {
 
       await openMatch(fixture, 'Acme');
 
-      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(text(fixture)).toContain('Which paycheck is this?');
       expect(root(fixture).querySelector('input[type=checkbox]')).toBeNull();
       buttonNamed(root(fixture), /Mark paycheck received/).click();
       await settle(fixture);
@@ -1126,6 +1126,136 @@ describe('TransactionsPage', () => {
       });
     });
 
+    describe('a deposit of another size, a paycheck already received, and every paycheck (0.10.2)', () => {
+      const deposit: Transaction = {
+        ...SHOP,
+        id: 't9',
+        amount: '2150.0000',
+        payeeName: 'Northwind Pay',
+      };
+      const open = {
+        incomeSourceId: 'i1',
+        incomeSourceName: 'Paycheck',
+        payDate: '2026-11-11',
+        plannedAmount: '2000.0000',
+        amountMatches: false,
+        suggested: false,
+        suggestedBy: null,
+        amountDifference: '150.0000',
+      };
+      const received = {
+        incomeSourceId: 'i2',
+        incomeSourceName: 'Northwind Pay',
+        payDate: '2026-11-11',
+        receivedAmount: '2000.0000',
+        depositId: 'd1',
+        depositDate: '2026-11-11',
+        depositAccountName: 'Riverbank Checking',
+        replaceable: true,
+        notReplaceable: null,
+      };
+      const question = (extra: Partial<PlanCandidates>): PlanCandidates => ({
+        ...NONE,
+        transactionId: 't9',
+        kind: 'INCOME',
+        reason: null,
+        income: [],
+        ...extra,
+      });
+
+      it('says how much more than planned, in one short tag', async () => {
+        const fixture = await render({ transactions: [deposit] });
+        planLinks.candidates.mockReturnValue(of(question({ income: [open] })));
+        planLinks.attach.mockReturnValue(of({}));
+
+        await openMatch(fixture, 'Northwind Pay');
+
+        expect(text(fixture)).toContain('+£150.00');
+        expect(text(fixture)).toContain('Paycheck · 11 Nov');
+        expect(text(fixture)).toContain('£2,000.00 planned');
+        expect(text(fixture)).not.toContain('Amount differs');
+        root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
+        await settle(fixture);
+        // One short line per item: no sentence explaining what linking counts.
+        expect(text(fixture)).not.toContain('as received this month');
+        buttonNamed(root(fixture), /Mark paycheck received/).click();
+        await settle(fixture);
+        expect(planLinks.attach).toHaveBeenCalledWith('t9', {
+          incomeSourceId: 'i1',
+          payDate: '2026-11-11',
+        });
+      });
+
+      it('says how much less than planned', async () => {
+        const fixture = await render({ transactions: [deposit] });
+        planLinks.candidates.mockReturnValue(
+          of(question({ income: [{ ...open, amountDifference: '-50.0000' }] })),
+        );
+
+        await openMatch(fixture, 'Northwind Pay');
+
+        expect(text(fixture)).toContain('−£50.00');
+      });
+
+      it('offers a paycheck marked received by hand, and replaces its recorded deposit', async () => {
+        const fixture = await render({ transactions: [deposit] });
+        planLinks.candidates.mockReturnValue(of(question({ received: [received] })));
+        planLinks.attach.mockReturnValue(of({}));
+
+        await openMatch(fixture, 'Northwind Pay');
+
+        expect(text(fixture)).toContain('Already received');
+        expect(text(fixture)).toContain('Northwind Pay · 11 Nov · £2,000.00');
+        expect(text(fixture)).toContain('Use this deposit instead');
+        root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
+        await settle(fixture);
+        buttonNamed(root(fixture), /Use this deposit instead/).click();
+        await settle(fixture);
+
+        expect(planLinks.attach).toHaveBeenCalledWith('t9', {
+          incomeSourceId: 'i2',
+          payDate: '2026-11-11',
+          replaceRecordedDeposit: true,
+        });
+        expect(text(fixture)).toContain('Linked. The paycheck uses this deposit.');
+      });
+
+      it('says why a recorded deposit stays, and cannot choose it', async () => {
+        const fixture = await render({ transactions: [deposit] });
+        planLinks.candidates.mockReturnValue(
+          of(
+            question({
+              received: [{ ...received, replaceable: false, notReplaceable: 'RECONCILED' }],
+            }),
+          ),
+        );
+
+        await openMatch(fixture, 'Northwind Pay');
+
+        expect(text(fixture)).toContain('Reconciled, so it stays.');
+        expect(root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.disabled).toBe(
+          true,
+        );
+      });
+
+      it('offers every paycheck when none is near, and reads the wider list', async () => {
+        const fixture = await render({ transactions: [deposit] });
+        planLinks.candidates.mockImplementation((_id: string, wider?: boolean) =>
+          of(wider ? question({ income: [open], wider: true }) : question({})),
+        );
+
+        await openMatch(fixture, 'Northwind Pay');
+
+        expect(text(fixture)).toContain('No paychecks near this date.');
+        buttonNamed(root(fixture), /Show all paychecks/).click();
+        await settle(fixture);
+
+        expect(planLinks.candidates).toHaveBeenLastCalledWith('t9', true);
+        expect(text(fixture)).toContain('Paycheck');
+        expect(() => buttonNamed(root(fixture), /Show all paychecks/)).toThrow();
+      });
+    });
+
     it('says nothing extra about a paycheck not yet received', async () => {
       const deposit: Transaction = { ...SHOP, id: 't9', amount: '1200.0000', payeeName: 'Acme' };
       const fixture = await render({ transactions: [deposit] });
@@ -1151,7 +1281,7 @@ describe('TransactionsPage', () => {
 
       await openMatch(fixture, 'Acme');
 
-      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(text(fixture)).toContain('Which paycheck is this?');
       expect(text(fixture)).not.toContain('Received, no deposit');
     });
 

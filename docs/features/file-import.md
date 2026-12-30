@@ -576,7 +576,10 @@ manual.** Nothing suggests, ranks or preselects a partner for them, at import or
 bank sync wrote are the exception since 0.8.0: they are paired automatically when the match is
 unambiguous and asked about otherwise ([bank-connections.md](bank-connections.md) rule 28c,
 [ADR-0082](../adr/0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md)),
-through this same action's code. Since 0.8.0 a pair into a card from an account that is not a
+through this same action's code. **Amended 2026-12-30:** for a row a bank sync wrote, the action's
+list starts with its likely other half, tagged *Same amount* (synced, equal and opposite, another
+account, nearest date first); nothing is preselected and the person still confirms. Typed and
+imported rows are never ranked and never suggested. Since 0.8.0 a pair into a card from an account that is not a
 card in the card's currency is a card payment and settles the card ([money-flow.md](money-flow.md)
 "Card items"); its split takes that back, unless more was paid with it since (`409
 card-payment-allocated`, reason `paid-since`). Pairs made before 0.8.0 are left as they were and

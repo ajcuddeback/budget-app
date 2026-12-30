@@ -78,6 +78,30 @@ export interface IncomeCandidate {
    * what was marked received. Absent from an old server.
    */
   receivedWithoutDeposit?: boolean;
+  /**
+   * The deposit less the plan figure, signed (`"150.0000"` more, `"-50.0000"` less): what linking
+   * adds to, or takes from, the month's income. `null` within the plan; absent from an old server.
+   */
+  amountDifference?: string | null;
+}
+
+/** Why a paycheck's recorded deposit cannot give way to this row. */
+export type NotReplaceable = 'RECONCILED' | 'FROM_BANK' | 'EDITED' | 'TRANSFER';
+
+/**
+ * A paycheck already marked received whose receipt recorded its own deposit (0.10.2): this row can
+ * take that deposit's place ("Use this deposit instead"). Only from a server that sends it.
+ */
+export interface ReceivedPaycheck {
+  incomeSourceId: string;
+  incomeSourceName: string;
+  payDate: string;
+  receivedAmount: string;
+  depositId: string;
+  depositDate: string;
+  depositAccountName: string | null;
+  replaceable: boolean;
+  notReplaceable: NotReplaceable | null;
 }
 
 export interface PlanCandidates {
@@ -90,6 +114,10 @@ export interface PlanCandidates {
   income: IncomeCandidate[];
   /** More were found than the 50 returned. */
   truncated: boolean;
+  /** Money in (0.10.2): paychecks already received that this row may replace. Absent from old servers. */
+  received?: ReceivedPaycheck[];
+  /** This is the wider list asked for with `wider=true` (0.10.2). */
+  wider?: boolean;
 }
 
 /** Exactly one target. `rememberRule` belongs to a bill and needs a payee on the transaction. */
@@ -102,7 +130,12 @@ export type AttachRequest =
       /** The box ticked past "already logged": a second payment on the loan is meant (0.8.2). */
       secondDebtPayment?: boolean;
     }
-  | { incomeSourceId: string; payDate: string };
+  | {
+      incomeSourceId: string;
+      payDate: string;
+      /** "Use this deposit instead": the paycheck's recorded deposit gives way (0.10.2). */
+      replaceRecordedDeposit?: boolean;
+    };
 
 export interface PlanLink {
   transactionId: string;
@@ -173,6 +206,11 @@ export function incomeChoiceKey(candidate: IncomeCandidate): string {
   return `income|${candidate.incomeSourceId}|${candidate.payDate}`;
 }
 
+/** The choice that puts this row in a received paycheck's recorded deposit's place. */
+export function replaceChoiceKey(paycheck: ReceivedPaycheck): string {
+  return `replace|${paycheck.incomeSourceId}|${paycheck.payDate}`;
+}
+
 /** Whether there is a question worth asking. `NONE`, or nothing to choose from, is silence. */
 export function hasCandidates(candidates: PlanCandidates | null): boolean {
   if (!candidates) {
@@ -180,8 +218,22 @@ export function hasCandidates(candidates: PlanCandidates | null): boolean {
   }
   return (
     (candidates.kind === 'BILL' && candidates.bills.length > 0) ||
-    (candidates.kind === 'INCOME' && candidates.income.length > 0)
+    (candidates.kind === 'INCOME' &&
+      (candidates.income.length > 0 || (candidates.received ?? []).length > 0))
   );
+}
+
+/** How far a deposit is from its paycheck's plan, for "+$150.00". */
+export function amountDifferenceOf(
+  candidate: IncomeCandidate,
+): { key: 'planLink.moreThanPlanned' | 'planLink.lessThanPlanned'; amount: string } | null {
+  const difference = candidate.amountDifference?.trim();
+  if (!difference || Number(difference) === 0) {
+    return null;
+  }
+  return difference.startsWith('-')
+    ? { key: 'planLink.lessThanPlanned', amount: difference.slice(1) }
+    : { key: 'planLink.moreThanPlanned', amount: difference };
 }
 
 /** The bill candidate behind a chosen key, if it is one. */
@@ -215,7 +267,20 @@ export function buildAttach(
     };
   }
   const income = candidates.income.find((one) => incomeChoiceKey(one) === key);
-  return income ? { incomeSourceId: income.incomeSourceId, payDate: income.payDate } : null;
+  if (income) {
+    return { incomeSourceId: income.incomeSourceId, payDate: income.payDate };
+  }
+  // Only one the server says may be replaced: a refused one is shown, never sent.
+  const received = (candidates.received ?? []).find(
+    (one) => one.replaceable && replaceChoiceKey(one) === key,
+  );
+  return received
+    ? {
+        incomeSourceId: received.incomeSourceId,
+        payDate: received.payDate,
+        replaceRecordedDeposit: true,
+      }
+    : null;
 }
 
 /**

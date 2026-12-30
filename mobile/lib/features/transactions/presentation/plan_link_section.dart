@@ -51,12 +51,15 @@ class _PlanLinkSectionState extends ConsumerState<PlanLinkSection> {
     });
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool wider = false}) async {
     try {
-      final found = await ref.read(planLinkApiProvider).candidates(widget.transaction.id);
+      final found = await ref
+          .read(planLinkApiProvider)
+          .candidates(widget.transaction.id, wider: wider);
       if (!mounted) return;
       setState(() {
-        _candidates = found;
+        // A server a release behind ignores the ask: this is the list there is.
+        _candidates = wider ? found.asWider() : found;
         _loading = false;
       });
     } on AppError catch (error) {
@@ -91,7 +94,9 @@ class _PlanLinkSectionState extends ConsumerState<PlanLinkSection> {
     });
     try {
       final linked = await ref.read(planLinkApiProvider).attach(widget.transaction.id, body);
-      final notice = body.containsKey('incomeSourceId')
+      final notice = body['replaceRecordedDeposit'] == true
+          ? l.planLink_doneReplaced
+          : body.containsKey('incomeSourceId')
           ? l.planLink_doneIncome
           : linked.debtPaymentRecorded
           ? l.planLink_doneBillDebt
@@ -138,6 +143,14 @@ class _PlanLinkSectionState extends ConsumerState<PlanLinkSection> {
       onAttach: _attach,
       onUnlink: _unlink,
       onDismiss: () => widget.onFinished(null),
+      // "Show every paycheck" (0.10.2): the same question over the wider window.
+      onWiden: () {
+        setState(() {
+          _loading = true;
+          _error = null;
+        });
+        unawaited(_load(wider: true));
+      },
     );
   }
 }
@@ -151,10 +164,13 @@ class PlanLinkSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SheetFrame(
-    title: context.l10n.planLink_openFor(
-      planLinkActionLabel(context, transaction),
-      transaction.payeeName ?? transaction.accountName,
-    ),
+    // Money in not yet linked asks one short question (0.10.2).
+    title: !transaction.outgoing && !transaction.linkedToPlan
+        ? context.l10n.planLink_incomeTitle
+        : context.l10n.planLink_openFor(
+            planLinkActionLabel(context, transaction),
+            transaction.payeeName ?? transaction.accountName,
+          ),
     busy: false,
     children: [
       PlanLinkSection(

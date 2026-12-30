@@ -43,6 +43,11 @@ export type CardState = 'loading' | 'failed' | 'ready';
     </section>
   `,
   styles: `
+    /* In a band of cards (Home's layout), the card fills its place, so a band's cards end together. */
+    .home-card {
+      flex: 1;
+      min-inline-size: 0;
+    }
     .home-card-head {
       display: flex;
       flex-wrap: wrap;

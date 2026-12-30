@@ -655,9 +655,13 @@ restoring that backup.**
    enough: it takes the folder, the encryption and the signing key from there. Otherwise add
    `--age-recipient age1…` if you encrypt your backups.
 
-   It backs up (and stops if the backup fails), fetches the new code, builds it, starts it, and
-   waits until it is healthy. When it finishes you see something like this (here there was no
-   new version yet, so the before and after match):
+   First it checks there is room: at least 5 GB free on the disk Docker uses and on the backup
+   folder's disk. Then it backs up (and stops if the backup fails), fetches the new code, builds
+   it, starts it, and waits until it is healthy. Once the new version is healthy, and after it
+   has shown you how to go back, it removes the old build files and images that the build
+   replaced, and says how much space that freed. Add `--no-prune` to keep them. When it finishes
+   you see something like this (here there was no new version yet, so the before and after
+   match):
 
    ```
    Upgraded: 2e1391f (schema 20) -> 2e1391f (schema 20).
@@ -667,6 +671,10 @@ restoring that backup.**
      git checkout 2e1391f
      docker compose build
      deploy/restore.sh --replace /mnt/backups/budgetowl/budgetowl-…-schema20-pre-upgrade.dump
+
+   Cleaning up what the build left behind...
+     old budget-owl images: reclaimed 1.2GB
+     build cache: reclaimed 18.4GB (up to 2gb of the newest is kept, for faster builds)
    ```
 
    Keep those three lines until you are sure the new version is working.
@@ -687,6 +695,10 @@ docker compose build --pull     # Admin then shows the version without the commi
 docker compose pull db
 docker compose up -d
 docker compose ps --format '{{.Service}}   {{.Status}}'    # wait for api (healthy)
+# once api is healthy, free the space the build used. Put in your project's name:
+# `docker compose ls` shows it in its NAME column.
+docker image prune --filter label=com.docker.compose.project=<your project's name>
+docker builder prune
 ```
 
 ### If an upgrade goes wrong
@@ -711,6 +723,18 @@ you have keeps running. Remove the `BCRYPT_STRENGTH` line from `docker-compose.o
 wherever it was added), then run the upgrade again, adding `--no-pull` if the message says the new
 code is already checked out. Everyone's password keeps working, and each one is stored at the
 stronger setting the next time that person signs in.
+
+If `deploy/upgrade.sh` stops with `not enough free disk space`, nothing was upgraded, and the
+version you have keeps running. It says which disk is short, how much is free and how much it
+needs. It may already have cleared Docker's build files, which only make builds faster. To make more
+room:
+
+- Run `docker system df` to see what Docker is using.
+- Run the `docker image prune --filter label=…` line it prints. This removes old Nightjar images
+  that nothing uses.
+- Move old backups, or other files you no longer need, off that disk.
+
+**Never remove a Docker volume:** your database is in one. Then run the upgrade again.
 
 `deploy/restore.sh` refuses to restore a backup that a newer version made:
 

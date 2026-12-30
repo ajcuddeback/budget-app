@@ -37,8 +37,14 @@ void main() {
     return (server, shape);
   }
 
-  /// The detail sheet's Match row, which opens the question in its own sheet.
-  Future<void> match(WidgetTester tester) => inSheet(tester, l.transactions_panel_match);
+  /// The detail sheet's Match row, which opens the question in its own sheet: *Match to a bill or
+  /// debt* for money out, *Match to a paycheck* for money in (0.10.2).
+  Future<void> match(WidgetTester tester) => inSheet(
+    tester,
+    inDetail(find.text(l.transactions_panel_matchIncome)).evaluate().isEmpty
+        ? l.transactions_panel_match
+        : l.transactions_panel_matchIncome,
+  );
 
   /// Records the recorded coffee, as the journey does.
   Future<void> recordCoffee(WidgetTester tester) async {
@@ -478,6 +484,176 @@ void main() {
       expect(find.text(l.planLink_receivedNoDeposit), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
       expect(shape.bodies.single, {'incomeSourceId': 'inc-0001', 'payDate': '2026-08-01'});
+    });
+
+    group('a deposit of another size, a paycheck already received, every paycheck (0.10.2)', () {
+      testWidgets('money in is matched to a paycheck, and the nearest one is named', (
+        tester,
+      ) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(northwind, [incomeCandidate(amountDifference: '200.0000')]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+
+        expect(inDetail(find.text(l.transactions_panel_matchIncome)), findsOneWidget);
+        expect(inDetail(find.text(l.transactions_panel_match)), findsNothing);
+        expect(inDetail(find.text(l.transactions_panel_nothingDue)), findsNothing);
+        expect(
+          inDetail(find.text(l.transactions_panel_maybePaycheck('Northwind Systems', 'Aug 1'))),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('with nothing near, says no paycheck is expected, not that nothing is due', (
+        tester,
+      ) async {
+        final shape = PlanLinkShape(candidates: {northwind: incomeQuestion(northwind, [])});
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+
+        expect(inDetail(find.text(l.transactions_panel_nothingExpected)), findsOneWidget);
+        expect(inDetail(find.text(l.transactions_panel_nothingDue)), findsNothing);
+      });
+
+      testWidgets('says how much more than planned, in one short tag', (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(northwind, [
+              incomeCandidate(planned: '3000.0000', amountDifference: '200.0000'),
+            ]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+        await match(tester);
+
+        expect(find.text(l.planLink_moreThanPlanned(r'$200.00')), findsOneWidget);
+        expect(find.text(l.planLink_amountDiffers), findsNothing);
+        expect(find.text(l.planLink_paycheckRow('Northwind Systems', 'Aug 1')), findsOneWidget);
+        expect(find.text(l.planLink_planned(r'$3,000.00')), findsOneWidget);
+        await tapVisible(tester, find.textContaining('Northwind Systems ·').first);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
+        expect(shape.bodies.single, {'incomeSourceId': 'inc-0001', 'payDate': '2026-08-01'});
+      });
+
+      testWidgets('says how much less than planned', (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(northwind, [incomeCandidate(amountDifference: '-150.0000')]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+        await match(tester);
+
+        expect(find.text(l.planLink_lessThanPlanned(r'$150.00')), findsOneWidget);
+      });
+
+      testWidgets('a paycheck marked received by hand: use this bank deposit instead', (
+        tester,
+      ) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(northwind, [], received: [receivedPaycheck()]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+        expect(
+          inDetail(
+            find.text(l.transactions_panel_maybePaycheckReceived('Northwind Systems', 'Aug 1')),
+          ),
+          findsOneWidget,
+        );
+        await match(tester);
+
+        expect(find.text(l.planLink_receivedLegend), findsOneWidget);
+        expect(find.textContaining(l.planLink_useBankDeposit), findsOneWidget);
+        await tapVisible(tester, find.textContaining('Northwind Systems ·').first);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_useBankDeposit));
+
+        expect(shape.bodies.single, {
+          'incomeSourceId': 'inc-0001',
+          'payDate': '2026-08-01',
+          'replaceRecordedDeposit': true,
+        });
+        expect(find.text(l.planLink_doneReplaced), findsOneWidget);
+      });
+
+      testWidgets('a recorded deposit that stays says why, and cannot be chosen', (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(
+              northwind,
+              [],
+              received: [receivedPaycheck(notReplaceable: 'EDITED')],
+            ),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+        await match(tester);
+
+        expect(find.text(l.planLink_notReplaceable_EDITED), findsOneWidget);
+        final option = tester.widget<RadioListTile<String>>(find.byType(RadioListTile<String>));
+        expect(option.enabled, isFalse);
+        final link = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, l.planLink_linkIncome),
+        );
+        expect(link.onPressed, isNull);
+      });
+
+      testWidgets('with nothing near, Show every paycheck reads the wider list', (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {northwind: incomeQuestion(northwind, [])},
+          widerCandidates: {
+            northwind: incomeQuestion(northwind, [
+              incomeCandidate(payDate: '2026-05-01', amountDifference: '200.0000'),
+            ], wider: true),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Northwind Systems');
+        await match(tester);
+
+        expect(find.text(l.planLink_noneIncome), findsOneWidget);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_showAllPaychecks));
+
+        expect(shape.asked.last, contains('wider=true'));
+        expect(find.textContaining('Northwind Systems ·'), findsOneWidget);
+        expect(find.text(l.planLink_showAllPaychecks), findsNothing);
+      });
+
+      testWidgets('a VIEWER sees the paycheck line and nothing to press', (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            northwind: incomeQuestion(northwind, [], received: [receivedPaycheck()]),
+          },
+        );
+        await ledger(tester, shape, who: 'viewer', state: 'viewer');
+
+        await openRow(tester, 'Northwind Systems');
+
+        expect(inDetail(find.text(l.transactions_panel_matchIncome)), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: inDetail(find.text(l.transactions_panel_matchIncome)),
+            matching: find.byType(InkWell),
+          ),
+          findsNothing,
+        );
+        expect(shape.asked, isEmpty);
+      });
     });
 
     testWidgets('an older server, which sends no flag, shows no such tag', (tester) async {

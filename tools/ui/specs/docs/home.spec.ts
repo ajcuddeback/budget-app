@@ -23,19 +23,19 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
-  const sentence = page.getByRole('heading', { level: 1, name: /covered for August/ });
+  const sentence = page.getByRole('heading', { level: 1, name: '$25.90 left for August' });
   await expect(sentence).toBeVisible();
   await expect(card(page, 'Goals and debt')).toBeVisible();
 
   await doc.capture(
     'page',
-    'Home for August 2026: the sentence You’re covered for August, with $25.90 still free, the Weekly check-in line, then Needs you, Coming up, Envelopes and Spending by category on the left, and Goals and debt and Accounts on the right.',
+    'Home for August 2026: $25.90 left for August over the month bar, the Weekly check-in line, then Needs you beside Goals and debt, Coming up across the page, and Envelopes, Spending by category and Accounts.',
     { fullPage: true },
   );
 
   await doc.capture(
     'whats-left',
-    'The card at the top of Home: You’re covered for August, with $25.90 still free, then Coming in $3,640.00, Planned out $3,614.10 and Bills still to pay $608.00 of $2,301.10.',
+    'The card at the top of Home: $25.90 left for August, Coming in $3,640.00, Planned out $3,614.10 and Bills to pay $608.00, over a bar split into Bills, Envelopes, Debt payments and Goals.',
     { focus: page.locator('app-hero').first() },
   );
 
@@ -47,13 +47,13 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'coming-up',
-    'The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.',
+    'The Coming up card: a two-week timeline, Council tax overdue at the start, then Weekend work and Salary coming in above the line and Cleaner going out below it.',
     { focus: card(page, 'Coming up') },
   );
 
   await doc.capture(
     'envelopes',
-    'The Envelopes card: four jars, Eating Out over by $11.20, Groceries $116.70 left, Fuel $58.00 left and Adhoc $150.00 left, with All 4.',
+    'The Envelopes card: four bars of what is left, Eating Out over by $11.20, Groceries $116.70 left of $400.00, Fuel $58.00 left of $120.00 and Adhoc $150.00 left of $150.00.',
     { focus: card(page, 'Envelopes') },
   );
 });

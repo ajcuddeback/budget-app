@@ -11,6 +11,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-30
+
+### What's new
+
+- **Home is charts first.** A bar shows where this month's money goes and what's left, with a two-week timeline and bars for goals, envelopes and cards.
+
+### Fixed
+
+- **Upgrading no longer fills your server's disk.** It clears out old build files after each good upgrade, and stops safely before starting if space is low.
+- **A bank deposit can always be matched to your paycheck**, even when it's more or less than planned, or the paycheck was already marked received.
+- **Moves between your own accounts count as transfers**, including overdraft cover and card payments, so they no longer count as spending. The exact amount is listed first when you pair by hand.
+
 ## [0.10.1] - 2026-12-30
 
 ### What's new

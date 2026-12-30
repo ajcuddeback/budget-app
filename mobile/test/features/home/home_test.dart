@@ -7,14 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/home/presentation/home_charts.dart';
 import 'package:nightjar/shared/widgets/hero_card.dart';
-import 'package:nightjar/shared/widgets/jar.dart';
-import 'package:nightjar/shared/widgets/payee_avatar.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/home_spending.dart';
+import '../../support/net_worth_history_shape.dart';
 
 /// Home, through the widget tree, against what the real API recorded: every card's figures are the
 /// endpoint's own to the cent, each card has its empty state, a failed read stays in its card, and
@@ -87,29 +87,47 @@ void main() {
 
     Finder sentence(String text) => find.textContaining(text, findRichText: true);
 
-    testWidgets('greets by first name and the date, and says what is still free', (tester) async {
+    testWidgets('the date, not a greeting, then what is left and the month bar', (tester) async {
+      final handle = tester.ensureSemantics();
       await openHome(tester);
       final s = body('bills', 'plans', summary);
 
       expect(find.byType(HeroCard), findsOneWidget);
-      expect(find.text('Good afternoon, Ada · Thursday, August 20'), findsOneWidget);
+      expect(find.text('Thursday, August 20 · 11 days to go'), findsOneWidget);
+      expect(find.textContaining('Good afternoon'), findsNothing);
+      expect(sentence('${usd(s['left']! as String)} left for August'), findsOneWidget);
+      // Bills to pay alone: no "of" total, which counted bills the bar files under debt payments.
+      expect(find.text(usd(s['billsOutstanding']! as String)), findsOneWidget);
+      expect(find.textContaining(' of ${usd(s['bills']! as String)}'), findsNothing);
+      // The bar's text equivalent: every part it draws, from the same summary, in one label.
+      expect(find.byKey(const Key('month-bar')), findsOneWidget);
       expect(
-        sentence("You're covered for August, with ${usd(s['left']! as String)} still free."),
+        find.bySemanticsLabel(
+          RegExp(
+            [
+              'August: what comes in and where it is planned',
+              'Coming in ${usd(s['income']! as String)}',
+              'Bills ${usd(s['billsExcludingDebts']! as String)}',
+              '',
+            ].map(RegExp.escape).join(r'\. '),
+          ),
+        ),
         findsOneWidget,
       );
-      expect(find.text('11 days to go.'), findsOneWidget);
-      expect(
-        find.text('${usd(s['billsOutstanding']! as String)} of ${usd(s['bills']! as String)}'),
-        findsOneWidget,
-      );
+      expect(find.text(usd(s['billsExcludingDebts']! as String)), findsOneWidget);
+      handle.dispose();
     });
 
-    testWidgets('a month that does not add up is over plan, never zero', (tester) async {
+    testWidgets('a month that does not add up is over plan, never zero, past the income mark', (
+      tester,
+    ) async {
       await openHome(tester, file: 'envelopes', state: 'envelopes');
-      final left = body('envelopes', 'envelopes', summary)['left']! as String;
+      final s = body('envelopes', 'envelopes', summary);
+      final left = s['left']! as String;
       expect(left.startsWith('-'), isTrue);
 
-      expect(sentence('August is over plan by ${usd(left.substring(1))}.'), findsOneWidget);
+      expect(sentence('${usd(left.substring(1))} over plan'), findsOneWidget);
+      expect(find.text('Coming in ${usd(s['income']! as String)}'), findsOneWidget);
     });
 
     testWidgets('every term zero: nothing planned, and Add a paycheck opens Bills', (tester) async {
@@ -124,20 +142,17 @@ void main() {
       );
 
       expect(sentence('Nothing planned for August yet.'), findsOneWidget);
-      expect(
-        find.text('Bills, envelopes, debt payments and goals are already counted.'),
-        findsNothing,
-      );
+      expect(find.text('Your paychecks and bills fill this bar'), findsOneWidget);
+      expect(find.text('Bills to pay'), findsNothing);
       await tester.tap(find.widgetWithText(FilledButton, 'Add a paycheck'));
       await settle(tester);
       expect(location(container), '/bills');
     });
 
-    testWidgets('the evening and the last day of the month', (tester) async {
+    testWidgets('the last day of the month', (tester) async {
       await openHome(tester, now: DateTime.utc(2026, 8, 31, 20));
 
-      expect(find.textContaining('Good evening, Ada'), findsOneWidget);
-      expect(find.text('Last day of August.'), findsOneWidget);
+      expect(find.text('Monday, August 31 · Last day of August'), findsOneWidget);
     });
   });
 
@@ -161,46 +176,60 @@ void main() {
   group('coming up', () {
     const heading = 'Coming up';
 
-    /// The card's words, less the avatars' initials.
-    List<String> lines(WidgetTester tester) {
-      final initials = tester
-          .widgetList<Text>(
-            find.descendant(of: find.byType(PayeeAvatar), matching: find.byType(Text)),
-          )
-          .toSet();
-      return [
-        for (final text in tester.widgetList<Text>(inCard(heading, find.byType(Text))))
-          if (text.data case final data?
-              when !initials.contains(text) && data != heading && data != 'Next 2 weeks')
-            data,
-      ];
-    }
+    /// The card's words, in reading order.
+    List<String> lines(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(inCard(heading, find.byType(Text))))
+        if (text.data case final data? when data != heading && data != 'Next 2 weeks') data,
+    ];
 
-    testWidgets('overdue first, then bills and paychecks by date, at most five', (tester) async {
+    testWidgets('a rail of the two weeks: overdue first, then each day, money in above money out', (
+      tester,
+    ) async {
       await openHome(tester);
       await reveal(tester, find.text(heading));
 
-      // Gym on the 17th and Electricity on the 18th are overdue; the 24th and 25th follow, then
-      // the salary on the 28th. Gym on the 31st is the sixth, and the card shows five.
+      // Gym on the 17th and Electricity on the 18th are overdue; then each day with something on
+      // it, the salary on the 28th and Gym again on the 31st included: the rail has room for all.
       expect(lines(tester), [
-        'Gym',
-        'Was due Aug 17, 2026',
-        '\u2212${usd('12')}',
+        'Money in',
+        'Money out',
         'Overdue',
+        'Gym',
+        '\u2212${usd('12')}',
         'Electricity',
-        'Was due Aug 18, 2026',
         '\u2212${usd('120')}',
-        'Overdue',
+        'Mon, Aug 24',
         'Gym',
-        'In 4 days',
         '\u2212${usd('12')}',
+        'Tue, Aug 25',
         'Internet',
-        'In 5 days',
         '\u2212${usd('60')}',
+        'Fri, Aug 28',
         'Salary',
-        'In 8 days · into Everyday Checking',
         '+${usd('1850')}',
+        'Mon, Aug 31',
+        'Gym',
+        '\u2212${usd('12')}',
+        // September's rent, read because the two weeks reach into next month.
+        'Tue, Sep 1',
+        'Rent',
+        '\u2212${usd('1450')}',
       ]);
+    });
+
+    testWidgets('nothing due: the empty axis and a line saying so', (tester) async {
+      await openHome(
+        tester,
+        prepare: (server) => server.transform = (path, body) =>
+            path.startsWith('/api/bills') || path.startsWith('/api/income')
+            ? {...body! as Map<String, Object?>, 'content': <Object?>[]}
+            : body,
+      );
+      await reveal(tester, find.text(heading));
+
+      expect(inCard(heading, find.byType(EmptyAxis)), findsOneWidget);
+      expect(inCard(heading, find.text('Nothing due in the next two weeks')), findsOneWidget);
+      expect(inCard(heading, find.text('Money in')), findsNothing);
     });
 
     testWidgets('a failed paycheck read leaves the bills', (tester) async {
@@ -240,38 +269,43 @@ void main() {
   group('envelopes', () {
     const heading = 'Envelopes';
 
-    testWidgets('four jars, least left for their size first, archived left out', (tester) async {
+    testWidgets('four bars of what is left, least left for its size first, archived left out', (
+      tester,
+    ) async {
       await openHome(tester, file: 'envelopes', state: 'envelopes');
-      await reveal(tester, find.text(heading));
+      await reveal(tester, find.text(heading).last);
 
-      Offset at(String text) => tester.getTopLeft(inCard(heading, find.text(text)));
-      Offset jar(int i) => tester.getTopLeft(find.byType(Jar).at(i));
+      double y(String text) => tester.getTopLeft(inCard(heading, find.text(text))).dy;
       // Eating Out is over (−7%), Groceries 53% left, Adhoc 83%, Fuel untouched; Holiday is
-      // archived. Two by two.
-      expect(find.byType(Jar), findsNWidgets(4));
+      // archived. One under the other.
+      expect(inCard(heading, find.byType(Meter)), findsNWidgets(4));
+      expect(
+        tester.widget<Meter>(inCard(heading, find.byType(Meter)).first).outlined,
+        isTrue,
+        reason: 'over its amount: the outline, beside the words',
+      );
       expect(inCard(heading, find.text('Over by ${usd('11.20')}')), findsOneWidget);
-      expect(inCard(heading, find.text('${usd('317.30')} left')), findsOneWidget);
-      expect(jar(0).dy, jar(1).dy);
-      expect(jar(2).dy, jar(3).dy);
-      expect(jar(2).dy, greaterThan(jar(0).dy));
-      expect(at('Eating Out').dx, lessThan(at('Groceries').dx));
-      expect(at('Adhoc').dy, greaterThan(at('Groceries').dy));
-      expect(at('Fuel').dx, greaterThan(at('Adhoc').dx));
+      expect(inCard(heading, find.textContaining('${usd('317.30')} left of ')), findsOneWidget);
+      expect(y('Eating Out'), lessThan(y('Groceries')));
+      expect(y('Groceries'), lessThan(y('Adhoc')));
+      expect(y('Adhoc'), lessThan(y('Fuel')));
       expect(find.textContaining('Holiday'), findsNothing);
-      expect(inCard(heading, find.text('All envelopes (4)')), findsOneWidget);
+      expect(inCard(heading, find.text('All 4')), findsOneWidget);
+      expect(inCard(heading, find.text("Bars show what's left in each envelope.")), findsOneWidget);
     });
 
     testWidgets('none this month: says which month', (tester) async {
       await openHome(tester);
-      await reveal(tester, find.text(heading));
+      await reveal(tester, find.text(heading).last);
 
       expect(inCard(heading, find.text('No envelopes for August 2026')), findsOneWidget);
+      expect(inCard(heading, find.byType(GhostTrack)), findsNWidgets(3));
     });
 
     testWidgets('opens Envelopes', (tester) async {
       final container = await openHome(tester, file: 'envelopes', state: 'envelopes');
-      await reveal(tester, find.text(heading));
-      await tester.tap(find.text(heading));
+      await reveal(tester, find.text(heading).last);
+      await tester.tap(find.text(heading).last);
       await settle(tester);
 
       expect(location(container), '/more/envelopes');
@@ -285,7 +319,7 @@ void main() {
       tester,
     ) async {
       await openHome(tester);
-      await reveal(tester, inCard(heading, find.text('All accounts (2)')));
+      await reveal(tester, inCard(heading, find.text('All 2')));
 
       expect(inCard(heading, find.text('Everyday Checking •4417')), findsOneWidget);
       expect(inCard(heading, find.text(usd('2340'))), findsOneWidget);
@@ -298,20 +332,37 @@ void main() {
 
     testWidgets('opens the Accounts tab', (tester) async {
       final container = await openHome(tester);
-      await reveal(tester, inCard(heading, find.text('All accounts (2)')));
+      await reveal(tester, inCard(heading, find.text('All 2')));
       await tester.tap(inCard(heading, find.text(heading)));
       await settle(tester);
 
       expect(location(container), '/accounts');
     });
 
-    testWidgets('net worth, once there is an asset, opens Net worth', (tester) async {
+    testWidgets('net worth, once there is an asset, with no line from an older server', (
+      tester,
+    ) async {
       final server = FixtureServer.load('assets', state: 'plans');
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      await reveal(tester, find.text('Net worth'));
+
+      expect(find.text(r'$2,071.58'), findsOneWidget);
+      expect(inCard('Accounts', find.byType(Sparkline)), findsNothing);
+    });
+
+    testWidgets('net worth over time, named by its first and last points, opens Net worth', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final server = FixtureServer.load('assets', state: 'plans')..history = historyShape();
       final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await reveal(tester, find.text('Net worth'));
 
       expect(find.text(r'$2,071.58'), findsOneWidget);
-      expect(server.historyRanges, isEmpty, reason: 'Home draws no sparkline');
+      expect(server.historyRanges, ['all']);
+      await reveal(tester, inCard('Accounts', find.byType(Sparkline)));
+      expect(find.bySemanticsLabel(RegExp('Net worth: .+ on .+, .+ today')), findsOneWidget);
+      handle.dispose();
       await tester.tap(find.text('Net worth'));
       await settle(tester);
       expect(location(container), '/more/net-worth');
@@ -352,8 +403,16 @@ void main() {
     testWidgets("the debt plan's owed, count and debt-free month; it opens the plan", (
       tester,
     ) async {
+      final handle = tester.ensureSemantics();
       final container = await openHome(tester, file: 'debt');
       await reveal(tester, find.text('Debt-free April 2029'));
+      // The payoff line from the plan's own series, named in words: its text equivalent.
+      await reveal(tester, find.byType(Sparkline));
+      expect(
+        // Read as part of the row's link, which opens the plan.
+        find.bySemanticsLabel(RegExp("What's owed on the plan: .+ now, nothing by April 2029")),
+        findsOneWidget,
+      );
 
       final plan = body('debt', 'plans', '/api/debt-plan');
       final group = (plan['currencies']! as List<Object?>).first! as Map<String, Object?>;
@@ -361,9 +420,11 @@ void main() {
         inCard(heading, find.text('${usd(group['owed']! as String)} owed across 3 debts')),
         findsOneWidget,
       );
+      await reveal(tester, find.text('Debt-free April 2029'));
       await tester.tap(find.text('Debt-free April 2029'));
       await settle(tester);
       expect(location(container), '/more/debt-plan');
+      handle.dispose();
     });
   });
 
@@ -375,8 +436,8 @@ void main() {
 
       expect(find.text('Weekly check-in · due Sunday'), findsOneWidget);
       expect(find.text('3 charges waiting on a category.'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
-      await settle(tester);
+      // Under the hero's month bar: scrolled into view before the tap, clear of the tab bar.
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
       expect(location(container), '/more/check-in');
     });
 
@@ -717,13 +778,16 @@ void main() {
       expect(location(container), '/more/insights');
     });
 
-    testWidgets('sits after Envelopes and before Goals and debt', (tester) async {
+    testWidgets('sits after Envelopes and before Accounts', (tester) async {
       await openHome(tester);
-      await reveal(tester, find.text('Goals and debt'));
-      double y(String title) => tester.getTopLeft(find.text(title)).dy;
+      await reveal(tester, find.text(heading));
+      // The card headings: the hero's month bar names an "Envelopes" part first.
+      double y(String title) => tester.getTopLeft(find.text(title).last).dy;
 
+      expect(y('Goals and debt'), lessThan(y('Coming up')));
+      expect(y('Coming up'), lessThan(y('Envelopes')));
       expect(y('Envelopes'), lessThan(y(heading)));
-      expect(y(heading), lessThan(y('Goals and debt')));
+      expect(y(heading), lessThan(y('Accounts')));
     });
 
     testWidgets('pull to refresh reads it again', (tester) async {

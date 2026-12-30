@@ -51,7 +51,7 @@ void main() {
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpApp(tester, phone);
     // One line with the bank's own matches (ADR-0082); no second line for bills.
-    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
+    await revealIn(tester, find.text('1 matched from your bank'));
     expect(find.text('Nightjar Budget marked 1 bill paid'), findsNothing);
     await tapVisible(tester, find.text('Hide'));
     expect(shape.writes.single.$1, 'POST /api/bill-matches/reviewed');

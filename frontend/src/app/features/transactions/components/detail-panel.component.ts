@@ -226,22 +226,39 @@ export class DetailPanelComponent {
       return this.i18n.t('transactions.chip.paidDebt', { name: row.debtPayment.name });
     }
     const found = this.candidates();
-    const bill = found?.bills.find((one) => one.suggested);
-    if (bill) {
-      return this.i18n.t('transactions.panel.looksLike', {
-        name: bill.billName,
-        date: this.i18n.formatDayHeading(bill.dueDate),
-      });
+    if (this.outgoing()) {
+      const bill = found?.bills.find((one) => one.suggested);
+      return bill
+        ? this.i18n.t('transactions.panel.looksLike', {
+            name: bill.billName,
+            date: this.i18n.formatDayHeading(bill.dueDate),
+          })
+        : this.i18n.t('transactions.panel.nothingDue');
     }
-    const paycheck = found?.income.find((one) => one.suggested);
+    // Money in (0.10.2): one short line, the suggestion else the nearest paycheck listed, else one
+    // already received this deposit could stand in for. Never "nothing" while the list holds one.
+    const income = found?.income ?? [];
+    const paycheck = income.find((one) => one.suggested) ?? income[0];
     if (paycheck) {
-      return this.i18n.t('transactions.panel.looksLike', {
+      return this.i18n.t('transactions.panel.maybePaycheck', {
         name: paycheck.incomeSourceName,
-        date: this.i18n.formatDayHeading(paycheck.payDate),
+        date: this.i18n.formatShortDate(paycheck.payDate),
       });
     }
-    return this.i18n.t('transactions.panel.nothingDue');
+    const received = found?.received?.[0];
+    if (received) {
+      return this.i18n.t('transactions.panel.maybePaycheckReceived', {
+        name: received.incomeSourceName,
+        date: this.i18n.formatShortDate(received.payDate),
+      });
+    }
+    return this.i18n.t('transactions.panel.nothingExpected');
   });
+
+  /** "Match to a bill or debt" says what money in can be: a paycheck (0.10.2). */
+  protected readonly matchLabel = computed(() =>
+    this.outgoing() ? 'transactions.panel.match' : 'transactions.panel.matchIncome',
+  );
 
   protected readonly extrasLine = computed(() => {
     const row = this.row();
