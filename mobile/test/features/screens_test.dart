@@ -590,15 +590,15 @@ void main() {
       expect(find.text('Paired into a transfer.'), findsOneWidget);
     });
 
-    testWidgets('two rows going the same way are refused with the reason', (tester) async {
+    testWidgets('a row that went the same way is never offered (2026-12-30)', (tester) async {
       await signedIn(tester);
 
       await tapVisible(tester, find.text('Greenfield Market').at(2));
       await inSheet(tester, 'This is a transfer…');
-      await tapVisible(tester, find.textContaining('Aug 9, 2026 · Travel Card'));
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Pair these two rows'));
 
-      expect(find.textContaining('Both rows went the same way'), findsOneWidget);
+      // Both are money out: the pair would refuse it (same-sign), so the list leaves it out.
+      expect(find.textContaining('Aug 9, 2026 · Travel Card'), findsNothing);
+      expect(find.text('Pair this with the other half of a transfer'), findsOneWidget);
     });
   });
 
