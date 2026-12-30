@@ -112,8 +112,8 @@ public final class PairMatcher {
      * Words that say nothing about which card: a card's name made only of these is no evidence (a
      * card the bank calls "Card" would otherwise hold every "CARD PAYMENT TO …").
      */
-    private static final java.util.Set<String> GENERIC_NAME_WORDS =
-            java.util.Set.of(
+    private static final Set<String> GENERIC_NAME_WORDS =
+            Set.of(
                     "CARD",
                     "CARDS",
                     "CREDIT",
