@@ -99,7 +99,10 @@ opposite, in another open account of the same currency, nearest date first
 (`GET /api/bank-pairs/rows/{id}/suggestions`, then the same reading of the rows on the page), then
 the ledger's rows in ledger order. On both clients the list shows only rows the pair would take:
 another account, the other way round, not a leg, not a balance correction; a row in another
-currency stays listed, unranked (ADR-0033). The person still picks a row and confirms.
+currency stays listed, unranked (ADR-0033). The person still picks a row and confirms. The
+sheet is short on both clients (2026-12-30): title *Pair as a transfer*, the starting row on one
+line, *Other half* and the list, one line *Clears category · not spending* before *Pair these two
+rows*. On the web the account and date filters fold away behind *Filter*.
 
 `POST /api/transfers/{id}/split` (with the pair's `version`) undoes it, for any transfer however it
 was made: both rows lose the `transfer_group_id` and nothing else changes. They come back with **no

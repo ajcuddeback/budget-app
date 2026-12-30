@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ChipComponent } from '../../../shared/components/chip.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -27,8 +36,9 @@ export interface PairFilter {
  *   order, unranked. A synced row's list starts with its likely other half, tagged *Same amount*
  *   (equal and opposite synced rows, nearest date first; ADR-0082's 2026-12-30 amendment), then the
  *   rest in ledger order ({@link pairChoices}).
- * - **The loss is said before the button.** Both rows lose their category and payee and stop
- *   counting as income or spending; the sentence sits above the confirm button, always.
+ * - **The loss is said before the button**, in one short line: both rows lose their category (and
+ *   payee) and stop counting as spending. It sits above the confirm button, always.
+ * - **The filters are folded away** behind *Filter*: the ranked list works without them.
  * - **Only rows that could be the other half are listed**: not this row, not one in the same
  *   account, not one that is already a transfer leg or a balance correction, not one that went the
  *   same way. Those are the pair rules, not a guess. That is display; the server checks every rule
@@ -69,8 +79,23 @@ export class PairDialogComponent {
   readonly paired = output<Transaction>();
   readonly closed = output<void>();
 
+  private readonly i18n = inject(I18nService);
+
   /** Nothing until the person picks. Never set from code. */
   protected readonly chosenId = signal<string | null>(null);
+
+  /** The account and date filters, folded away until asked for: the list works without them. */
+  protected readonly filtersOpen = signal(false);
+
+  /** "−$612.40 · Emergency Fund · Aug 19, 2026": the row the person started from, on one line. */
+  protected readonly thisRowLine = computed(() => {
+    const row = this.row();
+    return this.i18n.t('pairing.thisRow', {
+      amount: this.i18n.formatMoney(row.amount, row.currency),
+      account: row.accountName,
+      date: this.i18n.formatDate(row.date),
+    });
+  });
 
   protected readonly otherAccounts = computed(() =>
     this.accounts().filter((account) => account.id !== this.row().accountId),

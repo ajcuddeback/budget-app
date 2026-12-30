@@ -14480,26 +14480,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pairing_candidatesLabel => 'Rows to choose from';
-
-  @override
-  String get pairing_chooseFirst => 'Choose the other row first.';
+  String get pairing_candidatesLabel => 'Other half';
 
   @override
   String get pairing_confirm => 'Pair these two rows';
 
   @override
-  String get pairing_intro => 'Choose the row in your other account this money moved to or from.';
+  String get pairing_filter => 'Filter';
 
   @override
   String get pairing_loading => 'Finding rows…';
 
   @override
-  String get pairing_loss =>
-      'Both rows lose category and payee and stop counting as income or spending.';
+  String get pairing_loss => 'Clears category · not spending';
 
   @override
-  String get pairing_none => 'No rows match. Try another account or other dates.';
+  String get pairing_none => 'No rows to pair.';
 
   @override
   String get pairing_paired => 'Paired into a transfer.';
@@ -14521,10 +14517,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both rows stay but lose category and payee, so they return to Needs a category.';
 
   @override
-  String get pairing_thisRow => 'This row';
+  String pairing_thisRow(String amount, String account, String date) {
+    return '$amount · $account · $date';
+  }
 
   @override
-  String get pairing_title => 'Pair this with the other half of a transfer';
+  String get pairing_title => 'Pair as a transfer';
 
   @override
   String get password_current => 'Current password';

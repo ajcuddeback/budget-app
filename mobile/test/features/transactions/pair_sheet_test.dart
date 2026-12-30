@@ -32,6 +32,14 @@ void main() {
     final (_, asked) = await openPairSheet(tester, 'Overdraft to Everyday Checking');
 
     expect(asked, ['/api/bank-pairs/rows/$overdraftOutId/suggestions']);
+    // Short: a title, the row on one line, "Other half", the list, one line on what it clears.
+    expect(find.text(_l.pairing_title), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('pair-this-row'))).data,
+      allOf(contains('Emergency Fund'), contains('612.40')),
+    );
+    expect(find.text(_l.pairing_candidatesLabel), findsOneWidget);
+    expect(find.text(_l.pairing_loss), findsOneWidget);
     final tiles = tester.widgetList<RadioListTile<String>>(find.byType(RadioListTile<String>));
     expect(tiles.first.value, overdraftInId);
     expect(find.text(_l.pairing_sameAmount), findsOneWidget);

@@ -36,7 +36,6 @@ export interface PairAnswered {
               'bank.pairs.question.transfer' | t: { account: question.candidates[0].accountName }
             "
             [detail]="rowLine(question.row)"
-            [note]="'needsYou.note.pair' | t"
             [actions]="transferActions"
             [canAnswer]="canAnswer()"
             [busy]="busyId() !== null"

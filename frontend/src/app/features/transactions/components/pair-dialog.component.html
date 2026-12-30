@@ -1,63 +1,69 @@
 <dialog appModal class="dialog" aria-labelledby="pair-dialog-title" (dismissed)="closed.emit()">
-  <div class="stack">
+  <div class="stack pair-body">
     <h2 class="card-title" id="pair-dialog-title">{{ 'pairing.title' | t }}</h2>
-    <p class="card-note">{{ 'pairing.intro' | t }}</p>
+    <p class="pair-this" data-testid="pair-this-row">{{ thisRowLine() }}</p>
 
-    <div class="field">
-      <p class="field-label">{{ 'pairing.thisRow' | t }}</p>
-      <p data-testid="pair-this-row">
-        {{ row().date | dateOnly }} · {{ row().accountName }} ·
-        <bdi dir="auto">{{ row().payeeName ?? ('transactions.noPayee' | t) }}</bdi> ·
-        <span class="nowrap">{{ row().amount | money: row().currency }}</span>
-      </p>
+    <div class="pair-head">
+      <p class="field-label" id="pair-choices-label">{{ 'pairing.candidatesLabel' | t }}</p>
+      <button
+        type="button"
+        class="btn btn-ghost btn-small"
+        data-testid="pair-filter"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="pair-filters"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        {{ 'pairing.filter' | t }}
+      </button>
     </div>
 
-    <div class="cluster pair-filters">
-      <div class="field">
-        <label for="pair-account">{{ 'pairing.account' | t }}</label>
-        <select
-          id="pair-account"
-          class="input"
-          [value]="filter().accountId"
-          (change)="change({ accountId: $any($event.target).value })"
-        >
-          <option value="">{{ 'pairing.allAccounts' | t }}</option>
-          @for (account of otherAccounts(); track account.id) {
-            <option [value]="account.id" [selected]="account.id === filter().accountId">
-              {{ account.name }}
-            </option>
-          }
-        </select>
+    @if (filtersOpen()) {
+      <div class="cluster pair-filters" id="pair-filters">
+        <div class="field">
+          <label for="pair-account">{{ 'pairing.account' | t }}</label>
+          <select
+            id="pair-account"
+            class="input"
+            [value]="filter().accountId"
+            (change)="change({ accountId: $any($event.target).value })"
+          >
+            <option value="">{{ 'pairing.allAccounts' | t }}</option>
+            @for (account of otherAccounts(); track account.id) {
+              <option [value]="account.id" [selected]="account.id === filter().accountId">
+                {{ account.name }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="pair-from">{{ 'transactions.from' | t }}</label>
+          <input
+            id="pair-from"
+            class="input"
+            type="date"
+            [value]="filter().from"
+            (change)="change({ from: $any($event.target).value })"
+          />
+        </div>
+        <div class="field">
+          <label for="pair-to">{{ 'transactions.to' | t }}</label>
+          <input
+            id="pair-to"
+            class="input"
+            type="date"
+            [value]="filter().to"
+            (change)="change({ to: $any($event.target).value })"
+          />
+        </div>
       </div>
-      <div class="field">
-        <label for="pair-from">{{ 'transactions.from' | t }}</label>
-        <input
-          id="pair-from"
-          class="input"
-          type="date"
-          [value]="filter().from"
-          (change)="change({ from: $any($event.target).value })"
-        />
-      </div>
-      <div class="field">
-        <label for="pair-to">{{ 'transactions.to' | t }}</label>
-        <input
-          id="pair-to"
-          class="input"
-          type="date"
-          [value]="filter().to"
-          (change)="change({ to: $any($event.target).value })"
-        />
-      </div>
-    </div>
+    }
 
     @if (loading()) {
       <p role="status">{{ 'pairing.loading' | t }}</p>
     } @else if (choices().length === 0) {
       <p class="card-note">{{ 'pairing.none' | t }}</p>
     } @else {
-      <fieldset class="pair-choices">
-        <legend class="field-label">{{ 'pairing.candidatesLabel' | t }}</legend>
+      <fieldset class="pair-choices" aria-labelledby="pair-choices-label">
         @for (choice of choices(); track choice.row.id) {
           @let candidate = choice.row;
           <label class="checkbox pair-choice">
@@ -105,7 +111,7 @@
     }
 
     <!-- Said before the button, every time: what pairing costs the two rows. -->
-    <p class="alert" role="note" data-testid="pair-loss">{{ 'pairing.loss' | t }}</p>
+    <p class="pair-loss" role="note" data-testid="pair-loss">{{ 'pairing.loss' | t }}</p>
 
     <app-error-alert [error]="error()" />
 
@@ -123,8 +129,5 @@
         {{ 'common.cancel' | t }}
       </button>
     </div>
-    @if (chosen() === null && choices().length > 0) {
-      <p class="field-hint">{{ 'pairing.chooseFirst' | t }}</p>
-    }
   </div>
 </dialog>

@@ -32,31 +32,30 @@ amount**, but never ticks it for you.
 
    It isn't offered on a transaction you've split across categories.
 
-   A window called **Pair this with the other half of a transfer** opens. **This row** shows the
-   row you started from.
+   A window called **Pair as a transfer** opens. Under the title is the row you started from, on
+   one line.
 
-   ![The Pair this with the other half of a transfer window: This row, Aug 18, 2026 · Everyday Checking · ONLINE TRANSFER TO SAVINGS · -$300.00; Other account, From and To; and Rows to choose from, with Aug 19, 2026 · Emergency Fund · TRANSFER FROM CHK 4417 · $300.00 not ticked. Pair these two rows is greyed out.](../images/pair-two-rows-into-a-transfer--sheet.png)
+   ![The Pair as a transfer window: the row you started from, then Other half, with Aug 19, 2026 · Emergency Fund · TRANSFER FROM CHK 4417 · $300.00 not ticked. Pair these two rows is greyed out.](../images/pair-two-rows-into-a-transfer--sheet.png)
 
-   **Rows to choose from** lists rows in your other accounts where the money went the other way,
-   newest first. Nothing is ticked for you.
+   **Other half** lists rows in your other accounts where the money went the other way, newest
+   first. Nothing is ticked for you.
 
    When you started from a transaction your bank sent, a transaction from your bank with exactly
    the same amount the other way comes first, marked **Same amount**, nearest date first. A
    transfer you already made, a balance correction, or a card purchase that went the same way is
    never listed.
 
-4. If the list is long, narrow it with **Other account**, **From** and **To**.
+4. If the list is long, select **Filter** to narrow it by **Other account**, **From** and **To**.
+   This is on the website; the app lists the rows on your screen.
 
 5. Tick the other half of the transfer.
 
-6. Read the box above the buttons.
+6. Select **Pair these two rows**.
 
-7. Select **Pair these two rows**.
+   ![The Emergency Fund row ticked, the line Clears category · not spending, and Pair these two rows, circled, ready to select.](../images/pair-two-rows-into-a-transfer--chosen.png)
 
-   ![The Emergency Fund row ticked; underneath, a box saying both rows will lose their category and payee and stop counting as income or spending; and Pair these two rows, circled, ready to select.](../images/pair-two-rows-into-a-transfer--chosen.png)
-
-   **Both rows lose their category and payee.** A transfer has neither: it isn't spending, and
-   nobody else was paid.
+   The line above the button, **Clears category · not spending**, means both rows lose their
+   category and payee. A transfer has neither: it isn't spending, and nobody else was paid.
 
 ## What you'll see
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/cache/cached_resource.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
 import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
 import 'package:nightjar/features/transactions/data/transactions_repository.dart';
@@ -29,8 +30,7 @@ Future<String?> showPairSheet(
 /// the other way round, not already a leg, not a balance correction ([pairChoices]). A synced row
 /// lists its likely other half first, tagged *Same amount* (ADR-0082's 2026-12-30 amendment; the
 /// server's suggestions and the ledger's own rows); a typed or imported row's list stays in ledger
-/// order (rule 12). The sheet says — before the button — that both rows lose their category and
-/// payee and stop counting as income or spending. Both versions are sent, so an edit elsewhere is
+/// order (rule 12). One short line before the button says what pairing clears. Both versions are sent, so an edit elsewhere is
 /// a `409` rather than a silent overwrite.
 class PairSheet extends ConsumerStatefulWidget {
   const PairSheet({required this.row, required this.ledger, super.key});
@@ -97,10 +97,11 @@ class _PairSheetState extends ConsumerState<PairSheet> {
         child: ListView(
           padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
           children: [
-            Text(l.pairing_intro, style: text.bodyMedium),
-            const SizedBox(height: SpaceTokens.s3),
-            Text(l.pairing_thisRow, style: text.labelLarge),
-            Text(describe(row), style: text.bodyMedium),
+            Text(
+              l.pairing_thisRow(context.money(row.amount), row.accountName, context.date(row.date)),
+              key: const ValueKey('pair-this-row'),
+              style: text.bodyMedium,
+            ),
             const SizedBox(height: SpaceTokens.s3),
             Text(l.pairing_candidatesLabel, style: text.labelLarge),
             if (candidates.isEmpty) Text(l.pairing_none, style: text.bodyMedium),
@@ -131,7 +132,11 @@ class _PairSheetState extends ConsumerState<PairSheet> {
               ),
             ),
             const SizedBox(height: SpaceTokens.s3),
-            NoticeBanner(text: l.pairing_loss),
+            Text(
+              l.pairing_loss,
+              key: const ValueKey('pair-loss'),
+              style: text.bodySmall?.copyWith(color: context.colors.ink2),
+            ),
             if (error != null) ...[
               const SizedBox(height: SpaceTokens.s3),
               NoticeBanner(text: error),
@@ -141,11 +146,6 @@ class _PairSheetState extends ConsumerState<PairSheet> {
               onPressed: _busy || !online || _chosen == null ? null : _pair,
               child: Text(l.pairing_confirm),
             ),
-            if (_chosen == null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-                child: Text(l.pairing_chooseFirst, style: text.bodySmall),
-              ),
             const OfflineNote(),
           ],
         ),

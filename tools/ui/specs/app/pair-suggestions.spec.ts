@@ -116,6 +116,9 @@ for (const dark of [false, true]) {
       await page.getByRole('button', { name: /This is a transfer/ }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText('Same amount')).toBeVisible();
+      await expect(dialog.getByRole('heading', { name: 'Pair as a transfer' })).toBeVisible();
+      // The filters fold away until asked for.
+      await expect(dialog.getByLabel('Other account')).toHaveCount(0);
       await expect(dialog.getByText('Corner Cafe')).toHaveCount(0);
       expect(await dialog.getByRole('radio', { checked: true }).count()).toBe(0);
       await check(ui, `pair-same-amount${theme}`);

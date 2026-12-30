@@ -255,6 +255,18 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
 
   // ------------------------------------------------------------------------------ the sheet
 
+  it('names the starting row on one line, and says nothing more than it must', async () => {
+    const fixture = await render();
+    const sheet = await openSheet(fixture);
+
+    expect(sheet.querySelector('h2')?.textContent?.trim()).toBe('Pair as a transfer');
+    expect(sheet.querySelector('[data-testid="pair-this-row"]')?.textContent?.trim()).toBe(
+      '-£200.00 · Current · 3 Aug 2026',
+    );
+    expect(sheet.textContent).toContain('Other half');
+    expect(sheet.textContent).not.toContain('Choose the other row first');
+  });
+
   it('preselects nothing, and will not pair until the person picks', async () => {
     const fixture = await render();
 
@@ -282,23 +294,28 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     expect(sheet.querySelectorAll('input[type="radio"]')).toHaveLength(1);
   });
 
-  it('says both rows lose their category and payee, before the confirm button', async () => {
+  it('says in one line what pairing clears, before the confirm button', async () => {
     const fixture = await render();
 
     const sheet = await openSheet(fixture);
 
     const loss = sheet.querySelector('[data-testid="pair-loss"]');
     const confirm = sheet.querySelector('[data-testid="pair-confirm"]');
-    expect(loss?.textContent).toContain('lose category and payee');
-    expect(loss?.textContent).toContain('stop counting as income or spending');
+    expect(loss?.textContent?.trim()).toBe('Clears category · not spending');
     // Earlier in the document than the button, so it is read before the button is reached.
     expect(loss!.compareDocumentPosition(confirm!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("filters with the ledger's account and date filters, and ranks nothing", async () => {
+  it("folds the filters away, then filters with the ledger's account and dates", async () => {
     const fixture = await render();
     const sheet = await openSheet(fixture);
     service.list.mockClear();
+    expect(sheet.querySelector('#pair-account')).toBeNull();
+    const toggle = sheet.querySelector<HTMLButtonElement>('[data-testid="pair-filter"]')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await settle(fixture);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
     const account = sheet.querySelector<HTMLSelectElement>('#pair-account')!;
     account.value = 'a2';

@@ -22237,31 +22237,27 @@
       }
     }
   },
-  "pairing_candidatesLabel": "Rows to choose from",
+  "pairing_candidatesLabel": "Other half",
   "@pairing_candidatesLabel": {
     "description": "Web en.json \"pairing.candidatesLabel\"."
-  },
-  "pairing_chooseFirst": "Choose the other row first.",
-  "@pairing_chooseFirst": {
-    "description": "Web en.json \"pairing.chooseFirst\"."
   },
   "pairing_confirm": "Pair these two rows",
   "@pairing_confirm": {
     "description": "Web en.json \"pairing.confirm\"."
   },
-  "pairing_intro": "Choose the row in your other account this money moved to or from.",
-  "@pairing_intro": {
-    "description": "Web en.json \"pairing.intro\"."
+  "pairing_filter": "Filter",
+  "@pairing_filter": {
+    "description": "Web en.json \"pairing.filter\"."
   },
   "pairing_loading": "Finding rows…",
   "@pairing_loading": {
     "description": "Web en.json \"pairing.loading\"."
   },
-  "pairing_loss": "Both rows lose category and payee and stop counting as income or spending.",
+  "pairing_loss": "Clears category · not spending",
   "@pairing_loss": {
     "description": "Web en.json \"pairing.loss\"."
   },
-  "pairing_none": "No rows match. Try another account or other dates.",
+  "pairing_none": "No rows to pair.",
   "@pairing_none": {
     "description": "Web en.json \"pairing.none\"."
   },
@@ -22289,11 +22285,22 @@
   "@pairing_splitMessage": {
     "description": "Web en.json \"pairing.splitMessage\"."
   },
-  "pairing_thisRow": "This row",
+  "pairing_thisRow": "{amount} · {account} · {date}",
   "@pairing_thisRow": {
-    "description": "Web en.json \"pairing.thisRow\"."
+    "description": "Web en.json \"pairing.thisRow\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
-  "pairing_title": "Pair this with the other half of a transfer",
+  "pairing_title": "Pair as a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
   },

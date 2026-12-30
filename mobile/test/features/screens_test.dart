@@ -582,7 +582,7 @@ void main() {
         isNull,
         reason: 'nothing is chosen for the person',
       );
-      expect(find.textContaining('Both rows lose category and payee'), findsOneWidget);
+      expect(find.text('Clears category · not spending'), findsOneWidget);
       await tapVisible(tester, find.textContaining(r'Emergency Fund · $500.00'));
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Pair these two rows'));
 
@@ -598,7 +598,7 @@ void main() {
 
       // Both are money out: the pair would refuse it (same-sign), so the list leaves it out.
       expect(find.textContaining('Aug 9, 2026 · Travel Card'), findsNothing);
-      expect(find.text('Pair this with the other half of a transfer'), findsOneWidget);
+      expect(find.text('Pair as a transfer'), findsOneWidget);
     });
   });
 

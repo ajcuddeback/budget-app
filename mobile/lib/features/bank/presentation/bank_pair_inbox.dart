@@ -190,7 +190,6 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
                 ),
                 title: l.bank_pairs_question_transfer(question.candidates.single.accountName),
                 detail: bankPairRowLine(context, question.row),
-                note: l.needsYou_note_pair,
                 actions: [
                   if (writer) ...[
                     InboxAction(
