@@ -58,7 +58,8 @@
     } @else {
       <fieldset class="pair-choices">
         <legend class="field-label">{{ 'pairing.candidatesLabel' | t }}</legend>
-        @for (candidate of choices(); track candidate.id) {
+        @for (choice of choices(); track choice.row.id) {
+          @let candidate = choice.row;
           <label class="checkbox pair-choice">
             <input
               type="radio"
@@ -71,6 +72,11 @@
               {{ candidate.date | dateOnly }} · {{ candidate.accountName }} ·
               <bdi dir="auto">{{ candidate.payeeName ?? ('transactions.noPayee' | t) }}</bdi> ·
               <span class="nowrap">{{ candidate.amount | money: candidate.currency }}</span>
+              @if (choice.sameAmount) {
+                <app-chip tone="accent" data-testid="pair-same-amount">{{
+                  'pairing.sameAmount' | t
+                }}</app-chip>
+              }
             </span>
           </label>
         }

@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Overdraft and other moves between your own accounts are now matched as transfers, so they no longer count as spending.
+
 ## [0.10.1] - 2026-12-30
 
 ### What's new

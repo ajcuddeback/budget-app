@@ -5240,6 +5240,15 @@
   "@bank_pairs_question_out": {
     "description": "Web en.json \"bank.pairs.question.out\"."
   },
+  "bank_pairs_question_transfer": "Is this a transfer to {account}?",
+  "@bank_pairs_question_transfer": {
+    "description": "Web en.json \"bank.pairs.question.transfer\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bank_pairs_rowIn": "{amount} into {account} · {date}",
   "@bank_pairs_rowIn": {
     "description": "Web en.json \"bank.pairs.rowIn\".",
@@ -5270,6 +5279,14 @@
       }
     }
   },
+  "bank_pairs_transferNo": "No",
+  "@bank_pairs_transferNo": {
+    "description": "Web en.json \"bank.pairs.transferNo\"."
+  },
+  "bank_pairs_transferYes": "Yes, pair them",
+  "@bank_pairs_transferYes": {
+    "description": "Web en.json \"bank.pairs.transferYes\"."
+  },
   "bank_pairs_undo": "Undo",
   "@bank_pairs_undo": {
     "description": "Web en.json \"bank.pairs.undo\"."
@@ -5281,6 +5298,10 @@
   "bank_pairs_waiting": "Card payment · waiting for your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
+  },
+  "bank_pairs_waitingCard": "Card payment · waiting for the card's side",
+  "@bank_pairs_waitingCard": {
+    "description": "Web en.json \"bank.pairs.waitingCard\"."
   },
   "bank_pending_heading": "Pending at the bank",
   "@bank_pending_heading": {
@@ -22247,6 +22268,10 @@
   "pairing_paired": "Paired into a transfer.",
   "@pairing_paired": {
     "description": "Web en.json \"pairing.paired\"."
+  },
+  "pairing_sameAmount": "Same amount",
+  "@pairing_sameAmount": {
+    "description": "Web en.json \"pairing.sameAmount\"."
   },
   "pairing_split": "Split",
   "@pairing_split": {

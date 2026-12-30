@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -314,6 +314,43 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     // The row's own account is not offered as the other side.
     const offered = Array.from(account.options).map((option) => option.value);
     expect(offered).toEqual(['', 'a2']);
+  });
+
+  it('a synced row lists its exact other half first, tagged, and still preselects nothing', async () => {
+    const synced: Transaction = { ...OUT, synced: true };
+    const newer: Transaction = {
+      ...IN,
+      id: 't6',
+      date: '2026-08-09',
+      amount: '35.0000',
+      payeeName: 'Interest',
+    };
+    const other: Transaction = { ...IN, synced: true };
+    const fixture = await render('OWNER', [synced, newer, SAME_SIGN, LEG]);
+    buttonNamed(await openRow(fixture, 'TFR TO SAVINGS'), /This is a transfer/).click();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/bank-pairs/rows/t1/suggestions').flush({ suggestions: [other] });
+    await settle(fixture);
+    const sheet = root(fixture).querySelector<HTMLElement>('app-pair-dialog')!;
+
+    const labels = Array.from(sheet.querySelectorAll('label.pair-choice')).map(
+      (label) => label.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    );
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toContain('TFR FROM CURRENT');
+    expect(labels[0]).toContain('Same amount');
+    expect(labels[1]).toContain('Interest');
+    expect(labels[1]).not.toContain('Same amount');
+    const radios = Array.from(sheet.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios.some((radio) => radio.checked)).toBe(false);
+    expect(transfers.pair).not.toHaveBeenCalled();
+  });
+
+  it('asks for no suggestions for a typed or imported row', async () => {
+    const fixture = await render();
+    await openSheet(fixture);
+
+    TestBed.inject(HttpTestingController).expectNone('/api/bank-pairs/rows/t1/suggestions');
   });
 
   it('pairs the two rows with both versions as read', async () => {

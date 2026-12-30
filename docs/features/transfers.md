@@ -92,7 +92,14 @@ versions**. Every rule above is checked before anything is written, and a refusa
 
 Pairing gives both rows one new `transfer_group_id` and **clears their category and payee**, which
 the pair invariants require. Dates, notes, amounts, status, `external_id` and `import_batch_id`
-are untouched. **Nothing suggests or preselects a partner.**
+are untouched. **Nothing preselects a partner.** For a typed or imported row nothing suggests one
+either (rule 12). **For a synced row (2026-12-30, ADR-0082's amendment)** the list starts with its
+likely other half, tagged *Same amount*: synced rows the pair would take that are equal and
+opposite, in another open account of the same currency, nearest date first
+(`GET /api/bank-pairs/rows/{id}/suggestions`, then the same reading of the rows on the page), then
+the ledger's rows in ledger order. On both clients the list shows only rows the pair would take:
+another account, the other way round, not a leg, not a balance correction; a row in another
+currency stays listed, unranked (ADR-0033). The person still picks a row and confirms.
 
 `POST /api/transfers/{id}/split` (with the pair's `version`) undoes it, for any transfer however it
 was made: both rows lose the `transfer_group_id` and nothing else changes. They come back with **no

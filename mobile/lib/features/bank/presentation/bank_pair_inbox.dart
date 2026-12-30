@@ -179,62 +179,96 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
             ),
         ],
         for (final question in questions)
-          gutter(
-            InboxItem(
-              key: ValueKey('question-${question.row.transactionId}'),
-              leading: PayeeAvatar(
-                name: question.row.accountName,
-                icon: BoIcons.repeat,
-                size: AvatarSize.sm,
-              ),
-              title: question.row.leaving ? l.bank_pairs_question_out : l.bank_pairs_question_in,
-              detail: bankPairRowLine(context, question.row),
-              note: l.needsYou_note_pair,
-              actions: [
-                if (writer) ...[
-                  InboxAction(
-                    l.bank_pairs_choose,
-                    when(
-                      () => setState(
-                        () => _open = _open == question.row.transactionId
-                            ? null
-                            : question.row.transactionId,
+          if (question.isTransfer)
+            gutter(
+              InboxItem(
+                key: ValueKey('transfer-${question.row.transactionId}'),
+                leading: PayeeAvatar(
+                  name: question.row.accountName,
+                  icon: BoIcons.repeat,
+                  size: AvatarSize.sm,
+                ),
+                title: l.bank_pairs_question_transfer(question.candidates.single.accountName),
+                detail: bankPairRowLine(context, question.row),
+                note: l.needsYou_note_pair,
+                actions: [
+                  if (writer) ...[
+                    InboxAction(
+                      l.bank_pairs_transferYes,
+                      when(
+                        () => _answer(
+                          question.row.transactionId,
+                          'PAIR',
+                          withId: question.candidates.single.transactionId,
+                        ),
                       ),
+                      primary: true,
                     ),
-                    primary: true,
-                  ),
-                  InboxAction(
-                    l.bank_pairs_none,
-                    when(() => _answer(question.row.transactionId, 'NONE')),
-                  ),
+                    InboxAction(
+                      l.bank_pairs_transferNo,
+                      when(() => _answer(question.row.transactionId, 'NONE')),
+                    ),
+                  ],
                 ],
-              ],
-              child: writer && _open == question.row.transactionId
-                  ? Wrap(
-                      spacing: SpaceTokens.s2,
-                      runSpacing: SpaceTokens.s2,
-                      children: [
-                        for (final candidate in question.candidates)
-                          OutlinedButton(
-                            onPressed: when(
-                              () => _answer(
-                                question.row.transactionId,
-                                'PAIR',
-                                withId: candidate.transactionId,
+              ),
+            )
+          else
+            gutter(
+              InboxItem(
+                key: ValueKey('question-${question.row.transactionId}'),
+                leading: PayeeAvatar(
+                  name: question.row.accountName,
+                  icon: BoIcons.repeat,
+                  size: AvatarSize.sm,
+                ),
+                title: question.row.leaving ? l.bank_pairs_question_out : l.bank_pairs_question_in,
+                detail: bankPairRowLine(context, question.row),
+                note: l.needsYou_note_pair,
+                actions: [
+                  if (writer) ...[
+                    InboxAction(
+                      l.bank_pairs_choose,
+                      when(
+                        () => setState(
+                          () => _open = _open == question.row.transactionId
+                              ? null
+                              : question.row.transactionId,
+                        ),
+                      ),
+                      primary: true,
+                    ),
+                    InboxAction(
+                      l.bank_pairs_none,
+                      when(() => _answer(question.row.transactionId, 'NONE')),
+                    ),
+                  ],
+                ],
+                child: writer && _open == question.row.transactionId
+                    ? Wrap(
+                        spacing: SpaceTokens.s2,
+                        runSpacing: SpaceTokens.s2,
+                        children: [
+                          for (final candidate in question.candidates)
+                            OutlinedButton(
+                              onPressed: when(
+                                () => _answer(
+                                  question.row.transactionId,
+                                  'PAIR',
+                                  withId: candidate.transactionId,
+                                ),
+                              ),
+                              child: Text(
+                                l.bank_pairs_candidate(
+                                  candidate.accountName,
+                                  context.date(candidate.date),
+                                ),
                               ),
                             ),
-                            child: Text(
-                              l.bank_pairs_candidate(
-                                candidate.accountName,
-                                context.date(candidate.date),
-                              ),
-                            ),
-                          ),
-                      ],
-                    )
-                  : null,
+                        ],
+                      )
+                    : null,
+              ),
             ),
-          ),
         for (final ask in asks)
           gutter(
             InboxItem(

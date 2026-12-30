@@ -6032,6 +6032,12 @@ abstract class AppLocalizations {
   /// **'Which account did this go to?'**
   String get bank_pairs_question_out;
 
+  /// Web en.json "bank.pairs.question.transfer".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a transfer to {account}?'**
+  String bank_pairs_question_transfer(String account);
+
   /// Web en.json "bank.pairs.rowIn".
   ///
   /// In en, this message translates to:
@@ -6043,6 +6049,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} from {account} · {date}'**
   String bank_pairs_rowOut(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.transferNo".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get bank_pairs_transferNo;
+
+  /// Web en.json "bank.pairs.transferYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, pair them'**
+  String get bank_pairs_transferYes;
 
   /// Web en.json "bank.pairs.undo".
   ///
@@ -6061,6 +6079,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card payment · waiting for your bank account'**
   String get bank_pairs_waiting;
+
+  /// Web en.json "bank.pairs.waitingCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment · waiting for the card\'s side'**
+  String get bank_pairs_waitingCard;
 
   /// Web en.json "bank.pending.heading".
   ///
@@ -23766,6 +23790,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paired into a transfer.'**
   String get pairing_paired;
+
+  /// Web en.json "pairing.sameAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Same amount'**
+  String get pairing_sameAmount;
 
   /// Web en.json "pairing.split".
   ///

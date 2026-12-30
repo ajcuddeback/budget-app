@@ -25,17 +25,32 @@ export interface BankPairNotice {
   createdAt: string;
 }
 
-/** "Which account paid this?": the row and its candidates, closest date first. */
+/**
+ * "Which account paid this?": the row and its candidates, closest date first. `IS_TRANSFER` (2026-12-30)
+ * is money that left a bank account with its one candidate in another: "Is this a transfer to
+ * {account}?". Absent from an older server, which reads as `WHICH_ACCOUNT`.
+ */
 export interface BankPairQuestion {
   row: BankPairRow;
   candidates: readonly BankPairRow[];
+  kind?: 'WHICH_ACCOUNT' | 'IS_TRANSFER';
 }
 
-/** A card payment with nothing to match: waiting until `askFrom`, then asked about. */
+/**
+ * A card payment with nothing to match: waiting until `askFrom`, then asked about. `side` (2026-12-30)
+ * is `BANK` for a bank's row waiting for the linked card's side, which is never asked about; absent
+ * from an older server, which reads as `CARD`.
+ */
 export interface BankPairWaiting {
   row: BankPairRow;
   state: 'WAITING' | 'ASK';
   askFrom: string;
+  side?: 'CARD' | 'BANK';
+}
+
+/** Whether a question is "Is this a transfer to {account}?" with its one candidate. */
+export function isTransferQuestion(question: BankPairQuestion): boolean {
+  return question.kind === 'IS_TRANSFER' && question.candidates.length === 1;
 }
 
 export interface BankPairOverview {

@@ -44,6 +44,14 @@ public final class PairMatcher {
     private static final List<String> PAYMENT_WORDS =
             List.of("PAYMENT", "PAYMENTS", "PYMT", "PMT", "AUTOPAY", "EPAYMENT", "THANK YOU");
 
+    /**
+     * Phrases that say a row leaving a bank account pays a card, beyond {@link #PAYMENT_WORDS}: a
+     * bank's own line for a card payment often names only the card ({@code ACH: NORTHBANK CREDIT
+     * CRD}). Read only on the leaving side, never on money arriving on a card (amended 2026-12-30).
+     */
+    private static final List<String> LEAVING_CARD_PHRASES =
+            List.of("CREDIT CARD", "CREDIT CRD", "CRCARDPMT", "CARDPMT", "CC PYMT");
+
     /** Words that say it is something else that arrives on a card. */
     private static final List<String> NOT_PAYMENT_WORDS =
             List.of(
@@ -62,6 +70,8 @@ public final class PairMatcher {
 
     private static final Pattern NOT_A_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
 
+    private static final Pattern FOUR_DIGITS = Pattern.compile("[0-9]{4}");
+
     private PairMatcher() {}
 
     /**
@@ -71,6 +81,8 @@ public final class PairMatcher {
      * @param amount signed, in the account's currency
      * @param text the payee and note, for telling a card payment from a refund; may be null
      * @param categorised whether a person or a rule has filed it under a category
+     * @param lastFour its account's last four digits, only when no other linked account of the
+     *     household has the same four; null otherwise
      */
     public record Row(
             UUID id,
@@ -80,7 +92,21 @@ public final class PairMatcher {
             BigDecimal amount,
             LocalDate date,
             String text,
-            boolean categorised) {
+            boolean categorised,
+            String lastFour) {
+
+        /** A row whose account's last four are not known. */
+        public Row(
+                UUID id,
+                UUID accountId,
+                boolean card,
+                String currency,
+                BigDecimal amount,
+                LocalDate date,
+                String text,
+                boolean categorised) {
+            this(id, accountId, card, currency, amount, date, text, categorised, null);
+        }
 
         /** A row with no category. */
         public Row(
@@ -91,7 +117,7 @@ public final class PairMatcher {
                 BigDecimal amount,
                 LocalDate date,
                 String text) {
-            this(id, accountId, card, currency, amount, date, text, false);
+            this(id, accountId, card, currency, amount, date, text, false, null);
         }
 
         public Row {
@@ -128,15 +154,27 @@ public final class PairMatcher {
         }
     }
 
-    /** A row with more than one partner, and the partners, closest date first. */
-    public record Question(Row row, List<Row> candidates) {
+    /**
+     * A row with more than one partner, and the partners, closest date first; or, with {@code
+     * transfer}, a row leaving a bank account with one partner in another bank account that was not
+     * clearly one movement: <em>"Is this a transfer to {account}?"</em> (amended 2026-12-30).
+     */
+    public record Question(Row row, List<Row> candidates, boolean transfer) {
 
         public Question {
             candidates = List.copyOf(candidates);
         }
+
+        public Question(Row row, List<Row> candidates) {
+            this(row, candidates, false);
+        }
     }
 
-    /** A card payment with no partner yet. */
+    /**
+     * A card payment with no partner yet: the card's arriving side waiting for the bank's, or
+     * (amended 2026-12-30) the bank's leaving side waiting for a linked card's, which is never
+     * asked about once the window passes.
+     */
     public enum Waiting {
         /** The window has not passed: the bank's side may still arrive. */
         WAITING,
@@ -185,6 +223,21 @@ public final class PairMatcher {
      * @param today the household's today, for whether a card payment is still waiting
      */
     public static Outcome match(Collection<Row> rows, Set<RowPair> refused, LocalDate today) {
+        return match(rows, refused, today, Set.of());
+    }
+
+    /**
+     * @param rows every row that may take part; each once
+     * @param refused pairs never to make or offer
+     * @param today the household's today, for whether a card payment is still waiting
+     * @param linkedCardCurrencies the currencies of the household's open bank-linked cards: a bank
+     *     row that reads as a card payment waits for the card's side only when one could send it
+     */
+    public static Outcome match(
+            Collection<Row> rows,
+            Set<RowPair> refused,
+            LocalDate today,
+            Set<String> linkedCardCurrencies) {
         // Money arriving on a card that says it is a refund, a reward, cash back or interest is
         // never a movement between accounts: never paired, never offered, never asked about.
         List<Row> ordered =
@@ -226,6 +279,10 @@ public final class PairMatcher {
                 if (back.size() == 1 && back.getFirst().id().equals(row.id()) && !row.arriving()) {
                     if (clearlyOneMovement(row, other)) {
                         automatic.add(new Pair(row, other));
+                    } else if (!row.card() && !other.card()) {
+                        // Between two bank accounts the money that left is what reads as
+                        // spending, so the question is about it: "Is this a transfer to {other}?"
+                        questions.add(new Question(row, List.of(other), true));
                     } else {
                         questions.add(new Question(other, List.of(row)));
                     }
@@ -247,6 +304,17 @@ public final class PairMatcher {
                                 today.isAfter(row.date().plusDays(WINDOW_DAYS))
                                         ? Waiting.ASK
                                         : Waiting.WAITING));
+            } else if (found.isEmpty()
+                    && !row.card()
+                    && !row.arriving()
+                    && !row.categorised()
+                    && linkedCardCurrencies.contains(row.currency())
+                    && !today.isAfter(row.date().plusDays(WINDOW_DAYS))
+                    && looksLikeCardPaymentLeaving(row.text())) {
+                // The bank's side of a card payment, before the card's side has synced: said so,
+                // never asked. Past the window it is an ordinary row again (or "Was this a payment
+                // to {card}?" for a card kept by hand).
+                waiting.add(new Unmatched(row, Waiting.WAITING));
             }
         }
         return new Outcome(List.copyOf(automatic), List.copyOf(questions), List.copyOf(waiting));
@@ -257,14 +325,69 @@ public final class PairMatcher {
      * (ADR-0082). Into a card: the card's own line reads as a card payment, and the bank's row is
      * either uncategorised or itself reads as a card payment, so a line that merely says
      * <em>payment</em> never takes a row somebody filed as something else. Between two bank
-     * accounts: nobody, person or rule, has filed either row under a category.
+     * accounts: nobody, person or rule, has filed either row under a category; or (amended
+     * 2026-12-30) one row's line names the other's account by its last four digits, which no other
+     * linked account shares, and neither names a refund, a reward or interest. A category a rule
+     * gave either row is then kept aside with its payee ({@code V69}), so Undo puts it back.
      */
     public static boolean clearlyOneMovement(Row out, Row in) {
         if (in.card()) {
             return looksLikeCardPayment(in.text())
-                    && (!out.categorised() || looksLikeCardPayment(out.text()));
+                    && (!out.categorised() || looksLikeCardPaymentLeaving(out.text()));
         }
-        return !out.categorised() && !in.categorised();
+        if (out.card()) {
+            return !out.categorised() && !in.categorised();
+        }
+        return (!out.categorised() && !in.categorised()) || namesTheOther(out, in);
+    }
+
+    /**
+     * Whether either row's line names the other row's account by its last four digits, as a number
+     * of its own ({@code To Joint Checking 4412}, {@code x4412}, {@code •4412}; never inside {@code
+     * 144120}), and neither line names a refund, a reward or interest (amended 2026-12-30).
+     */
+    public static boolean namesTheOther(Row out, Row in) {
+        if (mentionsNonPayment(out.text()) || mentionsNonPayment(in.text())) {
+            return false;
+        }
+        return namesLastFour(out.text(), in.lastFour()) || namesLastFour(in.text(), out.lastFour());
+    }
+
+    /** Whether {@code text} carries these four digits with no digit either side. */
+    static boolean namesLastFour(String text, String lastFour) {
+        if (text == null || lastFour == null || !FOUR_DIGITS.matcher(lastFour).matches()) {
+            return false;
+        }
+        int from = 0;
+        while (true) {
+            int at = text.indexOf(lastFour, from);
+            if (at < 0) {
+                return false;
+            }
+            int end = at + lastFour.length();
+            boolean before = at == 0 || !Character.isDigit(text.charAt(at - 1));
+            boolean after = end == text.length() || !Character.isDigit(text.charAt(end));
+            if (before && after) {
+                return true;
+            }
+            from = at + 1;
+        }
+    }
+
+    /**
+     * Whether a row leaving a bank account reads as a card payment: {@link #looksLikeCardPayment},
+     * or a phrase a bank's own line uses for one ({@code CREDIT CRD}, {@code CREDIT CARD}), and
+     * nothing that names a refund, a reward or interest (amended 2026-12-30).
+     */
+    public static boolean looksLikeCardPaymentLeaving(String text) {
+        if (looksLikeCardPayment(text)) {
+            return true;
+        }
+        String words = words(text);
+        return words != null
+                && LEAVING_CARD_PHRASES.stream()
+                        .anyMatch(phrase -> words.contains(" " + phrase + " "))
+                && !mentionsNonPayment(text);
     }
 
     /**

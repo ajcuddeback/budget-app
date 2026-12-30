@@ -7,7 +7,9 @@ transactions, and Nightjar Budget would count one as spending and the other as i
 Pairing tells Nightjar Budget the two rows are one transfer. They stop counting as spending or income,
 and each keeps the date its own bank gave it.
 
-Nightjar Budget never pairs rows for you, and never suggests which rows go together. You choose.
+You always choose. For rows you typed or imported, Nightjar Budget never suggests which rows go
+together. For a transaction from your bank, it lists the likely other half first, marked **Same
+amount**, but never ticks it for you.
 
 ## Before you start
 
@@ -37,6 +39,11 @@ Nightjar Budget never pairs rows for you, and never suggests which rows go toget
 
    **Rows to choose from** lists rows in your other accounts where the money went the other way,
    newest first. Nothing is ticked for you.
+
+   When you started from a transaction your bank sent, a transaction from your bank with exactly
+   the same amount the other way comes first, marked **Same amount**, nearest date first. A
+   transfer you already made, a balance correction, or a card purchase that went the same way is
+   never listed.
 
 4. If the list is long, narrow it with **Other account**, **From** and **To**.
 

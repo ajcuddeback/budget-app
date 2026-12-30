@@ -23,6 +23,7 @@ import {
   NO_DATE_ASK,
   PAIRS,
   PAIR_QUESTIONS_ONLY,
+  TRANSFER_QUESTION,
   SAME_ONE,
   SHARED_ASK,
   billsPage,
@@ -630,6 +631,48 @@ describe('NeedsYouPage', () => {
 
       expect(reads).toEqual(['/api/bank-pairs']);
       expect(text(root)).toContain('That changed since you looked.');
+    });
+  });
+
+  describe('is this a transfer (2026-12-30)', () => {
+    const asked = () => open('MEMBER', needsYouRoutes({ '/api/bank-pairs': TRANSFER_QUESTION }));
+
+    it('names the other account and Yes pairs it with its one candidate', async () => {
+      const { http, root } = await asked();
+
+      expect(text(root)).toContain('Is this a transfer to Joint Checking?');
+      expect(text(root)).toContain('Joint Savings');
+      expect(writes(http)).toEqual([]);
+      button(root, 'Yes, pair them').click();
+
+      const write = http.expectOne({
+        method: 'POST',
+        url: '/api/bank-pairs/rows/overdraft-out/answer',
+      });
+      expect(write.request.body).toEqual({ answer: 'PAIR', withTransactionId: 'overdraft-in' });
+      expect(write.request.headers.get(IDEMPOTENCY_KEY_HEADER)).toBeTruthy();
+    });
+
+    it('No is None of these, remembered', async () => {
+      const { http, root } = await asked();
+
+      button(root, 'No').click();
+
+      const write = http.expectOne({
+        method: 'POST',
+        url: '/api/bank-pairs/rows/overdraft-out/answer',
+      });
+      expect(write.request.body).toEqual({ answer: 'NONE', withTransactionId: null });
+    });
+
+    it('a viewer reads the question and is offered no answer', async () => {
+      const { root } = await open(
+        'VIEWER',
+        needsYouRoutes({ '/api/bank-pairs': TRANSFER_QUESTION }),
+      );
+
+      expect(text(root)).toContain('Is this a transfer to Joint Checking?');
+      expect(root.querySelector('[data-testid="transfer-question"] button')).toBeNull();
     });
   });
 

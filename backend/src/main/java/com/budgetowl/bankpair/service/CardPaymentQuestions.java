@@ -47,10 +47,10 @@ import org.springframework.transaction.annotation.Transactional;
  * it twice, and the card's purchases stayed unpaid.
  *
  * <p><b>Always asked, never decided</b>: there is no card-side row to make it certain. It is asked
- * when the row's text reads as a card payment ({@link PairMatcher#looksLikeCardPayment}, ADR-0082's
- * own test), nothing owns it, nothing has been said about it, and the household has an open card in
- * its currency that no bank keeps. While a bank-kept card in that currency could still send its
- * side, the question waits out the pairing window ({@link PairMatcher#WINDOW_DAYS}).
+ * when the row's text reads as a card payment ({@link PairMatcher#looksLikeCardPaymentLeaving},
+ * ADR-0082's own test), nothing owns it, nothing has been said about it, and the household has an
+ * open card in its currency that no bank keeps. While a bank-kept card in that currency could still
+ * send its side, the question waits out the pairing window ({@link PairMatcher#WINDOW_DAYS}).
  *
  * <p><b>Yes</b> records it as <i>Pay a card</i> records it, with the row as the money that left
  * (rule 30): a transfer into that card, paying its purchases oldest first, the debt kept for it and
@@ -294,7 +294,7 @@ public class CardPaymentQuestions {
                             && !today.isAfter(row.date().plusDays(PairMatcher.WINDOW_DAYS));
             if (cards.isEmpty()
                     || waiting
-                    || !PairMatcher.looksLikeCardPayment(text)
+                    || !PairMatcher.looksLikeCardPaymentLeaving(text)
                     // A bill's statement name asked about it already: one question per row.
                     || billOutcomes.existsByHouseholdIdAndTransactionId(householdId, row.id())) {
                 continue;

@@ -29,6 +29,7 @@ public final class BankPairRoutes {
         String rows = "/api/bank-pairs/rows/" + row + "/answer";
         return List.of(
                 new Route("GET", "/api/bank-pairs", null, false),
+                new Route("GET", "/api/bank-pairs/rows/" + row + "/suggestions", null, false),
                 new Route("POST", "/api/bank-pairs/" + pair + "/undo", "{}", true),
                 new Route("POST", "/api/bank-pairs/dismiss", "{\"ids\":[\"" + pair + "\"]}", true),
                 new Route("POST", rows, "{\"answer\":\"NONE\",\"withTransactionId\":null}", true),

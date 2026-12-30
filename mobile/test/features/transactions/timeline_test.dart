@@ -48,6 +48,15 @@ void main() {
       expect(chip?.kind, ChipKind.whichAccount);
     });
 
+    test("2b. a bank's card payment waiting for the card's side says so (2026-12-30)", () {
+      final chip = rowChip(
+        _row('t1', {'categoryId': null}),
+        const RowSignals(waitingForCard: {'t1'}),
+      );
+      expect(chip?.kind, ChipKind.waitingForCard);
+      expect(chip?.kind.tone, ChipTone.warning);
+    });
+
     test('2. a card payment waiting for the bank says so, ahead of Needs a category', () {
       final chip = rowChip(_row('t1', {'categoryId': null}), const RowSignals(waiting: {'t1'}));
       expect(chip?.kind, ChipKind.waiting);

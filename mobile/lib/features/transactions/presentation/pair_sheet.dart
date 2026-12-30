@@ -4,9 +4,12 @@ import 'package:nightjar/core/cache/cached_resource.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
 import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
 import 'package:nightjar/features/transactions/data/transactions_repository.dart';
+import 'package:nightjar/features/transactions/domain/pair_choices.dart';
 import 'package:nightjar/features/transactions/domain/transaction.dart';
 import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
 
 Future<String?> showPairSheet(
@@ -22,10 +25,13 @@ Future<String?> showPairSheet(
 
 /// "This is a transfer…": choose the other half from the ledger (transfers.md, rule 12).
 ///
-/// **Nothing is suggested or preselected.** The candidates are the ledger's rows in other accounts
-/// that are not already legs, in ledger order, and the sheet says — before the button — that both
-/// rows lose their category and payee and stop counting as income or spending. Both versions are
-/// sent, so an edit elsewhere is a `409` rather than a silent overwrite.
+/// **Nothing is preselected.** The candidates are the rows the pair would take: another account,
+/// the other way round, not already a leg, not a balance correction ([pairChoices]). A synced row
+/// lists its likely other half first, tagged *Same amount* (ADR-0082's 2026-12-30 amendment; the
+/// server's suggestions and the ledger's own rows); a typed or imported row's list stays in ledger
+/// order (rule 12). The sheet says — before the button — that both rows lose their category and
+/// payee and stop counting as income or spending. Both versions are sent, so an edit elsewhere is
+/// a `409` rather than a silent overwrite.
 class PairSheet extends ConsumerStatefulWidget {
   const PairSheet({required this.row, required this.ledger, super.key});
 
@@ -41,8 +47,8 @@ class _PairSheetState extends ConsumerState<PairSheet> {
   String? _error;
   bool _busy = false;
 
-  List<Transaction> get _candidates =>
-      widget.ledger.where((t) => t.accountId != widget.row.accountId && !t.transfer).toList();
+  List<PairChoice> _choices(List<Transaction> suggestions) =>
+      pairChoices(widget.row, widget.ledger, suggestions: suggestions);
 
   Future<void> _pair() async {
     final other = _chosen;
@@ -69,7 +75,11 @@ class _PairSheetState extends ConsumerState<PairSheet> {
     final text = Theme.of(context).textTheme;
     final online = canWriteNow(ref);
     final row = widget.row;
-    final candidates = _candidates;
+    final suggestions = row.synced
+        ? ref.watch(pairSuggestionsProvider(row.id)).value ?? const <Transaction>[]
+        : const <Transaction>[];
+    final choices = _choices(suggestions);
+    final candidates = [for (final choice in choices) choice.row];
     final error = _error;
     String describe(Transaction t) =>
         l.pairing_candidate(context.date(t.date), t.accountName, context.money(t.amount));
@@ -100,11 +110,22 @@ class _PairSheetState extends ConsumerState<PairSheet> {
                   setState(() => _chosen = candidates.where((t) => t.id == id).firstOrNull),
               child: Column(
                 children: [
-                  for (final t in candidates)
+                  for (final choice in choices)
                     RadioListTile<String>(
-                      value: t.id,
-                      title: Text(describe(t)),
-                      subtitle: t.payeeName == null ? null : Text(t.payeeName!),
+                      key: ValueKey('pair-choice-${choice.row.id}'),
+                      value: choice.row.id,
+                      title: Text(describe(choice.row)),
+                      subtitle: choice.row.payeeName == null && !choice.sameAmount
+                          ? null
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: SpaceTokens.s1,
+                              children: [
+                                if (choice.row.payeeName case final String payee) Text(payee),
+                                if (choice.sameAmount)
+                                  StatusChip(tone: ChipTone.accent, label: l.pairing_sameAmount),
+                              ],
+                            ),
                     ),
                 ],
               ),

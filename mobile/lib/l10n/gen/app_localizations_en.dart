@@ -3542,6 +3542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_question_out => 'Which account did this go to?';
 
   @override
+  String bank_pairs_question_transfer(String account) {
+    return 'Is this a transfer to $account?';
+  }
+
+  @override
   String bank_pairs_rowIn(String amount, String account, String date) {
     return '$amount into $account · $date';
   }
@@ -3552,6 +3557,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_pairs_transferNo => 'No';
+
+  @override
+  String get bank_pairs_transferYes => 'Yes, pair them';
+
+  @override
   String get bank_pairs_undo => 'Undo';
 
   @override
@@ -3559,6 +3570,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_pairs_waiting => 'Card payment · waiting for your bank account';
+
+  @override
+  String get bank_pairs_waitingCard => 'Card payment · waiting for the card\'s side';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';
@@ -14489,6 +14503,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairing_paired => 'Paired into a transfer.';
+
+  @override
+  String get pairing_sameAmount => 'Same amount';
 
   @override
   String get pairing_split => 'Split';

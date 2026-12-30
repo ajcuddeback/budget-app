@@ -405,14 +405,179 @@ class PairMatcherTest {
         Outcome outcome = match(in, filed);
 
         assertThat(outcome.automatic()).isEmpty();
+        // Amended 2026-12-30: asked about the money that left, which is what reads as spending:
+        // "Is this a transfer to Savings?"
         assertThat(outcome.questions())
                 .singleElement()
                 .satisfies(
                         question -> {
-                            assertThat(question.row()).isEqualTo(in);
-                            assertThat(question.candidates()).containsExactly(filed);
+                            assertThat(question.row()).isEqualTo(filed);
+                            assertThat(question.candidates()).containsExactly(in);
+                            assertThat(question.transfer()).isTrue();
                         });
         assertThat(PairMatcher.clearlyOneMovement(filed, in)).isFalse();
+    }
+
+    // ------------------------------------------------------------------ amended 2026-12-30
+
+    private static final UUID JOINT_SAVINGS =
+            UUID.fromString("00000000-0000-4000-8000-000000000011");
+    private static final UUID JOINT_CHECKING =
+            UUID.fromString("00000000-0000-4000-8000-000000000012");
+
+    private static Row bankRow(
+            UUID account, String amount, String text, boolean categorised, String lastFour) {
+        return new Row(
+                UUID.randomUUID(),
+                account,
+                false,
+                "USD",
+                new BigDecimal(amount),
+                DAY,
+                text,
+                categorised,
+                lastFour);
+    }
+
+    @Test
+    void anOverdraftWhoseCheckingSideARuleFiledIsPairedWhenEitherLineNamesTheOtherAccount() {
+        // The owner's report: savings' line names checking's last four, and a rule filed the
+        // checking side. Before 2026-12-30 that was a question about the checking row only, and the
+        // savings row went on counting as spending.
+        Row out =
+                bankRow(
+                        JOINT_SAVINGS,
+                        "-612.40",
+                        "Overdraft to Joint Checking Overdraft: To Joint Checking 4412",
+                        false,
+                        "2201");
+        Row in = bankRow(JOINT_CHECKING, "612.40", "From Joint Savings Account", true, "4412");
+
+        Outcome outcome = match(out, in);
+
+        assertThat(outcome.automatic())
+                .singleElement()
+                .satisfies(
+                        pair -> {
+                            assertThat(pair.out()).isEqualTo(out);
+                            assertThat(pair.in()).isEqualTo(in);
+                        });
+        assertThat(outcome.questions()).isEmpty();
+
+        // The arriving line naming the leaving account is the same evidence.
+        Row named =
+                bankRow(JOINT_CHECKING, "612.40", "From Joint Savings Account 2201", true, "4412");
+        Row plain = bankRow(JOINT_SAVINGS, "-612.40", "Overdraft to Joint Checking", true, "2201");
+        assertThat(match(plain, named).automatic()).hasSize(1);
+    }
+
+    @Test
+    void lastFourCountOnlyAsANumberOfTheirOwnAndOnlyWhenTheAccountsAreKnown() {
+        assertThat(PairMatcher.namesLastFour("To Joint Checking 4412", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("TO CHK x4412", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("TO CHK •4412.", "4412")).isTrue();
+        assertThat(PairMatcher.namesLastFour("REF 144120", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("REF 44123", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("To 4412", null)).isFalse();
+        assertThat(PairMatcher.namesLastFour(null, "4412")).isFalse();
+
+        // No last four known (shared with another linked account, or none set): still asked.
+        Row out = bankRow(JOINT_SAVINGS, "-612.40", "To Joint Checking 4412", false, null);
+        Row in = bankRow(JOINT_CHECKING, "612.40", "From savings", true, null);
+        Outcome outcome = match(out, in);
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(q -> assertThat(q.transfer()).isTrue());
+    }
+
+    @Test
+    void namingTheAccountNeverPairsInterestARefundOrTwoPartners() {
+        Row interest = bankRow(JOINT_CHECKING, "12.00", "Interest from 2201", true, "4412");
+        Row out = bankRow(JOINT_SAVINGS, "-12.00", "To 4412", true, "2201");
+        assertThat(match(out, interest).automatic()).isEmpty();
+        assertThat(match(out, interest).questions()).hasSize(1);
+
+        // Two equal deposits: the leaving row is asked about, never guessed.
+        Row leaving = bankRow(JOINT_SAVINGS, "-50.00", "To Joint Checking 4412", false, "2201");
+        Row one = bankRow(JOINT_CHECKING, "50.00", "From savings", false, "4412");
+        Row two = bankRow(CHECKING, "50.00", "From savings", false, "9911");
+        Outcome outcome = match(leaving, one, two);
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        q -> {
+                            assertThat(q.row()).isEqualTo(leaving);
+                            assertThat(q.candidates()).containsExactlyInAnyOrder(one, two);
+                            assertThat(q.transfer()).isFalse();
+                        });
+    }
+
+    @Test
+    void theBanksSideOfACardPaymentWaitsForALinkedCardsSideWithinTheWindowOnly() {
+        Row bankSide =
+                bankRow(
+                        CHECKING,
+                        "-184.20",
+                        "Northbank Credit Card ACH: NORTHBANK CREDIT CRD",
+                        false,
+                        null);
+
+        Outcome waiting =
+                PairMatcher.match(List.of(bankSide), Set.of(), DAY.plusDays(5), Set.of("USD"));
+        assertThat(waiting.waiting())
+                .singleElement()
+                .satisfies(
+                        one -> {
+                            assertThat(one.row()).isEqualTo(bankSide);
+                            assertThat(one.state()).isEqualTo(PairMatcher.Waiting.WAITING);
+                        });
+        // Past the window: an ordinary row again, never "paid from outside".
+        assertThat(
+                        PairMatcher.match(
+                                        List.of(bankSide), Set.of(), DAY.plusDays(6), Set.of("USD"))
+                                .waiting())
+                .isEmpty();
+        // No linked card that could send its side, or another currency: nothing to wait for.
+        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, Set.of()).waiting())
+                .isEmpty();
+        assertThat(PairMatcher.match(List.of(bankSide), Set.of(), DAY, Set.of("GBP")).waiting())
+                .isEmpty();
+        // A row somebody filed is theirs to say.
+        Row filed = bankRow(CHECKING, "-184.20", "NORTHBANK CREDIT CRD", true, null);
+        assertThat(PairMatcher.match(List.of(filed), Set.of(), DAY, Set.of("USD")).waiting())
+                .isEmpty();
+        // An ordinary purchase never waits.
+        Row coffee = bankRow(CHECKING, "-4.20", "Corner Cafe", false, null);
+        assertThat(PairMatcher.match(List.of(coffee), Set.of(), DAY, Set.of("USD")).waiting())
+                .isEmpty();
+    }
+
+    @Test
+    void aBanksOwnCardPaymentLineIsReadOnTheLeavingSideOnly() {
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving("ACH: NORTHBANK CREDIT CRD")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving("Northbank Credit Card")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving("CITI EPAYMENT")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving("CREDIT CARD REFUND")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving("Corner Cafe")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPaymentLeaving(null)).isFalse();
+        // Money arriving on a card still needs a payment word.
+        assertThat(PairMatcher.looksLikeCardPayment("NORTHBANK CREDIT CRD")).isFalse();
+
+        // A bank row filed under a category that reads as a card payment pairs into the card.
+        Row card = row(CARD, "184.20", DAY, "USD", "PAYMENT THANK YOU");
+        Row bank =
+                new Row(
+                        UUID.randomUUID(),
+                        CHECKING,
+                        false,
+                        "USD",
+                        new BigDecimal("-184.20"),
+                        DAY,
+                        "ACH: NORTHBANK CREDIT CRD",
+                        true);
+        assertThat(match(card, bank).automatic()).hasSize(1);
     }
 
     @Test

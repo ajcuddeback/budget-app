@@ -290,6 +290,26 @@ export const PAIRS: BankPairOverview = {
 
 export const PAIR_QUESTIONS_ONLY: BankPairOverview = { ...PAIRS, paired: [] };
 
+/** The overdraft from savings into checking, whose checking side a rule filed (2026-12-30). */
+export const OVERDRAFT_OUT = pairRow({
+  transactionId: 'overdraft-out',
+  accountName: 'Joint Savings',
+  amount: '-612.4000',
+  date: '2026-12-28',
+});
+export const OVERDRAFT_IN = pairRow({
+  transactionId: 'overdraft-in',
+  accountName: 'Joint Checking',
+  amount: '612.4000',
+  date: '2026-12-28',
+});
+
+export const TRANSFER_QUESTION: BankPairOverview = {
+  paired: [],
+  questions: [{ row: OVERDRAFT_OUT, candidates: [OVERDRAFT_IN], kind: 'IS_TRANSFER' }],
+  waiting: [],
+};
+
 // --------------------------------------------------------------------------- the rest
 
 /** `GET /api/debts`: only `debts` is read here. */

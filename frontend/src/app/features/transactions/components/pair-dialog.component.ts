@@ -2,14 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { Account } from '../../accounts/data/account.models';
+import { PairChoice, pairChoices } from '../data/pair-choices';
 import { Transaction } from '../data/transaction.models';
-
-function outgoing(transaction: Transaction): boolean {
-  return transaction.amount.trimStart().startsWith('-');
-}
 
 /** What the person narrowed the list to, using the ledger's own account and date filters. */
 export interface PairFilter {
@@ -24,19 +22,28 @@ export interface PairFilter {
  * Presentational: the page fetches the rows and does the pairing. Three rules are visible here
  * (file-import.md rule 12):
  *
- * - **Nothing is chosen for you.** The rows are in ledger order, as the server sent them, and no
- *   radio is checked until the person checks one. There is no ranking, no "best match" and no
- *   preselection: a guess that was wrong would hide a real expense inside a transfer.
+ * - **Nothing is chosen for you.** No radio is checked until the person checks one: a guess that was
+ *   wrong would hide a real expense inside a transfer. A typed or imported row's list is in ledger
+ *   order, unranked. A synced row's list starts with its likely other half, tagged *Same amount*
+ *   (equal and opposite synced rows, nearest date first; ADR-0082's 2026-12-30 amendment), then the
+ *   rest in ledger order ({@link pairChoices}).
  * - **The loss is said before the button.** Both rows lose their category and payee and stop
  *   counting as income or spending; the sentence sits above the confirm button, always.
  * - **Only rows that could be the other half are listed**: not this row, not one in the same
- *   account, not one that is already a transfer leg, not one that went the same way. Those are the
- *   pair rules, not a guess: nothing is ranked, and amounts are not compared. That is display; the
- *   server checks every rule again and refuses with a code the alert renders.
+ *   account, not one that is already a transfer leg or a balance correction, not one that went the
+ *   same way. Those are the pair rules, not a guess. That is display; the server checks every rule
+ *   again and refuses with a code the alert renders.
  */
 @Component({
   selector: 'app-pair-dialog',
-  imports: [TranslatePipe, MoneyPipe, DateOnlyPipe, ModalDirective, ErrorAlertComponent],
+  imports: [
+    TranslatePipe,
+    MoneyPipe,
+    DateOnlyPipe,
+    ModalDirective,
+    ErrorAlertComponent,
+    ChipComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pair-dialog.component.html',
   styleUrl: './pair-dialog.component.css',
@@ -48,6 +55,8 @@ export class PairDialogComponent {
   readonly accounts = input.required<readonly Account[]>();
   /** One page of the ledger under the current filter, as the server sent it. */
   readonly candidates = input.required<readonly Transaction[]>();
+  /** A synced row's likely other half (`GET /api/bank-pairs/rows/{id}/suggestions`), or none. */
+  readonly suggestions = input<readonly Transaction[]>([]);
   readonly filter = input.required<PairFilter>();
   readonly loading = input(false);
   readonly busy = input(false);
@@ -67,21 +76,20 @@ export class PairDialogComponent {
     this.accounts().filter((account) => account.id !== this.row().accountId),
   );
 
-  protected readonly choices = computed(() => {
-    const row = this.row();
-    const rowOut = outgoing(row);
-    return this.candidates().filter(
+  /** The rows to choose from: the likely other half first for a synced row, then the page. */
+  protected readonly choices = computed<readonly PairChoice[]>(() => {
+    const filter = this.filter();
+    const inFilter = this.suggestions().filter(
       (candidate) =>
-        candidate.id !== row.id &&
-        candidate.accountId !== row.accountId &&
-        !candidate.transfer &&
-        // The other half went the other way. Read from the sign, never parsed.
-        outgoing(candidate) !== rowOut,
+        (!filter.accountId || candidate.accountId === filter.accountId) &&
+        (!filter.from || candidate.date >= filter.from) &&
+        (!filter.to || candidate.date <= filter.to),
     );
+    return pairChoices(this.row(), this.candidates(), inFilter);
   });
 
   protected readonly chosen = computed(
-    () => this.choices().find((candidate) => candidate.id === this.chosenId()) ?? null,
+    () => this.choices().find((choice) => choice.row.id === this.chosenId())?.row ?? null,
   );
 
   protected change(patch: Partial<PairFilter>): void {

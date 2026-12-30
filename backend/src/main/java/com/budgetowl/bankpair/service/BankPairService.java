@@ -100,8 +100,12 @@ public class BankPairService {
     public record Notice(
             BankAutoPair pair, TransactionView out, TransactionView in, boolean card) {}
 
-    /** A question, with the row and its candidates as the ledger shows them. */
-    public record Question(TransactionView row, List<TransactionView> candidates) {}
+    /**
+     * A question, with the row and its candidates as the ledger shows them; {@code transfer} for
+     * "Is this a transfer to {account}?" (one candidate, two bank accounts, amended 2026-12-30).
+     */
+    public record Question(
+            TransactionView row, List<TransactionView> candidates, boolean transfer) {}
 
     /** A card payment waiting for its other side, or asked about once the window passed. */
     public record Waiting(TransactionView row, PairMatcher.Waiting state, LocalDate askFrom) {}
@@ -301,9 +305,8 @@ public class BankPairService {
             questions.add(
                     new Question(
                             views.get(question.row().id()),
-                            question.candidates().stream()
-                                    .map(row -> views.get(row.id()))
-                                    .toList()));
+                            question.candidates().stream().map(row -> views.get(row.id())).toList(),
+                            question.transfer()));
         }
         List<Waiting> unmatched = new ArrayList<>();
         for (PairMatcher.Unmatched one : waiting) {
@@ -535,7 +538,14 @@ public class BankPairService {
             Snapshot now) {
         boolean asked = now.outcome().questionAbout(transactionId).isPresent();
         boolean waiting = now.outcome().waitingFor(transactionId).isPresent();
-        if (kind == BankRowAnswer.Kind.OUTSIDE ? !waiting : !(asked || waiting)) {
+        // "Paid from an account Nightjar Budget doesn't track?" is about money arriving on a card;
+        // a bank's side waiting for its card (amended 2026-12-30) is never answered that way.
+        boolean cardWaiting =
+                now.outcome()
+                        .waitingFor(transactionId)
+                        .filter(one -> one.row().arriving())
+                        .isPresent();
+        if (kind == BankRowAnswer.Kind.OUTSIDE ? !cardWaiting : !(asked || waiting)) {
             throw stale();
         }
         answers.saveAndFlush(BankRowAnswer.of(householdId, transactionId, kind));
@@ -640,9 +650,24 @@ public class BankPairService {
                         ? Map.of()
                         : payees.findAllByHouseholdIdAndIdIn(householdId, payeeIds).stream()
                                 .collect(Collectors.toMap(Payee::id, Payee::name));
+        // A last four names an account only when no other open linked account shares it.
+        Map<String, Long> fours =
+                open.values().stream()
+                        .map(Account::lastFour)
+                        .flatMap(Optional::stream)
+                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Set<String> cardCurrencies =
+                open.values().stream()
+                        .filter(Account::isCard)
+                        .map(account -> account.currency().getCurrencyCode())
+                        .collect(Collectors.toSet());
         List<Row> candidates = new ArrayList<>(found.size());
         for (Transaction row : found) {
             Account account = open.get(row.accountId());
+            String lastFour =
+                    account.lastFour()
+                            .filter(four -> fours.getOrDefault(four, 0L) == 1)
+                            .orElse(null);
             String text =
                     String.join(
                             " ", row.payeeId().map(names::get).orElse(""), row.note().orElse(""));
@@ -655,7 +680,8 @@ public class BankPairService {
                             row.amount(),
                             row.date(),
                             text,
-                            row.categoryId().isPresent()));
+                            row.categoryId().isPresent(),
+                            lastFour));
         }
         Set<RowPair> refused = new HashSet<>();
         if (!found.isEmpty()) {
@@ -664,7 +690,7 @@ public class BankPairService {
                 refused.add(RowPair.of(pair.outTransactionId(), pair.inTransactionId()));
             }
         }
-        return new Snapshot(open, PairMatcher.match(candidates, refused, today));
+        return new Snapshot(open, PairMatcher.match(candidates, refused, today, cardCurrencies));
     }
 
     /** The household's bank-linked accounts, {@code FOR UPDATE}, in Java UUID order. */
