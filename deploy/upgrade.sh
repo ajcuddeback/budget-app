@@ -17,6 +17,14 @@
 #                           loaded them yourself).
 #   --age-recipient KEY     passed to deploy/backup.sh,
 #   --gpg-recipient KEY     ...as is this.
+#   --min-free-gb N         free space needed, in GB, checked before the backup (default 5): on the
+#                           disk Docker keeps its images and the database on, and on the backup
+#                           folder's. If Docker's disk is short, its build cache is cleared first;
+#                           if that is not enough, it stops before the backup, having changed
+#                           nothing else. 0 skips the check.
+#   --no-prune              after a healthy upgrade, leave Docker's build cache and this install's
+#                           old (dangling) images alone. Without it they are removed then, and only
+#                           then, so the disk does not fill a little more with every upgrade.
 #   -h, --help              this text.
 #
 # It never rolls back by itself: whether to go back is a decision about your data, so it prints
@@ -36,6 +44,8 @@ backup_dir="${BACKUP_DIR:-}"
 ref=""
 pull=1
 build=1
+prune=1
+min_free_gb=5
 backup_args=()
 
 while [ $# -gt 0 ]; do
@@ -44,6 +54,10 @@ while [ $# -gt 0 ]; do
     --ref) ref="${2:?--ref needs a tag, branch or commit}"; shift 2 ;;
     --no-pull) pull=0; shift ;;
     --no-build) build=0; shift ;;
+    --no-prune) prune=0; shift ;;
+    --min-free-gb) min_free_gb="${2:?--min-free-gb needs a number of GB}"; shift 2
+      [[ "$min_free_gb" =~ ^[0-9]{1,4}$ ]] || die 2 "--min-free-gb must be a whole number of GB, such as 5"
+      min_free_gb=$((10#$min_free_gb)) ;;
     --age-recipient|--gpg-recipient) backup_args+=("$1" "${2:?$1 needs a key}"); shift 2 ;;
     -h|--help) print_help "$0"; exit 0 ;;
     *) die 2 "unknown option: $1 (see --help)" ;;
@@ -68,6 +82,11 @@ fi
 check_bcrypt_strength
 old_rev=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 old_schema=""
+
+# 0. Room to work. A disk that fills during an upgrade stops Postgres and leaves the app down, so
+#    this comes before the backup, which writes to disk. It may clear Docker's build cache, and
+#    nothing else; see check_disk_space in lib.sh.
+check_disk_space "$min_free_gb" "$backup_dir"
 
 # 1. The backup. If it fails, nothing else happens.
 ensure_db_up
@@ -132,6 +151,13 @@ dc up -d >&2
 log "Waiting for the app to become healthy (migrations run now)..."
 if wait_healthy "$API_SERVICE" 300; then
   log "Upgraded: $old_rev (schema ${old_schema:-none}) -> $new_rev (schema $(schema_version ""))."
+  # Only now, with the new version healthy: never after a failed build or health check. It never
+  # fails the upgrade (clean_up_after_upgrade in lib.sh).
+  if [ "$prune" -eq 1 ]; then
+    clean_up_after_upgrade || log "warning: the clean-up did not finish; the upgrade itself is fine"
+  else
+    log "Left Docker's build cache and old images alone (--no-prune)."
+  fi
   # What changed for the person running it: the CHANGELOG sections newer than the version they
   # had. Nothing when the code, or its CHANGELOG, did not change.
   if [ "$old_rev" != unknown ] && [ "$old_rev" != "$new_rev" ] && [ -f CHANGELOG.md ] \
