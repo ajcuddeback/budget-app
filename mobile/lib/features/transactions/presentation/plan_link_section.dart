@@ -164,10 +164,13 @@ class PlanLinkSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SheetFrame(
-    title: context.l10n.planLink_openFor(
-      planLinkActionLabel(context, transaction),
-      transaction.payeeName ?? transaction.accountName,
-    ),
+    // Money in not yet linked asks one short question (0.10.2).
+    title: !transaction.outgoing && !transaction.linkedToPlan
+        ? context.l10n.planLink_incomeTitle
+        : context.l10n.planLink_openFor(
+            planLinkActionLabel(context, transaction),
+            transaction.payeeName ?? transaction.accountName,
+          ),
     busy: false,
     children: [
       PlanLinkSection(

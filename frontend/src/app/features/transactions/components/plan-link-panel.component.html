@@ -1,10 +1,10 @@
 <section class="card plan-link" aria-labelledby="plan-link-title">
   <h3 class="card-title" id="plan-link-title" tabindex="-1" #heading>{{ titleKey() | t }}</h3>
 
-  @if (!linked()) {
+  @if (!linked() && outgoing()) {
     <p class="card-note">
       {{
-        (outgoing() ? 'planLink.billLede' : 'planLink.incomeLede')
+        'planLink.billLede'
           | t
             : {
                 amount: (transaction().amount | money: transaction().currency),
@@ -60,9 +60,12 @@
   } @else if (asking()) {
     <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
       <fieldset class="plan-link-choices">
-        <legend class="field-label">
-          {{ (outgoing() ? 'planLink.billLegend' : 'planLink.incomeLegend') | t }}
-        </legend>
+        @if (outgoing()) {
+          <legend class="field-label">{{ 'planLink.billLegend' | t }}</legend>
+        } @else {
+          <!-- The card's title already asks; the group keeps its name for assistive tech. -->
+          <legend class="visually-hidden">{{ 'planLink.incomeTitle' | t }}</legend>
+        }
         @for (bill of billChoices(); track billKey(bill)) {
           <label class="plan-link-choice">
             <input type="radio" formControlName="choice" [value]="billKey(bill)" />
@@ -98,18 +101,16 @@
             <input type="radio" formControlName="choice" [value]="incomeKey(paycheck)" />
             <span class="plan-link-choice-text">
               <span>
-                <bdi dir="auto">{{ paycheck.incomeSourceName }}</bdi>
-                ·
                 {{
-                  'planLink.expectedOn'
-                    | t
-                      : {
-                          date: (paycheck.payDate | dateOnly),
-                          amount: (paycheck.plannedAmount | money: transaction().currency),
-                        }
+                  'planLink.paycheckRow'
+                    | t: { name: paycheck.incomeSourceName, date: shortDate(paycheck.payDate) }
                 }}
               </span>
               <span class="cluster plan-link-tags">
+                <span>{{
+                  'planLink.planned'
+                    | t: { amount: (paycheck.plannedAmount | money: transaction().currency) }
+                }}</span>
                 @if (paycheck.suggested) {
                   <span class="tag">{{ suggestionTag(paycheck.suggestedBy) | t }}</span>
                 }
@@ -142,53 +143,24 @@
               />
               <span class="plan-link-choice-text">
                 <span>
-                  <bdi dir="auto">{{ paycheck.incomeSourceName }}</bdi>
-                  ·
                   {{
-                    'planLink.receivedOption'
+                    'planLink.receivedRow'
                       | t
                         : {
-                            date: (paycheck.payDate | dateOnly),
+                            name: paycheck.incomeSourceName,
+                            date: shortDate(paycheck.payDate),
                             amount: (paycheck.receivedAmount | money: transaction().currency),
                           }
                   }}
                 </span>
-                @if (paycheck.replaceable) {
-                  <span class="field-hint">
-                    <strong>{{ 'planLink.useBankDeposit' | t }}.</strong>
-                    {{
-                      'planLink.useBankDepositNote'
-                        | t
-                          : {
-                              amount: (paycheck.receivedAmount | money: transaction().currency),
-                              date: (paycheck.depositDate | dateOnly),
-                              account: paycheck.depositAccountName ?? transaction().accountName,
-                            }
-                    }}
-                  </span>
-                } @else {
-                  <span class="field-hint">{{ notReplaceableKey(paycheck) | t }}</span>
-                }
+                <span class="field-hint">{{
+                  (paycheck.replaceable ? 'planLink.useBankDeposit' : notReplaceableKey(paycheck))
+                    | t
+                }}</span>
               </span>
             </label>
           }
         </fieldset>
-      }
-
-      @if (chosenPaycheck(); as paycheck) {
-        @if (differenceOf(paycheck)) {
-          <!-- The deposit's own amount is what is received; the paycheck's plan is not touched. -->
-          <p class="field-hint">
-            {{
-              'planLink.incomeAmountNote'
-                | t
-                  : {
-                      paid: (paidSize() | money: transaction().currency),
-                      planned: (paycheck.plannedAmount | money: transaction().currency),
-                    }
-            }}
-          </p>
-        }
       }
 
       @if (chosenBill(); as bill) {

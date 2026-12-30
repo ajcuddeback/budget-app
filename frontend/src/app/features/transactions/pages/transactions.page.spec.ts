@@ -1050,7 +1050,7 @@ describe('TransactionsPage', () => {
       expect(rowNamed(fixture, 'Tesco').textContent).toContain('Acme pay received');
     });
 
-    it('asks "Is this a paycheck you expected?" for money in, from the row, and links it without a rule', async () => {
+    it('asks "Which paycheck is this?" for money in, from the row, and links it without a rule', async () => {
       const deposit: Transaction = { ...SHOP, id: 't9', amount: '1200.0000', payeeName: 'Acme' };
       const fixture = await render({ transactions: [deposit] });
       planLinks.candidates.mockReturnValue(
@@ -1076,7 +1076,7 @@ describe('TransactionsPage', () => {
 
       await openMatch(fixture, 'Acme');
 
-      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(text(fixture)).toContain('Which paycheck is this?');
       expect(root(fixture).querySelector('input[type=checkbox]')).toBeNull();
       buttonNamed(root(fixture), /Mark paycheck received/).click();
       await settle(fixture);
@@ -1163,20 +1163,21 @@ describe('TransactionsPage', () => {
         ...extra,
       });
 
-      it('says how much more than planned, and what linking counts', async () => {
+      it('says how much more than planned, in one short tag', async () => {
         const fixture = await render({ transactions: [deposit] });
         planLinks.candidates.mockReturnValue(of(question({ income: [open] })));
         planLinks.attach.mockReturnValue(of({}));
 
         await openMatch(fixture, 'Northwind Pay');
 
-        expect(text(fixture)).toContain('£150.00 more than planned');
+        expect(text(fixture)).toContain('+£150.00');
+        expect(text(fixture)).toContain('Paycheck · 11 Nov');
+        expect(text(fixture)).toContain('£2,000.00 planned');
         expect(text(fixture)).not.toContain('Amount differs');
         root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
         await settle(fixture);
-        expect(text(fixture)).toContain(
-          'Counts £2,150.00 as received this month, not the £2,000.00 planned.',
-        );
+        // One short line per item: no sentence explaining what linking counts.
+        expect(text(fixture)).not.toContain('as received this month');
         buttonNamed(root(fixture), /Mark paycheck received/).click();
         await settle(fixture);
         expect(planLinks.attach).toHaveBeenCalledWith('t9', {
@@ -1193,7 +1194,7 @@ describe('TransactionsPage', () => {
 
         await openMatch(fixture, 'Northwind Pay');
 
-        expect(text(fixture)).toContain('£50.00 less than planned');
+        expect(text(fixture)).toContain('−£50.00');
       });
 
       it('offers a paycheck marked received by hand, and replaces its recorded deposit', async () => {
@@ -1203,13 +1204,12 @@ describe('TransactionsPage', () => {
 
         await openMatch(fixture, 'Northwind Pay');
 
-        expect(text(fixture)).toContain('Already marked received');
-        expect(text(fixture)).toContain(
-          'Removes the £2,000.00 deposit recorded on 11 Nov 2026 in Riverbank Checking. Counted once.',
-        );
+        expect(text(fixture)).toContain('Already received');
+        expect(text(fixture)).toContain('Northwind Pay · 11 Nov · £2,000.00');
+        expect(text(fixture)).toContain('Use this deposit instead');
         root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
         await settle(fixture);
-        buttonNamed(root(fixture), /Use this bank deposit instead/).click();
+        buttonNamed(root(fixture), /Use this deposit instead/).click();
         await settle(fixture);
 
         expect(planLinks.attach).toHaveBeenCalledWith('t9', {
@@ -1217,7 +1217,7 @@ describe('TransactionsPage', () => {
           payDate: '2026-11-11',
           replaceRecordedDeposit: true,
         });
-        expect(text(fixture)).toContain('The paycheck uses this bank deposit now, counted once.');
+        expect(text(fixture)).toContain('Linked. The paycheck uses this deposit.');
       });
 
       it('says why a recorded deposit stays, and cannot choose it', async () => {
@@ -1232,7 +1232,7 @@ describe('TransactionsPage', () => {
 
         await openMatch(fixture, 'Northwind Pay');
 
-        expect(text(fixture)).toContain("That deposit is reconciled, so it can't be removed here.");
+        expect(text(fixture)).toContain('Reconciled, so it stays.');
         expect(root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.disabled).toBe(
           true,
         );
@@ -1246,13 +1246,13 @@ describe('TransactionsPage', () => {
 
         await openMatch(fixture, 'Northwind Pay');
 
-        expect(text(fixture)).toContain('No paychecks expected near this date.');
-        buttonNamed(root(fixture), /Show every paycheck/).click();
+        expect(text(fixture)).toContain('No paychecks near this date.');
+        buttonNamed(root(fixture), /Show all paychecks/).click();
         await settle(fixture);
 
         expect(planLinks.candidates).toHaveBeenLastCalledWith('t9', true);
         expect(text(fixture)).toContain('Paycheck');
-        expect(() => buttonNamed(root(fixture), /Show every paycheck/)).toThrow();
+        expect(() => buttonNamed(root(fixture), /Show all paychecks/)).toThrow();
       });
     });
 
@@ -1281,7 +1281,7 @@ describe('TransactionsPage', () => {
 
       await openMatch(fixture, 'Acme');
 
-      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(text(fixture)).toContain('Which paycheck is this?');
       expect(text(fixture)).not.toContain('Received, no deposit');
     });
 

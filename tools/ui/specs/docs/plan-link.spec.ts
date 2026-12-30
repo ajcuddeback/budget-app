@@ -151,11 +151,11 @@ test('@doc link money in to a paycheck', async ({ page, doc }) => {
     { highlight: match, step: 3 },
   );
   await match.click();
-  const question = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
+  const question = page.getByRole('region', { name: 'Which paycheck is this?' });
   await expect(question).toBeVisible();
   await doc.capture(
     'paycheck-question',
-    'The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.',
+    'The Which paycheck is this? card with the Salary paycheck picked and Mark paycheck received below it.',
     { focus: question, step: 4 },
   );
 });

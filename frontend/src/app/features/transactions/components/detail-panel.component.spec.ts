@@ -305,7 +305,7 @@ describe('DetailPanelComponent: an ordinary row', () => {
       const { root } = await render(DEPOSIT, { candidates: INCOME });
 
       expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
-        'No paychecks expected near this date',
+        'No paychecks near this date',
       );
       expect(root.textContent).not.toContain('Match to a bill or debt');
       expect(root.textContent).not.toContain('Nothing due near this date');
@@ -317,7 +317,7 @@ describe('DetailPanelComponent: an ordinary row', () => {
       });
 
       expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
-        'Could be Paycheck, expected Wednesday 11 Nov',
+        'Maybe Paycheck, 11 Nov',
       );
     });
 
@@ -333,7 +333,7 @@ describe('DetailPanelComponent: an ordinary row', () => {
       });
 
       expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
-        'Looks like Northwind Pay, expected Wednesday 11 Nov',
+        'Maybe Northwind Pay, 11 Nov',
       );
     });
 
@@ -358,7 +358,7 @@ describe('DetailPanelComponent: an ordinary row', () => {
       });
 
       expect(buttonNamed(root, /Match to a paycheck/).textContent).toContain(
-        'Could be Northwind Pay of Wednesday 11 Nov, already marked received',
+        'Maybe Northwind Pay, 11 Nov (received)',
       );
     });
   });

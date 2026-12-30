@@ -455,22 +455,22 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
       }
       return l.transactions_panel_nothingDue;
     }
-    // Money in (0.10.2): the suggestion, else the nearest paycheck the list holds, else one
-    // already marked received this deposit could stand in for. Before, a paycheck the server
-    // listed but did not suggest read "Nothing due near this date", and the owner stopped there.
+    // Money in (0.10.2): one short line, the suggestion else the nearest paycheck listed, else one
+    // already received this deposit could stand in for. Before, a listed paycheck the server did
+    // not suggest read "Nothing due near this date", and the owner stopped there.
     final income = found?.income ?? const <IncomeCandidate>[];
     final paycheck = income.where((one) => one.suggested).firstOrNull ?? income.firstOrNull;
     if (paycheck != null) {
-      final day = paycheck.payDate.dayHeading(context.localeName);
-      return paycheck.suggested
-          ? l.transactions_panel_looksLikePaycheck(paycheck.incomeSourceName, day)
-          : l.transactions_panel_nearestPaycheck(paycheck.incomeSourceName, day);
+      return l.transactions_panel_maybePaycheck(
+        paycheck.incomeSourceName,
+        paycheck.payDate.short(context.localeName),
+      );
     }
     final received = found?.received.firstOrNull;
     if (received != null) {
-      return l.transactions_panel_receivedPaycheck(
+      return l.transactions_panel_maybePaycheckReceived(
         received.incomeSourceName,
-        received.payDate.dayHeading(context.localeName),
+        received.payDate.short(context.localeName),
       );
     }
     return l.transactions_panel_nothingExpected;

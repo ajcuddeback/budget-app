@@ -1320,7 +1320,7 @@ export class TransactionsPage {
   }
 
   /**
-   * "Show every paycheck" (0.10.2): the same question over the wider list. A read that fails keeps
+   * "Show all paychecks" (0.10.2): the same question over the wider list. A read that fails keeps
    * the list shown and says so; one that lands after the question closed is dropped.
    */
   protected async widenPlanLink(): Promise<void> {

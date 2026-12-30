@@ -15547,7 +15547,7 @@
   "@error_debt_payment_transaction_linked": {
     "description": "Web en.json \"error.debt-payment-transaction-linked\"."
   },
-  "error_deposit_not_replaceable": "That paycheck's deposit can't be removed here. Delete it in Transactions first.",
+  "error_deposit_not_replaceable": "That deposit can't be replaced. Delete it in Transactions first.",
   "@error_deposit_not_replaceable": {
     "description": "Web en.json \"error.deposit-not-replaceable\"."
   },
@@ -22407,7 +22407,7 @@
   "@planLink_doneIncome": {
     "description": "Web en.json \"planLink.doneIncome\"."
   },
-  "planLink_doneReplaced": "Linked. The paycheck uses this bank deposit now, counted once.",
+  "planLink_doneReplaced": "Linked. The paycheck uses this deposit.",
   "@planLink_doneReplaced": {
     "description": "Web en.json \"planLink.doneReplaced\"."
   },
@@ -22423,58 +22423,15 @@
       }
     }
   },
-  "planLink_expectedOn": "{date}, {amount} planned",
-  "@planLink_expectedOn": {
-    "description": "Web en.json \"planLink.expectedOn\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "planLink_fewerDates": "Only the nearest dates",
   "@planLink_fewerDates": {
     "description": "Web en.json \"planLink.fewerDates\"."
   },
-  "planLink_incomeAmountNote": "Counts {paid} as received this month, not the {planned} planned.",
-  "@planLink_incomeAmountNote": {
-    "description": "Web en.json \"planLink.incomeAmountNote\".",
-    "placeholders": {
-      "paid": {
-        "type": "String"
-      },
-      "planned": {
-        "type": "String"
-      }
-    }
-  },
-  "planLink_incomeLede": "{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.",
-  "@planLink_incomeLede": {
-    "description": "Web en.json \"planLink.incomeLede\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "payee": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "planLink_incomeLegend": "Which paycheck?",
-  "@planLink_incomeLegend": {
-    "description": "Web en.json \"planLink.incomeLegend\"."
-  },
-  "planLink_incomeTitle": "Is this a paycheck you expected?",
+  "planLink_incomeTitle": "Which paycheck is this?",
   "@planLink_incomeTitle": {
     "description": "Web en.json \"planLink.incomeTitle\"."
   },
-  "planLink_lessThanPlanned": "{amount} less than planned",
+  "planLink_lessThanPlanned": "−{amount}",
   "@planLink_lessThanPlanned": {
     "description": "Web en.json \"planLink.lessThanPlanned\".",
     "placeholders": {
@@ -22535,7 +22492,7 @@
       }
     }
   },
-  "planLink_moreThanPlanned": "{amount} more than planned",
+  "planLink_moreThanPlanned": "+{amount}",
   "@planLink_moreThanPlanned": {
     "description": "Web en.json \"planLink.moreThanPlanned\".",
     "placeholders": {
@@ -22548,11 +22505,11 @@
   "@planLink_none": {
     "description": "Web en.json \"planLink.none\"."
   },
-  "planLink_noneIncome": "No paychecks expected near this date. Show every paycheck to pick one.",
+  "planLink_noneIncome": "No paychecks near this date.",
   "@planLink_noneIncome": {
     "description": "Web en.json \"planLink.noneIncome\"."
   },
-  "planLink_noneWider": "No open paychecks to link this to. Add the income on Budget first.",
+  "planLink_noneWider": "No open paychecks. Add the income on Budget.",
   "@planLink_noneWider": {
     "description": "Web en.json \"planLink.noneWider\"."
   },
@@ -22560,19 +22517,19 @@
   "@planLink_notNow": {
     "description": "Web en.json \"planLink.notNow\"."
   },
-  "planLink_notReplaceable_EDITED": "That deposit has details you added, so it stays. Delete it in Transactions first.",
+  "planLink_notReplaceable_EDITED": "Has your changes, so it stays.",
   "@planLink_notReplaceable_EDITED": {
     "description": "Web en.json \"planLink.notReplaceable.EDITED\"."
   },
-  "planLink_notReplaceable_FROM_BANK": "That deposit came from your bank, so it can't be removed here.",
+  "planLink_notReplaceable_FROM_BANK": "From your bank, so it stays.",
   "@planLink_notReplaceable_FROM_BANK": {
     "description": "Web en.json \"planLink.notReplaceable.FROM_BANK\"."
   },
-  "planLink_notReplaceable_RECONCILED": "That deposit is reconciled, so it can't be removed here.",
+  "planLink_notReplaceable_RECONCILED": "Reconciled, so it stays.",
   "@planLink_notReplaceable_RECONCILED": {
     "description": "Web en.json \"planLink.notReplaceable.RECONCILED\"."
   },
-  "planLink_notReplaceable_TRANSFER": "That deposit is part of a transfer now, so it can't be removed here.",
+  "planLink_notReplaceable_TRANSFER": "Part of a transfer, so it stays.",
   "@planLink_notReplaceable_TRANSFER": {
     "description": "Web en.json \"planLink.notReplaceable.TRANSFER\"."
   },
@@ -22612,11 +22569,32 @@
   "@planLink_overdue": {
     "description": "Web en.json \"planLink.overdue\"."
   },
+  "planLink_paycheckRow": "{name} · {date}",
+  "@planLink_paycheckRow": {
+    "description": "Web en.json \"planLink.paycheckRow\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "planLink_phone_suggested": "Suggested",
   "@planLink_phone_suggested": {
     "description": "Mobile only (l10n/mobile.en.json \"planLink.phone.suggested\")."
   },
-  "planLink_receivedLegend": "Already marked received",
+  "planLink_planned": "{amount} planned",
+  "@planLink_planned": {
+    "description": "Web en.json \"planLink.planned\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planLink_receivedLegend": "Already received",
   "@planLink_receivedLegend": {
     "description": "Web en.json \"planLink.receivedLegend\"."
   },
@@ -22624,10 +22602,13 @@
   "@planLink_receivedNoDeposit": {
     "description": "Web en.json \"planLink.receivedNoDeposit\"."
   },
-  "planLink_receivedOption": "{date}, {amount} received",
-  "@planLink_receivedOption": {
-    "description": "Web en.json \"planLink.receivedOption\".",
+  "planLink_receivedRow": "{name} · {date} · {amount}",
+  "@planLink_receivedRow": {
+    "description": "Web en.json \"planLink.receivedRow\".",
     "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       },
@@ -22686,7 +22667,7 @@
       }
     }
   },
-  "planLink_showAllPaychecks": "Show every paycheck",
+  "planLink_showAllPaychecks": "Show all paychecks",
   "@planLink_showAllPaychecks": {
     "description": "Web en.json \"planLink.showAllPaychecks\"."
   },
@@ -22710,24 +22691,9 @@
   "@planLink_unlinked": {
     "description": "Web en.json \"planLink.unlinked\"."
   },
-  "planLink_useBankDeposit": "Use this bank deposit instead",
+  "planLink_useBankDeposit": "Use this deposit instead",
   "@planLink_useBankDeposit": {
     "description": "Web en.json \"planLink.useBankDeposit\"."
-  },
-  "planLink_useBankDepositNote": "Removes the {amount} deposit recorded on {date} in {account}. Counted once.",
-  "@planLink_useBankDepositNote": {
-    "description": "Web en.json \"planLink.useBankDepositNote\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "account": {
-        "type": "String"
-      }
-    }
   },
   "plannedExtra_add": "Add a planned extra",
   "@plannedExtra_add": {
@@ -26538,18 +26504,6 @@
       }
     }
   },
-  "transactions_panel_looksLikePaycheck": "Looks like {name}, expected {date}",
-  "@transactions_panel_looksLikePaycheck": {
-    "description": "Web en.json \"transactions.panel.looksLikePaycheck\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_panel_match": "Match to a bill or debt",
   "@transactions_panel_match": {
     "description": "Web en.json \"transactions.panel.match\"."
@@ -26558,13 +26512,9 @@
   "@transactions_panel_matchIncome": {
     "description": "Web en.json \"transactions.panel.matchIncome\"."
   },
-  "transactions_panel_more": "More for this row",
-  "@transactions_panel_more": {
-    "description": "Web en.json \"transactions.panel.more\"."
-  },
-  "transactions_panel_nearestPaycheck": "Could be {name}, expected {date}",
-  "@transactions_panel_nearestPaycheck": {
-    "description": "Web en.json \"transactions.panel.nearestPaycheck\".",
+  "transactions_panel_maybePaycheck": "Maybe {name}, {date}",
+  "@transactions_panel_maybePaycheck": {
+    "description": "Web en.json \"transactions.panel.maybePaycheck\".",
     "placeholders": {
       "name": {
         "type": "String"
@@ -26574,11 +26524,27 @@
       }
     }
   },
+  "transactions_panel_maybePaycheckReceived": "Maybe {name}, {date} (received)",
+  "@transactions_panel_maybePaycheckReceived": {
+    "description": "Web en.json \"transactions.panel.maybePaycheckReceived\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_more": "More for this row",
+  "@transactions_panel_more": {
+    "description": "Web en.json \"transactions.panel.more\"."
+  },
   "transactions_panel_nothingDue": "Nothing due near this date",
   "@transactions_panel_nothingDue": {
     "description": "Web en.json \"transactions.panel.nothingDue\"."
   },
-  "transactions_panel_nothingExpected": "No paychecks expected near this date",
+  "transactions_panel_nothingExpected": "No paychecks near this date",
   "@transactions_panel_nothingExpected": {
     "description": "Web en.json \"transactions.panel.nothingExpected\"."
   },
@@ -26602,18 +26568,6 @@
   "transactions_panel_putInEnvelope": "Put in an envelope",
   "@transactions_panel_putInEnvelope": {
     "description": "Web en.json \"transactions.panel.putInEnvelope\"."
-  },
-  "transactions_panel_receivedPaycheck": "Could be {name} of {date}, already marked received",
-  "@transactions_panel_receivedPaycheck": {
-    "description": "Web en.json \"transactions.panel.receivedPaycheck\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "transactions_panel_stillPending": "Still pending. The amount may change when it clears.",
   "@transactions_panel_stillPending": {
