@@ -60,8 +60,9 @@ deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; 
     build cache and measures again. If that is not enough, it stops having changed nothing else, and
     says what to free.
   - **After a healthy upgrade, and only then**, it removes this Compose project's dangling images
-    and the build cache beyond the newest 2 GB, and logs what that reclaimed. `--no-prune` skips
-    this. A failed clean-up is a warning, never a failed upgrade.
+    and the build cache beyond the newest 2 GB, and logs what that reclaimed. This happens after
+    it has printed the backup's path and the way back. `--no-prune` skips it. A failed, hung or
+    interrupted clean-up is a warning, never a failed upgrade.
 
   It **never** prunes volumes, containers or the whole system, and never uses `-a`. The database
   lives in a volume. A rollback rebuilds the old commit, so it needs no old image.

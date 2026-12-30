@@ -151,13 +151,6 @@ dc up -d >&2
 log "Waiting for the app to become healthy (migrations run now)..."
 if wait_healthy "$API_SERVICE" 300; then
   log "Upgraded: $old_rev (schema ${old_schema:-none}) -> $new_rev (schema $(schema_version ""))."
-  # Only now, with the new version healthy: never after a failed build or health check. It never
-  # fails the upgrade (clean_up_after_upgrade in lib.sh).
-  if [ "$prune" -eq 1 ]; then
-    clean_up_after_upgrade || log "warning: the clean-up did not finish; the upgrade itself is fine"
-  else
-    log "Left Docker's build cache and old images alone (--no-prune)."
-  fi
   # What changed for the person running it: the CHANGELOG sections newer than the version they
   # had. Nothing when the code, or its CHANGELOG, did not change.
   if [ "$old_rev" != unknown ] && [ "$old_rev" != "$new_rev" ] && [ -f CHANGELOG.md ] \
@@ -173,6 +166,18 @@ if wait_healthy "$API_SERVICE" 300; then
   fi
   log "Pre-upgrade backup: $backup"
   rollback_help
+  # Only now, with the new version healthy (never after a failed build or health check), and only
+  # after the backup's path and the way back are on screen, so nothing here can hide them. Ctrl-C
+  # is ignored from here on, and the clean-up runs in a child under a time limit, so neither a
+  # hung Docker nor an interrupt can turn this upgrade into a failed one (clean_up_in_child).
+  if [ "$prune" -eq 1 ]; then
+    trap '' INT
+    log ""
+    clean_up_in_child || true
+  else
+    log "Left Docker's build cache and old images alone (--no-prune)."
+  fi
+  exit 0
 else
   log "The app did not become healthy. Its log: docker compose logs $API_SERVICE"
   log "A migration that fails rolls back on its own, but migrations before it in the same upgrade"

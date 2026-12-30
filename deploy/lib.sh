@@ -448,15 +448,28 @@ docker_root() {
   printf '%s' "$root"
 }
 
-# disk_free_kb <path> — KiB free to an ordinary user on the filesystem holding <path>; empty if
-# df cannot say. disk_mount — its mount point. disk_fs — which filesystem it is, to tell two apart:
-# the device number and df's device, not the mount point, because dockerd mounts its own data
-# folder onto itself and the same disk would show up twice. None of them fails: under set -e, a
-# failed df must not stop an upgrade.
-df_line()      { { df -Pk -- "$1" 2>/dev/null || true; } | awk 'NR == 2'; }
-disk_free_kb() { df_line "$1" | awk '$4 ~ /^[0-9]+$/ { print $4 }'; }
-disk_fs()      { printf '%s %s' "$(stat -c %d -- "$1" 2>/dev/null || true)" "$(df_line "$1" | awk '{ print $1 }')"; }
-disk_mount()   { df_line "$1" | awk '{ print $6 }'; }
+# df_field <field> <path> — one of df's --output fields (avail, source, target) for the filesystem
+# holding <path>. One field per line, so a device or mount point with spaces in it cannot shift a
+# column. Empty if this df cannot say (--output is GNU's).
+df_field() { { df -k --output="$1" -- "$2" 2>/dev/null || true; } | awk 'NR == 2 { sub(/^[ \t]+/, ""); sub(/[ \t]+$/, ""); print }'; }
+
+# disk_free_kb <path> — KiB free to an ordinary user on the filesystem holding <path>: df's
+# "avail", else `stat -f` (free blocks times block size). A negative "avail" (root's reserve in
+# use) counts as 0. Empty if neither can say. disk_mount — its mount point, else <path> itself.
+# disk_fs — which filesystem it is, to tell two apart: the device number and df's device, not the
+# mount point, because dockerd mounts its own data folder onto itself and the same disk would show
+# up twice. None of them fails: under set -e, a failed df must not stop an upgrade.
+disk_free_kb() {
+  local v
+  v=$(df_field avail "$1")
+  if [[ "$v" =~ ^-[0-9]+$ ]]; then printf '0'; return 0; fi
+  if [[ "$v" =~ ^[0-9]+$ ]]; then printf '%s' "$v"; return 0; fi
+  v=$(stat -f -c '%a %S' -- "$1" 2>/dev/null || true)
+  [[ "$v" =~ ^[0-9]+\ [0-9]+$ ]] || return 0
+  awk -v a="${v% *}" -v s="${v#* }" 'BEGIN { printf "%.0f", a * s / 1024 }'
+}
+disk_fs()    { printf '%s|%s' "$(stat -c %d -- "$1" 2>/dev/null || true)" "$(df_field source "$1")"; }
+disk_mount() { local m; m=$(df_field target "$1"); printf '%s' "${m:-$1}"; }
 kb_as_gb()     { awk -v kb="$1" 'BEGIN { printf "%.1f", kb / 1048576 }'; }
 
 # existing_folder <path> — <path>, or the nearest folder above it that exists: where a folder that
@@ -475,19 +488,27 @@ reclaimed() { printf '%s\n' "$1" | sed -n 's/^Total\( reclaimed space\)\{0,1\}:[
 # much of the most recently used. Prints what Docker says it reclaimed; fails only if every form
 # fails. The flag for <keep> changed: --max-used-space from Docker 28, --keep-storage before it.
 # (From 28, --keep-storage is an alias of --reserved-space, which on its own keeps nothing.) A
-# Docker refuses a flag it does not know before it prunes anything, so each is tried in turn, and
-# a plain prune last.
+# Docker refuses a flag it does not know before it prunes anything, so the next form is tried ONLY
+# when Docker said the flag is unknown, and a plain prune last. Any other failure is reported and
+# nothing more is tried: a Docker that failed for another reason is not asked to prune harder.
 prune_build_cache() {
   local keep="${1:-}" out flag
   if [ -n "$keep" ]; then
     for flag in --max-used-space --keep-storage; do
-      if out=$(docker builder prune --force "$flag" "$keep" 2>/dev/null); then
+      if out=$(docker builder prune --force "$flag" "$keep" 2>&1); then
         reclaimed "$out"
         return 0
       fi
+      if ! grep -qiE 'unknown (flag|option)|flag provided but not defined' <<<"$out"; then
+        log "warning: docker builder prune failed: $(head -1 <<<"$out")"
+        return 1
+      fi
     done
   fi
-  out=$(docker builder prune --force 2>/dev/null) || return 1
+  if ! out=$(docker builder prune --force 2>&1); then
+    log "warning: docker builder prune failed: $(head -1 <<<"$out")"
+    return 1
+  fi
   reclaimed "$out"
 }
 
@@ -543,8 +564,16 @@ check_disk_space() {
       log "warning: could not clear Docker's build cache"
     fi
     cleared=1
+    # It was short a moment ago: a disk that cannot be measured now is no proof it has room.
+    local had_bfree="$bfree"
     dfree=$(disk_free_kb "$root")
-    [ -z "$bfree" ] || bfree=$(disk_free_kb "$bpath")
+    [ -z "$had_bfree" ] || bfree=$(disk_free_kb "$bpath")
+    if [ -z "$dfree" ] || { [ -n "$had_bfree" ] && [ -z "$bfree" ]; }; then
+      log "Docker's disk was short before its build cache was cleared, and free space cannot be"
+      log "measured now. Nothing else was changed: no backup was taken, and nothing was fetched,"
+      log "built or restarted. Check the space with df, then run this again."
+      die 1 "could not measure free disk space again; nothing was upgraded"
+    fi
   fi
 
   local docker_short=0 backup_short=0
@@ -578,6 +607,29 @@ check_disk_space() {
   log "  Never remove a Docker volume: the database is in one."
   log "Then run this again. If you are sure there is room, --min-free-gb N sets a lower limit."
   die 1 "not enough free disk space; nothing was upgraded"
+}
+
+# Where this file is, so a child shell can source it (clean_up_in_child).
+LIB_SH="${BASH_SOURCE[0]}"
+CLEANUP_TIMEOUT="${CLEANUP_TIMEOUT:-900}"
+
+# clean_up_in_child — clean_up_after_upgrade in a child bash under `timeout`, in a process group of
+# its own (timeout without --foreground makes one), so a hung Docker or a Ctrl-C at the terminal
+# cannot reach it or turn a finished upgrade into a failed one. Without `timeout`, in this shell.
+clean_up_in_child() {
+  local code=0
+  if ! command -v timeout >/dev/null 2>&1; then
+    clean_up_after_upgrade
+    return 0
+  fi
+  timeout "$CLEANUP_TIMEOUT" bash -c '. "$1" && clean_up_after_upgrade' bash "$LIB_SH" || code=$?
+  if [ "$code" -eq 124 ]; then
+    log "warning: the clean-up did not finish within $CLEANUP_TIMEOUT seconds and was stopped; the"
+    log "         upgrade itself is fine"
+  elif [ "$code" -ne 0 ]; then
+    log "warning: the clean-up stopped early (exit $code); the upgrade itself is fine"
+  fi
+  return 0
 }
 
 # clean_up_after_upgrade — only after a healthy upgrade. Removes this project's dangling images,
