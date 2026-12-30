@@ -28,7 +28,7 @@ void main() {
     await bankPhone(tester, shape);
     await openBank(tester);
     await revealIn(tester, find.text('Which account paid this?'));
-    expect(find.textContaining(r'$250.00 into Amex'), findsOneWidget);
+    expect(find.textContaining(r'$250.00 into Citi'), findsOneWidget);
     expect(find.textContaining('Vault savings ·'), findsNothing);
     await tapVisible(tester, find.text('Choose the account'));
     await tapVisible(tester, find.textContaining('Vault savings ·'));
@@ -105,7 +105,7 @@ void main() {
       pairs: pairOverview(
         waiting: [
           {
-            'row': pairRow(id, accountName: 'Amex', amount: '40.0000'),
+            'row': pairRow(id, accountName: 'Citi', amount: '40.0000'),
             'state': 'WAITING',
             'askFrom': '2026-08-25',
           },

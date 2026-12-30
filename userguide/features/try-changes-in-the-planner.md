@@ -38,7 +38,7 @@ You can keep up to 10 scenarios, and each can hold up to 100 changes.
    screen the first scenario opens beside the list. If you have none yet, the page says
    _"Nothing to compare yet"_.
 
-   ![The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has, and the What if… tab highlighted.](../images/try-changes-in-the-planner--list.png)
+   ![The What if… page: a list of two scenarios, Pay the car off early and New job in March, each with how many changes it has, and the What if… tab highlighted.](../images/try-changes-in-the-planner--list.png)
 
 2. Select **New scenario**.
 

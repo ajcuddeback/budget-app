@@ -37,7 +37,7 @@ const CARD: Debt = {
   name: 'Visa',
   kind: 'CREDIT_CARD',
   type: 'CREDIT_CARD',
-  servicer: 'Chase',
+  servicer: 'Northbank',
   currency: 'GBP',
   balance: '6180.0000',
   balanceSource: 'CONFIRMED',

@@ -18,7 +18,7 @@ import { CardPaymentRow, ImportAttention, LikelyMatch, SameOne } from './import.
 const match = (sameOffered = true): LikelyMatch => ({
   transactionId: 't1',
   date: '2026-11-03',
-  payeeName: 'AMEX',
+  payeeName: 'CITI',
   amount: '-120.0000',
   adoptable: { date: true, payee: false },
   sameOffered,
@@ -29,7 +29,7 @@ const suspected = (row: number, likelyMatch?: LikelyMatch): ImportAttention => (
   kind: 'SUSPECTED_DUPLICATE',
   date: '2026-11-04',
   amount: '-120.0000',
-  payeeName: 'AMEX',
+  payeeName: 'CITI',
   code: null,
   column: null,
   text: null,
@@ -41,7 +41,7 @@ const bankRow = (row: number, suggested: string | null, pairOn?: string): CardPa
   row,
   date: '2026-11-03',
   amount: '-300.0000',
-  payeeName: 'AMEX EPAYMENT',
+  payeeName: 'CITI EPAYMENT',
   cardPayment: {
     side: 'BANK',
     suggested,
@@ -49,10 +49,10 @@ const bankRow = (row: number, suggested: string | null, pairOn?: string): CardPa
     pairWith: null,
     cards: [
       {
-        accountId: 'amex',
-        name: 'Amex',
+        accountId: 'citi',
+        name: 'Citi',
         lastFour: '1234',
-        pairWith: pairOn === 'amex' ? { transactionId: 'p', date: '2026-11-04' } : null,
+        pairWith: pairOn === 'citi' ? { transactionId: 'p', date: '2026-11-04' } : null,
       },
       { accountId: 'visa', name: 'Visa', lastFour: null, pairWith: null },
     ],
@@ -88,21 +88,21 @@ describe('likely matches (#57)', () => {
 
 describe('card questions (#65)', () => {
   it('pre-selects the suggested card, pairing when that card has its own row', () => {
-    expect(suggestedChoice(bankRow(1, 'amex').cardPayment)).toEqual({
+    expect(suggestedChoice(bankRow(1, 'citi').cardPayment)).toEqual({
       kind: 'CARD',
-      cardAccountId: 'amex',
+      cardAccountId: 'citi',
       pair: false,
     });
-    expect(suggestedChoice(bankRow(1, 'amex', 'amex').cardPayment)).toEqual({
+    expect(suggestedChoice(bankRow(1, 'citi', 'citi').cardPayment)).toEqual({
       kind: 'CARD',
-      cardAccountId: 'amex',
+      cardAccountId: 'citi',
       pair: true,
     });
     expect(suggestedChoice(bankRow(1, null).cardPayment)).toBeUndefined();
   });
 
   it('lets the person override the suggestion and waits for rows with neither', () => {
-    const rows = [bankRow(1, 'amex'), bankRow(2, null)];
+    const rows = [bankRow(1, 'citi'), bankRow(2, null)];
     const choices = effectiveChoices(
       rows,
       new Map<number, CardChoice>([[1, { kind: 'NOT_CARD' }]]),
@@ -114,7 +114,7 @@ describe('card questions (#65)', () => {
 
   it('asks nothing about a likely match that is not written as a new row', () => {
     const attention = [suspected(1, match())];
-    const rows = [bankRow(1, 'amex')];
+    const rows = [bankRow(1, 'citi')];
     expect(activeCardRows(rows, attention, new Map())).toEqual([]);
     expect(activeCardRows(rows, attention, new Map([[1, 'SAME']]))).toEqual([]);
     expect(activeCardRows(rows, attention, new Map([[1, 'NEW']]))).toHaveLength(1);
@@ -124,13 +124,13 @@ describe('card questions (#65)', () => {
     const rows = [bankRow(1, null), bankRow(2, null), bankRow(3, null), bankRow(4, null)];
     const choices = new Map<number, CardChoice>([
       [1, { kind: 'CARD', cardAccountId: 'visa', pair: false }],
-      [2, { kind: 'CARD', cardAccountId: 'amex', pair: true }],
+      [2, { kind: 'CARD', cardAccountId: 'citi', pair: true }],
       [
         3,
         {
           kind: 'SPLIT',
           parts: [
-            { cardAccountId: 'amex', amount: ' 200 ' },
+            { cardAccountId: 'citi', amount: ' 200 ' },
             { cardAccountId: 'visa', amount: '100.00' },
           ],
         },
@@ -139,12 +139,12 @@ describe('card questions (#65)', () => {
     ]);
     expect(cardPaymentsFor(rows, choices)).toEqual([
       { row: 1, kind: 'CARD', cardAccountId: 'visa' },
-      { row: 2, kind: 'PAIR', cardAccountId: 'amex' },
+      { row: 2, kind: 'PAIR', cardAccountId: 'citi' },
       {
         row: 3,
         kind: 'SPLIT',
         parts: [
-          { cardAccountId: 'amex', amount: '200' },
+          { cardAccountId: 'citi', amount: '200' },
           { cardAccountId: 'visa', amount: '100.00' },
         ],
       },

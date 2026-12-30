@@ -248,7 +248,7 @@ public class CardService {
 
     /**
      * The open cards whose payment is due within a week either way and not yet paid, for the weekly
-     * check-in's Bills step ("Did you pay Amex?"). Any member may read it.
+     * check-in's Bills step ("Did you pay Citi?"). Any member may read it.
      *
      * <p>A card is asked about when it is open, owes money, has a due day, that due date fell in
      * the last {@link CardsDue#WINDOW_DAYS} days or falls in the next, and nothing has arrived on

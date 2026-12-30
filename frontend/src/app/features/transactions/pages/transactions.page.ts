@@ -222,7 +222,7 @@ export class TransactionsPage {
   /** Whether any account is linked to a bank, so the New from your bank filter means something. */
   protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
   /**
-   * *"Synced today at 4:01 AM · AMEX, SoFi"* under the lede, or which bank is behind (0.9.1, owner
+   * *"Synced today at 4:01 AM · CITI, Riverbank"* under the lede, or which bank is behind (0.9.1, owner
    * request 4). From each linked account's `bank`, as the account's own lines are; `null` when no
    * open account is linked, so a household without bank sync sees nothing.
    */

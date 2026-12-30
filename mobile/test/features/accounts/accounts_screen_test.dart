@@ -640,7 +640,7 @@ void main() {
 
       // Linked and kept by hand share the tab; the bank's line says when it was last asked.
       expect(find.textContaining(l.accounts_linked_every), findsOneWidget);
-      expect(find.text('Current account · SoFi'), findsOneWidget);
+      expect(find.text('Current account · Riverbank'), findsOneWidget);
       expect(find.text(r'Your bank says $3,650.00, which is $46.60 more.'), findsOneWidget);
       expect(find.text(l.accounts_linked_matches), findsNothing);
       // A hand chip is dated once the account has activity: the two savings accounts here.
@@ -710,7 +710,7 @@ void main() {
                     'id': 'lln-1',
                     'debtId': 'deb-0002',
                     'debtName': 'Car loan',
-                    'bankName': 'SoFi',
+                    'bankName': 'Riverbank',
                     'bankAccountName': 'Auto Loan',
                     'createdDebt': false,
                     'flag': null,
@@ -738,7 +738,7 @@ void main() {
         expect(find.text(l.accounts_hand_update), findsOneWidget);
         // The Visa debt with no card behind it is a card: on Credit cards, by hand.
         await showTab(tester, l.accounts_tab_cards);
-        expect(find.text(r'Chase · 22.9% · $445.00 a month'), findsOneWidget);
+        expect(find.text(r'Northbank · 22.9% · $445.00 a month'), findsOneWidget);
         expect(find.text(l.accounts_owed_plan), findsNothing);
       },
     );

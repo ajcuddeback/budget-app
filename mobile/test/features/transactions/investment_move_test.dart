@@ -13,7 +13,7 @@ import '../../support/ledger.dart';
 /// The ledger is the plans recording with one row put first by hand.
 void main() {
   final l = AppLocalizationsEn();
-  const rowId = 'row-sofi-1';
+  const rowId = 'row-riverbank-1';
 
   Map<String, Object?> sofiRow({Map<String, Object?>? investment, String amount = '-500.0000'}) => {
     'id': rowId,
@@ -23,7 +23,7 @@ void main() {
     'amount': amount,
     'currency': 'USD',
     'payeeId': null,
-    'payeeName': 'SOFI INVEST',
+    'payeeName': 'RIVERBANK INVEST',
     'categoryId': null,
     'categoryName': null,
     'categoryParentName': null,
@@ -107,7 +107,7 @@ void main() {
   testWidgets('money out offers Moved to an investment, and saving files the row', (tester) async {
     final writes = await open(tester);
 
-    await openRow(tester, 'SOFI INVEST');
+    await openRow(tester, 'RIVERBANK INVEST');
     await inSheet(tester, l.moves_field_movedTo);
     await tapVisible(tester, find.text(l.moves_sheet_chooseInvestment));
     await tapVisible(tester, find.text('Retirement brokerage').last);
@@ -123,7 +123,7 @@ void main() {
 
     // The row's one chip.
     expect(find.text(l.moves_row_movedTo('Retirement brokerage')), findsOneWidget);
-    await openRow(tester, 'SOFI INVEST');
+    await openRow(tester, 'RIVERBANK INVEST');
     expect(inDetail(find.text(l.moves_field_movedTo)), findsNothing);
     // Money moved needs no category: no What was it?.
     expect(inDetail(find.text(l.transactions_panel_whatWasIt)), findsNothing);
@@ -135,7 +135,7 @@ void main() {
   testWidgets('a row Add money wrote is undone from the investment, not here', (tester) async {
     await open(tester, investment: {...filed, 'recordedTransaction': true});
 
-    await openRow(tester, 'SOFI INVEST');
+    await openRow(tester, 'RIVERBANK INVEST');
     expect(inDetail(find.text(l.moves_row_movedTo('Retirement brokerage'))), findsOneWidget);
     expect(inDetail(find.text(l.moves_notAMove)), findsNothing);
     expect(inDetail(find.text(l.moves_field_recorded)), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
   testWidgets('a VIEWER sees where it went and is offered no way out', (tester) async {
     await open(tester, investment: filed, who: 'viewer');
 
-    await openRow(tester, 'SOFI INVEST');
+    await openRow(tester, 'RIVERBANK INVEST');
     expect(inDetail(find.text(l.moves_row_movedTo('Retirement brokerage'))), findsOneWidget);
     expect(inDetail(find.text(l.moves_notAMove)), findsNothing);
   });

@@ -4,7 +4,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 /**
  * Screens for pay-a-card. The mock's `payACard: 'demo'` option (fixtures/pay-a-card.ts) gives the
- * Travel Card a minimum, a due date and a lump-sum payment, adds the Amex Gold, links the Visa to
+ * Travel Card a minimum, a due date and a lump-sum payment, adds the Citi Gold, links the Visa to
  * the Travel Card and paints a bill as paid by a card payment. The frozen day is 20 August 2026.
  */
 
@@ -39,7 +39,7 @@ test('@doc pay a card from Transactions', async ({ page, doc }) => {
   await expect(dialog(page)).toContainText('Total: $568.44');
   await doc.capture(
     'lump-sum',
-    'The Pay a card window with two cards, Travel Card and Amex Gold, and a total of $568.44.',
+    'The Pay a card window with two cards, Travel Card and Citi Gold, and a total of $568.44.',
     { highlight: dialog(page).getByRole('group', { name: 'Card 2' }), step: 3 },
   );
 

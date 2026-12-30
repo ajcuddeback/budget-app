@@ -445,8 +445,8 @@ public class StatementNameService {
     }
 
     /**
-     * One payee can bill two things to one card (0.8.2: Tesla Motors for a subscription and for
-     * Full Self-Driving). A charge rule holds one bill per payee and account, so remembering the
+     * One payee can bill two things to one card (0.8.2: Volt Motors for a subscription and for a
+     * driving package). A charge rule holds one bill per payee and account, so remembering the
      * payee for the second bill moves the rule; the first bill keeps the same name as a plain one,
      * so both are still found by name and the amount tells them apart ({@code
      * StatementMatch.decideAmong}). Before 0.8.2 the copy moved alone and the first bill silently

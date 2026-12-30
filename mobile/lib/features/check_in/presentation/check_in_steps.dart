@@ -418,7 +418,7 @@ class StepSection extends StatelessWidget {
     ];
   }
 
-  /// *"Did you pay Amex?"* (#66): a question to pay, never one the week waits on.
+  /// *"Did you pay Citi?"* (#66): a question to pay, never one the week waits on.
   Widget _cardQuestion(BuildContext context, CardDue due) {
     final l = context.l10n;
     final minimum = due.minimumPayment;

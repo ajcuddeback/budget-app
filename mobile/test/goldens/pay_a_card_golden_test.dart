@@ -13,7 +13,7 @@ import 'golden_harness.dart';
 
 /// **Pay a card** (#66, docs/features/money-flow.md): the sheet with one card and with a lump sum,
 /// what Transactions says after it, the card's page with its new figures, the check-in's *"Did you
-/// pay Amex?"*, a debt payment a card payment logged and a bill it marked paid.
+/// pay Citi?"*, a debt payment a card payment logged and a bill it marked paid.
 /// `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
 
@@ -31,10 +31,10 @@ HistoryAnswer? _answers(String method, Uri uri, Object? body) {
           paymentOf(
             card['accountId']! as String,
             card['amount']! as String,
-            extra: card['accountId'] == 'acc-amex'
+            extra: card['accountId'] == 'acc-citi'
                 ? {
                     'debtPaymentId': 'dp-1',
-                    'billPaid': {'billId': 'b-1', 'name': 'Amex payment'},
+                    'billPaid': {'billId': 'b-1', 'name': 'Citi payment'},
                   }
                 : null,
           ),
@@ -86,7 +86,7 @@ final List<Scenario> scenarios = [
 
   Scenario('pay-a-card-minimum', bothThemes, (tester, v) async {
     final phone = await _sheetOpen(tester, v);
-    await tapText(tester, 'Amex •1005');
+    await tapText(tester, 'Citi •1005');
     await showAccountsTab(tester, 'Credit cards');
     await tapText(tester, 'Travel Card •8820');
     await settle(tester);
@@ -228,8 +228,8 @@ final List<Scenario> scenarios = [
                           ...(step as JsonMap),
                           'cardsDue': [
                             {
-                              'accountId': 'acc-amex',
-                              'name': 'Amex',
+                              'accountId': 'acc-citi',
+                              'name': 'Citi',
                               'dueDate': '2026-08-24',
                               'owed': {'amount': '412.8000', 'currency': 'USD'},
                               'minimumPayment': {'amount': '35.0000', 'currency': 'USD'},
@@ -265,7 +265,10 @@ final List<Scenario> scenarios = [
             'content': [
               {
                 ...(rows.first! as JsonMap),
-                'fromCardPayment': {'transferGroupId': 'tg-1', 'fromAccountName': 'SoFi Checking'},
+                'fromCardPayment': {
+                  'transferGroupId': 'tg-1',
+                  'fromAccountName': 'Riverbank Checking',
+                },
               },
               ...rows.skip(1),
             ],

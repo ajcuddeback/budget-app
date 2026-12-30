@@ -3,12 +3,13 @@
 - **Status:** Accepted
 - **Date:** 2026-10-10
 - **Deciders:** Repository owner
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 
 ## Context
 
-The designs show accounts on every transaction row as `Chase •4412`, `Amex •1009`. Those four
+The designs show accounts on every transaction row as `Northbank •4412`, `Citi •1009`. Those four
 digits do real work: a household with two cards at the same bank cannot tell its rows apart
-without them, and "Chase" and "Chase" in a picker is a usability failure that produces
+without them, and "Northbank" and "Northbank" in a picker is a usability failure that produces
 mis-categorised money.
 
 The digits are a fragment of a real account or card number. Budget Owl's entire premise is that
@@ -42,7 +43,7 @@ dedicated validated field, or drop them and diverge from the designs.
 
 | Option                                                               | Why not                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fold the digits into the account name** (user types `Chase •4412`) | Nothing validates it, so the field can hold a full card number the moment one user decides that is tidier — and then a _complete_ PAN sits in a free-text column that gets rendered, exported, logged by accident and searched. A typed four-digit field makes the bad outcome unrepresentable rather than merely discouraged. It also makes the digits unavailable for sorting or matching later, and forces every locale to accept the one string order the user happened to type. |
+| **Fold the digits into the account name** (user types `Northbank •4412`) | Nothing validates it, so the field can hold a full card number the moment one user decides that is tidier — and then a _complete_ PAN sits in a free-text column that gets rendered, exported, logged by accident and searched. A typed four-digit field makes the bad outcome unrepresentable rather than merely discouraged. It also makes the digits unavailable for sorting or matching later, and forces every locale to accept the one string order the user happened to type. |
 | **Drop the digits entirely**                                         | Cleanest privacy story, and genuinely tempting. Rejected because the designs show them on every transaction row and the two-cards-at-one-bank case is real; the feature would be re-proposed within a slice or two, and probably as free text.                                                                                                                                                                                                                                       |
 | **Store the full number, display only the last four**                | No. It buys nothing a four-digit field does not, and converts a mild disclosure risk into a severe one. Nothing in the product needs a full account number — Budget Owl never moves money, and bank connections (ADR-0020) authenticate through the provider, not through a number we hold.                                                                                                                                                                                          |
 | **Encrypt the field at rest**                                        | ADR-0026 already settles this: the operator can read the database, and the control is disclosure rather than encryption. Encrypting four digits against an adversary who holds the key is theatre, and the user was explicit about not taking on that complexity.                                                                                                                                                                                                                    |

@@ -205,7 +205,7 @@ public final class BillResponses {
 
         /**
          * @param mappings this bill's charge rules (slice 14), for <em>"Mapped · COMCAST XFINITY ·
-         *     Chase •4412"</em> without a request per bill. Only the list fills them; a write
+         *     Northbank •4412"</em> without a request per bill. Only the list fills them; a write
          *     answers with none, as it answers with no occurrences
          */
         static BillResponse of(BillView view, List<MappingResponse> mappings) {

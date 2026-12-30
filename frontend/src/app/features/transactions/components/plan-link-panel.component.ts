@@ -176,7 +176,7 @@ export class PlanLinkPanelComponent {
     });
     // The debt box starts as it does everywhere a bill is marked paid (ADR-0086, debt-box.ts):
     // ticked for a bill that pays a debt, unless a payment is already logged for that date. Before
-    // 0.8.2 it started unticked here, and the Tesla loan's bank row never reached the loan.
+    // 0.8.2 it started unticked here, and the AutoFin loan's bank row never reached the loan.
     effect(() => {
       const choice = this.chosen();
       untracked(() => {

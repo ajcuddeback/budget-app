@@ -20,7 +20,7 @@ export interface SyncSummary {
 export interface SyncFormatters extends CheckFormatters {
   /** "Your bank", for a link the bank gave no name. */
   readonly yourBank: string;
-  /** Joins bank names: "AMEX, SoFi". */
+  /** Joins bank names: "CITI, Riverbank". */
   list(names: readonly string[]): string;
 }
 

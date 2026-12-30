@@ -353,11 +353,11 @@ void main() {
       final rule = ImportCardRule.fromJson(const {
         'id': 'r-1',
         'cardAccountId': 'acc-a',
-        'pattern': 'AMEX EPAYMENT',
+        'pattern': 'CITI EPAYMENT',
         'createdAt': '2026-08-10T12:00:00Z',
       });
 
-      expect(rule.pattern, 'AMEX EPAYMENT');
+      expect(rule.pattern, 'CITI EPAYMENT');
       expect(rule.createdAt, DateTime.utc(2026, 8, 10, 12));
     });
   });

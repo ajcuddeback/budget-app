@@ -3817,7 +3817,7 @@
     "name": "move-money-to-and-from-an-investment--row",
     "file": "userguide/images/move-money-to-and-from-an-investment--row.png",
     "guide": "move-money-to-and-from-an-investment",
-    "caption": "SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.",
+    "caption": "RIVERBANK INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
@@ -4024,7 +4024,7 @@
     "name": "pay-a-card--lump-sum",
     "file": "userguide/images/pay-a-card--lump-sum.png",
     "guide": "pay-a-card",
-    "caption": "The Pay a card window with two cards, Travel Card and Amex Gold, and a total of $568.44.",
+    "caption": "The Pay a card window with two cards, Travel Card and Citi Gold, and a total of $568.44.",
     "capturedAt": "2026-12-28",
     "commit": "96bf6434",
     "viewport": "1280x720"
@@ -4817,7 +4817,7 @@
     "name": "see-and-change-your-rules--phone",
     "file": "userguide/images/see-and-change-your-rules--phone.png",
     "guide": "see-and-change-your-rules",
-    "caption": "The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.",
+    "caption": "The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with VOLTA PIONEER, which pays VOLTA, $60.00 to $80.00.",
     "capturedAt": "2026-12-29",
     "commit": "8e90ba98",
     "viewport": "390x844",
@@ -6291,7 +6291,7 @@
     "name": "try-changes-in-the-planner--list",
     "file": "userguide/images/try-changes-in-the-planner--list.png",
     "guide": "try-changes-in-the-planner",
-    "caption": "The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has, and the What if… tab highlighted.",
+    "caption": "The What if… page: a list of two scenarios, Pay the car off early and New job in March, each with how many changes it has, and the What if… tab highlighted.",
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"

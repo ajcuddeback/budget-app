@@ -62,7 +62,7 @@ function card(over: Partial<Account>): Account {
   };
 }
 
-const CITY = card({});
+const STORE = card({});
 const OTHER = card({ id: 'acc-other', name: 'Travel Rewards', lastFour: '9001' });
 
 describe('Follow the linked card', () => {
@@ -92,7 +92,7 @@ describe('Follow the linked card', () => {
 
     const offered = followCandidates(
       HAND,
-      [CITY, OTHER, checking, closed, euro, inPlan, heldByAnother],
+      [STORE, OTHER, checking, closed, euro, inPlan, heldByAnother],
       debts,
     );
 
@@ -102,34 +102,34 @@ describe('Follow the linked card', () => {
   it('keeps the card this debt is itself held at, and suggests it', () => {
     const held = { ...HAND, accountId: 'acc-other' };
 
-    const offered = followCandidates(held, [CITY, OTHER], [held]);
+    const offered = followCandidates(held, [STORE, OTHER], [held]);
 
     expect(offered.map((one) => one.id)).toEqual(['acc-store', 'acc-other']);
     expect(suggestedCard(held, offered)?.id).toBe('acc-other');
   });
 
   it('suggests the one card with the same name, ignoring case and the words credit and card', () => {
-    expect(suggestedCard(HAND, [OTHER, CITY])?.id).toBe('acc-store');
-    expect(suggestedCard({ ...HAND, name: 'City home' }, [OTHER, CITY])?.id).toBe('acc-store');
-    expect(suggestedCard({ ...HAND, name: 'Groceries' }, [OTHER, CITY])).toBeNull();
+    expect(suggestedCard(HAND, [OTHER, STORE])?.id).toBe('acc-store');
+    expect(suggestedCard({ ...HAND, name: 'Store card' }, [OTHER, STORE])?.id).toBe('acc-store');
+    expect(suggestedCard({ ...HAND, name: 'Groceries' }, [OTHER, STORE])).toBeNull();
   });
 
   it('suggests by last four in the name, and suggests nothing when two cards look alike', () => {
-    expect(suggestedCard({ ...HAND, name: 'Visa 9001' }, [CITY, OTHER])?.id).toBe('acc-other');
-    expect(suggestedCard({ ...HAND, name: 'Visa 90012' }, [CITY, OTHER])).toBeNull();
+    expect(suggestedCard({ ...HAND, name: 'Visa 9001' }, [STORE, OTHER])?.id).toBe('acc-other');
+    expect(suggestedCard({ ...HAND, name: 'Visa 90012' }, [STORE, OTHER])).toBeNull();
     const twin = card({ id: 'acc-twin', lastFour: null });
-    expect(suggestedCard(HAND, [CITY, twin])).toBeNull();
+    expect(suggestedCard(HAND, [STORE, twin])).toBeNull();
   });
 
   it('finds the hand-kept debt a card row offers to follow, once', () => {
-    expect(handKeptLike(CITY, [CITY, OTHER], [HAND])?.id).toBe('deb-hand');
-    expect(handKeptLike(OTHER, [CITY, OTHER], [HAND])).toBeNull();
+    expect(handKeptLike(STORE, [STORE, OTHER], [HAND])?.id).toBe('deb-hand');
+    expect(handKeptLike(OTHER, [STORE, OTHER], [HAND])).toBeNull();
     const followed: Debt = {
       ...HAND,
       id: 'deb-new',
       balanceFromAccount: true,
       accountId: 'acc-store',
     };
-    expect(handKeptLike(CITY, [CITY], [HAND, followed]), 'the card has its own debt').toBeNull();
+    expect(handKeptLike(STORE, [STORE], [HAND, followed]), 'the card has its own debt').toBeNull();
   });
 });

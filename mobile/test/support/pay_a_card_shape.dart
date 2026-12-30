@@ -4,15 +4,15 @@ import 'fixture_server.dart';
 
 /// The pieces of **Pay a card** (#66) the recordings do not hold, **written by hand** for the same
 /// reason `POST /api/card-payments` is: the backend's fixture generator has not been taught them.
-/// A second card, a minimum on the Travel Card's page, Amex's own page and the route's answers.
+/// A second card, a minimum on the Travel Card's page, Citi's own page and the route's answers.
 ///
 /// What the tests read is what the phone sent and what it drew from these, never a figure these
 /// make up beyond the card they describe.
 
-/// Amex, owing $412.80, due on the 24th: a second card beside the recorded Travel Card.
+/// Citi, owing $412.80, due on the 24th: a second card beside the recorded Travel Card.
 const Map<String, Object?> amexAccount = {
-  'id': 'acc-amex',
-  'name': 'Amex',
+  'id': 'acc-citi',
+  'name': 'Citi',
   'lastFour': '1005',
   'type': 'CREDIT_CARD',
   'currency': 'USD',
@@ -60,14 +60,14 @@ Object? withTravelMinimum(String path, Object? body) {
   return {...body, 'minimumPayment': '35.0000'};
 }
 
-/// Amex's page, for [minimum] (a wire amount, or null for none known).
+/// Citi's page, for [minimum] (a wire amount, or null for none known).
 HistoryAnswer? amexPage(String method, Uri uri, {String? minimum}) =>
-    method == 'GET' && uri.path == '/api/accounts/acc-amex/card'
+    method == 'GET' && uri.path == '/api/accounts/acc-citi/card'
     ? (
         status: 200,
         body: {
-          'accountId': 'acc-amex',
-          'name': 'Amex',
+          'accountId': 'acc-citi',
+          'name': 'Citi',
           'lastFour': '1005',
           'archived': false,
           'currency': 'USD',

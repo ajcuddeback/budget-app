@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Status) through the real CSV path. Every value is invented. The running balance goes negative on
  * one row, and is not mapped, so it must never be read as an amount.
  */
-class SofiShapedCsvTest {
+class RiverbankShapedCsvTest {
 
     private static final String HEADER = "Date,Description,Type,Amount,Current balance,Status\n";
 

@@ -2196,7 +2196,7 @@ class DebtIT extends ApiTestBase {
                         .patch(
                                 "/api/debts/" + debt,
                                 """
-                                {"name":"Chase","version":%d}
+                                {"name":"Northbank","version":%d}
                                 """
                                         .formatted(stale));
 

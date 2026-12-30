@@ -652,7 +652,7 @@ tier-2 checkbox (rule 9) and lift rule 10's "never creates a transfer" for card 
 #### #57: "Same one?" for a likely match
 
 - A **likely match** is tier 2 as today: same account, same amount, a date within 3 days, matched
-  one to one, closest date first. Each one is asked: *"Looks like the $120.00 to AMEX you recorded
+  one to one, closest date first. Each one is asked: *"Looks like the $120.00 to CITI you recorded
   on Nov 3. Same one?"* with three answers:
   - **Same one**: nothing new is written. The recorded row **adopts** the bank's line: it takes the
     bank's `external_id` (so the next import of that statement treats it as a tier-1 duplicate),
@@ -1052,7 +1052,7 @@ chosen cap, because if it is lower, every large import fails as `malformed-reque
 ```json
 {
   "previewDigest": "…64 hex…",
-  "account": { "id": "…", "name": "Chase", "lastFour": "4412", "currency": "USD" },
+  "account": { "id": "…", "name": "Northbank", "lastFour": "4412", "currency": "USD" },
   "format": "OFX",
   "charset": "windows-1252",
   "charsetSource": "DECLARED",
@@ -1125,8 +1125,8 @@ those set expectations this doc has to meet or deliberately depart from:
 
 | Where in the canvas | What it shows |
 |---|---|
-| Admin · Connections · desktop | A **File import** card: "Always available · Drop statements exported from your bank. No provider, no keys, no approval", a dashed drop zone "Drop OFX, QFX, QIF or CSV · **Up to 25 MB** · **duplicates matched on date, amount and payee** · Choose files", **"Saved column mappings"** ("Chase checking · CSV · 4 columns", "Sun Federal CU · QFX · native"), and **"Last import chase-aug.ofx · 118 rows, 3 duplicates skipped · yesterday 08:03"** |
-| Admin · Overview · desktop | An activity feed entry "Statement imported · **chase-aug.ofx** · Yesterday, 08:03" |
+| Admin · Connections · desktop | A **File import** card: "Always available · Drop statements exported from your bank. No provider, no keys, no approval", a dashed drop zone "Drop OFX, QFX, QIF or CSV · **Up to 25 MB** · **duplicates matched on date, amount and payee** · Choose files", **"Saved column mappings"** ("Northbank checking · CSV · 4 columns", "Sun Federal CU · QFX · native"), and **"Last import chase-aug.ofx · 118 rows, 3 duplicates skipped · yesterday 08:03"** |
+| Admin · Overview · desktop | An activity feed entry "Statement imported · **northbank-aug.ofx** · Yesterday, 08:03" |
 | Admin · Settings · desktop | A toggle "**Auto-categorize on import**" among the job-queue settings |
 | Admin · Storage | Raw provider payloads kept "for debugging a bad import" (slice 16, see rule 11) |
 | Admin · Updates | A fictional 1.5.0 changelog: "File import accepts CAMT.053 and multi-account OFX" |
@@ -1180,7 +1180,7 @@ with their line number and reason. Finally the sample, in the ledger's own row l
 in the fixed-width column.
 
 **Confirm.** The primary button carries the count and the account: **"Import 409 transactions into
-Chase •4412"**. The preview is the confirmation, so there is no second dialog. A
+Northbank •4412"**. The preview is the confirmation, so there is no second dialog. A
 `409 import-preview-stale` re-runs the preview and says what changed ("3 of these were imported by
 someone else a moment ago") without committing. The success state links to the ledger filtered to
 that account, and offers undo (decision 5). The undo confirmation names the count and the account,

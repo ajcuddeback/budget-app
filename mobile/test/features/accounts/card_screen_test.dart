@@ -162,15 +162,15 @@ void main() {
     ) async {
       final server = await open(
         tester,
-        setup: (s) => serve(s, [rule('r-1', 'AMEX EPAYMENT'), rule('r-2', 'CHASE AUTOPAY')]),
+        setup: (s) => serve(s, [rule('r-1', 'CITI EPAYMENT'), rule('r-2', 'NORTHBANK AUTOPAY')]),
       );
 
       await tester.scrollUntilVisible(find.text('Import rules'), 200);
-      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
-      expect(find.text('CHASE AUTOPAY'), findsOneWidget);
+      expect(find.text('CITI EPAYMENT'), findsOneWidget);
+      expect(find.text('NORTHBANK AUTOPAY'), findsOneWidget);
       expect(find.textContaining('Saved Aug 10, 2026'), findsNWidgets(2));
       expect(find.text('Remove'), findsNWidgets(2));
-      expect(find.bySemanticsLabel('Remove AMEX EPAYMENT'), findsOneWidget);
+      expect(find.bySemanticsLabel('Remove CITI EPAYMENT'), findsOneWidget);
 
       await tapVisible(tester, find.text('Remove').first);
 
@@ -180,8 +180,8 @@ void main() {
       await settle(tester);
       expect(find.text('Rule removed.'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Import rules'), 200);
-      expect(find.text('AMEX EPAYMENT'), findsNothing, reason: 'the list is read again');
-      expect(find.text('CHASE AUTOPAY'), findsOneWidget);
+      expect(find.text('CITI EPAYMENT'), findsNothing, reason: 'the list is read again');
+      expect(find.text('NORTHBANK AUTOPAY'), findsOneWidget);
     });
 
     testWidgets('says so when there are none', (tester) async {
@@ -202,11 +202,11 @@ void main() {
         tester,
         state: 'card-viewer',
         who: 'viewer',
-        setup: (s) => serve(s, [rule('r-1', 'AMEX EPAYMENT')]),
+        setup: (s) => serve(s, [rule('r-1', 'CITI EPAYMENT')]),
       );
 
       await tester.scrollUntilVisible(find.text('Import rules'), 200);
-      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+      expect(find.text('CITI EPAYMENT'), findsOneWidget);
       expect(find.text('Remove'), findsNothing);
       expect(writes(server), isEmpty);
     });
@@ -225,7 +225,7 @@ void main() {
       await open(
         tester,
         setup: (s) {
-          serve(s, [rule('r-1', 'AMEX EPAYMENT')]);
+          serve(s, [rule('r-1', 'CITI EPAYMENT')]);
           final list = s.cardRules!;
           s.cardRules = (method, accountId, ruleId, body) => method == 'DELETE'
               ? (status: 403, body: {'code': 'read-only-role', 'status': 403})
@@ -240,7 +240,7 @@ void main() {
       await settle(tester);
       expect(find.text('Your role in this household is read-only.'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Import rules'), 200);
-      expect(find.text('AMEX EPAYMENT'), findsOneWidget);
+      expect(find.text('CITI EPAYMENT'), findsOneWidget);
     });
   });
 

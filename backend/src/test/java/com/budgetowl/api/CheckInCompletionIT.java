@@ -69,7 +69,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         UUID visaCharge =
-                spend(owner, canvas.id("chase"), "2026-08-20", "-190.00", "VISA CO", null);
+                spend(owner, canvas.id("northbank"), "2026-08-20", "-190.00", "VISA CO", null);
         jdbc.update(
                 """
                 INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
@@ -77,7 +77,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                   FROM bills b, payees p
                  WHERE b.id = ? AND p.name = 'VISA CO' AND p.household_id = b.household_id
                 """,
-                canvas.id("chase"),
+                canvas.id("northbank"),
                 canvas.id("visa"));
         String original = owner.get("/api/debts/" + canvas.id("visaDebt")).stringField("balance");
         ok(owner.put(W34, null), 201);
@@ -141,7 +141,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         ApiClient owner = canvas.household().owner();
         String debtPath = "/api/debts/" + canvas.id("carDebt");
         // A little over the bill, so the rule asks rather than attaching it by itself.
-        UUID row = spend(owner, canvas.id("chase"), "2026-08-20", "-360.00", "CAR CO", null);
+        UUID row = spend(owner, canvas.id("northbank"), "2026-08-20", "-360.00", "CAR CO", null);
         jdbc.update(
                 """
                 INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
@@ -149,7 +149,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                   FROM bills b, payees p
                  WHERE b.id = ? AND p.name = 'CAR CO' AND p.household_id = b.household_id
                 """,
-                canvas.id("chase"),
+                canvas.id("northbank"),
                 canvas.id("car"));
         ok(owner.put(W34, null), 201);
         for (var canvasAnswer :
@@ -215,7 +215,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         String debtPath = "/api/debts/" + canvas.id("carDebt");
-        UUID row = spend(owner, canvas.id("chase"), "2026-08-20", "-360.00", "CAR CO", null);
+        UUID row = spend(owner, canvas.id("northbank"), "2026-08-20", "-360.00", "CAR CO", null);
         jdbc.update(
                 """
                 INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
@@ -223,7 +223,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                   FROM bills b, payees p
                  WHERE b.id = ? AND p.name = 'CAR CO' AND p.household_id = b.household_id
                 """,
-                canvas.id("chase"),
+                canvas.id("northbank"),
                 canvas.id("car"));
         ok(owner.put(W34, null), 201);
         for (var canvasAnswer :
@@ -273,7 +273,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         ApiClient owner = canvas.household().owner();
         String debtPath = "/api/debts/" + canvas.id("visaDebt");
         UUID visaCharge =
-                spend(owner, canvas.id("chase"), "2026-08-20", "-190.00", "VISA CO", null);
+                spend(owner, canvas.id("northbank"), "2026-08-20", "-190.00", "VISA CO", null);
         jdbc.update(
                 """
                 INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
@@ -281,7 +281,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                   FROM bills b, payees p
                  WHERE b.id = ? AND p.name = 'VISA CO' AND p.household_id = b.household_id
                 """,
-                canvas.id("chase"),
+                canvas.id("northbank"),
                 canvas.id("visa"));
         BigDecimal original = new BigDecimal(owner.get(debtPath).stringField("balance"));
         ok(owner.put(W34, null), 201);
@@ -312,7 +312,7 @@ class CheckInCompletionIT extends CheckInTestBase {
             String how, boolean fromAccount) {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
         UUID storeDebt =
                 debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
@@ -323,11 +323,11 @@ class CheckInCompletionIT extends CheckInTestBase {
                 owner,
                 "bill." + storeCard + ".2026-08-19",
                 "{\"choice\":\"MARK_PAID\",\"recordDebtPayment\":true"
-                        + (fromAccount ? ",\"paidFromAccountId\":\"" + chase + "\"" : "")
+                        + (fromAccount ? ",\"paidFromAccountId\":\"" + northbank + "\"" : "")
                         + "}");
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
         BigDecimal accountBefore =
-                new BigDecimal(owner.get("/api/accounts/" + chase).stringField("balance"));
+                new BigDecimal(owner.get("/api/accounts/" + northbank).stringField("balance"));
         ok(complete(owner), 200);
         assertThat(new BigDecimal(owner.get(debtPath).stringField("balance"))).isLessThan(original);
 
@@ -336,7 +336,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(new BigDecimal(owner.get(debtPath).stringField("balance")))
                 .isEqualByComparingTo(original);
         assertThat(paymentsAnsweringABill(storeDebt)).isZero();
-        assertThat(new BigDecimal(owner.get("/api/accounts/" + chase).stringField("balance")))
+        assertThat(new BigDecimal(owner.get("/api/accounts/" + northbank).stringField("balance")))
                 .isEqualByComparingTo(accountBefore);
         // Paying it again records one payment, with no clash with the one taken back.
         if (!"DELETE".equals(how)) {
@@ -346,7 +346,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                 owner.put(
                         "/api/bills/" + storeCard + "/occurrences/2026-08-19",
                         "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
-                                .formatted(chase)),
+                                .formatted(northbank)),
                 200);
         assertThat(paymentsAnsweringABill(storeDebt)).isEqualTo(1);
     }
@@ -357,12 +357,12 @@ class CheckInCompletionIT extends CheckInTestBase {
             boolean writtenBeforeItNamedTheCharge) {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
         UUID storeDebt =
                 debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
         String debtPath = "/api/debts/" + storeDebt;
-        String accountPath = "/api/accounts/" + chase;
+        String accountPath = "/api/accounts/" + northbank;
         BigDecimal original = new BigDecimal(owner.get(debtPath).stringField("balance"));
         answerTheCanvas(canvas, owner);
         answer(
@@ -370,7 +370,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                 "bill." + storeCard + ".2026-08-19",
                 ("{\"choice\":\"MARK_PAID\",\"recordDebtPayment\":true,"
                                 + "\"paidFromAccountId\":\"%s\"}")
-                        .formatted(chase));
+                        .formatted(northbank));
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
         BigDecimal accountBefore = new BigDecimal(owner.get(accountPath).stringField("balance"));
         ok(complete(owner), 200);
@@ -413,12 +413,12 @@ class CheckInCompletionIT extends CheckInTestBase {
     void a_replacement_charge_for_a_deleted_bill_payment_credits_the_debt_again() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
-        UUID chase = canvas.id("chase");
+        UUID northbank = canvas.id("northbank");
         UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
         UUID storeDebt =
                 debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
         String debtPath = "/api/debts/" + storeDebt;
-        String accountPath = "/api/accounts/" + chase;
+        String accountPath = "/api/accounts/" + northbank;
         BigDecimal debtStart = new BigDecimal(owner.get(debtPath).stringField("balance"));
         answerTheCanvas(canvas, owner);
         answer(
@@ -426,7 +426,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                 "bill." + storeCard + ".2026-08-19",
                 ("{\"choice\":\"MARK_PAID\",\"recordDebtPayment\":true,"
                                 + "\"paidFromAccountId\":\"%s\"}")
-                        .formatted(chase));
+                        .formatted(northbank));
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
         BigDecimal accountStart = new BigDecimal(owner.get(accountPath).stringField("balance"));
 
@@ -449,7 +449,7 @@ class CheckInCompletionIT extends CheckInTestBase {
                 .isEqualByComparingTo(debtStart);
         assertThat(new BigDecimal(owner.get(accountPath).stringField("balance")))
                 .isEqualByComparingTo(accountStart);
-        UUID replacement = spend(owner, chase, "2026-08-19", "-25.00", "Store", null);
+        UUID replacement = spend(owner, northbank, "2026-08-19", "-25.00", "Store", null);
         BigDecimal accountReplaced = new BigDecimal(owner.get(accountPath).stringField("balance"));
         assertThat(accountReplaced).isEqualByComparingTo(accountPaid);
         String path = "/api/transactions/" + replacement + "/plan-link";
@@ -608,7 +608,8 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
         assertThat(categoryOf(canvas.id("ride"))).isNull();
         assertThat(categoryOf(canvas.id("blueBottle"))).isNull();
-        // Only the canvas's own rent payment (paid from Chase) is attached: nothing was attached.
+        // Only the canvas's own rent payment (paid from Northbank) is attached: nothing was
+        // attached.
         assertThat(count("SELECT count(*) FROM bill_occurrences WHERE transaction_id IS NOT NULL"))
                 .isEqualTo(1L);
         assertThat(count("SELECT count(*) FROM payee_rules")).isZero();
@@ -630,7 +631,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         UUID september =
                 spend(
                         owner,
-                        canvas.id("chase"),
+                        canvas.id("northbank"),
                         "2026-09-10",
                         "-71.99",
                         "COMCAST XFINITY",
@@ -687,9 +688,21 @@ class CheckInCompletionIT extends CheckInTestBase {
         // filed by being recorded, whatever the rule says.
         at(Instant.parse("2026-08-28T12:00:00Z"));
         UUID coffee =
-                spend(owner, canvas.id("chase"), "2026-08-26", "-6.50", "SQ *BLUE BOTTLE", null);
+                spend(
+                        owner,
+                        canvas.id("northbank"),
+                        "2026-08-26",
+                        "-6.50",
+                        "SQ *BLUE BOTTLE",
+                        null);
         UUID comcast =
-                spend(owner, canvas.id("chase"), "2026-08-26", "-71.99", "COMCAST XFINITY", null);
+                spend(
+                        owner,
+                        canvas.id("northbank"),
+                        "2026-08-26",
+                        "-71.99",
+                        "COMCAST XFINITY",
+                        null);
 
         assertThat(categoryOf(coffee)).isNull();
         assertThat(

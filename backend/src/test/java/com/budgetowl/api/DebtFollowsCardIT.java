@@ -21,9 +21,9 @@ import tools.jackson.databind.json.JsonMapper;
  * hand becomes a debt that reads its balance from the household's card account, and the card is
  * counted once — in the plan, on Accounts and in net worth.
  *
- * <p>An example: a bank-linked card owing 4,812.40 and a debt typed in by hand at 4,790.00
- * with its own APR and minimum. Before, both were counted; after, the plan uses the bank's figure,
- * the hand-kept debt is archived with its history, and nothing is counted twice.
+ * <p>An example: a bank-linked card owing 4,812.40 and a debt typed in by hand at 4,790.00 with its
+ * own APR and minimum. Before, both were counted; after, the plan uses the bank's figure, the
+ * hand-kept debt is archived with its history, and nothing is counted twice.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @CoversMoneyWrites(

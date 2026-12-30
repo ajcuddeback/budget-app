@@ -138,7 +138,7 @@ test.describe('Pay a card, as an owner', () => {
     await page.getByRole('button', { name: 'Pay a card' }).click();
     await dialog(page).getByRole('button', { name: 'Add another card' }).click();
     await expect(dialog(page).getByLabel('Card', { exact: true }).nth(1)).toHaveValue('acc-0006');
-    // The Amex reports no minimum, so its row offers only Balance and Other amount.
+    // The Citi reports no minimum, so its row offers only Balance and Other amount.
     await expect(dialog(page).getByLabel('Minimum')).toHaveCount(1);
     await dialog(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
     await expect(dialog(page)).toContainText('Total: $568.44');
@@ -161,7 +161,7 @@ test.describe('Pay a card, as an owner', () => {
     await expect(toast).toContainText('Paid 2 cards, $568.44 in all.');
     await expect(toast).toContainText('Travel Card: Counted in your debt plan.');
     await expect(toast).toContainText(
-      "Amex Gold: Your debt plan wasn't updated: that date isn't one it can take.",
+      "Citi Gold: Your debt plan wasn't updated: that date isn't one it can take.",
     );
 
     await ui.shot('pay-a-card-toast-lump-sum');
@@ -276,7 +276,7 @@ test.describe('Pay a card, as an owner', () => {
     const travel = page.locator('section', { hasText: 'Did you pay Travel Card?' }).last();
     await expect(travel).toContainText('It owes $318.44, due Aug 28, 2026.');
     await expect(travel).toContainText('The minimum is $35.00.');
-    await expect(page.getByText('Did you pay Amex Gold?')).toBeVisible();
+    await expect(page.getByText('Did you pay Citi Gold?')).toBeVisible();
 
     await ui.shot('pay-a-card-check-in');
     expect(await ui.a11y('the check-in, Did you pay')).toBe(0);
@@ -285,7 +285,7 @@ test.describe('Pay a card, as an owner', () => {
     const writes = calls.length;
     await travel.getByRole('button', { name: /Not yet/ }).click();
     await expect(page.getByText('Did you pay Travel Card?')).toHaveCount(0);
-    await expect(page.getByText('Did you pay Amex Gold?')).toBeVisible();
+    await expect(page.getByText('Did you pay Citi Gold?')).toBeVisible();
     // Nothing was sent: Not yet is this page's own.
     expect(calls.slice(writes).filter((call) => call.method !== 'GET')).toEqual([]);
     ui.noErrors();
@@ -300,7 +300,7 @@ test.describe('Pay a card, as an owner', () => {
     await reachCardQuestion(page);
 
     await page
-      .locator('section', { hasText: 'Did you pay Amex Gold?' })
+      .locator('section', { hasText: 'Did you pay Citi Gold?' })
       .last()
       .getByRole('button', { name: /Pay it now/ })
       .click();
@@ -310,8 +310,8 @@ test.describe('Pay a card, as an owner', () => {
 
     const post = calls.find((call) => call.method === 'POST' && call.path === '/api/card-payments');
     expect(post?.body).toMatchObject({ cards: [{ accountId: 'acc-0006', amount: '250' }] });
-    await expect(page.getByText('Paid Amex Gold $250.00.')).toBeVisible();
-    await expect(page.getByText('Did you pay Amex Gold?')).toHaveCount(0);
+    await expect(page.getByText('Paid Citi Gold $250.00.')).toBeVisible();
+    await expect(page.getByText('Did you pay Citi Gold?')).toHaveCount(0);
     await ui.shot('pay-a-card-check-in-paid');
     expect(await ui.a11y('the check-in, after paying a card')).toBe(0);
     ui.noErrors();

@@ -5,13 +5,14 @@
 - **Deciders:** Repository owner
 - **Amends:** [ADR-0066](0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   decision 4 ("Pending transactions are not synced")
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 
 ## Context
 
 ADR-0066 left pending rows out entirely: they change amount, date and text, or vanish, so ledger
 rows made from them would need rewriting after people had worked with them. That still holds. But
 the bank's balance **counts** its pending charges, and Budget Owl never saw them (#184). On the
-owner's linked Amex the bank said -$710.07 and Budget Owl -$114.63; the -$595.44 between them was
+owner's linked Citi the bank said -$710.07 and Budget Owl -$114.63; the -$595.44 between them was
 pending charges. *Why they differ* explained only the other direction (rows typed by hand that the
 bank has not got), and *Use the bank's balance* offered a correction that counts those charges a
 second time once they post. The owner read it as "balances update but transactions are not added".

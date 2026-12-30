@@ -56,7 +56,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_month_within_its_plan_is_not_over_and_offers_no_tips() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         salaryInto(household.owner(), "1000.00", checking);
 
         JsonNode advice = advice(household.viewer(), month());
@@ -71,13 +71,13 @@ class AdviceIT extends ApiTestBase {
     @Test
     void over_by_is_named_by_the_account_each_charge_is_in() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         UUID savings = account(household.owner(), "Ally Savings", "SAVINGS", "5000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", null);
+        UUID citi = card(household.owner(), "CITI", "0", null);
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1000.00");
         createTransaction(household.owner(), checking, today().toString(), "-140.00", null);
-        createTransaction(household.owner(), amex, today().toString(), "-90.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-90.00", null);
 
         JsonNode overBy = advice(household.owner(), month()).get("overBy");
 
@@ -87,36 +87,37 @@ class AdviceIT extends ApiTestBase {
         assertThat(overBy.get("notFromAnAccount").asString()).isEqualTo("0.0000");
         JsonNode bank = overBy.get("accounts").get(0);
         assertThat(bank.get("accountId").asString()).isEqualTo(checking.toString());
-        assertThat(bank.get("accountName").asString()).isEqualTo("SoFi Checking");
+        assertThat(bank.get("accountName").asString()).isEqualTo("Riverbank Checking");
         assertThat(bank.get("accountType").asString()).isEqualTo("CHECKING");
         assertThat(bank.get("amount").asString()).isEqualTo("140.0000");
         assertThat(bank.get("coverFrom").get("accountId").asString()).isEqualTo(savings.toString());
         assertThat(bank.get("coverFrom").get("accountName").asString()).isEqualTo("Ally Savings");
         assertThat(bank.get("dueDate").isNull()).isTrue();
         JsonNode onCard = overBy.get("accounts").get(1);
-        assertThat(onCard.get("accountName").asString()).isEqualTo("AMEX");
+        assertThat(onCard.get("accountName").asString()).isEqualTo("CITI");
         assertThat(onCard.get("accountType").asString()).isEqualTo("CREDIT_CARD");
         assertThat(onCard.get("amount").asString()).isEqualTo("90.0000");
         assertThat(onCard.get("coverFrom").isNull()).isTrue();
         assertThat(onCard.get("dueDate").asString()).isEqualTo(today().toString());
         assertThat(onCard.get("owed").asString()).isEqualTo("90.0000");
-        // SoFi Checking holds 1,860: the 1,000 of rent leaves before the 1,000 of pay arrives, and
+        // Riverbank Checking holds 1,860: the 1,000 of rent leaves before the 1,000 of pay arrives,
+        // and
         // the 90 still fits after both.
         assertThat(onCard.get("incomeCovers").asBoolean()).isTrue();
         // A figure: it moved no money.
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("1860.0000");
         assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("5000.0000");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-90.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-90.0000");
     }
 
     @Test
     void a_card_the_pay_before_its_due_date_will_not_cover_is_flagged() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "500.00", "");
-        UUID amex = card(household.owner(), "AMEX", "-2000.00", null);
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "500.00", "");
+        UUID citi = card(household.owner(), "CITI", "-2000.00", null);
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1000.00");
-        createTransaction(household.owner(), amex, today().toString(), "-90.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-90.00", null);
 
         JsonNode onCard = advice(household.owner(), month()).get("overBy").get("accounts").get(0);
 
@@ -128,7 +129,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_plan_bigger_than_income_is_over_with_no_account_named() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1200.00");
 
@@ -143,7 +144,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void an_envelope_spent_past_its_amount_is_named_by_its_latest_entries() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1000.00");
         UUID groceries = envelope(household.owner(), "Groceries", "100.00");
@@ -164,8 +165,8 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_month_already_past_has_no_due_dates_and_no_tips() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
-        card(household.owner(), "AMEX", "-1240.00", "24.99");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
+        card(household.owner(), "CITI", "-1240.00", "24.99");
         salaryInto(household.owner(), "1000.00", checking);
 
         JsonNode advice = advice(household.owner(), month().minusMonths(1));
@@ -186,19 +187,19 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_card_checking_can_pay_today_is_a_tip_with_its_arithmetic() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
 
         JsonNode tip = advice(household.viewer(), month()).get("tips").get(0);
 
         assertThat(tip.get("kind").asString()).isEqualTo("PAY_CARD_TO_AVOID_INTEREST");
-        assertThat(tip.get("key").asString()).isEqualTo("card-interest:" + amex + ":" + today());
-        assertThat(tip.get("accountId").asString()).isEqualTo(amex.toString());
-        assertThat(tip.get("accountName").asString()).isEqualTo("AMEX");
+        assertThat(tip.get("key").asString()).isEqualTo("card-interest:" + citi + ":" + today());
+        assertThat(tip.get("accountId").asString()).isEqualTo(citi.toString());
+        assertThat(tip.get("accountName").asString()).isEqualTo("CITI");
         assertThat(tip.get("fromAccountId").asString()).isEqualTo(checking.toString());
-        assertThat(tip.get("fromAccountName").asString()).isEqualTo("SoFi Checking");
+        assertThat(tip.get("fromAccountName").asString()).isEqualTo("Riverbank Checking");
         assertThat(tip.get("amount").asString()).isEqualTo("1240.0000");
         assertThat(tip.get("dueDate").asString()).isEqualTo(today().toString());
         assertThat(tip.get("apr").asString()).isEqualTo("24.990");
@@ -213,10 +214,10 @@ class AdviceIT extends ApiTestBase {
     @Test
     void no_tip_when_paying_would_leave_a_bill_unmet() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "1500.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "1500.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
         salaryInto(household.owner(), "5000.00", checking);
         bill(household.owner(), "Rent", "300.00");
 
@@ -228,10 +229,10 @@ class AdviceIT extends ApiTestBase {
     @Test
     void no_tip_for_a_card_without_an_apr() {
         Household household = seedHousehold();
-        account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", null);
+        account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", null);
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
 
         assertThat(advice(household.owner(), month()).get("tips").isEmpty()).isTrue();
     }
@@ -239,11 +240,11 @@ class AdviceIT extends ApiTestBase {
     @Test
     void card_spending_outside_the_plan_past_whats_left_is_a_tip() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", null);
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", null);
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "700.00");
-        createTransaction(household.owner(), amex, today().toString(), "-250.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-250.00", null);
 
         JsonNode tip = advice(household.owner(), month()).get("tips").get(0);
 
@@ -251,33 +252,33 @@ class AdviceIT extends ApiTestBase {
         assertThat(tip.get("key").asString()).isEqualTo("card-spending:" + month());
         assertThat(tip.get("amount").asString()).isEqualTo("250.0000");
         assertThat(tip.get("left").asString()).isEqualTo("50.0000");
-        assertThat(tip.get("cards").get(0).get("accountName").asString()).isEqualTo("AMEX");
+        assertThat(tip.get("cards").get(0).get("accountName").asString()).isEqualTo("CITI");
         assertThat(tip.get("cards").get(0).get("amount").asString()).isEqualTo("250.0000");
     }
 
     @Test
     void the_card_spending_tip_is_dismissed_for_the_month() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", null);
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", null);
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "700.00");
-        createTransaction(household.owner(), amex, today().toString(), "-250.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-250.00", null);
 
         ApiResponse dismissed = dismiss(household.member(), "card-spending:" + month());
 
         assertThat(dismissed.status()).as(dismissed.body()).isEqualTo(204);
         assertThat(advice(household.owner(), month()).get("tips").isEmpty()).isTrue();
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-250.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-250.0000");
     }
 
     @Test
     void a_dismissed_tip_is_hidden_for_the_household_and_moves_no_money() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
         String key = advice(household.owner(), month()).at("/tips/0/key").asString();
 
         ApiResponse byViewer = dismiss(household.viewer(), key);
@@ -296,15 +297,15 @@ class AdviceIT extends ApiTestBase {
                                 key))
                 .isEqualTo(1);
         assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("3000.0000");
-        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-1240.0000");
+        assertThat(accountBalance(household.owner(), citi)).isEqualByComparingTo("-1240.0000");
     }
 
     /** A household with a card tip on offer, and that tip's key. */
     private String tipOnOffer(Household household) {
-        account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
         return advice(household.owner(), month()).at("/tips/0/key").asString();
     }
 
@@ -352,10 +353,10 @@ class AdviceIT extends ApiTestBase {
     @Test
     void only_a_tip_offered_now_can_be_dismissed() {
         Household household = seedHousehold();
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
 
         ApiResponse unknown =
-                dismiss(household.owner(), "card-interest:" + amex + ":" + today().plusMonths(1));
+                dismiss(household.owner(), "card-interest:" + citi + ":" + today().plusMonths(1));
         ApiResponse malformed = dismiss(household.owner(), "Robert'); DROP TABLE tips;--");
         ApiResponse otherKind = dismiss(household.owner(), "card-something:" + month());
         ApiResponse noSpending = dismiss(household.owner(), "card-spending:" + month());
@@ -370,7 +371,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void another_households_card_is_neither_a_tip_nor_dismissable() {
         Household household = seedHousehold();
-        account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
+        account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
         UUID theirs = seedTheirCard();
 
         JsonNode advice = advice(household.owner(), month());
@@ -388,7 +389,7 @@ class AdviceIT extends ApiTestBase {
         Household household = seedHousehold();
         YearMonth last = month().minusMonths(1);
         String day = last.atDay(Math.min(day(), last.lengthOfMonth())).toString();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         UUID savings = account(household.owner(), "Ally Savings", "SAVINGS", "10.00", "");
         UUID plainCard = account(household.owner(), "Store Card", "CREDIT_CARD", "0", "");
         salaryInto(household.owner(), "1000.00", checking);
@@ -415,7 +416,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_card_without_a_due_day_this_month_says_what_it_owes_and_nothing_more() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "2000.00", "");
         UUID plainCard = account(household.owner(), "Store Card", "CREDIT_CARD", "0", "");
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1000.00");
@@ -431,11 +432,11 @@ class AdviceIT extends ApiTestBase {
     @Test
     void a_card_in_credit_is_covered_whatever_the_pay() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "0.00", "");
-        UUID amex = card(household.owner(), "AMEX", "100.00", null);
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "0.00", "");
+        UUID citi = card(household.owner(), "CITI", "100.00", null);
         salaryInto(household.owner(), "1000.00", checking);
         bill(household.owner(), "Rent", "1000.00");
-        createTransaction(household.owner(), amex, today().toString(), "-40.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-40.00", null);
 
         JsonNode line = advice(household.owner(), month()).at("/overBy/accounts/0");
 
@@ -448,9 +449,9 @@ class AdviceIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID joint = account(household.owner(), "Joint", "CHECKING", "3000.00", "");
         UUID mine = account(household.owner(), "Mine", "CHECKING", "1500.00", "");
-        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        UUID citi = card(household.owner(), "CITI", "0", "24.99");
         createTransaction(
-                household.owner(), amex, today().minusDays(40).toString(), "-1240.00", null);
+                household.owner(), citi, today().minusDays(40).toString(), "-1240.00", null);
         billFrom(household.owner(), "Mortgage", "2500.00", joint);
 
         JsonNode tip = advice(household.owner(), month()).at("/tips/0");
@@ -464,11 +465,11 @@ class AdviceIT extends ApiTestBase {
     @Test
     void pay_with_no_account_named_counts_when_there_is_one_checking_account() {
         Household household = seedHousehold();
-        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "500.00", "");
-        UUID amex = card(household.owner(), "AMEX", "-2000.00", null);
+        UUID checking = account(household.owner(), "Riverbank Checking", "CHECKING", "500.00", "");
+        UUID citi = card(household.owner(), "CITI", "-2000.00", null);
         salary(household.owner(), "4000.00");
         bill(household.owner(), "Rent", "4000.00");
-        createTransaction(household.owner(), amex, today().toString(), "-90.00", null);
+        createTransaction(household.owner(), citi, today().toString(), "-90.00", null);
 
         JsonNode line = advice(household.owner(), month()).at("/overBy/accounts/0");
 
@@ -480,7 +481,7 @@ class AdviceIT extends ApiTestBase {
     @Test
     void no_tip_for_interest_under_one_unit_an_archived_card_or_another_currency() {
         Household household = seedHousehold();
-        account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
+        account(household.owner(), "Riverbank Checking", "CHECKING", "3000.00", "");
         UUID small = card(household.owner(), "Small", "0", "24.99");
         createTransaction(
                 household.owner(), small, today().minusDays(10).toString(), "-20.00", null);

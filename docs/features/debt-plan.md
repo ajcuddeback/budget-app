@@ -752,7 +752,7 @@ The projection keeps starting from today's balance.
   month is intended, not a fallback: the plan's roll-over goes there, so the extra does too. So the
   current month's row names today's top rung, and once that rung clears a later month's row names
   the next one. It is shown as *"Let the plan decide (Visa now)"* for the current month and *"Let
-  the plan decide (Erica Discover in June 2027)"* for a later one; when no rung owes in the month it
+  the plan decide (Jordan Card in June 2027)"* for a later one; when no rung owes in the month it
   is plain *"Let the plan decide"* and the row is *not needed*.
 - **Archived debts** don't count their rows until they are unarchived.
 - **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
@@ -806,7 +806,7 @@ The projection keeps starting from today's balance.
      *Paid*; past rows are shown as history;
    - add, edit and delete, with a month picker that starts at the current month;
    - a warning when the amount is more than the debt will owe: *"Visa is paid off with $340.00 to
-     spare; that goes to Amex."*
+     spare; that goes to Citi."*
    - **The balance chart** gains an *"In your plan, with planned extras"* line (#126), drawn from
      the plan's allocation for this debt, when a planned extra reaches it (its own row, or a
      *Let the plan decide* row it receives), with the note *"Gone by uses your regular {amount} a
@@ -1023,7 +1023,7 @@ the server upgrades first.
 - **Budget page:** *Add a planned extra debt payment* for the viewed month (this month or later,
   members only, only when the breakdown carries `plannedExtras`). The picker lists *Let the plan
   decide (Visa now)* first; the name is the rung the plan pays in the month on the sheet (the
-  limits' `targetName`, #134), so a later month reads *(Erica Discover in June 2027)*. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
+  limits' `targetName`, #134), so a later month reads *(Jordan Card in June 2027)*. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
   payments, at its `counted`.
 - **Plan page:** an *Upcoming planned extras* list under the chart, per currency, with *Not needed*
   where `notNeeded`. *Paid each month* says *of which planned extra* when non-zero. The planned-extra
@@ -1732,7 +1732,7 @@ New tables, `V<n>__debts_and_payments.sql` — next free number after slice 9's 
 corrections to it below.
 
 `debts`
-: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `type` (`V24`, see [Types](#types)), `servicer` (nullable text — *Chase*, *Alpine Auto
+: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `type` (`V24`, see [Types](#types)), `servicer` (nullable text — *Northbank*, *Alpine Auto
 Finance*, *Nelnet*), `currency`, `apr` `NUMERIC(6,3)` (**nullable** — null means solved),
 `minimum_payment`, `original_balance` (nullable), `anchor_balance`, `anchor_date`,
 `balance_source`, `payment` (nullable — entered only), `months_left` (nullable — entered only),
@@ -2018,7 +2018,7 @@ Desktop (*Debt detail — terms in, payments out*): a back link to the plan, the
 1. **Loan terms** — the solver panel, headed with its own count (*"4 entered · 3 solved"*) and its
    promise. Every derived cell carries a `Solved` tag, entered cells carry none, and the payment
    the plan assigned says *from your plan* — three labels, as above. Beneath it, the
-   statement line and the balance source, named: *"Statement balance from Chase on Sep 1 was
+   statement line and the balance source, named: *"Statement balance from Northbank on Sep 1 was
    $6,180.00 — matches my math to the cent. Balance source: linked statement."*
 2. **Balance now**, with when it was confirmed and from what, and the progress figure
    (*"$4,470 paid off · 42% of $10,650"*) — absent when there is no original balance rather than
@@ -2027,7 +2027,7 @@ Desktop (*Debt detail — terms in, payments out*): a back link to the plan, the
    and the payoff marker; and the sentence that makes the chart mean something: *"Paying $260 extra
    is buying you 27 months and $2,890."*
 4. **Payment history** — date, paid, interest, principal, balance after, and **how it got here**
-   (*Auto · Chase*, *You logged it*, *Statement corrected +$4.10*, *Waiting on you*) on every row,
+   (*Auto · Northbank*, *You logged it*, *Statement corrected +$4.10*, *Waiting on you*) on every row,
    so an inferred split is never shown as a confirmed one. Headed with its provenance counts
    (*"6 auto-labeled · 1 manual"*) and **Add a past payment**. Under it, the compounding rule in
    plain words — the sentence quoted at the top of this doc.
@@ -2155,7 +2155,7 @@ see *Recording the payment* below.
 It is `debt_payments.paid_from_account_id`, nullable, resolved through the household like every
 other id in a request body, and `ON DELETE SET NULL` in the column-list form so an empty account
 can still be deleted without unpicking a payment history. **Distinct from `debts.account_id`**,
-which is where the debt is *held*: a card is at Chase and paid from checking, and conflating the
+which is where the debt is *held*: a card is at Northbank and paid from checking, and conflating the
 two would send slice 16's matching to the wrong ledger.
 
 The first implementation of the API dropped this field, and it was worth adding rather than
@@ -2168,7 +2168,7 @@ no rows. That is the older request shape, and it is unchanged.
 
 ### A bill marked paid pays its loan down, by one of a few doors (0.8.2)
 
-The Tesla loan's bank row was linked to its bill from Transactions and the loan never moved: that
+The AutoFin loan's bank row was linked to its bill from Transactions and the loan never moved: that
 link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
 
 - **One rule.** One real payment pays the loan down at most once, and a payment that really went
@@ -2451,8 +2451,8 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   {account}. Untick it if your bank already shows it."*; with it unticked (or the bank's row used),
   *Paid from*'s hint is *"Only notes where the money left. Nothing new is recorded in that
   account."* (it read *"Which account the money left. Nothing is recorded there; used to match a
-  charge later."*, which a person read as true with the box ticked too, and nearly logged the Tesla
-  loan's $886.79 out of SoFi a second time). A synced row the bank already shows and nothing owns
+  charge later."*, which a person read as true with the box ticked too, and nearly logged the AutoFin
+  loan's $852.40 out of checking a second time). A synced row the bank already shows and nothing owns
   is still offered in the box's place (rule 30's bank-row offer); one a bill already owns is not.
 - *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
   ticked by default and **only once an account is chosen**. Ticked, the body carries
@@ -3061,7 +3061,7 @@ places where it cannot be taken literally.
   summary cards — *Income · monthly*, *Committed out · monthly*, *Owed · lives on the debt plan* —
   where the shipped page leads with **What's left** and its three terms. Slice 10 should add the
   **Owed** card without rebuilding the headline; open question 2 is the part that needs deciding.
-- **`servicer` is a field the domain model does not have.** The designs show *Credit card · Chase*,
+- **`servicer` is a field the domain model does not have.** The designs show *Credit card · Northbank*,
   *Installment · Alpine Auto Finance* and *Installment · Nelnet · manual entry*; neither `Debt` nor
   `Account` carries an institution name today. Added above as nullable text.
 

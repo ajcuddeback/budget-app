@@ -484,7 +484,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "terms-edited",
                 "PATCH",
                 visa,
-                "{\"version\":" + visaVersion + ",\"servicer\":\"Chase Bank\"}");
+                "{\"version\":" + visaVersion + ",\"servicer\":\"Northbank Bank\"}");
 
         // A debt added three months after its statement: ESTIMATED, so its page asks to confirm.
         ApiResponse store =
@@ -1411,7 +1411,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         owner,
                         "Visa",
                         "CREDIT_CARD",
-                        "Chase",
+                        "Northbank",
                         "8240.00",
                         "22.900",
                         "185.00",
@@ -1430,7 +1430,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         "/api/debts/" + visa + "/balance",
                         "{\"balance\":\"6180.00\",\"balanceDate\":\""
                                 + TODAY
-                                + "\",\"note\":\"Statement from Chase\"}"));
+                                + "\",\"note\":\"Statement from Northbank\"}"));
         UUID carLoan =
                 debt(
                         owner,

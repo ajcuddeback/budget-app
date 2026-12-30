@@ -18,14 +18,14 @@ final class RulesServer {
        billNames = billNames ?? [],
        bankRows = bankRows ?? [];
 
-  /// One of TECO's statement names, as the Rules screen's overview lists it (#196).
-  static const JsonMap teco = {
-    'id': 'name-teco',
-    'billId': 'bill-teco',
-    'billName': 'TECO',
+  /// One of VOLTA's statement names, as the Rules screen's overview lists it (#196).
+  static const JsonMap volta = {
+    'id': 'name-volta',
+    'billId': 'bill-volta',
+    'billName': 'VOLTA',
     'billActive': true,
     'matchKind': 'CONTAINS',
-    'matchText': 'TECO PEOPLES',
+    'matchText': 'VOLTA PIONEER',
     'accountId': 'acct-checking',
     'accountName': 'Checking',
     'amountFrom': '60.0000',
@@ -39,14 +39,14 @@ final class RulesServer {
         'date': '2026-08-03',
         'amount': '-65.0000',
         'currency': 'USD',
-        'payeeName': 'TECO PEOPLES GAS',
+        'payeeName': 'VOLTA PIONEER GAS',
       },
     },
   };
 
   /// A car loan's name, remembered from a payment, whose bill pays a debt.
   static final JsonMap carLoan = {
-    ...teco,
+    ...volta,
     'id': 'name-car',
     'billId': 'bill-car',
     'billName': 'Car loan',

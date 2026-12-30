@@ -20,7 +20,7 @@ import java.time.LocalDate;
  *     with none
  * @param leftOutRows rows the last sync left out because of the sync-from date (rule 33e)
  * @param syncFrom the link's sync-from date
- * @param bankName the bank's own name for the account's bank, for "Chase hasn't sent…"
+ * @param bankName the bank's own name for the account's bank, for "Northbank hasn't sent…"
  * @param quietSince when the bank last sent something new, while it has been quiet over 36 hours
  *     and checks succeed (rule 33f); null otherwise
  */

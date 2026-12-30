@@ -41,7 +41,9 @@ public final class ChangedAmount {
     /** The most the bank's amount may differ from the recorded one, as a share of the recorded. */
     public static final BigDecimal MOST_CHANGE = new BigDecimal("0.25");
 
-    /** The shortest payee key that may be found inside a longer one ("BP" in "BP 1234 TAMPA"). */
+    /**
+     * The shortest payee key that may be found inside a longer one ("BP" in "BP 1234 MAPLETON").
+     */
     private static final int SHORTEST_KEY = 2;
 
     private ChangedAmount() {}
@@ -67,7 +69,7 @@ public final class ChangedAmount {
     /**
      * Whether the recorded row's payee is the bank's: the same words once file import's card-rule
      * folding has removed punctuation, case and long numbers, one name found whole inside the other
-     * ("Olive Garden" in "OLIVE GARDEN #1234 TAMPA FL"). A row with no payee never matches.
+     * ("Olive Garden" in "OLIVE GARDEN #1234 MAPLETON FL"). A row with no payee never matches.
      *
      * @param bankNames the bank's payee text and, where a rule renames it, the rule's name
      */

@@ -72,9 +72,9 @@ void main() {
       await moreAction(tester, 'Pay a card');
       // The card that owes most is first; what it owes is said, and the quick choices are offered.
       expect(find.text(r'Owes $412.80'), findsOneWidget);
-      expect(find.text('Amex •1005'), findsWidgets);
+      expect(find.text('Citi •1005'), findsWidgets);
       expect(find.text('Balance'), findsOneWidget);
-      await tap(tester, 'Amex •1005');
+      await tap(tester, 'Citi •1005');
       await showAccountsTab(tester, 'Credit cards');
       await tap(tester, 'Travel Card •8820');
       expect(find.text(r'Owes $318.44'), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
         tester,
         transform: both,
         answer: (method, uri, body) => method == 'POST' && uri.path == '/api/card-payments'
-            ? paidAnswer([paymentOf('acc-amex', '35.5000')], total: '35.5000')
+            ? paidAnswer([paymentOf('acc-citi', '35.5000')], total: '35.5000')
             : null,
       );
 
@@ -121,7 +121,7 @@ void main() {
       expect(
         sent.single,
         containsPair('cards', [
-          {'accountId': 'acc-amex', 'amount': '35.50'},
+          {'accountId': 'acc-citi', 'amount': '35.50'},
         ]),
       );
     });
@@ -130,7 +130,7 @@ void main() {
       await open(tester, transform: both);
 
       await moreAction(tester, 'Pay a card');
-      // Amex has no minimum on its page (it is not even a recorded page): no Minimum yet.
+      // Citi has no minimum on its page (it is not even a recorded page): no Minimum yet.
       expect(find.text('Minimum'), findsNothing);
     });
 
@@ -143,7 +143,7 @@ void main() {
         answer: (method, uri, body) => method == 'POST' && uri.path == '/api/card-payments'
             ? paidAnswer(
                 [
-                  paymentOf('acc-amex', '412.8000', extra: {'debtPaymentId': 'dp-1'}),
+                  paymentOf('acc-citi', '412.8000', extra: {'debtPaymentId': 'dp-1'}),
                   paymentOf('acc-travel-card', '318.4400'),
                 ],
                 group: 'g-1',
@@ -170,12 +170,12 @@ void main() {
         'fromAccountId': 'acc-everyday-checking',
         'date': '2026-08-20',
         'cards': [
-          {'accountId': 'acc-amex', 'amount': '412.80'},
+          {'accountId': 'acc-citi', 'amount': '412.80'},
           {'accountId': 'acc-travel-card', 'amount': '318.44'},
         ],
       });
       expect(
-        said([r'Paid 2 cards, $731.24 in all.', 'Amex: Counted in your debt plan.']),
+        said([r'Paid 2 cards, $731.24 in all.', 'Citi: Counted in your debt plan.']),
         findsOneWidget,
       );
     });

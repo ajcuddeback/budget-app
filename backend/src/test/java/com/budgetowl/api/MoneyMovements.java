@@ -934,7 +934,8 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
-                    // 0.8.2, the Tesla loan: the phone's Transactions link sent no debt box at all,
+                    // 0.8.2, the AutoFin loan: the phone's Transactions link sent no debt box at
+                    // all,
                     // and the loan never moved. The rows above only ever ticked it.
                     // The security review of e4fd48dc, M1: the payment typed on the loan first,
                     // then the bank's row linked from Transactions to next month's date with the
@@ -1880,7 +1881,7 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#attachToBillPayingWhenCertain",
                 "PaidDownOnceIT, BillStatementNameIT");
-        // 0.8.2, the Tesla loan: the link as a client sends it (an absent debt box pays the loan
+        // 0.8.2, the AutoFin loan: the link as a client sends it (an absent debt box pays the loan
         // down when certain), moving a payment to the date it belongs on, and recording the loan
         // payment a paid date never made.
         its.put(

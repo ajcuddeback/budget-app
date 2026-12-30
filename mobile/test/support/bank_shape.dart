@@ -26,7 +26,7 @@ Map<String, Object?> bankLink({
   'id': id,
   'accountId': accountId,
   'accountName': accountName,
-  'bankName': 'SoFi',
+  'bankName': 'Riverbank',
   'bankAccountName': bankAccountName,
   'syncFrom': '2026-08-01',
   'createdAccount': createdAccount,
@@ -78,7 +78,7 @@ Map<String, Object?> investmentLink({int holdingsSkipped = 0, String? flag}) => 
   'id': 'inv-link-1',
   'assetId': 'ast-0201',
   'assetName': 'Retirement brokerage',
-  'bankName': 'SoFi',
+  'bankName': 'Riverbank',
   'bankAccountName': 'Brokerage 2231',
   'createdAsset': false,
   'flag': flag,
@@ -138,7 +138,7 @@ Map<String, Object?> providerList({
   'accounts': [
     {
       'accountKey': checkingKey,
-      'bankName': 'SoFi',
+      'bankName': 'Riverbank',
       'name': 'Checking 4417',
       'lastFour': '4417',
       'currency': 'USD',
@@ -153,7 +153,7 @@ Map<String, Object?> providerList({
     },
     {
       'accountKey': savingsKey,
-      'bankName': 'SoFi',
+      'bankName': 'Riverbank',
       'name': 'Vault savings',
       'lastFour': null,
       'currency': 'USD',
@@ -169,7 +169,7 @@ Map<String, Object?> providerList({
     if (brokerage)
       {
         'accountKey': brokerageKey,
-        'bankName': 'SoFi',
+        'bankName': 'Riverbank',
         'name': 'Brokerage 2231',
         'lastFour': '2231',
         'currency': 'USD',
@@ -467,13 +467,13 @@ Map<String, Object?> busyPairs() => pairOverview(
       'currency': 'USD',
       'cardPayment': true,
       'from': pairRow('out-1'),
-      'to': pairRow('in-1', accountName: 'Amex', amount: '500.0000', date: '2026-08-19'),
+      'to': pairRow('in-1', accountName: 'Citi', amount: '500.0000', date: '2026-08-19'),
       'createdAt': '2026-08-20T10:00:00Z',
     },
   ],
   questions: [
     {
-      'row': pairRow('credit', accountName: 'Amex', amount: '250.0000', date: '2026-08-19'),
+      'row': pairRow('credit', accountName: 'Citi', amount: '250.0000', date: '2026-08-19'),
       'candidates': [
         pairRow('from-savings', accountName: 'Vault savings', amount: '-250.0000'),
         pairRow('from-checking', amount: '-250.0000', date: '2026-08-17'),
@@ -482,12 +482,12 @@ Map<String, Object?> busyPairs() => pairOverview(
   ],
   waiting: [
     {
-      'row': pairRow('ask', accountName: 'Amex', amount: '90.0000', date: '2026-08-10'),
+      'row': pairRow('ask', accountName: 'Citi', amount: '90.0000', date: '2026-08-10'),
       'state': 'ASK',
       'askFrom': '2026-08-16',
     },
     {
-      'row': pairRow('wait', accountName: 'Amex', amount: '40.0000', date: '2026-08-19'),
+      'row': pairRow('wait', accountName: 'Citi', amount: '40.0000', date: '2026-08-19'),
       'state': 'WAITING',
       'askFrom': '2026-08-25',
     },
@@ -567,7 +567,7 @@ Map<String, Object?> bankStatusFields({
   Map<String, Object?>? newRows,
   int leftOutRows = 0,
   String syncFrom = '2026-08-01',
-  String? bankName = 'SoFi',
+  String? bankName = 'Riverbank',
   String? quietSince,
 }) => {
   'pendingCount': pendingCount,

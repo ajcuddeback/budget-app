@@ -71,7 +71,7 @@ class CardPaymentTextTest {
 
     @Test
     void a_phrase_is_recognised_whatever_its_case_and_punctuation() {
-        assertThat(CardPaymentText.hasPhrase(CardPaymentText.words("amex epayment", null)))
+        assertThat(CardPaymentText.hasPhrase(CardPaymentText.words("citi epayment", null)))
                 .isTrue();
         assertThat(CardPaymentText.hasPhrase(CardPaymentText.words("CARD-PMT 9981", null)))
                 .isTrue();
@@ -111,18 +111,18 @@ class CardPaymentTextTest {
 
     @Test
     void a_pattern_drops_long_digit_runs_and_punctuation_and_is_upper_case() {
-        assertThat(CardPaymentText.normalise("Amex Epayment 1234567890 - ACH"))
-                .isEqualTo("AMEX EPAYMENT ACH");
-        assertThat(CardPaymentText.normalise("CHASE CREDIT CRD AUTOPAY 240131 5678"))
+        assertThat(CardPaymentText.normalise("Citi Epayment 1234567890 - ACH"))
+                .isEqualTo("CITI EPAYMENT ACH");
+        assertThat(CardPaymentText.normalise("BARCLAYCARD CREDIT CRD AUTOPAY 240131 5678"))
                 .as("a run of six is a date or reference; a run of four stays")
-                .isEqualTo("CHASE CREDIT CRD AUTOPAY 5678");
+                .isEqualTo("BARCLAYCARD CREDIT CRD AUTOPAY 5678");
         assertThat(CardPaymentText.normalise("  Card   Pmt  ")).isEqualTo("CARD PMT");
     }
 
     @Test
     void a_pattern_is_the_same_for_the_same_payee_on_another_day() {
-        assertThat(CardPaymentText.normalise("AMEX EPAYMENT 080126 REF 88123"))
-                .isEqualTo(CardPaymentText.normalise("amex epayment 090126 ref 99321"));
+        assertThat(CardPaymentText.normalise("CITI EPAYMENT 080126 REF 88123"))
+                .isEqualTo(CardPaymentText.normalise("citi epayment 090126 ref 99321"));
     }
 
     @Test

@@ -23,7 +23,7 @@ and every plan item can show what fulfilled it.
 2. **A plan item can point at the transaction that fulfilled it.** A bill occurrence, a paycheck,
    an envelope entry, a goal contribution and a debt payment each carry an optional link.
 3. **One step, from either side.** Recording the plan item can record its transaction ("Paid
-   from SoFi Checking"), and recording a transaction can fill a plan item ("Put in envelope").
+   from Riverbank Checking"), and recording a transaction can fill a plan item ("Put in envelope").
 4. **Nothing files itself unless it is certain.** A person chooses every link the app could get
    wrong. Where the evidence is certain (a statement name in range, a charge rule), Nightjar Budget
    files it, says so on Home with an Undo, and asks one plain question in Needs you otherwise
@@ -180,7 +180,7 @@ that already existed (put in an envelope, a check-in's charge).
   figures, the unpaid items with their ages, the recent payments with **Undo**, and **Pay from**,
   **Log interest**, **Log annual fee** and **Add to debt plan** (or *In your debt plan*). A
   `VIEWER` sees everything and none of the actions. The accounts list links each card to its
-  page, and a ledger row on a card shows *Unpaid · 6 days* or *Paid · SoFi Checking · Nov 3*.
+  page, and a ledger row on a card shows *Unpaid · 6 days* or *Paid · Riverbank Checking · Nov 3*.
 - The card's page also lists the **bills paid from it** (a bill's **Paid from**,
   `bills-and-income.md`) and what they come to this month. Marking one paid records a card item.
 
@@ -560,8 +560,8 @@ spending, never categorised, and no new kind of money movement (ADR-0058).
     paid from the one account on the one date: a **lump sum**. The sheet shows the total.
   - The sheet does not tick items: each card's amount pays its unpaid items oldest first, exactly
     as an untouched **Pay from** would. The card page keeps **Pay from** with its ticks.
-  - After saving, the toast says what else happened: *"Paid Amex $300.00. Counted in your debt
-    plan. Amex payment bill marked paid."*
+  - After saving, the toast says what else happened: *"Paid Citi $300.00. Counted in your debt
+    plan. Citi payment bill marked paid."*
 - **The card's page** adds, under what it owes: **Paid this month** and **Paid last month** (the
   card's incoming transfer legs dated in each calendar month), and, when known, its **minimum**
   and **next due date** (from the card's due day). **Pay from** stays.
@@ -571,7 +571,7 @@ spending, never categorised, and no new kind of money movement (ADR-0058).
   - A **manually tracked debt linked to the card** (`account_id` = the card,
     `balance_from_account` false, not archived, not paid off) gets a **debt payment logged for
     it** with the same amount and date, linked to the card payment. Its payments list says
-    *"From a card payment · SoFi Checking"* and has no **Edit** or **Delete** of its own: undo the
+    *"From a card payment · Riverbank Checking"* and has no **Edit** or **Delete** of its own: undo the
     card payment instead. If the debt refuses the payment (a date before its first known balance,
     say), the card payment still records and the toast says the plan was not updated and why.
 - **Bills:** a bill that pays off the card's debt (the debt above, either kind, with the bill
@@ -580,7 +580,7 @@ spending, never categorised, and no new kind of money movement (ADR-0058).
   as auto-matched. Undoing the card payment returns it to unpaid. Marking it by hand still works
   and is never overwritten. A card-ledger debt may now **link a bill** (previously refused with
   `409 debt-balance-from-account`): the bill is then paid by card payments, as above.
-- **Weekly check-in**, step **Bills**: *"Did you pay Amex?"* for each open card that owes money,
+- **Weekly check-in**, step **Bills**: *"Did you pay Citi?"* for each open card that owes money,
   has a **due day**, whose due date fell in the **last 7 days or falls in the next 7**, and has
   had **no payment since its last statement day** (since the start of the month before the due
   date when no statement day is set). It shows what is owed and the minimum, with **Pay it now**
@@ -678,7 +678,7 @@ and `CardPaymentEffects`. Undo takes back exactly that.
   `BankSyncService`, `BillAutoMark.afterPairing`). A "New one" answer has no pairing to wait for and
   is decided at once, as before.
 - **"Was this a payment to {card}?" (G11, AG4).** A card the household keeps by hand has no
-  card-side row for the bank's payment to pair with, so the checking row "CAPITAL ONE ONLINE PMT"
+  card-side row for the bank's payment to pair with, so the checking row "US BANK ONLINE PMT"
   used to sit as spending: What's left fell by it a second time, Reports counted it twice, and the
   card's purchases stayed unpaid. Now Needs you asks about it (`CardPaymentQuestions`). **Always
   asked, never decided**: there is nothing to make it certain. Asked when the row is a bank's
@@ -687,7 +687,7 @@ and `CardPaymentEffects`. Undo takes back exactly that.
   household has an open card in its currency that no bank keeps. While a bank-kept card in that
   currency could still send its own side, it waits out the pairing window (5 days). This month and
   last, at most 20.
-  - **Yes** (*"Yes, it paid Capital One"*; with several such cards, *"Yes, choose the card"* lists
+  - **Yes** (*"Yes, it paid US Bank"*; with several such cards, *"Yes, choose the card"* lists
     them) is `POST /api/card-payments/from-row/{transactionId}` `{cardId}`: Pay a card, with the row
     as the money that left (rule 30's token, issued for the row). No new money path: the transfer
     pays the card's purchases oldest first, the debt kept for it and its bill, under Pay a card's
@@ -697,7 +697,7 @@ and `CardPaymentEffects`. Undo takes back exactly that.
     card `404`; `VIEWER` `403`. `@Idempotent`. **Undo** is the card payment's own (`DELETE
     /api/transfers/{id}`, on the card's page), which leaves the bank's row in checking, as spending
     again, and asks again. Both clients then say what Yes did, as *Same one* does: *"Recorded as a
-    payment to Capital One."*, with **Undo** beside it, which deletes that transfer (the id is the
+    payment to US Bank."*, with **Undo** beside it, which deletes that transfer (the id is the
     answer's `payments[0].transferGroupId`; with none named, no Undo is offered).
   - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
     is never asked about or paired again. Nothing moves.
@@ -1082,10 +1082,10 @@ planned      = amount − fromSpending                 the plan needs more than 
   charges back, because those are what was spent once the plan had run out. An envelope's part past
   its allocation is its newest entries. On one day the larger charge comes first.
 - **Named by the account the charge was in**, largest share first:
-  - a bank account: *"$140.00 more than planned came out of SoFi Checking."* With *"You could cover
+  - a bank account: *"$140.00 more than planned came out of Riverbank Checking."* With *"You could cover
     it from Ally Savings, which holds $5,000.00."* when an open savings account in the base currency
     holds at least the share (the one holding most). A savings account's own share names none.
-  - a card: *"$90.00 more than planned is on AMEX, due Dec 15."* (the due date for the current
+  - a card: *"$90.00 more than planned is on CITI, due Dec 15."* (the due date for the current
     month, from its due day) — a valid choice. **Flagged** only when the pay before the due date
     won't cover it: *"Your pay before Dec 15 won't cover the $1,240.00 it owes, so interest may
     start."* It is flagged when no open checking account, with its balance now, the pay expected in
@@ -1104,7 +1104,7 @@ Rule-based, from the household's own figures: no model, no outside service. A ti
 money**; the most it offers is a button that opens the existing Pay a card flow, where the person
 chooses and saves (and that flow records the transfer, above). Tips are only for the current month.
 
-1. **Pay a card to avoid interest.** *"Pay AMEX $1,240.00 from SoFi Checking before Jan 15 to avoid
+1. **Pay a card to avoid interest.** *"Pay CITI $1,240.00 from Riverbank Checking before Jan 15 to avoid
    about $34.00 of interest."* For each open card in the base currency that owes something, with an
    APR above zero and a due day:
    - **The amount** is the card's whole balance (paying it in full is what avoids interest).
@@ -1119,9 +1119,9 @@ chooses and saves (and that flow records the transfer, above). Tips are only for
      held against its account for the next, so two tips together are affordable. The open checking
      accounts are tried most money first.
    - **Its arithmetic** is shown: *"$1,240.00 × 24.99% a year ÷ 365 × 40 days carried: about $34.00."*,
-     *"SoFi Checking has $3,000.00."*, *"By Jan 15: $850.00 of bills due from it and $1,900.00 of
+     *"Riverbank Checking has $3,000.00."*, *"By Jan 15: $850.00 of bills due from it and $1,900.00 of
      pay expected."*, *"Paid today, it still never drops below $310.00."*
-   - **Pay AMEX** opens Pay from on the card's page with that checking account chosen and the whole
+   - **Pay CITI** opens Pay from on the card's page with that checking account chosen and the whole
      balance ticked (from elsewhere it links to `/accounts/{id}/card?pay={account}`). Offered to an
      `OWNER` or `MEMBER` only. `?pay=` is acted on **once** and then taken out of the address
      (`replaceUrl`), so a reload, Back or the re-read after paying never reopens a sheet prefilled
@@ -1201,10 +1201,10 @@ asks for the new route. A new phone against an older server gets a `404` and sho
 
 ## Imports and double counting
 
-Something recorded by hand ("Paid from SoFi", a card payment, a goal transfer) will also arrive in
+Something recorded by hand ("Paid from Riverbank", a card payment, a goal transfer) will also arrive in
 the next statement import. The import preview looks for existing transactions in the same account
 with the same amount and a date within 3 days. **It never merges on its own:** each likely match is
-shown as a question — *"Looks like the $120.00 payment to AMEX you recorded on Nov 3. Same one?"* —
+shown as a question — *"Looks like the $120.00 payment to CITI you recorded on Nov 3. Same one?"* —
 with **Same** (one record: the bank's date and payee text fill in, the links stay) and **Different,
 keep both** (for a payment that really was made twice). Rows with no likely match import as new.
 Built in 0.6.0 as **Same one / New one / Skip**, with card payments in statements attributed to a
@@ -1221,7 +1221,7 @@ card: `file-import.md`, rule 13 (#57, #65).
 - An account links to its transactions; a card shows unpaid items, limit and due day.
 - A transaction row shows chips for what it fulfils (envelope, bill, goal, debt, paycheck) and, on
   a card, Paid · account · date.
-- A bill occurrence, paycheck, envelope entry, contribution and debt payment show "Paid from SoFi
+- A bill occurrence, paycheck, envelope entry, contribution and debt payment show "Paid from Riverbank
   Checking" (or "Not from an account") and open the linked transaction.
 
 ## Retrying a recorded movement (#55, ADR-0063)

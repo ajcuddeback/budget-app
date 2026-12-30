@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/accounts');
       await showAccountTab(page, 'Travel Card');
       await expect(page.getByRole('meter', { name: 'Travel Card: credit used' })).toBeVisible();
-      await expect(page.getByRole('meter', { name: 'Amex Gold: credit used' })).toBeVisible();
+      await expect(page.getByRole('meter', { name: 'Citi Gold: credit used' })).toBeVisible();
       await expect(
         page.getByText('Cards with a limit: 83% used of $6,000.00, $1,031.56 available'),
       ).toBeVisible();

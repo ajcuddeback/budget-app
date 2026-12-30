@@ -34,7 +34,7 @@ void main() {
 
   group('the rules', () {
     final hand = debt({'name': 'Store Card'});
-    final city = card('acc-store', 'STORE CARD', lastFour: '7781');
+    final storeCard = card('acc-store', 'STORE CARD', lastFour: '7781');
     final other = card('acc-other', 'Travel Rewards', lastFour: '9001');
 
     test('only a hand-kept card debt in the plan may follow a card', () {
@@ -62,25 +62,29 @@ void main() {
       ];
 
       expect(
-        followCandidates(hand, [city, other, checking, inPlan, held], debts).map((a) => a.id),
+        followCandidates(hand, [storeCard, other, checking, inPlan, held], debts).map((a) => a.id),
         ['acc-store', 'acc-other'],
       );
     });
 
     test('suggests the card it is held at, the same name, or the last four, and never two', () {
-      expect(suggestedCard(hand, [other, city])?.id, 'acc-store');
-      expect(suggestedCard(debt({'accountId': 'acc-other'}), [city, other])?.id, 'acc-other');
-      expect(suggestedCard(debt({'name': 'Visa 9001'}), [city, other])?.id, 'acc-other');
-      expect(suggestedCard(debt({'name': 'Visa 90012'}), [city, other]), isNull);
-      expect(suggestedCard(debt({'name': 'Groceries'}), [city, other]), isNull);
-      expect(suggestedCard(hand, [city, card('acc-twin', 'Store Card')]), isNull);
+      expect(suggestedCard(hand, [other, storeCard])?.id, 'acc-store');
+      expect(suggestedCard(debt({'accountId': 'acc-other'}), [storeCard, other])?.id, 'acc-other');
+      expect(suggestedCard(debt({'name': 'Visa 9001'}), [storeCard, other])?.id, 'acc-other');
+      expect(suggestedCard(debt({'name': 'Visa 90012'}), [storeCard, other]), isNull);
+      expect(suggestedCard(debt({'name': 'Groceries'}), [storeCard, other]), isNull);
+      expect(suggestedCard(hand, [storeCard, card('acc-twin', 'Store Card')]), isNull);
     });
 
     test('a card row finds its hand-kept look-alike once', () {
-      expect(handKeptLike(city, [city, other], [hand])?.id, hand.id);
-      expect(handKeptLike(other, [city, other], [hand]), isNull);
-      final followed = debt({'id': 'deb-new', 'balanceFromAccount': true, 'accountId': 'acc-store'});
-      expect(handKeptLike(city, [city], [hand, followed]), isNull);
+      expect(handKeptLike(storeCard, [storeCard, other], [hand])?.id, hand.id);
+      expect(handKeptLike(other, [storeCard, other], [hand]), isNull);
+      final followed = debt({
+        'id': 'deb-new',
+        'balanceFromAccount': true,
+        'accountId': 'acc-store',
+      });
+      expect(handKeptLike(storeCard, [storeCard], [hand, followed]), isNull);
     });
   });
 

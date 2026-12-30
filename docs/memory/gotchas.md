@@ -671,7 +671,7 @@ root logger at `DEBUG` — what an operator turns on when something is wrong —
 nothing in our own code could have prevented:
 
 - **`org.hibernate.orm.core`** prints every column of every flushed entity through Hibernate's own
-  `EntityPrinter`: `name=Chase Sapphire, lastFour=4412, openingBalance=-9876.5432`. It reads the
+  `EntityPrinter`: `name=Northbank Sapphire, lastFour=4412, openingBalance=-9876.5432`. It reads the
   values off the persister, so a redacted `toString` on the entity (which `Account` has) changes
   nothing.
 

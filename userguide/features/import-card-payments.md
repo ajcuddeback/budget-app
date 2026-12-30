@@ -68,7 +68,7 @@ A note under the list says how many are left, such as **Answer 1 more to import.
 
 ### When a card is suggested
 
-![A card payment with Travel Card •8820 chosen and marked suggested, then Amex Gold •1005, Split across cards and Not a card payment.](../images/import-card-payments--card-suggested.png)
+![A card payment with Travel Card •8820 chosen and marked suggested, then Citi Gold •1005, Split across cards and Not a card payment.](../images/import-card-payments--card-suggested.png)
 
 One card is already chosen and marked **suggested**. Nightjar Budget picked it from the card's last
 four digits, from a rule you saved before, or from the bank's name.
@@ -78,7 +78,7 @@ four digits, from a rule you saved before, or from the bank's name.
 
 ### When no card is chosen
 
-![A card payment with nothing chosen: Travel Card •8820, Amex Gold •1005, Split across cards and Not a card payment.](../images/import-card-payments--card-choose.png)
+![A card payment with nothing chosen: Travel Card •8820, Citi Gold •1005, Split across cards and Not a card payment.](../images/import-card-payments--card-choose.png)
 
 Choose one of these:
 
@@ -92,7 +92,7 @@ Choose one of these:
 
    Two rows appear: **Card for part 1** with **Amount for part 1**, then the same for part 2.
 
-   ![Split across cards chosen. Part 1 is Travel Card with 100 entered. Part 2 is Amex Gold with nothing entered. Underneath: Left to assign: $50.00.](../images/import-card-payments--card-split.png)
+   ![Split across cards chosen. Part 1 is Travel Card with 100 entered. Part 2 is Citi Gold with nothing entered. Underneath: Left to assign: $50.00.](../images/import-card-payments--card-split.png)
 
 2. Choose a card in each **Card for part** box.
 

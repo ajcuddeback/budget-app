@@ -23,11 +23,11 @@ const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
 
 const SOFI_ROW = {
   ...(DEMO_API['/api/transactions'] as { content: Record<string, unknown>[] }).content[0],
-  id: 'txn-sofi',
+  id: 'txn-riverbank',
   date: '2026-08-19',
   amount: '-500.00',
   payeeId: null,
-  payeeName: 'SOFI INVEST',
+  payeeName: 'RIVERBANK INVEST',
   status: 'CLEARED',
 };
 
@@ -99,7 +99,7 @@ for (const theme of ['light', 'dark'] as const) {
       await withTheTransfer(page);
       await openLedger(page, '/transactions', { clock: false });
       // "What was it?" in the row's panel opens the edit form on its category.
-      const panel = await openRow(page, 'SOFI INVEST');
+      const panel = await openRow(page, 'RIVERBANK INVEST');
       await panelRow(panel, 'What was it?').click();
 
       const dialog = formDialog(page);
@@ -111,7 +111,7 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByText("Saved. It's money moved, not spending or income.")).toBeVisible();
       expect(
-        calls.some((call) => call.path === '/api/transactions/txn-sofi/investment-move'),
+        calls.some((call) => call.path === '/api/transactions/txn-riverbank/investment-move'),
       ).toBe(true);
       ui.noErrors();
     });

@@ -24,7 +24,7 @@ class BankChangedAmountIT extends BankTestBase {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);
         UUID typed = typed(home.member(), account, day(3), "-40.00", "Olive Garden");
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 TAMPA FL");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 MAPLETON FL");
 
         connectAndLink(home.owner(), "b1", account);
 
@@ -147,7 +147,7 @@ class BankChangedAmountIT extends BankTestBase {
                                 ("{\"version\":%d,\"splits\":[{\"amount\":\"-25.00\",\"categoryId\":null},"
                                                 + "{\"amount\":\"-15.00\",\"categoryId\":null}]}")
                                         .formatted(version)));
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 TAMPA FL");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 MAPLETON FL");
 
         connectAndLink(home.owner(), "b1", account);
 
@@ -236,7 +236,7 @@ class BankChangedAmountIT extends BankTestBase {
                         .put(
                                 "/api/transactions/" + typed + "/investment-move",
                                 "{\"assetId\":\"" + robo + "\"}"));
-        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 TAMPA FL");
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234 MAPLETON FL");
 
         connectAndLink(home.owner(), "b1", account);
 

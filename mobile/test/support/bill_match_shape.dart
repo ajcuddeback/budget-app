@@ -17,7 +17,7 @@ Map<String, Object?> inbox({
         'id': 'm-1',
         'transactionId': 't-1',
         'billId': 'bil-0001',
-        'billName': 'TECO',
+        'billName': 'VOLTA',
         'dueDate': '2026-08-01',
         'date': '2026-08-03',
         'amount': '65.0000',
@@ -32,7 +32,7 @@ Map<String, Object?> inbox({
         'transactionId': 't-2',
         'date': '2026-08-03',
         'amount': '142.1000',
-        'payeeName': 'TECO PEOPLES',
+        'payeeName': 'VOLTA PIONEER',
         'accountName': 'Everyday Checking',
         'choices': [
           {
@@ -119,10 +119,10 @@ Map<String, Object?> inbox({
         'date': '2026-08-12',
         'amount': '900.0000',
         'currency': 'USD',
-        'payeeName': 'CAPITAL ONE ONLINE PMT',
+        'payeeName': 'US BANK ONLINE PMT',
         'accountName': 'Everyday Checking',
         'cards': [
-          {'cardId': 'acc-cap1', 'cardName': 'Capital One'},
+          {'cardId': 'acc-cap1', 'cardName': 'US Bank'},
         ],
       },
     ],

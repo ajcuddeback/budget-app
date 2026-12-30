@@ -299,8 +299,8 @@ describe('HomePage', () => {
               notFromAnAccount: '0.0000',
               accounts: [
                 {
-                  accountId: 'acc-amex',
-                  accountName: 'AMEX',
+                  accountId: 'acc-citi',
+                  accountName: 'CITI',
                   accountType: 'CREDIT_CARD',
                   amount: '90.0000',
                   coverFrom: null,
@@ -312,10 +312,10 @@ describe('HomePage', () => {
             },
             tips: [
               {
-                key: 'card-interest:acc-amex:2026-12-15',
+                key: 'card-interest:acc-citi:2026-12-15',
                 kind: 'PAY_CARD_TO_AVOID_INTEREST',
-                accountId: 'acc-amex',
-                accountName: 'AMEX',
+                accountId: 'acc-citi',
+                accountName: 'CITI',
                 fromAccountId: 'acc-current',
                 fromAccountName: 'Current',
                 amount: '1240.0000',
@@ -336,10 +336,10 @@ describe('HomePage', () => {
       );
       const tips = card(root, 'Tips');
 
-      expect(root.textContent).toContain('£90.00 more than planned is on AMEX.');
-      expect(tips?.textContent).toContain('Pay AMEX £1,240.00 from Current');
+      expect(root.textContent).toContain('£90.00 more than planned is on CITI.');
+      expect(tips?.textContent).toContain('Pay CITI £1,240.00 from Current');
       expect(
-        tips?.querySelector('a[href="/accounts/acc-amex/card?pay=acc-current"]'),
+        tips?.querySelector('a[href="/accounts/acc-citi/card?pay=acc-current"]'),
       ).not.toBeNull();
       expect(tips?.querySelector('button.btn')).toBeNull();
     });
@@ -422,7 +422,7 @@ describe('HomePage', () => {
       const needsYou = card(root, 'Needs you')!;
 
       expect(needsYou.textContent).toContain('4 open');
-      expect(needsYou.textContent).toContain('TECO: £142.10');
+      expect(needsYou.textContent).toContain('VOLTA: £142.10');
       expect(needsYou.textContent).toContain('Count the extra £1,350.00');
       expect(needsYou.textContent).toContain('Your bank paid Mortgage');
       expect(needsYou.textContent).not.toContain('Kept by hand · Gym');
@@ -466,7 +466,7 @@ describe('HomePage', () => {
     it('gives a VIEWER the questions and no answer, and writes nothing', async () => {
       const { http, root } = await render('VIEWER', questions());
 
-      expect(card(root, 'Needs you')?.textContent).toContain('TECO: £142.10');
+      expect(card(root, 'Needs you')?.textContent).toContain('VOLTA: £142.10');
       // Only the hero's "How is this worked out?", which opens words and writes nothing.
       expect(root.querySelectorAll('button:not([aria-expanded])')).toHaveLength(0);
       expect(writes(http)).toEqual([]);

@@ -206,8 +206,8 @@ class DebtTest {
     void a_blank_servicer_is_absent_rather_than_an_empty_string() {
         Debt debt = visa(household());
 
-        debt.servicedBy("  Chase  ");
-        assertThat(debt.servicer()).contains("Chase");
+        debt.servicedBy("  Northbank  ");
+        assertThat(debt.servicer()).contains("Northbank");
 
         debt.servicedBy("   ");
         assertThat(debt.servicer()).as("an empty string is a null that took a detour").isEmpty();

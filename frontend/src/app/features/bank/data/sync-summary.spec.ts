@@ -33,9 +33,9 @@ describe('syncSummary (Transactions, last sync line)', () => {
   it('names the newest check today and each bank once', () => {
     const said = syncSummary(
       [
-        account('card', { bankName: 'AMEX', lastSyncedAt: '2026-12-29T04:01:00' }),
-        account('check', { bankName: 'SoFi', lastSyncedAt: '2026-12-29T03:55:00' }),
-        account('save', { bankName: 'SoFi', lastSyncedAt: '2026-12-29T03:55:00' }),
+        account('card', { bankName: 'CITI', lastSyncedAt: '2026-12-29T04:01:00' }),
+        account('check', { bankName: 'Riverbank', lastSyncedAt: '2026-12-29T03:55:00' }),
+        account('save', { bankName: 'Riverbank', lastSyncedAt: '2026-12-29T03:55:00' }),
         account('hand'),
       ],
       F,
@@ -46,7 +46,7 @@ describe('syncSummary (Transactions, last sync line)', () => {
       stale: false,
       line: {
         key: 'transactions.sync.today',
-        params: { time: 'time(2026-12-29T04:01:00)', banks: 'AMEX, SoFi' },
+        params: { time: 'time(2026-12-29T04:01:00)', banks: 'CITI, Riverbank' },
       },
     });
   });
@@ -65,18 +65,18 @@ describe('syncSummary (Transactions, last sync line)', () => {
   });
 
   it('says not synced yet before the first check', () => {
-    expect(syncSummary([account('a', { bankName: 'AMEX' })], F, NOW)?.line).toEqual({
+    expect(syncSummary([account('a', { bankName: 'CITI' })], F, NOW)?.line).toEqual({
       key: 'transactions.sync.never',
-      params: { banks: 'AMEX' },
+      params: { banks: 'CITI' },
     });
   });
 
   it('is stale when a bank cannot be reached, naming it and its last good check', () => {
     const said = syncSummary(
       [
-        account('card', { bankName: 'AMEX', lastSyncedAt: '2026-12-29T04:01:00' }),
+        account('card', { bankName: 'CITI', lastSyncedAt: '2026-12-29T04:01:00' }),
         account('check', {
-          bankName: 'SoFi',
+          bankName: 'Riverbank',
           lastSyncedAt: '2026-12-27T04:00:00',
           checkFailing: true,
         }),
@@ -89,14 +89,14 @@ describe('syncSummary (Transactions, last sync line)', () => {
       stale: true,
       line: {
         key: 'transactions.sync.failing',
-        params: { banks: 'SoFi', date: 'date(2026-12-27T04:00:00)' },
+        params: { banks: 'Riverbank', date: 'date(2026-12-27T04:00:00)' },
       },
     });
   });
 
   it('says a failing bank was never reached', () => {
     expect(
-      syncSummary([account('a', { bankName: 'AMEX', checkFailing: true })], F, NOW)?.line.key,
+      syncSummary([account('a', { bankName: 'CITI', checkFailing: true })], F, NOW)?.line.key,
     ).toBe('transactions.sync.failingNever');
   });
 
@@ -104,12 +104,12 @@ describe('syncSummary (Transactions, last sync line)', () => {
     const said = syncSummary(
       [
         account('card', {
-          bankName: 'AMEX',
+          bankName: 'CITI',
           lastSyncedAt: '2026-12-29T04:01:00',
           quietSince: '2026-12-26T10:00:00',
         }),
         account('check', {
-          bankName: 'SoFi',
+          bankName: 'Riverbank',
           lastSyncedAt: '2026-12-29T04:01:00',
           quietSince: '2026-12-25T10:00:00',
         }),
@@ -122,7 +122,7 @@ describe('syncSummary (Transactions, last sync line)', () => {
       stale: true,
       line: {
         key: 'transactions.sync.quietMany',
-        params: { banks: 'AMEX, SoFi', date: 'date(2026-12-25T10:00:00)' },
+        params: { banks: 'CITI, Riverbank', date: 'date(2026-12-25T10:00:00)' },
       },
     });
   });
@@ -130,8 +130,8 @@ describe('syncSummary (Transactions, last sync line)', () => {
   it('puts a failing bank ahead of a quiet one', () => {
     const said = syncSummary(
       [
-        account('card', { bankName: 'AMEX', quietSince: '2026-12-26T10:00:00' }),
-        account('check', { bankName: 'SoFi', checkFailing: true }),
+        account('card', { bankName: 'CITI', quietSince: '2026-12-26T10:00:00' }),
+        account('check', { bankName: 'Riverbank', checkFailing: true }),
       ],
       F,
       NOW,

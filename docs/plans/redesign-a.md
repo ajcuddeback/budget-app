@@ -428,7 +428,7 @@ mockups predate it.
 1. **One bank status line per linked account**, on the Accounts row, the card page and Banks. It
    combines the last sync, with *"N new transactions"* linking to Transactions filtered to them;
    *"N charges pending at the bank. They'll show up once they post."*; *"N rows before {date} left
-   out by Sync from"*; and a stale-bank notice (*"Chase hasn't sent anything new since Dec 25. You
+   out by Sync from"*; and a stale-bank notice (*"Northbank hasn't sent anything new since Dec 25. You
    may need to sign in again at SimpleFIN Bridge."*). One calm line that expands, never a stack of
    banners. A twin shared component: web `app-bank-status`, phone `BankStatusLine`.
 2. **Pending at the bank.** Muted rows, plainly *not counted*, on the account and the card page;

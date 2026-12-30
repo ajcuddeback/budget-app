@@ -43,7 +43,7 @@ const VISA: Debt = {
   name: 'Visa',
   kind: 'CREDIT_CARD',
   type: 'CREDIT_CARD',
-  servicer: 'Chase',
+  servicer: 'Northbank',
   currency: 'GBP',
   balance: '6180.0000',
   balanceSource: 'CONFIRMED',
@@ -157,7 +157,7 @@ const CORRECTION: DebtPayment = {
   balanceAfter: '6180.0000',
   provenance: 'STATEMENT_CORRECTION',
   paidFromAccountId: null,
-  note: 'Statement from Chase',
+  note: 'Statement from Northbank',
 };
 
 /** What the server says $445 would record — built by the same code as logging. */
@@ -2381,7 +2381,7 @@ describe('DebtDetailPage', () => {
       apr: '24.990',
       minimumPayment: '96.0000',
     };
-    const CITY = {
+    const STORE = {
       ...ACCOUNT,
       id: 'acc-store',
       name: 'STORE CARD',
@@ -2402,7 +2402,7 @@ describe('DebtDetailPage', () => {
     };
 
     it('offers to follow the card that looks like this debt, and says both balances', async () => {
-      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [STORE] });
 
       expect(text(fixture)).toContain(
         'STORE CARD is linked to your bank. The plan can use its balance.',
@@ -2417,7 +2417,7 @@ describe('DebtDetailPage', () => {
     });
 
     it('follows the card in one confirm and opens the debt that took this one over', async () => {
-      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [STORE] });
       debtsService.followCard.mockReturnValue(
         of(detailOf({ ...HAND, id: 'deb-new', balanceFromAccount: true, accountId: 'acc-store' })),
       );
@@ -2437,7 +2437,7 @@ describe('DebtDetailPage', () => {
     });
 
     it('keeps the dialog open with the reason when the server refuses', async () => {
-      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [STORE] });
       debtsService.followCard.mockReturnValue(
         throwError(() => ({ status: 409, error: { code: 'card-in-debt-plan' } })),
       );
@@ -2454,11 +2454,11 @@ describe('DebtDetailPage', () => {
     it('offers nothing to follow on a loan, or to a viewer', async () => {
       const loan = await render({
         detail: detailOf({ ...HAND, kind: 'INSTALLMENT', type: 'CAR_LOAN' }),
-        accounts: [CITY],
+        accounts: [STORE],
       });
       expect(text(loan)).not.toContain('Follow the linked card');
 
-      const viewer = await render({ role: 'VIEWER', detail: detailOf(HAND), accounts: [CITY] });
+      const viewer = await render({ role: 'VIEWER', detail: detailOf(HAND), accounts: [STORE] });
       expect(text(viewer)).not.toContain('Follow the linked card');
       expect(text(viewer)).not.toContain('Remove from plan');
     });
@@ -2492,7 +2492,7 @@ describe('DebtDetailPage', () => {
           { ...HAND, archived: true },
           { ...HAND, id: 'deb-new', balanceFromAccount: true, replacesDebtId: 'deb-0001' },
         ],
-        accounts: [CITY],
+        accounts: [STORE],
       });
       debtsService.unarchive.mockReturnValue(of(detailOf(HAND)));
 

@@ -103,5 +103,5 @@ CardPaymentAsk cardPaymentAsk({required int cards}) => CardPaymentAsk(
   amount: Money.fromWire('-1400.0000', 'USD'),
   payeeName: 'VISA PAYMENT',
   accountName: 'Checking',
-  cards: [(id: 'c1', name: 'Visa'), if (cards > 1) (id: 'c2', name: 'Amex')],
+  cards: [(id: 'c1', name: 'Visa'), if (cards > 1) (id: 'c2', name: 'Citi')],
 );

@@ -217,7 +217,7 @@ the request DTOs (see `../memory/gotchas.md`).
 ```json
 {
   "id": "…",
-  "name": "Chase",
+  "name": "Northbank",
   "lastFour": "4412",
   "type": "CREDIT_CARD",
   "currency": "GBP",
@@ -294,7 +294,7 @@ distinguish ids that exist from ids that do not by the code they get back.
 Route `/accounts`, reachable from the main navigation.
 
 **The designs do not contain an accounts screen.** The canvas shows accounts only as a filter row
-("All accounts", "Chase •4412") and as labels on transaction rows in the _Money_ screen. This
+("All accounts", "Northbank •4412") and as labels on transaction rows in the _Money_ screen. This
 screen is therefore built from the design system's existing patterns — the household settings and
 members screens are the closest analogues and should be matched, not improvised against. When the
 canvas gains real accounts artboards, this section is what gets reconciled.

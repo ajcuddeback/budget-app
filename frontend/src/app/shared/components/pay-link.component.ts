@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '../../core/i18n/t.pipe';
 
 /**
- * "Pay at tesla.com ↗": where a bill or a debt is paid (bills-and-income.md, "Where to pay").
+ * "Pay at autofin.com ↗": where a bill or a debt is paid (bills-and-income.md, "Where to pay").
  *
  * The address is the server's, already limited to https (or http at home). It is bound through
  * Angular's `[href]`, which sanitises it again, and only an `http:` or `https:` address is rendered

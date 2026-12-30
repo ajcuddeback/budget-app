@@ -171,7 +171,7 @@ export interface Bill {
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
-   * The charge rules a weekly check-in created for this bill: *"COMCAST XFINITY · Chase •4412"*.
+   * The charge rules a weekly check-in created for this bill: *"COMCAST XFINITY · Northbank •4412"*.
    * Optional so a fixture written before slice 14 still type-checks; absent reads as none.
    */
   mappings?: BillMapping[];
@@ -208,7 +208,7 @@ export interface BillsPage {
   byAccount?: AccountBills[];
 }
 
-/** "On AMEX: Netflix, Spotify, Phone · $187.00 this month". */
+/** "On CITI: Netflix, Spotify, Phone · $187.00 this month". */
 export interface AccountBills {
   accountId: string;
   accountName: string;

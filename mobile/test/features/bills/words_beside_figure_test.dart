@@ -20,7 +20,7 @@ void main() {
   );
 
   testWidgets('a long note under an amount wraps instead of squeezing the words', (tester) async {
-    await pump(tester, r'Each time $1,536.00 to $1,920.00 and then some more words');
+    await pump(tester, r'Each time $1,480.00 to $1,860.00 and then some more words');
 
     expect(tester.getSize(find.byKey(const Key('f'))).width, lessThanOrEqualTo(360 * 0.45));
     expect(tester.getSize(find.byKey(const Key('w'))).width, greaterThan(360 * 0.5));

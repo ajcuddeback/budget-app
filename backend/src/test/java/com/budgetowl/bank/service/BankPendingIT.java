@@ -58,7 +58,7 @@ class BankPendingIT extends BankTestBase {
     void pendingRowsAreFetchedAndShownAndNeverMoveTheBalance() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.row("t1", daysAgo(3), "-10.00", "Posted shop")
                 .pending("p1", daysAgo(1), "-23.31", "Walmart.com")
                 .pending("p2", daysAgo(0), "-91.87", "Walmart.com");
@@ -90,7 +90,7 @@ class BankPendingIT extends BankTestBase {
     void eachSyncReplacesTheSetWholesale() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(2), "-5.00", "First").pending("p2", daysAgo(1), "-6.00", "Kept");
         UUID connection = connectAndLink(home.owner(), "b1", account);
         assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(2);
@@ -109,7 +109,7 @@ class BankPendingIT extends BankTestBase {
     void aPendingRowThatPostsBecomesExactlyOneLedgerRow() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         // One bank keeps the id when a charge posts; another gives the posted row a new one.
         card.pending("same", daysAgo(2), "-23.31", "Walmart.com")
                 .pending("old-id", daysAgo(2), "-91.87", "Walmart.com");
@@ -133,7 +133,7 @@ class BankPendingIT extends BankTestBase {
     void aPendingRowAlreadyProcessedIsNeverPendingAgain() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.row("t1", daysAgo(2), "-8.00", "Shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
 
@@ -150,7 +150,7 @@ class BankPendingIT extends BankTestBase {
     void anotherCurrencyClearsThePendingSet() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(1), "-5.00", "Shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
         assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(1);
@@ -166,7 +166,7 @@ class BankPendingIT extends BankTestBase {
     void anAccountTheBankLeavesOutClearsThePendingSet() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        bank("b1", "Amex").pending("p1", daysAgo(1), "-5.00", "Shop");
+        bank("b1", "Citi").pending("p1", daysAgo(1), "-5.00", "Shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
         assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(1);
 
@@ -184,7 +184,7 @@ class BankPendingIT extends BankTestBase {
     void anAnswerOverTheRowCapClearsThePendingSet() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(1), "-5.00", "Shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
         assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(1);
@@ -206,7 +206,7 @@ class BankPendingIT extends BankTestBase {
         Household home = seedHousehold();
         UUID card = createAccount(home.owner(), "Card", null);
         UUID checking = createAccount(home.owner(), "Checking", null);
-        bank("b1", "Amex").pending("p1", daysAgo(1), "-5.00", "Shop");
+        bank("b1", "Citi").pending("p1", daysAgo(1), "-5.00", "Shop");
         bank("b2", "Everyday").pending("p2", daysAgo(1), "-6.00", "Shop");
         UUID connection = connect(home.owner());
         listBankAccounts(home.owner(), connection);
@@ -257,7 +257,7 @@ class BankPendingIT extends BankTestBase {
     void whyTheyDifferCountsPendingAtTheBank() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.row("t1", daysAgo(3), "-10.00", "Posted shop")
                 .pending("p1", daysAgo(1), "-23.31", "Walmart.com")
                 .pending("p2", daysAgo(0), "-91.87", "Walmart.com");
@@ -284,7 +284,7 @@ class BankPendingIT extends BankTestBase {
     void whyTheyDifferSaysWhatPendingLeavesUnexplained() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(1), "-20.00", "Shop");
         // 100 opening, 20 pending, and 5 nobody can account for.
         card.balance = "75.00";
@@ -304,7 +304,7 @@ class BankPendingIT extends BankTestBase {
         // The owner's Walmart.com charges: dated Dec 24, sent by the bank on Dec 27.
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.row("t1", daysAgo(1), "-4.00", "Coffee");
         UUID connection = connectAndLink(home.owner(), "b1", account);
         JsonNode ledger = json(home.owner().get("/api/transactions?accountId=" + account));
@@ -516,9 +516,9 @@ class BankPendingIT extends BankTestBase {
     @Test
     void aBankWhoseFigureHasNotMovedForADayAndAHalfIsQuietNotFailing() {
         Household home = seedHousehold();
-        UUID quiet = createAccount(home.owner(), "Chase checking", null);
+        UUID quiet = createAccount(home.owner(), "Northbank checking", null);
         UUID fresh = createAccount(home.owner(), "Savings", null);
-        bank("b1", "Chase").balanceAt = Instant.now().minus(3, ChronoUnit.DAYS);
+        bank("b1", "Northbank").balanceAt = Instant.now().minus(3, ChronoUnit.DAYS);
         bank("b2", "Savings").balanceAt = Instant.now().minus(2, ChronoUnit.HOURS);
         UUID connection = connect(home.owner());
         listBankAccounts(home.owner(), connection);
@@ -543,7 +543,7 @@ class BankPendingIT extends BankTestBase {
     void anotherHouseholdsPendingAndNewRowsAreNotFound() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(1), "-5.00", "Shop").row("t1", daysAgo(2), "-1.00", "Shop");
         card.balance = "94.00";
         connectAndLink(home.owner(), "b1", account);
@@ -582,7 +582,7 @@ class BankPendingIT extends BankTestBase {
     void anotherHouseholdsPendingIsNotFoundOverABearerToken() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        bank("b1", "Amex").pending("p1", daysAgo(1), "-5.00", "Shop");
+        bank("b1", "Citi").pending("p1", daysAgo(1), "-5.00", "Shop");
         connectAndLink(home.owner(), "b1", account);
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
         Theirs theirs = seedTheirPendingAndNewRow();
@@ -687,7 +687,7 @@ class BankPendingIT extends BankTestBase {
     void aViewerReadsItAllAndNeverWrites() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Card", null);
-        Bank card = bank("b1", "Amex");
+        Bank card = bank("b1", "Citi");
         card.pending("p1", daysAgo(1), "-5.00", "Shop");
         card.balance = "95.00";
         UUID connection = connectAndLink(home.owner(), "b1", account);

@@ -329,18 +329,21 @@ class InvestmentMoveIT extends ApiTestBase {
     void a_bank_valued_investment_keeps_the_banks_value_and_the_move_only_files() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID sofi = manualInvestment(owner, "SoFi IRA", "8000.00");
-        linkToABank(sofi);
+        UUID riverbank = manualInvestment(owner, "Riverbank IRA", "8000.00");
+        linkToABank(riverbank);
 
-        ApiResponse added = addMoney(owner, sofi, checking, "500.00", null);
+        ApiResponse added = addMoney(owner, riverbank, checking, "500.00", null);
 
         assertThat(added.status()).as(added.body()).isEqualTo(201);
         assertThat(added.stringField("valueRule")).isEqualTo("FROM_BANK");
         assertThat(added.body()).contains("\"valueChanged\":false");
         assertThat(balance(owner, checking)).isEqualTo("-400.0000");
-        assertThat(value(owner, sofi)).as("the bank's figure is the value").isEqualTo("8000.0000");
+        assertThat(value(owner, riverbank))
+                .as("the bank's figure is the value")
+                .isEqualTo("8000.0000");
         assertThat(count("asset_values")).isEqualTo(1);
-        assertThat(movesOf(owner, sofi, "1m").get("valueRule").asString()).isEqualTo("FROM_BANK");
+        assertThat(movesOf(owner, riverbank, "1m").get("valueRule").asString())
+                .isEqualTo("FROM_BANK");
     }
 
     @Test
@@ -563,13 +566,13 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        payee(owner, checking, "-100.00", "SOFI INVEST");
+        payee(owner, checking, "-100.00", "RIVERBANK INVEST");
         payee(owner, checking, "-4.00", "Coffee");
         ApiResponse both =
                 owner.post(
                         "/api/rules",
                         """
-                        {"matchKind":"CONTAINS","matchText":"sofi","investmentId":"%s",
+                        {"matchKind":"CONTAINS","matchText":"riverbank","investmentId":"%s",
                          "categoryId":"%s"}
                         """
                                 .formatted(robo, seededCategoryId("Groceries")));
@@ -577,7 +580,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiResponse rule =
                 owner.post(
                         "/api/rules",
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\"}"
                                 .formatted(robo));
         assertThat(rule.status()).as(rule.body()).isEqualTo(201);
         assertThat(rule.stringField("investmentName")).isEqualTo("Robo");
@@ -608,7 +611,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiResponse rule =
                 owner.post(
                         "/api/rules",
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\"}"
                                 .formatted(robo));
         assertThat(rule.status()).as(rule.body()).isEqualTo(201);
         String path = "/api/rules/" + rule.stringField("id");
@@ -617,16 +620,16 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiResponse renamed =
                 owner.patch(
                         path,
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi invest\","
-                                + "\"renameTo\":\"SoFi\",\"version\":0}");
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank invest\","
+                                + "\"renameTo\":\"Riverbank\",\"version\":0}");
         assertThat(renamed.status()).as(renamed.body()).isEqualTo(200);
         assertThat(renamed.stringField("investmentId")).isEqualTo(robo.toString());
-        assertThat(renamed.stringField("renameTo")).isEqualTo("SoFi");
+        assertThat(renamed.stringField("renameTo")).isEqualTo("Riverbank");
 
         ApiResponse categorised =
                 owner.patch(
                         path,
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"categoryId\":\"%s\","
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"categoryId\":\"%s\","
                                         .formatted(seededCategoryId("Groceries"))
                                 + "\"version\":1}");
         assertThat(categorised.status()).as(categorised.body()).isEqualTo(200);
@@ -637,14 +640,14 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiResponse back =
                 owner.patch(
                         path,
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\","
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\","
                                         .formatted(robo)
                                 + "\"version\":2}");
         assertThat(back.status()).as(back.body()).isEqualTo(200);
         ApiResponse cleared =
                 owner.patch(
                         path,
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"renameTo\":\"SoFi\","
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"renameTo\":\"Riverbank\","
                                 + "\"investmentId\":null,\"version\":3}");
         assertThat(cleared.status()).as(cleared.body()).isEqualTo(200);
         assertThat(read(cleared).get("investmentId").isNull())
@@ -659,24 +662,25 @@ class InvestmentMoveIT extends ApiTestBase {
         UUID dollars = createAccountIn(owner, "Dollars", "USD");
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
         UUID isa = investment(owner, "ISA", "HOLDINGS", "GBP", null);
-        payee(owner, checking, "-100.00", "SOFI INVEST");
-        payee(owner, dollars, "-100.00", "SOFI INVEST");
+        payee(owner, checking, "-100.00", "RIVERBANK INVEST");
+        payee(owner, dollars, "-100.00", "RIVERBANK INVEST");
         payee(owner, checking, "300.00", "ISA PAYOUT");
 
-        ApiResponse sofi =
+        ApiResponse riverbank =
                 owner.post(
                         "/api/rules",
-                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"riverbank\",\"investmentId\":\"%s\"}"
                                 .formatted(robo));
         ApiResponse payout =
                 owner.post(
                         "/api/rules",
                         "{\"matchKind\":\"CONTAINS\",\"matchText\":\"isa payout\",\"investmentId\":\"%s\"}"
                                 .formatted(isa));
-        assertThat(sofi.status()).as(sofi.body()).isEqualTo(201);
+        assertThat(riverbank.status()).as(riverbank.body()).isEqualTo(201);
         assertThat(payout.status()).as(payout.body()).isEqualTo(201);
 
-        ApiResponse filedSofi = owner.post("/api/rules/" + sofi.stringField("id") + "/apply", "{}");
+        ApiResponse filedSofi =
+                owner.post("/api/rules/" + riverbank.stringField("id") + "/apply", "{}");
         ApiResponse filedPayout =
                 owner.post("/api/rules/" + payout.stringField("id") + "/apply", "{}");
 
@@ -702,12 +706,12 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID sofi = manualInvestment(owner, "SoFi IRA", "8000.00");
-        linkToABank(sofi);
+        UUID riverbank = manualInvestment(owner, "Riverbank IRA", "8000.00");
+        linkToABank(riverbank);
         UUID typed = createTransaction(owner, checking, today().toString(), "-50.00", null);
         UUID banked = createTransaction(owner, checking, today().toString(), "-70.00", null);
         file(owner, typed, robo);
-        file(owner, banked, sofi);
+        file(owner, banked, riverbank);
 
         ApiResponse noted =
                 owner.patch(
@@ -721,7 +725,9 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(noted.status()).as(noted.body()).isEqualTo(200);
         assertThat(value(owner, robo)).isEqualTo("1050.0000");
         assertThat(bigger.status()).as(bigger.body()).isEqualTo(200);
-        assertThat(value(owner, sofi)).as("the bank's figure is the value").isEqualTo("8000.0000");
+        assertThat(value(owner, riverbank))
+                .as("the bank's figure is the value")
+                .isEqualTo("8000.0000");
         assertThat(count("investment_moves")).isEqualTo(2);
     }
 
@@ -965,7 +971,7 @@ class InvestmentMoveIT extends ApiTestBase {
         jdbc.update(
                 "INSERT INTO bank_investment_links (id, household_id, connection_id, asset_id,"
                         + " provider_account_hash, bank_name, account_name)"
-                        + " VALUES (?, ?, ?, ?, repeat('d', 64), 'SoFi', 'IRA')",
+                        + " VALUES (?, ?, ?, ?, repeat('d', 64), 'Riverbank', 'IRA')",
                 UUID.randomUUID(),
                 household,
                 connection,

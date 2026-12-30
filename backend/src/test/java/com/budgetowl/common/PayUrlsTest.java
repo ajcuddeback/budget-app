@@ -10,7 +10,7 @@ class PayUrlsTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "https://www.tesla.com/teslaaccount/payment",
+                "https://www.autofin.com/account/payment",
                 "HTTPS://Example.com",
                 "https://pay.example.co.uk/bill?id=42#top",
                 "https://203.0.113.7/pay",
@@ -97,7 +97,7 @@ class PayUrlsTest {
 
     @org.junit.jupiter.api.Test
     void shows_the_host_without_www() {
-        assertThat(PayUrls.host("https://WWW.Tesla.com/pay")).isEqualTo("tesla.com");
+        assertThat(PayUrls.host("https://WWW.AutoFin.com/pay")).isEqualTo("autofin.com");
         assertThat(PayUrls.host("http://nas.local:5000/x")).isEqualTo("nas.local");
         assertThat(PayUrls.host(null)).isNull();
     }

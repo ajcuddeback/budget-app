@@ -24,10 +24,11 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
  * An existing install upgrading across {@code V101} (ADR-0092): the migration adds one nullable
- * column and touches nothing else. The household is the duplicated-card case before the fix: a card owing
- * 4,812.40 and a credit-card debt for it typed in by hand, not held at the card, beside a card
- * already in the plan. Every debt reads {@code replaces_debt_id} NULL afterwards, and net worth is
- * what it was: the hand-kept debt is still counted beside its card until the household follows it.
+ * column and touches nothing else. The household is the duplicated-card case before the fix: a card
+ * owing 4,812.40 and a credit-card debt for it typed in by hand, not held at the card, beside a
+ * card already in the plan. Every debt reads {@code replaces_debt_id} NULL afterwards, and net
+ * worth is what it was: the hand-kept debt is still counted beside its card until the household
+ * follows it.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)

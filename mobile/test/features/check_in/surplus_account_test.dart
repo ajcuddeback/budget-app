@@ -109,12 +109,12 @@ void main() {
           'choice': 'DEBT',
           'debtId': 'debt-visa-8823',
           'amount': '63.0000',
-          'accountId': 'acc-chase',
+          'accountId': 'acc-northbank',
         },
       ]);
       expect(find.text('From', skipOffstage: false), findsOneWidget);
       expect(
-        find.textContaining('Chase', skipOffstage: false),
+        find.textContaining('Northbank', skipOffstage: false),
         findsWidgets,
         reason: 'the picker shows what was preselected',
       );
@@ -171,11 +171,11 @@ void main() {
     testWidgets('kept in an account is offered the same picker, and preselects the one', (
       tester,
     ) async {
-      final t = await openSurplus(tester, keptIn: 'acc-chase');
+      final t = await openSurplus(tester, keptIn: 'acc-northbank');
 
       await tapVisible(tester, choice('Emergency fund'));
 
-      expect(t.sent.single['accountId'], 'acc-chase');
+      expect(t.sent.single['accountId'], 'acc-northbank');
       expect(find.text('From', skipOffstage: false), findsOneWidget);
     });
   });
@@ -192,7 +192,7 @@ void main() {
   });
 
   testWidgets('a VIEWER is offered no picker', (tester) async {
-    await openSurplus(tester, who: 'viewer', state: 'viewer-draft', keptIn: 'acc-chase');
+    await openSurplus(tester, who: 'viewer', state: 'viewer-draft', keptIn: 'acc-northbank');
 
     expect(find.text('From', skipOffstage: false), findsNothing);
     expect(find.text('Choose an account', skipOffstage: false), findsNothing);

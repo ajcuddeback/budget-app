@@ -488,7 +488,7 @@ export interface DebtPayment {
   /**
    * Which account the money left — **not** the account the debt is held at.
    *
-   * A card is *at* Chase (`Debt.accountId`) and *paid from* checking (this). Conflating the two
+   * A card is *at* Northbank (`Debt.accountId`) and *paid from* checking (this). Conflating the two
    * would send slice 16's matching to the wrong ledger. Nothing is written to the named account:
    * logging a payment moves no balance and writes no transaction (ADR-0035).
    */

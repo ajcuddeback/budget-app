@@ -19,7 +19,7 @@ const ROW: Transaction = {
   amount: '-500.0000',
   currency: 'USD',
   payeeId: 'p1',
-  payeeName: 'SOFI INVEST',
+  payeeName: 'RIVERBANK INVEST',
   categoryId: null,
   categoryName: null,
   categoryParentName: null,

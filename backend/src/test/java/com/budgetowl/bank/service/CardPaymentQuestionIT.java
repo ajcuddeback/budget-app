@@ -38,7 +38,7 @@ class CardPaymentQuestionIT extends BankTestBase {
     private World world() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID card = account(home.owner(), "Capital One", "CREDIT_CARD", "0.00");
+        UUID card = account(home.owner(), "US Bank", "CREDIT_CARD", "0.00");
         createTransaction(home.owner(), card, day(20), "-900.00", null);
         bank("b1", "Everyday");
         UUID connection = connect(home.owner());
@@ -133,7 +133,7 @@ class CardPaymentQuestionIT extends BankTestBase {
     @Test
     void a_synced_card_payment_to_a_card_kept_by_hand_is_asked_and_yes_pays_the_card_once() {
         World world = world();
-        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "CAPITAL ONE ONLINE PMT");
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "US BANK ONLINE PMT");
         sync(world);
         UUID row = rowIn(world.checking(), "o1");
         BigDecimal checking = accountBalance(world.home().owner(), world.checking());
@@ -150,7 +150,7 @@ class CardPaymentQuestionIT extends BankTestBase {
         assertThat(new BigDecimal(ask.get("amount").asString())).isEqualByComparingTo("900");
         assertThat(ask.get("accountName").asString()).isEqualTo("Checking");
         assertThat(ask.get("cards")).hasSize(1);
-        assertThat(ask.get("cards").get(0).get("cardName").asString()).isEqualTo("Capital One");
+        assertThat(ask.get("cards").get(0).get("cardName").asString()).isEqualTo("US Bank");
 
         ApiResponse viewer =
                 world.home()
@@ -211,7 +211,7 @@ class CardPaymentQuestionIT extends BankTestBase {
     @Test
     void no_stops_asking_and_moves_nothing() {
         World world = world();
-        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "CAPITAL ONE ONLINE PMT");
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "US BANK ONLINE PMT");
         sync(world);
         UUID row = rowIn(world.checking(), "o1");
         BigDecimal checking = accountBalance(world.home().owner(), world.checking());
@@ -239,11 +239,11 @@ class CardPaymentQuestionIT extends BankTestBase {
             a_row_that_does_not_read_as_a_card_payment_or_with_no_open_card_kept_by_hand_is_not_asked() {
         World world = world();
         bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "TESCO STORES");
-        bank("b1", "Everyday").row("o2", daysAgo(2), "-45.00", "CAPITAL ONE REFUND PAYMENT");
+        bank("b1", "Everyday").row("o2", daysAgo(2), "-45.00", "US BANK REFUND PAYMENT");
         sync(world);
         assertThat(asks(world.home().owner())).isEmpty();
 
-        bank("b1", "Everyday").row("o3", daysAgo(1), "-900.00", "CAPITAL ONE ONLINE PMT");
+        bank("b1", "Everyday").row("o3", daysAgo(1), "-900.00", "US BANK ONLINE PMT");
         jdbc.update("UPDATE accounts SET archived = true WHERE id = ?", world.card());
         sync(world);
         assertThat(asks(world.home().owner()))
@@ -254,7 +254,7 @@ class CardPaymentQuestionIT extends BankTestBase {
     @Test
     void another_households_row_or_card_is_404_and_an_unasked_row_409() {
         World world = world();
-        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "CAPITAL ONE ONLINE PMT");
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-900.00", "US BANK ONLINE PMT");
         sync(world);
         UUID row = rowIn(world.checking(), "o1");
         Theirs theirs = theirs();

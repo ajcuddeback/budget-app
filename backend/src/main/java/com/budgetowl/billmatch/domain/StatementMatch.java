@@ -186,7 +186,7 @@ public final class StatementMatch {
 
     /**
      * Step two when a name points at <b>several bills</b> (0.8.2: two Visible lines at the same
-     * price on two cards; Tesla Motors billing a subscription and Full Self-Driving). Ranked, and
+     * price on two cards; Volt Motors billing a subscription and a driving package). Ranked, and
      * never a guess:
      *
      * <ol>

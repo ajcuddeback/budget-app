@@ -56,7 +56,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
             throws Exception {
         Household household = seedHousehold();
         UUID gold = create(household.owner(), gold());
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
 
         for (int round = 0; round < ROUNDS; round++) {
             ApiResponse sold =
@@ -65,7 +65,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                             .post(
                                     "/api/assets/" + gold + "/sale",
                                     "{\"date\":\"%s\",\"quantity\":\"4\",\"amount\":\"500.00\",\"intoAccountId\":\"%s\"}"
-                                            .formatted(today(), sofi));
+                                            .formatted(today(), riverbank));
             assertThat(sold.status()).as(sold.body()).isEqualTo(200);
             String entry = sold.stringField("entryId");
             String transaction = sold.stringField("transactionId");
@@ -87,7 +87,8 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                     .allSatisfy(s -> assertThat(s).isLessThan(500));
             assertThat(statuses).allMatch(s -> s == 204 || s == 404 || s == 409);
             assertThat(count("transactions")).as("no orphan transaction").isZero();
-            assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+            assertThat(accountBalance(household.owner(), riverbank))
+                    .isEqualByComparingTo("100.0000");
             long entries = count("metal_entries WHERE id = '" + entry + "'");
             BigDecimal quantity =
                     jdbc.queryForObject(
@@ -118,7 +119,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
             throws Exception {
         Household household = seedHousehold();
         UUID home = create(household.owner(), home());
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
 
         for (int round = 0; round < ROUNDS; round++) {
             ApiResponse sold =
@@ -127,7 +128,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                             .post(
                                     "/api/assets/" + home + "/sale",
                                     "{\"date\":\"%s\",\"amount\":\"400000.00\",\"intoAccountId\":\"%s\"}"
-                                            .formatted(today(), sofi));
+                                            .formatted(today(), riverbank));
             assertThat(sold.status()).as(sold.body()).isEqualTo(200);
             String transaction = sold.stringField("transactionId");
 
@@ -140,7 +141,8 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                     .as("round %d", round)
                     .allMatch(s -> s == 204 || s == 404 || s == 409);
             assertThat(count("transactions")).as("no orphan transaction").isZero();
-            assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+            assertThat(accountBalance(household.owner(), riverbank))
+                    .isEqualByComparingTo("100.0000");
             Boolean stillSold =
                     jdbc.queryForObject(
                             "SELECT sold_on IS NOT NULL FROM assets WHERE id = ?",

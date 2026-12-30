@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-26
 - **Deciders:** Repository owner (issue #176), implemented for 0.8.1
+- **Note:** the example names and amounts were anonymised on 2026-12-30.
 - **Amends:** [ADR-0083](0083-a-bill-is-matched-by-its-statement-name-the-amount-only-decides-auto-vs-flag.md)
   and [bills-and-income.md](../features/bills-and-income.md), where a bill marked paid by its
   statement name "never records a debt payment"; [ADR-0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md)
@@ -107,7 +108,7 @@ whose only payment is an extra still counts as paid in the estimate. Card paths 
 
 ## Amendment (0.8.2): the Transactions link, and the doors
 
-**What happened.** The owner's Tesla loan bank row ($886.79 on 25 December) was linked to its bill
+**What happened.** The AutoFin loan's bank row ($852.40 on 25 December) was linked to its bill
 from the phone's Transactions tab. It landed on 7 January, two weeks ahead, not the overdue 24
 December a day before, and the loan never moved. Decision 5 said one default per choice, per
 client; the Transactions link (the row's card and the form's *Pays a bill*, on both clients) was a
@@ -131,7 +132,7 @@ noticed. The phone listed every open date of the bill in its three months as equ
        that claims no date and *may* pay the chosen one (one from before decision 14 with the
        date in its window, or the possible tier); one that answers **the date the
        row's own date claims** (`BillClaims.claimedDueForRow`, never a date a different row
-       holds; the Tesla loan's $886.79 typed on 25 December claims the 24th, as the bank's row of
+       holds; the AutoFin loan's $852.40 typed on 25 December claims the 24th, as the bank's row of
        the 25th does, so that row linked to 7 January is asked about, never skipped silently, even
        when an older phone sends an explicit `true`); one typed within three days of the row for
        its very amount that claims no date; or a *Paid from* tick on the date the row's own date
@@ -226,7 +227,7 @@ was right for the case in front of it and wrong for the next.
     **owes** (not skipped, answered by no payment on the loan, whether still due or paid by a row
     or a tick that left the loan as it was: a bare tick then the payment typed on the debt's page,
     or a late installment typed after its row was linked with the debt box unticked; round 6),
-    whatever its amount: the Tesla loan's first payment was $886.79 against a $441.90 bill. With
+    whatever its amount: the AutoFin loan's first payment was $852.40 against a $418.20 bill. With
     two or more owed there, the log form asks
     *"Which bill date is this for?"* on both clients, from the preview's `billDatesNear`, and the
     answer is stored; with none, it claims none, and the form asks *"Is this the {date}

@@ -22,9 +22,9 @@ import { CardsService } from '../data/cards.service';
 import { CreditUsage, HouseholdCardUsage } from '../../../shared/credit-usage';
 import { AccountsPage } from './accounts.page';
 
-const CHASE: Account = {
+const NORTHBANK: Account = {
   id: 'a1',
-  name: 'Chase',
+  name: 'Northbank',
   lastFour: '4412',
   type: 'CREDIT_CARD',
   currency: 'GBP',
@@ -37,7 +37,7 @@ const CHASE: Account = {
 };
 
 const SAVINGS: Account = {
-  ...CHASE,
+  ...NORTHBANK,
   id: 'a2',
   name: 'Savings',
   lastFour: null,
@@ -99,7 +99,7 @@ describe('AccountsPage', () => {
       usage?: HouseholdCardUsage;
     } = {},
   ): Promise<ComponentFixture<AccountsPage>> {
-    const accounts = options.accounts ?? [CHASE, SAVINGS];
+    const accounts = options.accounts ?? [NORTHBANK, SAVINGS];
     cards.usage.mockReset();
     // A server a release behind answers 404, and the list is what it was.
     cards.usage.mockReturnValue(
@@ -179,12 +179,12 @@ describe('AccountsPage', () => {
 
   it('puts each account in the tab for its type, linked or kept by hand said on its row', async () => {
     const linked: Account = {
-      ...CHASE,
+      ...NORTHBANK,
       bank: { openQuestions: 0, lastSyncedAt: '2026-10-11T09:00:00Z', difference: '0.0000' },
     };
     const fixture = await render({ accounts: [linked, SAVINGS], role: 'VIEWER' });
 
-    expect(titles(section(fixture, 'Credit cards'))).toEqual(['Chase •4412']);
+    expect(titles(section(fixture, 'Credit cards'))).toEqual(['Northbank •4412']);
     expect(titles(section(fixture, 'Cash & savings'))).toEqual(['Savings']);
     expect(section(fixture, 'Credit cards')?.textContent).toContain('Matches your bank');
     // Each source is the shared chip, in words and with its icon: never colour alone.
@@ -200,7 +200,7 @@ describe('AccountsPage', () => {
   });
 
   it("draws each row's type as a decorative icon, the type said in words beside it", async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
     const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('li.row'));
 
     expect(rows).toHaveLength(2);
@@ -234,7 +234,7 @@ describe('AccountsPage', () => {
 
     it('draws only the tabs that hold accounts, in order, and opens on the first', async () => {
       const investment: Account = { ...SAVINGS, id: 'a9', name: 'Brokerage', type: 'INVESTMENT' };
-      const fixture = await render({ accounts: [investment, CHASE, SAVINGS] });
+      const fixture = await render({ accounts: [investment, NORTHBANK, SAVINGS] });
 
       expect(tabs(fixture).map((tab) => tab.textContent?.trim())).toEqual([
         'Cash & savings',
@@ -251,13 +251,13 @@ describe('AccountsPage', () => {
     });
 
     it('opens on cards when a household has only cards', async () => {
-      const fixture = await render({ accounts: [CHASE] });
+      const fixture = await render({ accounts: [NORTHBANK] });
       expect(tabs(fixture).map((tab) => tab.textContent?.trim())).toEqual(['Credit cards']);
       expect(shown(fixture)).toEqual(['Credit cards']);
     });
 
     it('switches on a click or an arrow key, and remembers the choice for the session', async () => {
-      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
       tabs(fixture)[1].click();
       await settle(fixture);
       expect(shown(fixture)).toEqual(['Credit cards']);
@@ -273,7 +273,7 @@ describe('AccountsPage', () => {
       tabs(fixture)[1].click();
       await settle(fixture);
       TestBed.resetTestingModule();
-      const again = await render({ accounts: [CHASE, SAVINGS] });
+      const again = await render({ accounts: [NORTHBANK, SAVINGS] });
       expect(shown(again)).toEqual(['Credit cards']);
     });
 
@@ -288,18 +288,18 @@ describe('AccountsPage', () => {
     const fixture = await render();
 
     expect(rows(fixture)).toHaveLength(2);
-    const [savings, chase] = rows(fixture);
-    expect(chase.textContent).toContain('Chase •4412');
+    const [savings, northbank] = rows(fixture);
+    expect(northbank.textContent).toContain('Northbank •4412');
     // A card says what is owed on it, as a positive figure in words.
-    expect(chase.textContent).toContain('Credit card · you owe £425.50');
-    expect(chase.textContent).toContain('-£425.50');
+    expect(northbank.textContent).toContain('Credit card · you owe £425.50');
+    expect(northbank.textContent).toContain('-£425.50');
     // No digits, no bullet — and nothing from the server was pre-joined (ADR-0023).
     expect(savings.textContent).toContain('Savings');
     expect(savings.textContent).not.toContain('•');
   });
 
   it('says an account in another currency is kept apart from the base currency', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS, BERLIN] });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS, BERLIN] });
 
     const berlin = rows(fixture).find((row) => row.textContent?.includes('Berlin account'));
     expect(berlin?.textContent).toContain('Savings · in EUR, kept apart from GBP totals');
@@ -329,7 +329,7 @@ describe('AccountsPage', () => {
     const CARD_DEBT = {
       ...LOAN,
       id: 'd2',
-      name: 'Chase',
+      name: 'Northbank',
       type: 'CREDIT_CARD',
       balanceSource: 'CONFIRMED',
       accountId: 'a1',
@@ -394,7 +394,7 @@ describe('AccountsPage', () => {
     }
 
     it('lists a loan once with its terms and keeps its Estimate chip, and a card debt not twice', async () => {
-      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
       await answer(fixture, [LOAN, CARD_DEBT]);
       const owed = section(fixture, 'Loans');
 
@@ -410,7 +410,7 @@ describe('AccountsPage', () => {
       );
       expect(owed?.querySelector('a[href="/debt-plan/d1"]')).toBeTruthy();
       // The card is shown once, with its account, in Credit cards; the loan's progress and payoff.
-      expect(titles(section(fixture, 'Credit cards'))).toEqual(['Chase •4412']);
+      expect(titles(section(fixture, 'Credit cards'))).toEqual(['Northbank •4412']);
       expect(owed?.textContent).toContain('41% paid · Gone March 2029');
       expect(owed?.querySelector<HTMLElement>('.bar-fill')?.style.inlineSize).toBe('41%');
     });
@@ -419,24 +419,26 @@ describe('AccountsPage', () => {
       const handKept = {
         ...LOAN,
         id: 'd7',
-        name: 'Chase Credit Card',
+        name: 'Northbank Credit Card',
         kind: 'CREDIT_CARD',
         type: 'CREDIT_CARD',
         accountId: null,
         balanceFromAccount: false,
       };
-      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
       await answer(fixture, [handKept]);
       const cards = section(fixture, 'Credit cards');
 
-      expect(cards?.textContent).toContain('Chase Credit Card in your debt plan is kept by hand.');
+      expect(cards?.textContent).toContain(
+        'Northbank Credit Card in your debt plan is kept by hand.',
+      );
       const follow = Array.from(cards?.querySelectorAll<HTMLAnchorElement>('a') ?? []).find(
         (link) => link.textContent?.includes('Follow this card'),
       );
       expect(follow?.getAttribute('href')).toBe('/debt-plan/d7?follow=a1');
 
       TestBed.resetTestingModule();
-      const viewer = await render({ role: 'VIEWER', accounts: [CHASE, SAVINGS] });
+      const viewer = await render({ role: 'VIEWER', accounts: [NORTHBANK, SAVINGS] });
       await answer(viewer, [handKept]);
       expect(section(viewer, 'Credit cards')?.textContent).not.toContain('Follow this card');
     });
@@ -466,7 +468,7 @@ describe('AccountsPage', () => {
       const fixture = await render({
         accounts: [
           { ...SAVINGS, lastActivityOn: `${year}-08-09` },
-          { ...CHASE, lastActivityOn: null },
+          { ...NORTHBANK, lastActivityOn: null },
         ],
       });
       await answer(fixture, [LOAN]);
@@ -517,7 +519,7 @@ describe('AccountsPage', () => {
     });
 
     it('fails only its own group when the debts cannot be read', async () => {
-      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
       await answer(fixture, 'fail');
 
       expect(section(fixture, 'Loans')?.textContent).toContain(
@@ -565,7 +567,7 @@ describe('AccountsPage', () => {
   });
 
   it('shows the balance the server computed, not the opening balance it was given', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
 
     // They are different fields and will stop being equal the moment transactions land.
     expect(text(fixture)).toContain('-£425.50');
@@ -573,7 +575,7 @@ describe('AccountsPage', () => {
   });
 
   it('shows the base currency as the server totals it, names the others and never adds them', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS, BERLIN] });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS, BERLIN] });
     http().expectOne('/api/net-worth').flush({
       currency: 'GBP',
       netWorth: '9000.0000',
@@ -600,7 +602,7 @@ describe('AccountsPage', () => {
   });
 
   it('hides the currency card when the net worth cannot be read', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
     http().expectOne('/api/net-worth').flush(null, { status: 404, statusText: 'Not Found' });
     await settle(fixture);
 
@@ -645,7 +647,7 @@ describe('AccountsPage', () => {
   });
 
   it('shows a viewer the figures and no way to change them', async () => {
-    const full = await render({ role: 'VIEWER', accounts: [CHASE, SAVINGS, CLOSED] });
+    const full = await render({ role: 'VIEWER', accounts: [NORTHBANK, SAVINGS, CLOSED] });
     expect(rows(full)).toHaveLength(2);
     expect(text(full)).toContain('-£425.50');
     for (const label of ['Add an account', 'Edit', 'Archive', 'Delete', 'Bring back']) {
@@ -656,12 +658,12 @@ describe('AccountsPage', () => {
   });
 
   it('puts each account’s actions behind one More actions menu, Delete marked apart', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
     const rowNamed = (name: string) =>
       rows(fixture).find((row) => row.querySelector('.row-title')?.textContent?.includes(name))!;
-    const chase = rowNamed('Chase');
+    const chase = rowNamed('Northbank');
     const savings = rowNamed('Savings');
-    for (const row of [chase, savings]) {
+    for (const row of [northbank, savings]) {
       const menus = row.querySelectorAll('details');
       expect(menus).toHaveLength(1);
       expect(menus[0].querySelector('summary')?.textContent).toContain('More actions');
@@ -672,14 +674,14 @@ describe('AccountsPage', () => {
       Array.from(row.querySelectorAll('.row-actions > .btn')).map((pill) =>
         pill.textContent?.replace(/\s+/g, ' ').trim(),
       );
-    expect(pills(chase)).toEqual([
-      'Add spending Chase',
-      'Pay this card Chase',
-      'Import a statement Chase',
+    expect(pills(northbank)).toEqual([
+      'Add spending Northbank',
+      'Pay this card Northbank',
+      'Import a statement Northbank',
     ]);
     expect(pills(savings)).toEqual(['Add spending Savings', 'Update the balance Savings']);
-    expect(chase.querySelector('a[href="/accounts/a1/card?pay=a1"]')).toBeTruthy();
-    expect(chase.querySelector('a[href="/import?accountId=a1"]')).toBeTruthy();
+    expect(northbank.querySelector('a[href="/accounts/a1/card?pay=a1"]')).toBeTruthy();
+    expect(northbank.querySelector('a[href="/import?accountId=a1"]')).toBeTruthy();
     const labels = (row: HTMLElement) =>
       Array.from(row.querySelectorAll('.row-menu-item')).map((item) =>
         item.textContent?.replace(/\s+/g, ' ').trim(),
@@ -691,7 +693,7 @@ describe('AccountsPage', () => {
       'Archive Savings',
       'Delete Savings',
     ]);
-    const danger = chase.querySelector('.row-menu-item.is-danger');
+    const danger = northbank.querySelector('.row-menu-item.is-danger');
     expect(danger?.textContent).toContain('Delete');
 
     // Picking an item shuts the menu and does what it says.
@@ -704,13 +706,13 @@ describe('AccountsPage', () => {
   });
 
   it('says so when the server is holding more accounts than it sent', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS], totalElements: 205 });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS], totalElements: 205 });
 
     expect(text(fixture)).toContain('203 more accounts are not shown');
   });
 
   it('counts the last one in words that read properly', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS], totalElements: 3 });
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS], totalElements: 3 });
 
     expect(text(fixture)).toContain('1 more account is not shown');
   });
@@ -749,11 +751,11 @@ describe('AccountsPage', () => {
 
   it('asks a new card what it owed, and sends it as the ledger’s negative (#147)', async () => {
     const fixture = await render({ accounts: [] });
-    service.create.mockReturnValue(of(CHASE));
+    service.create.mockReturnValue(of(NORTHBANK));
 
     buttonNamed(root(fixture), 'Add an account').click();
     await settle(fixture);
-    typeInto(dialog(fixture), '#account-name', 'Chase');
+    typeInto(dialog(fixture), '#account-name', 'Northbank');
     // Typed before the type is chosen: the side follows the type until somebody picks one.
     typeInto(dialog(fixture), '#account-opening-balance', '400');
     select(dialog(fixture), '#account-type', 'CREDIT_CARD');
@@ -770,8 +772,8 @@ describe('AccountsPage', () => {
   });
 
   it('opens a card on what it owed, and leaves it unsent when untouched', async () => {
-    const fixture = await render({ accounts: [CHASE] });
-    service.update.mockReturnValue(of({ ...CHASE, name: 'Chase Visa', version: 4 }));
+    const fixture = await render({ accounts: [NORTHBANK] });
+    service.update.mockReturnValue(of({ ...NORTHBANK, name: 'Northbank Visa', version: 4 }));
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
@@ -779,7 +781,7 @@ describe('AccountsPage', () => {
     expect(box?.value).toBe('400');
     expect(sideChosen(fixture)).toBe('I owe this');
 
-    typeInto(dialog(fixture), '#account-name', 'Chase Visa');
+    typeInto(dialog(fixture), '#account-name', 'Northbank Visa');
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
     const [[, request]] = service.update.mock.calls;
@@ -807,24 +809,24 @@ describe('AccountsPage', () => {
   });
 
   it('keeps the digits when only the name is corrected', async () => {
-    const fixture = await render({ accounts: [CHASE] });
-    service.update.mockReturnValue(of({ ...CHASE, name: 'Chase Visa', version: 4 }));
+    const fixture = await render({ accounts: [NORTHBANK] });
+    service.update.mockReturnValue(of({ ...NORTHBANK, name: 'Northbank Visa', version: 4 }));
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
-    typeInto(dialog(fixture), '#account-name', 'Chase Visa');
+    typeInto(dialog(fixture), '#account-name', 'Northbank Visa');
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
 
-    expect(service.update).toHaveBeenCalledWith('a1', { version: 3, name: 'Chase Visa' });
+    expect(service.update).toHaveBeenCalledWith('a1', { version: 3, name: 'Northbank Visa' });
     const [[, patch]] = service.update.mock.calls;
     expect('lastFour' in patch).toBe(false);
-    expect(text(fixture)).toContain('Chase Visa •4412');
+    expect(text(fixture)).toContain('Northbank Visa •4412');
   });
 
   it('clears the digits with an explicit null when the box is emptied', async () => {
-    const fixture = await render({ accounts: [CHASE] });
-    service.update.mockReturnValue(of({ ...CHASE, lastFour: null, version: 4 }));
+    const fixture = await render({ accounts: [NORTHBANK] });
+    service.update.mockReturnValue(of({ ...NORTHBANK, lastFour: null, version: 4 }));
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
@@ -837,8 +839,8 @@ describe('AccountsPage', () => {
   });
 
   it('re-reads and says what changed when somebody else saved first', async () => {
-    const fixture = await render({ accounts: [CHASE] });
-    const theirs: Account = { ...CHASE, name: 'Chase Visa', lastFour: '9999', version: 4 };
+    const fixture = await render({ accounts: [NORTHBANK] });
+    const theirs: Account = { ...NORTHBANK, name: 'Northbank Visa', lastFour: '9999', version: 4 };
     service.update.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
     service.get.mockReturnValue(of(theirs));
 
@@ -851,7 +853,7 @@ describe('AccountsPage', () => {
     expect(service.get).toHaveBeenCalledWith('a1');
     const shown = dialog(fixture).textContent ?? '';
     expect(shown).toContain('Somebody else saved first');
-    expect(shown).toContain('Name: Chase Visa');
+    expect(shown).toContain('Name: Northbank Visa');
     expect(shown).toContain('Last four digits: 9999');
     expect(shown).not.toContain('Type:');
     // What they typed is still there, and nothing has been written.
@@ -863,13 +865,13 @@ describe('AccountsPage', () => {
       true,
     );
     // The list behind the dialog already shows the new truth.
-    expect(text(fixture)).toContain('Chase Visa •9999');
+    expect(text(fixture)).toContain('Northbank Visa •9999');
   });
 
   it('lets the loser of a conflict take the latest copy instead', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.update.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
-    service.get.mockReturnValue(of({ ...CHASE, name: 'Chase Visa', version: 4 }));
+    service.get.mockReturnValue(of({ ...NORTHBANK, name: 'Northbank Visa', version: 4 }));
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
@@ -880,15 +882,15 @@ describe('AccountsPage', () => {
     await settle(fixture);
 
     expect(dialog(fixture).querySelector<HTMLInputElement>('#account-name')?.value).toBe(
-      'Chase Visa',
+      'Northbank Visa',
     );
     expect(dialog(fixture).textContent).not.toContain('Somebody else saved first');
   });
 
   it('only overwrites a conflict on the version it has shown the person', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.update.mockReturnValueOnce(throwError(() => apiError(409, 'stale-version')));
-    service.get.mockReturnValue(of({ ...CHASE, name: 'Chase Visa', version: 4 }));
+    service.get.mockReturnValue(of({ ...NORTHBANK, name: 'Northbank Visa', version: 4 }));
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
@@ -896,7 +898,7 @@ describe('AccountsPage', () => {
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
 
-    service.update.mockReturnValue(of({ ...CHASE, name: 'My own name', version: 5 }));
+    service.update.mockReturnValue(of({ ...NORTHBANK, name: 'My own name', version: 5 }));
     buttonNamed(dialog(fixture), 'Keep mine and save').click();
     await settle(fixture);
 
@@ -905,7 +907,7 @@ describe('AccountsPage', () => {
   });
 
   it('explains a refused edit without throwing away what was typed', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.update.mockReturnValue(throwError(() => apiError(409, 'account-currency-immutable')));
 
     buttonNamed(root(fixture), 'Edit').click();
@@ -924,7 +926,7 @@ describe('AccountsPage', () => {
   });
 
   it('says plainly that a card with cash back stays a card (#148)', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.update.mockReturnValue(throwError(() => apiError(409, 'account-has-cash-back')));
 
     buttonNamed(root(fixture), 'Edit').click();
@@ -938,14 +940,14 @@ describe('AccountsPage', () => {
   });
 
   it('marks the field the server named when it refuses one this form allowed', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.update.mockReturnValue(
       throwError(() => apiError(400, 'validation-failed', { field: 'currency' }, ['currency'])),
     );
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
-    typeInto(dialog(fixture), '#account-name', 'Chase Visa');
+    typeInto(dialog(fixture), '#account-name', 'Northbank Visa');
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
 
@@ -955,7 +957,7 @@ describe('AccountsPage', () => {
   });
 
   it('disables a locked currency and leaves the reason beside it', async () => {
-    const fixture = await render({ accounts: [{ ...CHASE, empty: false }] });
+    const fixture = await render({ accounts: [{ ...NORTHBANK, empty: false }] });
 
     buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
@@ -968,13 +970,13 @@ describe('AccountsPage', () => {
   });
 
   it('asks before archiving, in words that say what archiving does', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS] });
-    service.archive.mockReturnValue(of({ ...CHASE, archived: true, version: 4 }));
+    const fixture = await render({ accounts: [NORTHBANK, SAVINGS] });
+    service.archive.mockReturnValue(of({ ...NORTHBANK, archived: true, version: 4 }));
 
-    const chase = rows(fixture).find((row) => row.textContent?.includes('Chase'))!;
-    buttonNamed(chase, 'Archive').click();
+    const chase = rows(fixture).find((row) => row.textContent?.includes('Northbank'))!;
+    buttonNamed(northbank, 'Archive').click();
     await settle(fixture);
-    expect(dialog(fixture).textContent).toContain('Archive Chase?');
+    expect(dialog(fixture).textContent).toContain('Archive Northbank?');
     expect(dialog(fixture).textContent).toContain('History is kept, but it leaves lists');
     expect(service.archive).not.toHaveBeenCalled();
 
@@ -989,7 +991,7 @@ describe('AccountsPage', () => {
   });
 
   it('reveals archived accounts with their balances, and brings one back', async () => {
-    const fixture = await render({ accounts: [CHASE, CLOSED] });
+    const fixture = await render({ accounts: [NORTHBANK, CLOSED] });
     service.unarchive.mockReturnValue(of({ ...CLOSED, archived: false, version: 1 }));
 
     expect(text(fixture)).not.toContain('Old current account');
@@ -1007,12 +1009,12 @@ describe('AccountsPage', () => {
   });
 
   it('says "permanently" before deleting, and only offers it for an account with no history', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.remove.mockReturnValue(of(undefined));
 
     buttonNamed(root(fixture), 'Delete').click();
     await settle(fixture);
-    expect(dialog(fixture).textContent).toContain('Delete Chase?');
+    expect(dialog(fixture).textContent).toContain('Delete Northbank?');
     expect(dialog(fixture).textContent).toContain('Permanently');
 
     buttonNamed(dialog(fixture), 'Delete').click();
@@ -1024,14 +1026,14 @@ describe('AccountsPage', () => {
   });
 
   it('does not offer to delete an account the server says has history', async () => {
-    const fixture = await render({ accounts: [{ ...CHASE, empty: false }] });
+    const fixture = await render({ accounts: [{ ...NORTHBANK, empty: false }] });
 
     expect(() => buttonNamed(root(fixture), 'Delete')).toThrow();
     expect(buttonNamed(root(fixture), 'Archive')).toBeTruthy();
   });
 
   it('points at archiving when the server refuses a delete', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.remove.mockReturnValue(throwError(() => apiError(409, 'account-not-empty')));
 
     buttonNamed(root(fixture), 'Delete').click();
@@ -1046,7 +1048,7 @@ describe('AccountsPage', () => {
   });
 
   it('tells a viewer who reached a write anyway what their role is', async () => {
-    const fixture = await render({ accounts: [CHASE] });
+    const fixture = await render({ accounts: [NORTHBANK] });
     service.archive.mockReturnValue(throwError(() => apiError(403, 'read-only-role')));
 
     buttonNamed(root(fixture), 'Archive').click();
@@ -1094,7 +1096,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
     expect(root(fixture).querySelector('[role=alert]')?.textContent).toContain('went wrong');
 
-    service.list.mockReturnValue(page([CHASE]));
+    service.list.mockReturnValue(page([NORTHBANK]));
     buttonNamed(root(fixture), 'Try again').click();
     await settle(fixture);
 
@@ -1289,7 +1291,7 @@ describe('AccountsPage', () => {
       };
 
       it('sends owing 523.10 as the ledger’s -523.10, and reads the figures as owed', async () => {
-        const fixture = await render({ accounts: [CHASE] });
+        const fixture = await render({ accounts: [NORTHBANK] });
         service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
         service.correctBalance.mockReturnValue(of({ ...CARD_PREVIEW, transaction: {} }));
         await open(fixture);
@@ -1317,7 +1319,7 @@ describe('AccountsPage', () => {
       });
 
       it('sends a card in credit as positive', async () => {
-        const fixture = await render({ accounts: [CHASE] });
+        const fixture = await render({ accounts: [NORTHBANK] });
         service.previewCorrection.mockReturnValue(
           of({
             ...CARD_PREVIEW,
@@ -1344,7 +1346,7 @@ describe('AccountsPage', () => {
       });
 
       it('reads a typed minus as the app’s own sign: -400 on a card is 400 owed', async () => {
-        const fixture = await render({ accounts: [CHASE] });
+        const fixture = await render({ accounts: [NORTHBANK] });
         service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
         await open(fixture);
         side(fixture, 'Card owes me').click();
@@ -1403,10 +1405,10 @@ describe('AccountsPage', () => {
     });
   });
   describe('card usage (#64)', () => {
-    const AMEX: Account = {
-      ...CHASE,
+    const CITI: Account = {
+      ...NORTHBANK,
       id: 'a3',
-      name: 'Amex',
+      name: 'Citi',
       lastFour: null,
       balance: '-100.0000',
     };
@@ -1425,7 +1427,7 @@ describe('AccountsPage', () => {
 
     it('shows each card’s usage and, with two cards, the household’s figure', async () => {
       const fixture = await render({
-        accounts: [AMEX, CHASE, SAVINGS],
+        accounts: [CITI, NORTHBANK, SAVINGS],
         usage: {
           thresholds,
           cards: [

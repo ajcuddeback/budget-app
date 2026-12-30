@@ -72,7 +72,7 @@ Use this when one transfer from your bank covers more than one card. It's called
    Each card has its own **Balance**, **Minimum** and **Other amount**. A card with no minimum
    shows only **Balance** and **Other amount**.
 
-   ![The Pay a card window with Card 2 circled: Amex Gold 1005, owing $250.00, Balance chosen, $250.00, and a Remove button. Travel Card is above it with $318.44.](../images/pay-a-card--lump-sum.png)
+   ![The Pay a card window with Card 2 circled: Citi Gold 1005, owing $250.00, Balance chosen, $250.00, and a Remove button. Travel Card is above it with $318.44.](../images/pay-a-card--lump-sum.png)
 
    Select **Remove** under a card to take it out.
 
@@ -86,7 +86,7 @@ Use this when one transfer from your bank covers more than one card. It's called
    You see one message, such as **Paid 2 cards, $568.44 in all.** Under it, a line for each card
    says what else happened.
 
-   ![The message after paying two cards. It reads: Paid 2 cards, $568.44 in all. Travel Card: Counted in your debt plan. Travel Card: Travel Card payment bill marked paid. Amex Gold: Your debt plan wasn't updated: that date isn't one it can take.](../images/pay-a-card--toast.png)
+   ![The message after paying two cards. It reads: Paid 2 cards, $568.44 in all. Travel Card: Counted in your debt plan. Travel Card: Travel Card payment bill marked paid. Citi Gold: Your debt plan wasn't updated: that date isn't one it can take.](../images/pay-a-card--toast.png)
 
 It all happens together or not at all. If one card can't be paid, none is, and the window stays open
 and says why.
@@ -234,7 +234,7 @@ In your [weekly check-in](do-your-weekly-check-in.md), the **Bills** step asks *
 Card?** for a card that owes money and is due close to today. It says what the card owes, when it is
 due, and the minimum if there is one.
 
-![The Bills step of the check-in. Did you pay Travel Card? says it owes $318.44, due Aug 28, 2026, and the minimum is $35.00, with Pay it now and Not yet. Did you pay Amex Gold? is below it.](../images/pay-a-card--check-in.png)
+![The Bills step of the check-in. Did you pay Travel Card? says it owes $318.44, due Aug 28, 2026, and the minimum is $35.00, with Pay it now and Not yet. Did you pay Citi Gold? is below it.](../images/pay-a-card--check-in.png)
 
 It asks when the card's due date was in the last 7 days or is in the next 7, and you haven't paid
 the card since its last statement. A card with no payment due day is never asked about.

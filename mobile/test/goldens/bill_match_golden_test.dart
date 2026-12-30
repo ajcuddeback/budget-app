@@ -75,12 +75,10 @@ Future<TestPhone> _answered(WidgetTester tester, Variant v, {required bool claim
   await pumpPhone(tester, v, phone);
   await openTab(tester, 'More');
   await tapVisible(tester, find.text('Check-in'));
-  await tapVisible(tester, find.text(claim ? 'Yes, that was it' : 'Yes, it paid Capital One'));
+  await tapVisible(tester, find.text(claim ? 'Yes, that was it' : 'Yes, it paid US Bank'));
   await revealIn(
     tester,
-    find.text(
-      claim ? 'Counted as the Aug 19, 2026 payment.' : 'Recorded as a payment to Capital One.',
-    ),
+    find.text(claim ? 'Counted as the Aug 19, 2026 payment.' : 'Recorded as a payment to US Bank.'),
   );
   return phone;
 }

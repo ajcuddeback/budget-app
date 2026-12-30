@@ -117,7 +117,7 @@ String? nextCheckFact(
 }
 
 /// The Transactions header's last sync line (0.9.1), the web's `syncSummary` said in words:
-/// "Synced today at 4:01 AM · AMEX, SoFi", or which bank is behind.
+/// "Synced today at 4:01 AM · CITI, Riverbank", or which bank is behind.
 String syncLineText(BuildContext context, SyncSummary summary, DateTime now) {
   final l = context.l10n;
   final banks = [for (final name in summary.banks) name ?? l.bank_status_yourBank].join(', ');
@@ -137,7 +137,7 @@ String syncLineText(BuildContext context, SyncSummary summary, DateTime now) {
   };
 }
 
-/// "Synced from AMEX · checked today at 4:01 AM." on a synced row's detail sheet (0.9.1): the
+/// "Synced from CITI · checked today at 4:01 AM." on a synced row's detail sheet (0.9.1): the
 /// bank by its own name, else "your bank", and the connection's last successful check.
 String syncedFromText(BuildContext context, AccountBank? bank, DateTime now) {
   final l = context.l10n;

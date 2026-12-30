@@ -39,20 +39,20 @@ class CardPathsSettleIT extends ApiTestBase {
         return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
     }
 
-    private record Amex(ApiClient owner, UUID checking, UUID card, UUID debt, UUID bill) {}
+    private record Citi(ApiClient owner, UUID checking, UUID card, UUID debt, UUID bill) {}
 
-    /** Checking with 1000, an Amex with a 300 purchase, its debt kept by hand, and its bill. */
-    private Amex amex() {
+    /** Checking with 1000, an Citi with a 300 purchase, its debt kept by hand, and its bill. */
+    private Citi citi() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING", "1000.00");
-        UUID card = account(owner, "Amex", "CREDIT_CARD", "0.00");
+        UUID card = account(owner, "Citi", "CREDIT_CARD", "0.00");
         createTransaction(owner, card, due().minusDays(5).toString(), "-300.00", null);
         UUID bill =
                 created(
                         owner.post(
                                 "/api/bills",
                                 """
-                                {"name":"Amex","expectedAmount":"300.00",
+                                {"name":"Citi","expectedAmount":"300.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                 """
                                         .formatted(due().getDayOfMonth())));
@@ -61,12 +61,12 @@ class CardPathsSettleIT extends ApiTestBase {
                         owner.post(
                                 "/api/debts",
                                 """
-                                {"name":"Amex","kind":"CREDIT_CARD","balance":"300.00",
+                                {"name":"Citi","kind":"CREDIT_CARD","balance":"300.00",
                                  "balanceDate":"%s","apr":"20","minimumPayment":"25.00",
                                  "accountId":"%s","billId":"%s"}
                                 """
                                         .formatted(due().minusDays(20), card, bill)));
-        return new Amex(owner, checking, card, debt, bill);
+        return new Citi(owner, checking, card, debt, bill);
     }
 
     private UUID account(ApiClient owner, String name, String type, String opening) {
@@ -82,172 +82,172 @@ class CardPathsSettleIT extends ApiTestBase {
         return UUID.fromString(response.stringField("id"));
     }
 
-    private static JsonNode card(Amex amex) {
-        return JSON.readTree(amex.owner().get("/api/accounts/" + amex.card() + "/card").body());
+    private static JsonNode card(Citi citi) {
+        return JSON.readTree(citi.owner().get("/api/accounts/" + citi.card() + "/card").body());
     }
 
-    private long debtPayments(Amex amex) {
+    private long debtPayments(Citi citi) {
         return jdbc.queryForObject(
-                "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, amex.debt());
+                "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, citi.debt());
     }
 
-    private String billStatus(Amex amex) {
+    private String billStatus(Citi citi) {
         return jdbc
                 .queryForList(
                         "SELECT status FROM bill_occurrences WHERE bill_id = ?",
                         String.class,
-                        amex.bill())
+                        citi.bill())
                 .stream()
                 .findFirst()
                 .orElse("DUE");
     }
 
-    private BigDecimal netWorth(Amex amex) {
-        return new BigDecimal(amex.owner().get("/api/net-worth").stringField("netWorth"));
+    private BigDecimal netWorth(Citi citi) {
+        return new BigDecimal(citi.owner().get("/api/net-worth").stringField("netWorth"));
     }
 
     // ------------------------------------------------------------------------------- G2
 
     @Test
     void move_money_into_the_card_pays_its_charges_its_debt_and_its_bill_and_undo_takes_it_back() {
-        Amex amex = amex();
-        BigDecimal worth = netWorth(amex);
+        Citi citi = citi();
+        BigDecimal worth = netWorth(citi);
 
         ApiResponse moved =
-                amex.owner()
+                citi.owner()
                         .post(
                                 "/api/transfers",
                                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"300.00\"}"
-                                        .formatted(amex.checking(), amex.card(), due()));
+                                        .formatted(citi.checking(), citi.card(), due()));
         assertThat(moved.status()).as(moved.body()).isEqualTo(201);
 
-        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+        assertThat(new BigDecimal(card(citi).get("unpaidTotal").asString()))
                 .as("the purchase is paid")
                 .isEqualByComparingTo("0");
-        assertThat(debtPayments(amex)).as("the debt kept by hand is paid down").isEqualTo(1);
-        assertThat(billStatus(amex)).as("the card's bill is marked").isEqualTo("PAID");
-        assertThat(netWorth(amex))
+        assertThat(debtPayments(citi)).as("the debt kept by hand is paid down").isEqualTo(1);
+        assertThat(billStatus(citi)).as("the card's bill is marked").isEqualTo("PAID");
+        assertThat(netWorth(citi))
                 .as("money moved between our own accounts")
                 .isEqualByComparingTo(worth);
 
-        ApiResponse undone = amex.owner().delete("/api/transfers/" + moved.stringField("id"));
+        ApiResponse undone = citi.owner().delete("/api/transfers/" + moved.stringField("id"));
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
-        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+        assertThat(new BigDecimal(card(citi).get("unpaidTotal").asString()))
                 .isEqualByComparingTo("300");
-        assertThat(debtPayments(amex)).isZero();
-        assertThat(billStatus(amex)).isEqualTo("DUE");
+        assertThat(debtPayments(citi)).isZero();
+        assertThat(billStatus(citi)).isEqualTo("DUE");
     }
 
     // ------------------------------------------------------------------------------- G3
 
     @Test
     void log_a_payment_taken_out_of_checking_pays_the_card_it_is_held_at() {
-        Amex amex = amex();
-        BigDecimal worth = netWorth(amex);
+        Citi citi = citi();
+        BigDecimal worth = netWorth(citi);
 
         ApiResponse logged =
-                amex.owner()
+                citi.owner()
                         .post(
-                                "/api/debts/" + amex.debt() + "/payments",
+                                "/api/debts/" + citi.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
-                                        .formatted(due(), amex.checking()));
+                                        .formatted(due(), citi.checking()));
 
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
-        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
-        assertThat(accountBalance(amex.owner(), amex.card()))
+        assertThat(accountBalance(citi.owner(), citi.checking())).isEqualByComparingTo("700");
+        assertThat(accountBalance(citi.owner(), citi.card()))
                 .as("the card moved: the money went into it")
                 .isEqualByComparingTo("0");
-        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+        assertThat(new BigDecimal(card(citi).get("unpaidTotal").asString()))
                 .isEqualByComparingTo("0");
-        assertThat(debtPayments(amex)).isEqualTo(1);
-        assertThat(billStatus(amex)).isEqualTo("PAID");
-        assertThat(netWorth(amex)).as("nothing left the household").isEqualByComparingTo(worth);
+        assertThat(debtPayments(citi)).isEqualTo(1);
+        assertThat(billStatus(citi)).isEqualTo("PAID");
+        assertThat(netWorth(citi)).as("nothing left the household").isEqualByComparingTo(worth);
     }
 
     @Test
     void the_payment_alone_is_still_the_payment_alone() {
-        Amex amex = amex();
+        Citi citi = citi();
 
         ApiResponse logged =
-                amex.owner()
+                citi.owner()
                         .post(
-                                "/api/debts/" + amex.debt() + "/payments",
+                                "/api/debts/" + citi.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"100.00\"}".formatted(due()));
 
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
-        assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
-        assertThat(debtPayments(amex)).isEqualTo(1);
+        assertThat(accountBalance(citi.owner(), citi.card())).isEqualByComparingTo("-300");
+        assertThat(debtPayments(citi)).isEqualTo(1);
     }
 
     @Test
     void a_bills_paid_from_and_the_debt_box_on_another_accounts_row_point_to_pay_a_card() {
-        Amex amex = amex();
+        Citi citi = citi();
 
         ApiResponse paidFrom =
-                amex.owner()
+                citi.owner()
                         .put(
-                                "/api/bills/" + amex.bill() + "/occurrences/" + due(),
+                                "/api/bills/" + citi.bill() + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"300.00\",\"paidFromAccountId\":\"%s\"}"
-                                        .formatted(amex.checking()));
+                                        .formatted(citi.checking()));
         assertThat(paidFrom.status()).as(paidFrom.body()).isEqualTo(400);
         assertThat(paidFrom.body()).contains("\"reason\":\"pay-the-card\"");
 
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
+                createTransaction(citi.owner(), citi.checking(), due().toString(), "-300.00", null);
         ApiResponse boxed =
-                amex.owner()
+                citi.owner()
                         .post(
                                 "/api/transactions/" + row + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                        .formatted(amex.bill(), due()));
+                                        .formatted(citi.bill(), due()));
         assertThat(boxed.status()).as(boxed.body()).isEqualTo(400);
         assertThat(boxed.body()).contains("\"reason\":\"pay-the-card\"");
-        assertThat(debtPayments(amex)).isZero();
-        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
+        assertThat(debtPayments(citi)).isZero();
+        assertThat(accountBalance(citi.owner(), citi.checking())).isEqualByComparingTo("700");
     }
 
     // ------------------------------------------------------------------------------- F3
 
     @Test
     void a_row_already_in_the_ledger_named_as_a_card_held_debts_payment_points_to_pay_a_card() {
-        Amex amex = amex();
+        Citi citi = citi();
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
+                createTransaction(citi.owner(), citi.checking(), due().toString(), "-300.00", null);
 
         ApiResponse named =
-                amex.owner()
+                citi.owner()
                         .post(
-                                "/api/debts/" + amex.debt() + "/payments",
+                                "/api/debts/" + citi.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"transactionId\":\"%s\"}"
                                         .formatted(due(), row));
 
         assertThat(named.status()).as(named.body()).isEqualTo(400);
         assertThat(named.body()).contains("\"reason\":\"pay-the-card\"");
-        assertThat(debtPayments(amex)).as("the debt is not paid down alone").isZero();
-        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+        assertThat(debtPayments(citi)).as("the debt is not paid down alone").isZero();
+        assertThat(new BigDecimal(card(citi).get("unpaidTotal").asString()))
                 .isEqualByComparingTo("300");
-        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
-        assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
+        assertThat(accountBalance(citi.owner(), citi.checking())).isEqualByComparingTo("700");
+        assertThat(accountBalance(citi.owner(), citi.card())).isEqualByComparingTo("-300");
     }
 
     @Test
     void naming_a_row_on_a_card_held_debts_payment_by_correcting_it_points_to_pay_a_card() {
-        Amex amex = amex();
+        Citi citi = citi();
         ApiResponse alone =
-                amex.owner()
+                citi.owner()
                         .post(
-                                "/api/debts/" + amex.debt() + "/payments",
+                                "/api/debts/" + citi.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(due()));
         assertThat(alone.status()).as(alone.body()).isEqualTo(201);
         String payment = alone.stringField("id");
         long version = JSON.readTree(alone.body()).get("version").asLong();
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
+                createTransaction(citi.owner(), citi.checking(), due().toString(), "-300.00", null);
 
         ApiResponse named =
-                amex.owner()
+                citi.owner()
                         .patch(
-                                "/api/debts/" + amex.debt() + "/payments/" + payment,
+                                "/api/debts/" + citi.debt() + "/payments/" + payment,
                                 "{\"version\":%d,\"transactionId\":\"%s\"}"
                                         .formatted(version, row));
 
@@ -259,10 +259,10 @@ class CardPathsSettleIT extends ApiTestBase {
                                 Long.class,
                                 row))
                 .isZero();
-        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+        assertThat(new BigDecimal(card(citi).get("unpaidTotal").asString()))
                 .isEqualByComparingTo("300");
-        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
-        assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
+        assertThat(accountBalance(citi.owner(), citi.checking())).isEqualByComparingTo("700");
+        assertThat(accountBalance(citi.owner(), citi.card())).isEqualByComparingTo("-300");
     }
 
     // ------------------------------------------------------------------------------- L6
@@ -270,10 +270,10 @@ class CardPathsSettleIT extends ApiTestBase {
     @Test
     void
             the_server_says_the_debt_box_does_not_apply_to_a_card_held_debts_bill_and_does_to_a_loans() {
-        Amex amex = amex();
+        Citi citi = citi();
         UUID loanBill =
                 created(
-                        amex.owner()
+                        citi.owner()
                                 .post(
                                         "/api/bills",
                                         """
@@ -282,7 +282,7 @@ class CardPathsSettleIT extends ApiTestBase {
                                         """
                                                 .formatted(due().getDayOfMonth())));
         created(
-                amex.owner()
+                citi.owner()
                         .post(
                                 "/api/debts",
                                 """
@@ -295,33 +295,33 @@ class CardPathsSettleIT extends ApiTestBase {
 
         JsonNode amexBill =
                 JSON.readTree(
-                        amex.owner().get("/api/bills/" + amex.bill() + "?period=" + period).body());
+                        citi.owner().get("/api/bills/" + citi.bill() + "?period=" + period).body());
         JsonNode loan =
                 JSON.readTree(
-                        amex.owner().get("/api/bills/" + loanBill + "?period=" + period).body());
+                        citi.owner().get("/api/bills/" + loanBill + "?period=" + period).body());
         assertThat(amexBill.get("debtName").asString())
                 .as("the bill still names its debt")
-                .isEqualTo("Amex");
+                .isEqualTo("Citi");
         assertThat(amexBill.get("debtPrompt").asBoolean())
                 .as("Pay a card pays a debt held at a card: no box")
                 .isFalse();
         assertThat(loan.get("debtPrompt").asBoolean()).isTrue();
 
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
+                createTransaction(citi.owner(), citi.checking(), due().toString(), "-300.00", null);
         JsonNode offered =
                 JSON.readTree(
-                        amex.owner().get("/api/transactions/" + row + "/plan-candidates").body());
+                        citi.owner().get("/api/transactions/" + row + "/plan-candidates").body());
         for (JsonNode each : offered.get("bills")) {
-            boolean isAmex = amex.bill().toString().equals(each.get("billId").asString());
+            boolean isAmex = citi.bill().toString().equals(each.get("billId").asString());
             assertThat(each.get("debtPrompt").asBoolean()).as(each.toString()).isEqualTo(!isAmex);
         }
         JsonNode picker =
                 JSON.readTree(
-                        amex.owner()
+                        citi.owner()
                                 .get(
                                         "/api/bills/"
-                                                + amex.bill()
+                                                + citi.bill()
                                                 + "/occurrences/"
                                                 + due()
                                                 + "/transaction-candidates")

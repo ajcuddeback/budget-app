@@ -45,15 +45,15 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void receiving_with_a_deposit_moves_the_sources_account_balance() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
 
         ApiResponse received = receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(received.body()).contains("\"recordedTransaction\":true");
         UUID deposit = UUID.fromString(received.stringField("transactionId"));
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
         var row =
                 jdbc.queryForMap(
                         """
@@ -62,7 +62,7 @@ class IncomeDepositIT extends ImportApiTestBase {
                          WHERE t.id = ?
                         """,
                         deposit);
-        assertThat(row.get("account_id")).isEqualTo(sofi);
+        assertThat(row.get("account_id")).isEqualTo(riverbank);
         assertThat(row.get("date")).isEqualTo(PAY_DATE);
         assertThat((java.math.BigDecimal) row.get("amount")).isEqualByComparingTo("2620.00");
         assertThat(row.get("payee")).isEqualTo("Northwind");
@@ -75,21 +75,21 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_phone_receiving_over_a_bearer_token_records_it_the_same() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
 
         assertThat(receive(phone, wages, "{\"recordDeposit\":true}").status()).isEqualTo(200);
 
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
     }
 
     @Test
     void a_request_cannot_name_the_account_to_deposit_into() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
         UUID other = createAccount(household.owner(), "Other", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
 
         ApiResponse refused =
                 receive(
@@ -103,21 +103,21 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(accountBalance(household.owner(), other)).isEqualByComparingTo("100.0000");
 
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
         assertThat(accountBalance(household.owner(), other)).isEqualByComparingTo("100.0000");
     }
 
     @Test
     void undo_removes_the_deposit_it_recorded() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         ApiResponse undone = household.owner().delete("/api/income/" + wages + PAYCHECK);
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         assertThat(count("income_receipts")).isZero();
     }
@@ -125,9 +125,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void undo_of_a_linked_only_receipt_keeps_the_transaction() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        UUID typed = createTransaction(household.owner(), sofi, PAY_DATE, "2620.00", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        UUID typed = createTransaction(household.owner(), riverbank, PAY_DATE, "2620.00", null);
         ApiResponse linked =
                 receive(household.owner(), wages, "{\"transactionId\":\"%s\"}".formatted(typed));
         assertThat(linked.body()).contains("\"recordedTransaction\":false");
@@ -136,7 +136,7 @@ class IncomeDepositIT extends ImportApiTestBase {
                 .isEqualTo(204);
 
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
     }
 
     /**
@@ -147,10 +147,10 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void changing_the_amount_of_a_receipt_with_no_deposit_records_it_at_the_new_amount() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"receivedAmount\":\"2619.98\"}");
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("100.0000");
 
         ApiResponse changed =
                 receive(
@@ -162,14 +162,14 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(changed.status()).isEqualTo(200);
         assertThat(changed.body()).contains("\"recordedTransaction\":true");
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2600.0000");
     }
 
     @Test
     void the_older_request_shape_writes_no_transaction_and_unchanged_receipts() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
 
         ApiResponse received =
                 receive(household.owner(), wages, "{\"receivedAmount\":\"2500.00\"}");
@@ -178,7 +178,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(received.body()).contains("\"recordedTransaction\":false");
         assertThat(received.body()).contains("\"transactionId\":null");
         assertThat(count("transactions")).isZero();
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("100.0000");
         // An older phone re-stating it still unlinks nothing it never linked.
         assertThat(receive(household.owner(), wages, "{}").status()).isEqualTo(200);
     }
@@ -186,8 +186,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_re_put_with_a_changed_amount_updates_the_recorded_deposit() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiResponse first = receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         ApiResponse again =
@@ -199,18 +199,18 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(again.stringField("transactionId"))
                 .isEqualTo(first.stringField("transactionId"));
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2600.0000");
         // An older phone that sends no flag keeps the deposit and its link, in step.
         ApiResponse older = receive(household.owner(), wages, "{\"receivedAmount\":\"2400.00\"}");
         assertThat(older.body()).contains("\"recordedTransaction\":true");
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2500.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2500.0000");
     }
 
     @Test
     void a_re_put_with_the_flag_false_removes_the_deposit_it_recorded() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         ApiResponse again = receive(household.owner(), wages, "{\"recordDeposit\":false}");
@@ -218,14 +218,14 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(again.status()).isEqualTo(200);
         assertThat(again.body()).contains("\"recordedTransaction\":false");
         assertThat(count("transactions")).isZero();
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("100.0000");
     }
 
     @Test
     void deleting_the_recorded_deposit_leaves_the_paycheck_received_and_unlinked() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiResponse received = receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         assertThat(
@@ -262,9 +262,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void refuses_an_archived_account() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        assertThat(household.owner().post("/api/accounts/" + sofi + "/archive", null).status())
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        assertThat(household.owner().post("/api/accounts/" + riverbank + "/archive", null).status())
                 .isEqualTo(200);
 
         ApiResponse refused = receive(household.owner(), wages, "{\"recordDeposit\":true}");
@@ -277,9 +277,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void refuses_an_account_in_another_currency() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        jdbc.update("UPDATE accounts SET currency = 'USD' WHERE id = ?", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        jdbc.update("UPDATE accounts SET currency = 'USD' WHERE id = ?", riverbank);
 
         ApiResponse refused = receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
@@ -291,9 +291,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void refuses_a_deposit_that_is_both_recorded_and_linked() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        UUID typed = createTransaction(household.owner(), sofi, PAY_DATE, "2620.00", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        UUID typed = createTransaction(household.owner(), riverbank, PAY_DATE, "2620.00", null);
 
         ApiResponse refused =
                 receive(
@@ -310,9 +310,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void will_not_record_a_second_deposit_beside_one_that_is_only_linked() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        UUID typed = createTransaction(household.owner(), sofi, PAY_DATE, "2620.00", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        UUID typed = createTransaction(household.owner(), riverbank, PAY_DATE, "2620.00", null);
         receive(household.owner(), wages, "{\"transactionId\":\"%s\"}".formatted(typed));
 
         ApiResponse refused = receive(household.owner(), wages, "{\"recordDeposit\":true}");
@@ -325,8 +325,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_viewer_cannot_receive_with_a_deposit() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
 
         ApiResponse refused = receive(household.viewer(), wages, "{\"recordDeposit\":true}");
 
@@ -340,8 +340,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_double_put_writes_one_transaction() throws Exception {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
 
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -362,7 +362,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(count("income_receipts")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
     }
 
     // ------------------------------------------------------------------------------- import
@@ -370,8 +370,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void an_import_of_a_statement_with_the_deposit_offers_it_as_the_same_one() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", "2211");
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", "2211");
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiResponse received = receive(household.owner(), wages, "{\"recordDeposit\":true}");
         UUID deposit = UUID.fromString(received.stringField("transactionId"));
         // The statement is for a month that exists; move the recorded row to it.
@@ -380,7 +380,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         ApiResponse previewed =
                 preview(
                         household.owner(),
-                        sofi,
+                        riverbank,
                         "CSV",
                         utf8(
                                 "Date,Payee,Reference,Amount\n21/08/2026,NORTHWIND PAYROLL,R1,2620.00\n"),
@@ -398,9 +398,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_recorded_deposit_paired_into_a_transfer_refuses_every_re_put_and_survives_undo() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
         UUID savings = createAccount(household.owner(), "Savings", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         UUID deposit =
                 UUID.fromString(
                         receive(household.owner(), wages, "{\"recordDeposit\":true}")
@@ -438,8 +438,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void an_unchanged_re_put_does_not_touch_the_deposit() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiResponse first = receive(household.owner(), wages, "{\"recordDeposit\":true}");
         UUID deposit = UUID.fromString(first.stringField("transactionId"));
         long version = versionOfTransaction(deposit);
@@ -453,8 +453,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_reconciled_deposit_is_not_rewritten_by_an_amount_change() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         UUID deposit =
                 UUID.fromString(
                         receive(household.owner(), wages, "{\"recordDeposit\":true}")
@@ -469,7 +469,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("income-deposit-linked");
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT received_amount FROM income_receipts",
@@ -483,8 +483,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_deposit_an_import_adopted_is_not_rewritten_by_an_amount_change() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", "2211");
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", "2211");
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         UUID deposit =
                 UUID.fromString(
                         receive(household.owner(), wages, "{\"recordDeposit\":true}")
@@ -499,15 +499,15 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("income-deposit-linked");
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
     }
 
     @Test
     void re_recording_after_the_sources_account_changed_moves_the_deposit() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID chase = createAccount(household.owner(), "Chase", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID northbank = createAccount(household.owner(), "Northbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
         long version =
                 household
@@ -520,7 +520,7 @@ class IncomeDepositIT extends ImportApiTestBase {
                                 .patch(
                                         "/api/income/" + wages,
                                         "{\"accountId\":\"%s\",\"version\":%d}"
-                                                .formatted(chase, version))
+                                                .formatted(northbank, version))
                                 .status())
                 .isEqualTo(200);
 
@@ -528,8 +528,8 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(again.status()).as(again.body()).isEqualTo(200);
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
-        assertThat(accountBalance(household.owner(), chase)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), northbank)).isEqualByComparingTo("2720.0000");
     }
 
     /**
@@ -540,9 +540,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void changing_the_amount_after_the_sources_account_changed_keeps_the_deposit_where_it_is() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID chase = createAccount(household.owner(), "Chase", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID northbank = createAccount(household.owner(), "Northbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiResponse first = receive(household.owner(), wages, "{\"recordDeposit\":true}");
         long version =
                 household
@@ -555,7 +555,7 @@ class IncomeDepositIT extends ImportApiTestBase {
                                 .patch(
                                         "/api/income/" + wages,
                                         "{\"accountId\":\"%s\",\"version\":%d}"
-                                                .formatted(chase, version))
+                                                .formatted(northbank, version))
                                 .status())
                 .isEqualTo(200);
 
@@ -570,8 +570,8 @@ class IncomeDepositIT extends ImportApiTestBase {
                 .isEqualTo(first.stringField("transactionId"));
         assertThat(changed.body()).contains("\"recordedTransaction\":true");
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
-        assertThat(accountBalance(household.owner(), chase)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2600.0000");
+        assertThat(accountBalance(household.owner(), northbank)).isEqualByComparingTo("100.0000");
     }
 
     /**
@@ -582,9 +582,9 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void changing_the_amount_of_a_linked_paycheck_keeps_its_link_and_moves_no_money() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
-        UUID typed = createTransaction(household.owner(), sofi, PAY_DATE, "2620.00", null);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
+        UUID typed = createTransaction(household.owner(), riverbank, PAY_DATE, "2620.00", null);
         receive(household.owner(), wages, "{\"transactionId\":\"%s\"}".formatted(typed));
 
         ApiResponse changed =
@@ -599,7 +599,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(changed.body()).contains("\"recordedTransaction\":false");
         assertThat(changed.stringField("receivedAmount")).isEqualTo("2600.0000");
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), riverbank)).isEqualByComparingTo("2720.0000");
 
         // Without the transaction it would be a receipt with no deposit: refused, link kept.
         ApiResponse bare =
@@ -616,8 +616,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_deposit_a_paycheck_recorded_cannot_be_attached_to_anything_else() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         UUID deposit =
                 UUID.fromString(
                         receive(household.owner(), wages, "{\"recordDeposit\":true}")
@@ -665,8 +665,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_session_request_without_a_csrf_token_is_refused_on_put_and_delete() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         ApiClient noToken = household.owner().withoutCsrfToken();
 
         ApiResponse put =
@@ -685,8 +685,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void undo_after_same_one_is_refused_because_the_bank_has_matched_the_deposit() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", "2211");
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", "2211");
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         UUID deposit =
                 UUID.fromString(
                         receive(household.owner(), wages, "{\"recordDeposit\":true}")
@@ -694,11 +694,11 @@ class IncomeDepositIT extends ImportApiTestBase {
         jdbc.update("UPDATE transactions SET date = DATE '2026-08-20' WHERE id = ?", deposit);
         byte[] file =
                 utf8("Date,Payee,Reference,Amount\n21/08/2026,NORTHWIND PAYROLL,R1,2620.00\n");
-        ApiResponse previewed = preview(household.owner(), sofi, "CSV", file, CSV_OPTIONS);
+        ApiResponse previewed = preview(household.owner(), riverbank, "CSV", file, CSV_OPTIONS);
         ApiResponse committed =
                 commit(
                         household.owner(),
-                        sofi,
+                        riverbank,
                         "CSV",
                         file,
                         CSV_OPTIONS,
@@ -724,14 +724,14 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void a_recorded_deposit_deleted_under_the_receipt_releases_it_rather_than_failing() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         // The account's removal path: the row goes without the service saying anything to the
         // receipt, exactly as a cascade or a bulk delete would.
         jdbc.update("DELETE FROM transactions");
-        jdbc.update("DELETE FROM accounts WHERE id = ?", sofi);
+        jdbc.update("DELETE FROM accounts WHERE id = ?", riverbank);
 
         var row =
                 jdbc.queryForMap(
@@ -743,13 +743,13 @@ class IncomeDepositIT extends ImportApiTestBase {
     @Test
     void undoing_an_import_that_wrote_a_recorded_deposit_releases_the_receipt() {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", "2211");
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", "2211");
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{}");
         byte[] file =
                 utf8("Date,Payee,Reference,Amount\n21/08/2026,NORTHWIND PAYROLL,R1,2620.00\n");
         ApiResponse committed =
-                previewThenCommit(household.owner(), sofi, "CSV", file, CSV_OPTIONS);
+                previewThenCommit(household.owner(), riverbank, "CSV", file, CSV_OPTIONS);
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
         UUID imported = jdbc.queryForObject("SELECT id FROM transactions", UUID.class);
         // As if the receipt had recorded the row the batch wrote: the worst case for the check.
@@ -776,8 +776,8 @@ class IncomeDepositIT extends ImportApiTestBase {
     void a_put_racing_an_undo_leaves_the_receipt_and_its_deposit_together_or_neither()
             throws Exception {
         Household household = seedHousehold();
-        UUID sofi = createAccount(household.owner(), "SoFi", null);
-        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID riverbank = createAccount(household.owner(), "Riverbank", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", riverbank);
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
 
         for (int round = 0; round < 3; round++) {

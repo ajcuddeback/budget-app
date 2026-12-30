@@ -103,11 +103,11 @@ describe('what a payment did besides', () => {
         {
           debtPaymentId: 'dp-1',
           debtNotUpdated: null,
-          billPaid: { billId: 'b', name: 'Amex payment' },
+          billPaid: { billId: 'b', name: 'Citi payment' },
         },
         tools,
       ),
-    ).toEqual(['cardPay.counted', 'cardPay.billPaid {"bill":"Amex payment"}']);
+    ).toEqual(['cardPay.counted', 'cardPay.billPaid {"bill":"Citi payment"}']);
   });
 
   it('gives the reason a debt refused, and a general one for a reason it has not heard of', () => {
@@ -142,7 +142,7 @@ describe('what a payment did besides', () => {
 
 describe('the notices', () => {
   const names = new Map([
-    ['amex', 'Amex'],
+    ['citi', 'Citi'],
     ['visa', 'Visa'],
   ]);
   const nameOf = (id: string) => names.get(id) ?? '';
@@ -154,19 +154,19 @@ describe('the notices', () => {
       currency: 'USD',
       payments: [
         {
-          accountId: 'amex',
+          accountId: 'citi',
           transferGroupId: 'tg',
           amount: '300.0000',
           debtPaymentId: 'dp',
           debtNotUpdated: null,
-          billPaid: { billId: 'b', name: 'Amex payment' },
+          billPaid: { billId: 'b', name: 'Citi payment' },
         },
       ],
     };
     expect(lumpSumNotice(response, nameOf, 'USD', tools)).toEqual([
-      'cardPay.paidOne {"card":"Amex","amount":"USD 300.0000"}',
+      'cardPay.paidOne {"card":"Citi","amount":"USD 300.0000"}',
       'cardPay.counted',
-      'cardPay.billPaid {"bill":"Amex payment"}',
+      'cardPay.billPaid {"bill":"Citi payment"}',
     ]);
   });
 
@@ -175,13 +175,13 @@ describe('the notices', () => {
       groupId: 'g',
       total: '350.0000',
       payments: [
-        { accountId: 'amex', transferGroupId: 'a', amount: '300', debtPaymentId: 'dp' },
+        { accountId: 'citi', transferGroupId: 'a', amount: '300', debtPaymentId: 'dp' },
         { accountId: 'visa', transferGroupId: 'b', amount: '50', debtNotUpdated: 'conflict' },
       ],
     };
     const lines = lumpSumNotice(response, nameOf, 'USD', tools);
     expect(lines[0]).toBe('cardPay.paidMany {"count":2,"total":"USD 350.0000"}');
-    expect(lines[1]).toContain('"card":"Amex"');
+    expect(lines[1]).toContain('"card":"Citi"');
     expect(lines[1]).toContain('cardPay.counted');
     expect(lines[2]).toContain('"card":"Visa"');
     expect(lines[2]).toContain('cardPay.debtNotUpdated.conflict');
