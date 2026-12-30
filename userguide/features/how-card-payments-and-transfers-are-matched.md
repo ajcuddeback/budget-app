@@ -28,9 +28,9 @@ linked accounts, the same amount going out of one and into the other, no more th
 
 ## See what was matched, and undo one
 
-1. On **Home**, find the line **Nightjar Budget matched 1 thing from your bank** and select **Review**.
+1. On **Home**, find the line **1 matched from your bank** and select **Review**.
 
-   ![Home, with the line Nightjar Budget matched 1 thing from your bank.](../images/how-card-payments-and-transfers-are-matched--home.png)
+   ![Home, with the line 1 matched from your bank.](../images/how-card-payments-and-transfers-are-matched--home.png)
 
    You see **Needs you**. Under **Done for you**, each match says what it was, for
    example **Paired the $500.00 card payment from Everyday Checking (Aug 18, 2026 to Aug 16, 2026)**.
@@ -87,7 +87,7 @@ Select **No** if it's something else, such as a refund. Nightjar Budget stops as
 The same line shows on **Home**. Select **Review** to open **Banks**, where **Matched from your
 bank** and the questions sit above your connections.
 
-![Home in the app, with the line Nightjar Budget matched 1 thing from your bank.](../images/how-card-payments-and-transfers-are-matched--phone-home.png)
+![Home in the app, with the line 1 matched from your bank.](../images/how-card-payments-and-transfers-are-matched--phone-home.png)
 
 ![Banks in the app, with Matched from your bank and Undo above Needs you.](../images/how-card-payments-and-transfers-are-matched--phone.png)
 
