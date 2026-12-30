@@ -77,6 +77,11 @@ export class AccountListComponent {
   readonly busyId = input<string | null>(null);
   /** Usage of each card with a limit, by account id (#64). */
   readonly usage = input<ReadonlyMap<string, CreditUsage>>(new Map());
+  /**
+   * A card's hand-kept look-alike in the debt plan, by the card's id (ADR-0092): the row offers
+   * **Follow this card**, which opens that debt's page with the dialog on this card.
+   */
+  readonly follows = input<ReadonlyMap<string, { id: string; name: string }>>(new Map());
 
   readonly editRequested = output<Account>();
   readonly correctBalanceRequested = output<Account>();

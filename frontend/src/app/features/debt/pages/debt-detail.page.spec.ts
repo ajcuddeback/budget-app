@@ -207,6 +207,7 @@ describe('DebtDetailPage', () => {
     removePastBalance: vi.fn(),
     termsHistory: vi.fn(),
     removeTerms: vi.fn(),
+    followCard: vi.fn(),
   };
   const plannedExtrasService = { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const accountsService = { list: vi.fn() };
@@ -231,6 +232,8 @@ describe('DebtDetailPage', () => {
       extras?: readonly PlannedExtra[] | null;
       /** The URL's query parameters besides `tab`. */
       query?: Record<string, string>;
+      /** The household's accounts; one checking account when absent. */
+      accounts?: readonly unknown[];
     } = {},
   ): Promise<ComponentFixture<DebtDetailPage>> {
     auth = fakeAuth({
@@ -300,8 +303,9 @@ describe('DebtDetailPage', () => {
         debtCount: 2,
       }),
     );
+    const accounts = options.accounts ?? [ACCOUNT];
     accountsService.list.mockReturnValue(
-      of({ content: [ACCOUNT], page: 0, size: 200, totalElements: 1, totalPages: 1 }),
+      of({ content: [...accounts], page: 0, size: 200, totalElements: 1, totalPages: 1 }),
     );
     billsService.list.mockReturnValue(
       of({ content: [], total: '0', outstanding: '0', overdue: '0', currency: 'GBP' }),
@@ -1804,7 +1808,7 @@ describe('DebtDetailPage', () => {
       const fixture = await render({ tab: 'payments', kept: KEPT });
       const root = fixture.nativeElement as HTMLElement;
 
-      buttonNamed(root, 'Remove').click();
+      buttonNamed(root, /^\s*Remove\s*$/).click();
       await settle(fixture);
       expect(root.querySelector('dialog')?.textContent).toContain('Remove this old statement?');
       expect(root.querySelector('dialog')?.textContent).toContain('£6,410.00');
@@ -1821,7 +1825,7 @@ describe('DebtDetailPage', () => {
       const root = fixture.nativeElement as HTMLElement;
       debtsService.removePastBalance.mockReturnValue(of(undefined));
 
-      buttonNamed(root, 'Remove').click();
+      buttonNamed(root, /^\s*Remove\s*$/).click();
       await settle(fixture);
       buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
       await settle(fixture);
@@ -1846,7 +1850,7 @@ describe('DebtDetailPage', () => {
       const root = fixture.nativeElement as HTMLElement;
       debtsService.removePastBalance.mockReturnValue(of(undefined));
 
-      const remove = buttonNamed(root, 'Remove');
+      const remove = buttonNamed(root, /^\s*Remove\s*$/);
       expect(remove.getAttribute('aria-label')).toContain('Remove the balance from');
       remove.click();
       await settle(fixture);
@@ -1863,7 +1867,7 @@ describe('DebtDetailPage', () => {
       const root = fixture.nativeElement as HTMLElement;
       debtsService.removePastBalance.mockReturnValue(throwError(() => apiError(409, 'conflict')));
 
-      buttonNamed(root, 'Remove').click();
+      buttonNamed(root, /^\s*Remove\s*$/).click();
       await settle(fixture);
       buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
       await settle(fixture);
@@ -2364,6 +2368,142 @@ describe('DebtDetailPage', () => {
         version: VISA.version,
         name: 'Visa Platinum',
       });
+    });
+  });
+
+  describe('Remove from plan, Put back, and Follow the linked card (ADR-0092)', () => {
+    /** The owner's: a debt kept by hand, and the bank-linked card it is. */
+    const HAND: Debt = {
+      ...VISA,
+      id: 'deb-0001',
+      name: 'City Home Credit Card',
+      balance: '10495.2700',
+      apr: '34.990',
+      minimumPayment: '216.0800',
+    };
+    const CITY = {
+      ...ACCOUNT,
+      id: 'acc-city',
+      name: 'CITY HOME Credit Card',
+      lastFour: '2136',
+      type: 'CREDIT_CARD',
+      balance: '-10563.5500',
+      bank: { openQuestions: 0, balance: '-10563.5500' },
+    };
+
+    const button = (fixture: ComponentFixture<DebtDetailPage>, name: string): HTMLButtonElement => {
+      const found = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+      ).find((one) => one.textContent?.replace(/\s+/g, ' ').trim().startsWith(name));
+      if (!found) {
+        throw new Error(`no button ${name}`);
+      }
+      return found;
+    };
+
+    it('offers to follow the card that looks like this debt, and says both balances', async () => {
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+
+      expect(text(fixture)).toContain(
+        'CITY HOME Credit Card is linked to your bank. The plan can use its balance.',
+      );
+      button(fixture, 'Follow the linked card').click();
+      await settle(fixture);
+
+      const dialog = text(fixture);
+      expect(dialog).toContain('Follow CITY HOME Credit Card?');
+      expect(dialog).toContain("The plan will use the bank's £10,563.55 instead of £10,495.27.");
+      expect(dialog).toContain('archived with its history');
+    });
+
+    it('follows the card in one confirm and opens the debt that took this one over', async () => {
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+      debtsService.followCard.mockReturnValue(
+        of(detailOf({ ...HAND, id: 'deb-new', balanceFromAccount: true, accountId: 'acc-city' })),
+      );
+
+      button(fixture, 'Follow the linked card').click();
+      await settle(fixture);
+      button(fixture, 'Follow this card').click();
+      await settle(fixture);
+
+      expect(debtsService.followCard).toHaveBeenCalledWith('deb-0001', {
+        accountId: 'acc-city',
+        version: 1,
+      });
+      expect(navigate).toHaveBeenCalledWith(['/debt-plan', 'deb-new'], {
+        queryParams: { follow: 'done' },
+      });
+    });
+
+    it('keeps the dialog open with the reason when the server refuses', async () => {
+      const fixture = await render({ detail: detailOf(HAND), siblings: [HAND], accounts: [CITY] });
+      debtsService.followCard.mockReturnValue(
+        throwError(() => ({ status: 409, error: { code: 'card-in-debt-plan' } })),
+      );
+
+      button(fixture, 'Follow the linked card').click();
+      await settle(fixture);
+      button(fixture, 'Follow this card').click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Follow CITY HOME Credit Card?');
+      expect(navigate).not.toHaveBeenCalledWith(['/debt-plan', 'deb-new'], expect.anything());
+    });
+
+    it('offers nothing to follow on a loan, or to a viewer', async () => {
+      const loan = await render({
+        detail: detailOf({ ...HAND, kind: 'INSTALLMENT', type: 'CAR_LOAN' }),
+        accounts: [CITY],
+      });
+      expect(text(loan)).not.toContain('Follow the linked card');
+
+      const viewer = await render({ role: 'VIEWER', detail: detailOf(HAND), accounts: [CITY] });
+      expect(text(viewer)).not.toContain('Follow the linked card');
+      expect(text(viewer)).not.toContain('Remove from plan');
+    });
+
+    it('removes a debt from the plan after a confirm that says what happens', async () => {
+      const fixture = await render();
+      debtsService.archive.mockReturnValue(of(detailOf({ ...VISA, archived: true })));
+
+      button(fixture, 'Remove from plan').click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('Remove Visa from the plan?');
+      expect(text(fixture)).toContain(
+        'It leaves the plan and net worth. Its history is kept, and you can put it back.',
+      );
+      const confirm = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+          'dialog .btn-primary',
+        ),
+      ).find((one) => one.textContent?.includes('Remove from plan'));
+      confirm?.click();
+      await settle(fixture);
+
+      expect(debtsService.archive).toHaveBeenCalledWith('deb-0001');
+      expect(text(fixture)).toContain('Removed from the plan. Its history is kept.');
+    });
+
+    it('puts an archived debt back, and links the debt that took it over', async () => {
+      const fixture = await render({
+        detail: detailOf({ ...HAND, archived: true }),
+        siblings: [
+          { ...HAND, archived: true },
+          { ...HAND, id: 'deb-new', balanceFromAccount: true, replacesDebtId: 'deb-0001' },
+        ],
+        accounts: [CITY],
+      });
+      debtsService.unarchive.mockReturnValue(of(detailOf(HAND)));
+
+      expect(text(fixture)).toContain('Out of the plan and net worth. Its history is kept.');
+      expect(text(fixture)).toContain("The card's own debt took this one over.");
+      expect(text(fixture)).not.toContain('Follow the linked card');
+      button(fixture, 'Put back').click();
+      await settle(fixture);
+
+      expect(debtsService.unarchive).toHaveBeenCalledWith('deb-0001');
+      expect(text(fixture)).toContain('Back in the plan.');
     });
   });
 });
