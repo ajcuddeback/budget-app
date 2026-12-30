@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Import;
  * and picks between bills one payee charges for by the account, then the amount, then the date.
  *
  * <p>The owner's cases: Volt Motors charges one card for a subscription and for a driving package,
- * so a payee alone cannot say which; and two Visible phone lines at the same price are charged to
+ * so a payee alone cannot say which; and two PhoneCo phone lines at the same price are charged to
  * two cards on different days.
  *
  * <p>The household's day is fixed at Monday 28 December 2026. Rows arrive as a bank sync writes
@@ -217,7 +217,7 @@ class RememberedChargeIT extends ApiTestBase {
                 .isEqualByComparingTo("-233.50"); // 100 - 12.45 - 104.80 - 104.80 - 12.45 - 99.00
     }
 
-    // ------------------------------------------------- two Visible lines, two cards
+    // ------------------------------------------------- two PhoneCo lines, two cards
 
     @Test
     void two_lines_at_one_price_on_two_cards_each_go_to_their_own_bill() {
@@ -229,12 +229,12 @@ class RememberedChargeIT extends ApiTestBase {
         remember(sync(citi, "2026-11-20", "-25.00", "PhoneCo"), mom, "2026-11-20");
 
         UUID onUsBank = sync(usBank, "2026-12-05", "-25.00", "PhoneCo");
-        UUID onAmex = sync(citi, "2026-12-20", "-25.00", "PhoneCo");
+        UUID onCiti = sync(citi, "2026-12-20", "-25.00", "PhoneCo");
 
         assertThat(outcome(onUsBank))
                 .containsEntry("kind", "MARKED")
                 .containsEntry("bill_id", mine);
-        assertThat(outcome(onAmex)).containsEntry("kind", "MARKED").containsEntry("bill_id", mom);
+        assertThat(outcome(onCiti)).containsEntry("kind", "MARKED").containsEntry("bill_id", mom);
         assertThat(status(mine, "2026-12-05")).isEqualTo("PAID");
         assertThat(status(mom, "2026-12-20")).isEqualTo("PAID");
         assertThat(accountBalance(owner, usBank)).isEqualByComparingTo("50.00");
@@ -268,7 +268,7 @@ class RememberedChargeIT extends ApiTestBase {
             ApiResponse names =
                     owner.put(
                             "/api/bills/" + each + "/statement-names",
-                            "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                            "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
             assertThat(names.status()).as(names.body()).isEqualTo(200);
         }
 
@@ -290,7 +290,7 @@ class RememberedChargeIT extends ApiTestBase {
         for (UUID each : List.of(mine, mom)) {
             owner.put(
                     "/api/bills/" + each + "/statement-names",
-                    "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                    "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
         }
         UUID first = sync(usBank, "2026-12-05", "-25.00", "PhoneCo");
         // Asked (two alike); answered by hand: this one is mine.
@@ -349,7 +349,7 @@ class RememberedChargeIT extends ApiTestBase {
         for (UUID each : List.of(mine, mom)) {
             owner.put(
                     "/api/bills/" + each + "/statement-names",
-                    "{\"names\":[{\"matchText\":\"Visible\"}]}");
+                    "{\"names\":[{\"matchText\":\"PhoneCo\"}]}");
         }
 
         UUID row = sync(usBank, "2026-12-06", "-25.00", "PhoneCo");
