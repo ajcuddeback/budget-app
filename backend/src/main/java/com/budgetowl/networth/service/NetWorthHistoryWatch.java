@@ -329,14 +329,19 @@ public class NetWorthHistoryWatch
     /**
      * Before a debt or a bill is deleted, because the rows that say what it touched go with it (a
      * debt's kept anchors cascade, and a bill's link to its debts is cleared). A debt is marked
-     * from its earliest kept anchor, where it was first known, and the start may move earlier now.
+     * from its earliest kept anchor, where it was first known, or for one that reads its balance
+     * from an account from that account's first known day, and the start may move earlier now.
      */
     @Override
     public boolean onPreDelete(PreDeleteEvent event) {
         switch (event.getEntity()) {
             case Debt debt -> {
+                // One that reads its card was counted from the card's first known day, and a
+                // follower going hands those days back to the debt it took over (ADR-0092).
                 LocalDate first = anchors.earliest(debt.householdId(), debt.id());
-                changed(debt.householdId(), first == null ? debt.anchorDate() : first);
+                changed(
+                        debt.householdId(),
+                        readFrom(debt, first == null ? debt.anchorDate() : first));
             }
             case Bill bill -> {
                 if (dirty.debtIsLinkedToBill(bill.householdId(), bill.id())) {
