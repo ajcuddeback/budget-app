@@ -1422,7 +1422,7 @@ describe('AccountsPage', () => {
       levelPercent: null,
     });
     const CHASE_USED = used('425.5000', '2000.0000', '1574.5000', '0.2128');
-    const AMEX_USED = used('100.0000', '1000.0000', '900.0000', '0.1000');
+    const CITI_USED = used('100.0000', '1000.0000', '900.0000', '0.1000');
     const thresholds = { warningsOn: true, notePercent: 30, warningPercent: 50, highPercent: 90 };
 
     it('shows each card’s usage and, with two cards, the household’s figure', async () => {
@@ -1432,7 +1432,7 @@ describe('AccountsPage', () => {
           thresholds,
           cards: [
             { accountId: 'a1', archived: false, usage: CHASE_USED },
-            { accountId: 'a3', archived: false, usage: AMEX_USED },
+            { accountId: 'a3', archived: false, usage: CITI_USED },
           ],
           totals: [
             {

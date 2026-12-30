@@ -14,7 +14,7 @@ import '../plans_harness.dart';
 /// one in and reads what the phone draws from it.
 void main() {
   group('the check-in question', () {
-    const amexPage = (
+    const citiPage = (
       status: 200,
       body: {
         'accountId': 'acc-citi',
@@ -101,7 +101,7 @@ void main() {
       final server = FixtureServer.load('check-in', state: state)
         ..transform = withAmexDue
         ..intercept = (method, uri, body) {
-          if (method == 'GET' && uri.path == '/api/accounts/acc-citi/card') return amexPage;
+          if (method == 'GET' && uri.path == '/api/accounts/acc-citi/card') return citiPage;
           if (method == 'POST' && uri.path == '/api/card-payments') {
             sent.add(body);
             return (

@@ -103,7 +103,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID citi = card(household.owner(), "Citi", "0.00");
         UUID visa = card(household.owner(), "Visa", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
-        UUID amexItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID citiItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
         UUID visaItem = createTransaction(household.owner(), visa, "2026-08-02", "-25.00", null);
 
         ApiResponse paid =
@@ -132,7 +132,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(accountBalance(household.owner(), visa))
                 .as("30.00 paid on a 25.00 item: the rest is simply paid into the card")
                 .isEqualByComparingTo("5.0000");
-        assertThat(transaction(household.owner(), amexItem).get("cardItem").get("paid").asBoolean())
+        assertThat(transaction(household.owner(), citiItem).get("cardItem").get("paid").asBoolean())
                 .isTrue();
         assertThat(transaction(household.owner(), visaItem).get("cardItem").get("paid").asBoolean())
                 .as("each card's amount pays its own items")
@@ -1049,7 +1049,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID citi = card(household.owner(), "Citi", "0.00");
         UUID visa = card(household.owner(), "Visa", "0.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "1000.00");
-        UUID amexItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
+        UUID citiItem = createTransaction(household.owner(), citi, "2026-08-01", "-40.00", null);
         UUID visaItem = createTransaction(household.owner(), visa, "2026-08-02", "-25.00", null);
         manualDebt(household.owner(), "Citi debt", citi, "500.00", "25.00", null);
         manualDebt(household.owner(), "Visa debt", visa, "500.00", "25.00", null);
@@ -1092,7 +1092,7 @@ class CardPaymentIT extends ApiTestBase {
         }
 
         assertThat(answers).extracting(ApiResponse::status).containsExactly(201, 201);
-        assertThat(stillOwed(amexItem))
+        assertThat(stillOwed(citiItem))
                 .as("never paid more than it was")
                 .isGreaterThanOrEqualTo(BigDecimal.ZERO);
         assertThat(stillOwed(visaItem)).isGreaterThanOrEqualTo(BigDecimal.ZERO);

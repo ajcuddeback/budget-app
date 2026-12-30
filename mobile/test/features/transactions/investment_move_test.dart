@@ -15,7 +15,10 @@ void main() {
   final l = AppLocalizationsEn();
   const rowId = 'row-riverbank-1';
 
-  Map<String, Object?> sofiRow({Map<String, Object?>? investment, String amount = '-500.0000'}) => {
+  Map<String, Object?> riverbankRow({
+    Map<String, Object?>? investment,
+    String amount = '-500.0000',
+  }) => {
     'id': rowId,
     'accountId': 'acc-0001',
     'accountName': 'Everyday Checking',
@@ -54,7 +57,7 @@ void main() {
 
   group('the model', () {
     test('a filed row needs no category and takes no other plan link', () {
-      final t = Transaction.fromJson(sofiRow(investment: filed));
+      final t = Transaction.fromJson(riverbankRow(investment: filed));
 
       expect(t.investment!.name, 'Retirement brokerage');
       expect(t.investment!.contribution, isTrue);
@@ -65,7 +68,7 @@ void main() {
     });
 
     test('a row from an older server is an ordinary one', () {
-      final t = Transaction.fromJson(sofiRow()..remove('investment'));
+      final t = Transaction.fromJson(riverbankRow()..remove('investment'));
 
       expect(t.investment, isNull);
       expect(t.needsCategory, isTrue);
@@ -87,7 +90,7 @@ void main() {
           final page = body as JsonMap;
           return {
             ...page,
-            'content': [sofiRow(investment: investment), ...page['content']! as List<Object?>],
+            'content': [riverbankRow(investment: investment), ...page['content']! as List<Object?>],
           };
         }
         return assets(path, body);

@@ -14,7 +14,7 @@ import '../../support/pay_a_card_shape.dart';
 /// reads is the body the phone sent.
 void main() {
   Object? both(String path, Object? body) =>
-      withAccounts(path, body, [amexAccount, euroAccount]) ?? withTravelMinimum(path, body) ?? body;
+      withAccounts(path, body, [citiAccount, euroAccount]) ?? withTravelMinimum(path, body) ?? body;
 
   final sent = <Object?>[];
 
@@ -33,7 +33,7 @@ void main() {
       ..transform = transform
       ..intercept = (method, uri, body) {
         if (method == 'POST' && uri.path == '/api/card-payments') sent.add(body);
-        return amexPage(method, uri) ?? answer?.call(method, uri, body);
+        return citiPage(method, uri) ?? answer?.call(method, uri, body);
       };
     sent.clear();
     await pumpApp(tester, TestPhone(server: server)..signedIn(who), textScale: textScale);

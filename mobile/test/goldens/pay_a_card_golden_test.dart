@@ -20,7 +20,7 @@ void main() => runGoldens(scenarios);
 const List<Variant> _sheet = [light, dark, large];
 
 Object? _both(String path, Object? body) =>
-    withAccounts(path, body, [amexAccount, euroAccount]) ?? withTravelMinimum(path, body) ?? body;
+    withAccounts(path, body, [citiAccount, euroAccount]) ?? withTravelMinimum(path, body) ?? body;
 
 HistoryAnswer? _answers(String method, Uri uri, Object? body) {
   if (method == 'POST' && uri.path == '/api/card-payments') {
@@ -45,7 +45,7 @@ HistoryAnswer? _answers(String method, Uri uri, Object? body) {
           .toStringAsFixed(2),
     );
   }
-  return amexPage(method, uri, minimum: '35.0000');
+  return citiPage(method, uri, minimum: '35.0000');
 }
 
 Future<TestPhone> _ledger(
@@ -114,7 +114,7 @@ final List<Scenario> scenarios = [
                 'params': {'reason': 'currency-mismatch'},
               },
             )
-          : amexPage(method, uri);
+          : citiPage(method, uri);
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Transactions');
@@ -217,7 +217,7 @@ final List<Scenario> scenarios = [
   Scenario('check-in-card-due', bothThemes, (tester, v) async {
     final server = FixtureServer.load('check-in', state: 'draft')
       ..transform = (path, body) =>
-          withAccounts(path, body, [amexAccount]) ??
+          withAccounts(path, body, [citiAccount]) ??
           (path.startsWith('/api/check-ins/') && body is Map
               ? {
                   ...body,

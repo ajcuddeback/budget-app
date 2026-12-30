@@ -679,13 +679,13 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(riverbank.status()).as(riverbank.body()).isEqualTo(201);
         assertThat(payout.status()).as(payout.body()).isEqualTo(201);
 
-        ApiResponse filedSofi =
+        ApiResponse filedRiverbank =
                 owner.post("/api/rules/" + riverbank.stringField("id") + "/apply", "{}");
         ApiResponse filedPayout =
                 owner.post("/api/rules/" + payout.stringField("id") + "/apply", "{}");
 
-        assertThat(filedSofi.status()).as(filedSofi.body()).isEqualTo(200);
-        assertThat(filedSofi.numberField("filed"))
+        assertThat(filedRiverbank.status()).as(filedRiverbank.body()).isEqualTo(200);
+        assertThat(filedRiverbank.numberField("filed"))
                 .as("the dollar row is in another currency")
                 .isEqualTo(1);
         assertThat(filedPayout.status()).as(filedPayout.body()).isEqualTo(200);

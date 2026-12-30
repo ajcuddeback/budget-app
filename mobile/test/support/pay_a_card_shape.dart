@@ -10,7 +10,7 @@ import 'fixture_server.dart';
 /// make up beyond the card they describe.
 
 /// Citi, owing $412.80, due on the 24th: a second card beside the recorded Travel Card.
-const Map<String, Object?> amexAccount = {
+const Map<String, Object?> citiAccount = {
   'id': 'acc-citi',
   'name': 'Citi',
   'lastFour': '1005',
@@ -61,7 +61,7 @@ Object? withTravelMinimum(String path, Object? body) {
 }
 
 /// Citi's page, for [minimum] (a wire amount, or null for none known).
-HistoryAnswer? amexPage(String method, Uri uri, {String? minimum}) =>
+HistoryAnswer? citiPage(String method, Uri uri, {String? minimum}) =>
     method == 'GET' && uri.path == '/api/accounts/acc-citi/card'
     ? (
         status: 200,

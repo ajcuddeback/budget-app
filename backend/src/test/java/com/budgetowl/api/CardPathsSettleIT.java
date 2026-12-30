@@ -293,16 +293,16 @@ class CardPathsSettleIT extends ApiTestBase {
                                         .formatted(due().minusDays(20), loanBill)));
         String period = due().toString().substring(0, 7);
 
-        JsonNode amexBill =
+        JsonNode citiBill =
                 JSON.readTree(
                         citi.owner().get("/api/bills/" + citi.bill() + "?period=" + period).body());
         JsonNode loan =
                 JSON.readTree(
                         citi.owner().get("/api/bills/" + loanBill + "?period=" + period).body());
-        assertThat(amexBill.get("debtName").asString())
+        assertThat(citiBill.get("debtName").asString())
                 .as("the bill still names its debt")
                 .isEqualTo("Citi");
-        assertThat(amexBill.get("debtPrompt").asBoolean())
+        assertThat(citiBill.get("debtPrompt").asBoolean())
                 .as("Pay a card pays a debt held at a card: no box")
                 .isFalse();
         assertThat(loan.get("debtPrompt").asBoolean()).isTrue();

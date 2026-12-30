@@ -135,10 +135,10 @@ class RiverbankShapedCsvTest {
     // ------------------------------------------------------------------------------- internals
 
     private static FileReading read(String file) {
-        return reader().read(utf8(file), ImportFormat.CSV, GBP, csv(sofiMapping()));
+        return reader().read(utf8(file), ImportFormat.CSV, GBP, csv(riverbankMapping()));
     }
 
-    private static CsvMapping sofiMapping() {
+    private static CsvMapping riverbankMapping() {
         return new CsvMapping(
                 ',',
                 1,
