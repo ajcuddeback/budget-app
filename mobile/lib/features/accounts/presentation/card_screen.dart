@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/cache/cached_resource.dart';
@@ -355,7 +356,17 @@ class _CardBody extends ConsumerWidget {
                   child: Text(l.card_logInterest),
                 ),
                 OutlinedButton(onPressed: () => onCharge('ANNUAL_FEE'), child: Text(l.card_logFee)),
-                if (debtId == null)
+                // A debt kept by hand is held at this card, so Add to debt plan would refuse it
+                // (card-has-debt): following the card is the way on (ADR-0092).
+                if (debtId == null && card.paysDebtId != null)
+                  OutlinedButton(
+                    onPressed: () => context.go(
+                      '/more/debt-plan/${Uri.encodeComponent(card.paysDebtId!)}'
+                      '?follow=${Uri.encodeQueryComponent(card.accountId)}',
+                    ),
+                    child: Text(l.accounts_follow_action),
+                  )
+                else if (debtId == null)
                   OutlinedButton(onPressed: onPlan, child: Text(l.card_addToPlan)),
               ],
             ),

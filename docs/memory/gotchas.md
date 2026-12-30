@@ -1920,3 +1920,14 @@ test that had nothing to do with it (#195).
 What to do: assert against `UpgradeDatabase.migrationVersionsFrom(n)`, which reads the migration
 files on the classpath. The numbers never used (`V29`, `V33`–`V39`, `V70`, `V86`) are absent there
 too; say so with a `doesNotContain` if the gap matters to the test. *Added 2026-12-29.*
+
+## A new read the phone makes is a miss in every widget test that predates it
+
+What happened: 0.10.1's debt screens read `GET /api/debts?includeArchived=true` (Show archived,
+Follow the linked card). No recording has it, so every debt and accounts widget test would have
+failed on an unrecorded request, though nothing about those screens had changed.
+
+What to do: teach `test/support/fixture_server.dart` a fallback that says what the server would
+answer for the recorded households, as it does for `includeArchived=true` (the plan's own list: none
+of them has archived a debt), and answer the new states a test needs by hand in a `*_shape.dart`.
+Record the read in the backend's fixture generator when a CI round is available. *Added 2026-12-30.*

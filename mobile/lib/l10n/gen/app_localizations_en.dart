@@ -252,6 +252,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your role in this household is read-only, so someone else will need to add them.';
 
   @override
+  String get accounts_follow_action => 'Follow this card';
+
+  @override
+  String accounts_follow_note(String name) {
+    return '$name in your debt plan is kept by hand.';
+  }
+
+  @override
   String get accounts_group_CASH => 'Cash';
 
   @override
@@ -7520,6 +7528,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_addTitle => 'Add a debt';
 
   @override
+  String get debt_archive_confirmBody =>
+      'It leaves the plan and net worth. Its history is kept, and you can put it back.';
+
+  @override
+  String debt_archive_confirmTitle(String name) {
+    return 'Remove $name from the plan?';
+  }
+
+  @override
+  String get debt_archive_heading => 'Archived';
+
+  @override
+  String get debt_archive_here => 'Out of the plan and net worth. Its history is kept.';
+
+  @override
+  String get debt_archive_hide => 'Hide archived';
+
+  @override
+  String get debt_archive_note => 'Out of the plan and net worth. Put one back to count it again.';
+
+  @override
+  String get debt_archive_putBack => 'Put back';
+
+  @override
+  String get debt_archive_putBackDone => 'Back in the plan.';
+
+  @override
+  String get debt_archive_remove => 'Remove from plan';
+
+  @override
+  String get debt_archive_removed => 'Removed from the plan. Its history is kept.';
+
+  @override
+  String debt_archive_show(String count) {
+    return 'Show $count archived';
+  }
+
+  @override
   String get debt_arrangeHint => 'Move a debt up or down to set the order. Dates update each time.';
 
   @override
@@ -8265,6 +8311,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cards and credit lines can grow again. Every other type is a loan you pay down.';
 
   @override
+  String get debt_follow_action => 'Follow the linked card';
+
+  @override
+  String get debt_follow_archives =>
+      'This debt is archived with its history, so the card counts once.';
+
+  @override
+  String get debt_follow_card => 'Card';
+
+  @override
+  String get debt_follow_confirm => 'Follow this card';
+
+  @override
+  String debt_follow_differenceBank(String card, String debt) {
+    return 'The plan will use the bank\'s $card instead of $debt.';
+  }
+
+  @override
+  String debt_follow_differenceHand(String card, String debt) {
+    return 'The plan will use the card\'s $card instead of $debt.';
+  }
+
+  @override
+  String get debt_follow_done =>
+      'The plan now follows the card. The old debt is archived with its history.';
+
+  @override
+  String get debt_follow_keeps =>
+      'Its name, rate and minimum stay. Payments into the card count from now on.';
+
+  @override
+  String debt_follow_offerBank(String card) {
+    return '$card is linked to your bank. The plan can use its balance.';
+  }
+
+  @override
+  String debt_follow_offerHand(String card) {
+    return '$card is in your accounts. The plan can use its balance.';
+  }
+
+  @override
+  String get debt_follow_open => 'Open it';
+
+  @override
+  String get debt_follow_replacedBy => 'The card\'s own debt took this one over.';
+
+  @override
+  String get debt_follow_replaces =>
+      'This took over from a debt kept by hand, archived with its history.';
+
+  @override
+  String debt_follow_title(String card) {
+    return 'Follow $card?';
+  }
+
+  @override
   String debt_footer(String minimums) {
     return 'Minimums, each counted once in Budget: $minimums';
   }
@@ -8527,6 +8629,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_mixedCurrency =>
       'Debts in several currencies are worked out per currency, never converted.';
+
+  @override
+  String get debt_more => 'More';
 
   @override
   String get debt_more_heading => 'More about this plan';
@@ -9814,8 +9919,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This debt\'s bill already recorded the payment for that date.';
 
   @override
+  String get error_debt_archived => 'This debt is archived. Put it back first.';
+
+  @override
   String get error_debt_balance_from_account =>
       'A card\'s balance comes from its transactions. Pay or log interest on the card\'s page.';
+
+  @override
+  String get error_debt_follows_card =>
+      'This debt and the card debt that took it over can\'t both be in the plan.';
 
   @override
   String get error_debt_paid_off => 'This debt is paid off, so its terms can\'t be changed.';

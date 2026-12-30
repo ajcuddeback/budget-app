@@ -28,6 +28,8 @@ import 'package:nightjar/features/bank/domain/bank.dart';
 import 'package:nightjar/features/bank/presentation/bank_balance_note.dart';
 import 'package:nightjar/features/bank/presentation/bank_check_text.dart';
 import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/debt/domain/debt.dart' show Debt;
+import 'package:nightjar/features/debt/domain/follow_card.dart';
 import 'package:nightjar/features/debt/domain/plan_view.dart'
     show clearsOf, progressFraction, progressShortOf;
 import 'package:nightjar/features/debt/presentation/debt_formats.dart';
@@ -446,8 +448,13 @@ class _AccountsBody extends ConsumerWidget {
         for (final currency in {for (final a in active) a.currency}) ?usage.totalIn(currency),
     ];
 
+    final everyDebt = debts.data?.debts ?? const <Debt>[];
     _AccountRow row(Account account, {bool? linked}) => _AccountRow(
       account: account,
+      // A hand-kept debt that looks like this card (ADR-0092): the row offers Follow this card.
+      follows: account.type == 'CREDIT_CARD' && !account.archived
+          ? handKeptLike(account, active, everyDebt)
+          : null,
       linked: linked ?? account.bank != null,
       bankName: bankNameOf(account.id, connections),
       baseCurrency: baseCurrency,
@@ -839,9 +846,13 @@ class _AccountRow extends ConsumerWidget {
     required this.onPay,
     required this.onImport,
     required this.onUpdate,
+    this.follows,
   });
 
   final Account account;
+
+  /// The hand-kept debt that looks like this card, or null (ADR-0092).
+  final Debt? follows;
 
   /// In *Linked to your bank*: the bank's name, its sync chip and the gap line.
   final bool linked;
@@ -967,6 +978,28 @@ class _AccountRow extends ConsumerWidget {
       muted: account.archived,
       onTap: onTap == null ? null : () => onTap!(account),
       below: [
+        if (follows case final debt? when canWrite)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l.accounts_follow_note(debt.name),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                _Pill(
+                  label: l.accounts_follow_action,
+                  onPressed: () => context.go(
+                    '/more/debt-plan/${Uri.encodeComponent(debt.id)}'
+                    '?follow=${Uri.encodeQueryComponent(account.id)}',
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (matches)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),

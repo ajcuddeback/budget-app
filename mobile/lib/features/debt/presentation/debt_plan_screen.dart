@@ -20,6 +20,7 @@ import 'package:nightjar/features/bills/data/bills_repository.dart';
 import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/debt/data/debt_repository.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/follow_card.dart';
 import 'package:nightjar/features/debt/domain/history.dart';
 import 'package:nightjar/features/debt/domain/history_view.dart';
 import 'package:nightjar/features/debt/domain/plan_view.dart';
@@ -36,6 +37,7 @@ import 'package:nightjar/features/transactions/presentation/transactions_screen.
 import 'package:nightjar/shared/figures.dart';
 import 'package:nightjar/shared/said.dart';
 import 'package:nightjar/shared/snapshots.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart' show RowAction, showRowActions;
 import 'package:nightjar/shared/widgets/hero_card.dart';
 import 'package:nightjar/shared/widgets/months_line_chart.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
@@ -61,7 +63,72 @@ class DebtPlanScreen extends ConsumerStatefulWidget {
 
 typedef _Page = ({Plan plan, DebtList debts});
 
+enum _More { follow, remove }
+
 class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
+  /// Show N archived is open.
+  bool _showArchived = false;
+
+  /// **More** on a row: Follow the linked card where a card may be followed (it opens on the
+  /// debt's page, where both balances are shown), and Remove from plan on every debt.
+  Future<void> _more(Debt debt) async {
+    final l = context.l10n;
+    final every = ref.read(allDebtsProvider).data?.debts ?? const <Debt>[];
+    final accounts = ref.read(accountsProvider).data ?? const <Account>[];
+    final choice = await showRowActions<_More>(
+      context,
+      title: l.transactions_actionsFor(debt.name),
+      online: canWriteNowFrom(ref),
+      actions: [
+        if (followCandidates(debt, accounts, every).isNotEmpty)
+          RowAction(_More.follow, Icons.credit_card_outlined, l.debt_follow_action),
+        RowAction(_More.remove, Icons.archive_outlined, l.debt_archive_remove),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case _More.follow:
+        context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}?follow=ask');
+      case _More.remove:
+        if (_offline()) return;
+        final sure = await confirmAction(
+          context,
+          heading: l.debt_archive_confirmTitle(debt.name),
+          message: l.debt_archive_confirmBody,
+          action: l.debt_archive_remove,
+        );
+        if (sure && mounted) {
+          await _archiveWrite(
+            () => ref.read(debtWriterProvider).archive(debt),
+            l.debt_archive_removed,
+          );
+        }
+    }
+  }
+
+  /// Put back: it returns to the plan. Losing nothing, it does not ask first.
+  Future<void> _putBack(Debt debt) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    await _archiveWrite(
+      () => ref.read(debtWriterProvider).unarchive(debt),
+      l.debt_archive_putBackDone,
+    );
+  }
+
+  Future<void> _archiveWrite(Future<void> Function() request, String done) async {
+    setState(() {
+      _actionError = null;
+      _notice = null;
+    });
+    try {
+      await request();
+      if (mounted) setState(() => _notice = done);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = error);
+    }
+  }
+
   final _amountForm = GlobalKey<FormState>();
   final _amount = TextEditingController();
   bool _editingAmount = false;
@@ -278,6 +345,8 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     ref
       ..watch(billsProvider(_activeBills(ref)))
       ..watch(accountsProvider);
+    // Removed from the plan, for Show archived; never a reason to hold the plan up.
+    final archived = [...?ref.watch(allDebtsProvider).data?.debts.where((debt) => debt.archived)];
     final page = combineSnapshots<_Page>([
       planSnapshot,
       debtsSnapshot,
@@ -353,6 +422,11 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               onPayExtra: _payExtra,
               onEditExtra: _editExtra,
               onDeleteExtra: _deleteExtra,
+              archived: archived,
+              showArchived: _showArchived,
+              onToggleArchived: () => setState(() => _showArchived = !_showArchived),
+              onMore: _more,
+              onPutBack: _putBack,
             ),
           ),
         ],
@@ -395,7 +469,19 @@ class _PlanBody extends StatelessWidget {
     required this.onPlanOne,
     required this.onEditExtra,
     required this.onDeleteExtra,
+    required this.archived,
+    required this.showArchived,
+    required this.onToggleArchived,
+    required this.onMore,
+    required this.onPutBack,
   });
+
+  /// The debts removed from the plan, behind Show N archived.
+  final List<Debt> archived;
+  final bool showArchived;
+  final VoidCallback onToggleArchived;
+  final void Function(Debt debt) onMore;
+  final void Function(Debt debt) onPutBack;
 
   final Plan plan;
   final DebtList debts;
@@ -427,6 +513,14 @@ class _PlanBody extends StatelessWidget {
   final VoidCallback onPlanOne;
   final void Function(PlannedExtra row) onEditExtra;
   final void Function(PlannedExtra row) onDeleteExtra;
+
+  Widget _archivedSection() => _ArchivedSection(
+    archived: archived,
+    shown: showArchived,
+    canWrite: canWrite,
+    onToggle: onToggleArchived,
+    onPutBack: onPutBack,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -471,6 +565,7 @@ class _PlanBody extends StatelessWidget {
                 CardNote(l.debt_emptyReadOnly),
             ],
           ),
+          _archivedSection(),
         ],
       );
     }
@@ -547,6 +642,7 @@ class _PlanBody extends StatelessWidget {
                   onEdit: () => onEdit(row.debt),
                   onPayExtra: () => onPayExtra(row.debt),
                   onMove: (by) => onMove(g.currency, row, by),
+                  onMore: canWrite ? () => onMore(row.debt) : null,
                 ),
               // The counted-once rule, in the household's own language.
               if (g.planCurrency) ...[
@@ -571,9 +667,11 @@ class _PlanBody extends StatelessWidget {
                   onEdit: () {},
                   onPayExtra: () {},
                   onMove: (_) {},
+                  onMore: canWrite ? () => onMore(row.debt) : null,
                 ),
             ],
           ),
+        _archivedSection(),
         _ExtrasCard(
           plan: plan,
           debts: debts,
@@ -604,6 +702,86 @@ class _PlanBody extends StatelessWidget {
           saving: saving,
           onUseAvalanche: () => onChoose(Strategy.avalanche),
         ),
+      ],
+    );
+  }
+}
+
+/// Show N archived, and the debts it lists, each with Put back (ADR-0092).
+class _ArchivedSection extends StatelessWidget {
+  const _ArchivedSection({
+    required this.archived,
+    required this.shown,
+    required this.canWrite,
+    required this.onToggle,
+    required this.onPutBack,
+  });
+
+  final List<Debt> archived;
+  final bool shown;
+  final bool canWrite;
+  final VoidCallback onToggle;
+  final void Function(Debt debt) onPutBack;
+
+  @override
+  Widget build(BuildContext context) {
+    if (archived.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Gutter(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: onToggle,
+              child: Text(
+                shown ? l.debt_archive_hide : l.debt_archive_show(archived.length.toString()),
+              ),
+            ),
+          ),
+        ),
+        if (shown)
+          PlanCard(
+            title: l.debt_archive_heading,
+            children: [
+              CardNote(l.debt_archive_note),
+              for (final debt in archived)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+                  child: Row(
+                    spacing: SpaceTokens.s3,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextButton(
+                              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                              onPressed: () =>
+                                  context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
+                              child: Text(debt.name, style: text.titleMedium),
+                            ),
+                            AmountText(debt.money(debt.balance), style: text.bodyMedium),
+                          ],
+                        ),
+                      ),
+                      if (canWrite)
+                        Semantics(
+                          button: true,
+                          label: '${l.debt_archive_putBack} ${debt.name}',
+                          excludeSemantics: true,
+                          child: OutlinedButton(
+                            onPressed: () => onPutBack(debt),
+                            child: Text(l.debt_archive_putBack),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -1608,7 +1786,12 @@ class _RungCard extends StatelessWidget {
     required this.onEdit,
     required this.onPayExtra,
     required this.onMove,
+    this.onMore,
   });
+
+  /// More: Remove from plan, and Follow the linked card where one may be followed. Null for a
+  /// `VIEWER`.
+  final VoidCallback? onMore;
 
   final LadderRow row;
   final bool canWrite;
@@ -1740,6 +1923,17 @@ class _RungCard extends StatelessWidget {
                   ),
                 ),
               if (canWrite) TextButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
+              if (onMore != null)
+                Semantics(
+                  button: true,
+                  label: '${l.debt_more} ${debt.name}',
+                  excludeSemantics: true,
+                  child: TextButton(
+                    key: ValueKey('rung-more-${debt.id}'),
+                    onPressed: onMore,
+                    child: Text(l.debt_more),
+                  ),
+                ),
               // Buttons, not drag and drop: reachable without a gesture, and named for the debt.
               if (arranging && row.canMoveUp)
                 OutlinedButton(

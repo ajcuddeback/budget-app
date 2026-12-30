@@ -39,7 +39,7 @@ function followedDetail(): Detail {
 }
 
 function listWith(change: (debts: Array<Record<string, unknown>>) => void): unknown {
-  const copy = structuredClone(DEMO_DEBTS) as { debts: Array<Record<string, unknown>> };
+  const copy = structuredClone(DEMO_DEBTS) as unknown as { debts: Array<Record<string, unknown>> };
   change(copy.debts);
   return copy;
 }
@@ -185,7 +185,9 @@ test.describe('remove from plan and put back, as an owner', () => {
     expect(putBack).toBe(true);
 
     await page.goto(`/debt-plan/${VISA}`);
-    await expect(page.getByText('Out of the plan and net worth. Its history is kept.')).toBeVisible();
+    await expect(
+      page.getByText('Out of the plan and net worth. Its history is kept.'),
+    ).toBeVisible();
     await ui.shot('debt-archived-detail');
     ui.noErrors();
   });

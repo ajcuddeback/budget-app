@@ -363,6 +363,19 @@
   "@accounts_emptyReadOnly": {
     "description": "Web en.json \"accounts.emptyReadOnly\"."
   },
+  "accounts_follow_action": "Follow this card",
+  "@accounts_follow_action": {
+    "description": "Web en.json \"accounts.follow.action\"."
+  },
+  "accounts_follow_note": "{name} in your debt plan is kept by hand.",
+  "@accounts_follow_note": {
+    "description": "Web en.json \"accounts.follow.note\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_group_CASH": "Cash",
   "@accounts_group_CASH": {
     "description": "Web en.json \"accounts.group.CASH\"."
@@ -11595,6 +11608,60 @@
   "@debt_addTitle": {
     "description": "Web en.json \"debt.addTitle\"."
   },
+  "debt_archive_confirmBody": "It leaves the plan and net worth. Its history is kept, and you can put it back.",
+  "@debt_archive_confirmBody": {
+    "description": "Web en.json \"debt.archive.confirmBody\"."
+  },
+  "debt_archive_confirmTitle": "Remove {name} from the plan?",
+  "@debt_archive_confirmTitle": {
+    "description": "Web en.json \"debt.archive.confirmTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_archive_heading": "Archived",
+  "@debt_archive_heading": {
+    "description": "Web en.json \"debt.archive.heading\"."
+  },
+  "debt_archive_here": "Out of the plan and net worth. Its history is kept.",
+  "@debt_archive_here": {
+    "description": "Web en.json \"debt.archive.here\"."
+  },
+  "debt_archive_hide": "Hide archived",
+  "@debt_archive_hide": {
+    "description": "Web en.json \"debt.archive.hide\"."
+  },
+  "debt_archive_note": "Out of the plan and net worth. Put one back to count it again.",
+  "@debt_archive_note": {
+    "description": "Web en.json \"debt.archive.note\"."
+  },
+  "debt_archive_putBack": "Put back",
+  "@debt_archive_putBack": {
+    "description": "Web en.json \"debt.archive.putBack\"."
+  },
+  "debt_archive_putBackDone": "Back in the plan.",
+  "@debt_archive_putBackDone": {
+    "description": "Web en.json \"debt.archive.putBackDone\"."
+  },
+  "debt_archive_remove": "Remove from plan",
+  "@debt_archive_remove": {
+    "description": "Web en.json \"debt.archive.remove\"."
+  },
+  "debt_archive_removed": "Removed from the plan. Its history is kept.",
+  "@debt_archive_removed": {
+    "description": "Web en.json \"debt.archive.removed\"."
+  },
+  "debt_archive_show": "Show {count} archived",
+  "@debt_archive_show": {
+    "description": "Web en.json \"debt.archive.show\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "debt_arrangeHint": "Move a debt up or down to set the order. Dates update each time.",
   "@debt_arrangeHint": {
     "description": "Web en.json \"debt.arrangeHint\"."
@@ -12832,6 +12899,93 @@
   "@debt_field_typeHint": {
     "description": "Web en.json \"debt.field.typeHint\"."
   },
+  "debt_follow_action": "Follow the linked card",
+  "@debt_follow_action": {
+    "description": "Web en.json \"debt.follow.action\"."
+  },
+  "debt_follow_archives": "This debt is archived with its history, so the card counts once.",
+  "@debt_follow_archives": {
+    "description": "Web en.json \"debt.follow.archives\"."
+  },
+  "debt_follow_card": "Card",
+  "@debt_follow_card": {
+    "description": "Web en.json \"debt.follow.card\"."
+  },
+  "debt_follow_confirm": "Follow this card",
+  "@debt_follow_confirm": {
+    "description": "Web en.json \"debt.follow.confirm\"."
+  },
+  "debt_follow_differenceBank": "The plan will use the bank's {card} instead of {debt}.",
+  "@debt_follow_differenceBank": {
+    "description": "Web en.json \"debt.follow.differenceBank\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_follow_differenceHand": "The plan will use the card's {card} instead of {debt}.",
+  "@debt_follow_differenceHand": {
+    "description": "Web en.json \"debt.follow.differenceHand\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_follow_done": "The plan now follows the card. The old debt is archived with its history.",
+  "@debt_follow_done": {
+    "description": "Web en.json \"debt.follow.done\"."
+  },
+  "debt_follow_keeps": "Its name, rate and minimum stay. Payments into the card count from now on.",
+  "@debt_follow_keeps": {
+    "description": "Web en.json \"debt.follow.keeps\"."
+  },
+  "debt_follow_offerBank": "{card} is linked to your bank. The plan can use its balance.",
+  "@debt_follow_offerBank": {
+    "description": "Web en.json \"debt.follow.offerBank\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_follow_offerHand": "{card} is in your accounts. The plan can use its balance.",
+  "@debt_follow_offerHand": {
+    "description": "Web en.json \"debt.follow.offerHand\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_follow_open": "Open it",
+  "@debt_follow_open": {
+    "description": "Web en.json \"debt.follow.open\"."
+  },
+  "debt_follow_replacedBy": "The card's own debt took this one over.",
+  "@debt_follow_replacedBy": {
+    "description": "Web en.json \"debt.follow.replacedBy\"."
+  },
+  "debt_follow_replaces": "This took over from a debt kept by hand, archived with its history.",
+  "@debt_follow_replaces": {
+    "description": "Web en.json \"debt.follow.replaces\"."
+  },
+  "debt_follow_title": "Follow {card}?",
+  "@debt_follow_title": {
+    "description": "Web en.json \"debt.follow.title\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "debt_footer": "Minimums, each counted once in Budget: {minimums}",
   "@debt_footer": {
     "description": "Web en.json \"debt.footer\".",
@@ -13293,6 +13447,10 @@
   "debt_mixedCurrency": "Debts in several currencies are worked out per currency, never converted.",
   "@debt_mixedCurrency": {
     "description": "Web en.json \"debt.mixedCurrency\"."
+  },
+  "debt_more": "More",
+  "@debt_more": {
+    "description": "Web en.json \"debt.more\"."
   },
   "debt_more_heading": "More about this plan",
   "@debt_more_heading": {
@@ -15300,9 +15458,17 @@
   "@error_debt_already_paid_this_month": {
     "description": "Web en.json \"error.debt-already-paid-this-month\"."
   },
+  "error_debt_archived": "This debt is archived. Put it back first.",
+  "@error_debt_archived": {
+    "description": "Web en.json \"error.debt-archived\"."
+  },
   "error_debt_balance_from_account": "A card's balance comes from its transactions. Pay or log interest on the card's page.",
   "@error_debt_balance_from_account": {
     "description": "Web en.json \"error.debt-balance-from-account\"."
+  },
+  "error_debt_follows_card": "This debt and the card debt that took it over can't both be in the plan.",
+  "@error_debt_follows_card": {
+    "description": "Web en.json \"error.debt-follows-card\"."
   },
   "error_debt_paid_off": "This debt is paid off, so its terms can't be changed.",
   "@error_debt_paid_off": {
