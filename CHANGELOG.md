@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-30
+
 ### What's new
 
 - **Home is charts first.** A bar shows where this month's money goes and what's left, with a two-week timeline and bars for goals, envelopes and cards.
