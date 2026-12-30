@@ -373,9 +373,10 @@ household id in MDC.
     - **Amended 2026-12-30 (ADR-0082's amendment).** Between two bank accounts, a mutual, unique pair
       is also clearly one movement, **whatever category a rule, a person or the bank gave either
       row**, when the leaving line carries a transfer word (`TRANSFER`, `XFER`, `XFR`, `OVERDRAFT`,
-      `TO`, `FROM`), either line names the other account by its **last four digits** as a token of
-      its own (`4412`, `x4412`, `•4412`, `acct ending 4412`; never inside `IB0A4412CD`, `4412.00`,
-      a date, a phone number or a ZIP+4), no other account of the household (archived, unlinked and
+      or `TO`/`FROM` before an account word or a masked number), either line names the other
+      account by its **last four digits** as a token of its own (`4412`, `x4412`, `•4412`, `acct
+      ending 4412`; never inside `IB0A4412CD`, `4412.00`, a date, a phone number, a ZIP+4 or a
+      store number `#4412`), no other account of the household (archived, unlinked and
       hand-kept included) shares those four, and neither line names a refund, a reward or interest
       (ADR-0082's amendment has the exact rule); the category and payee are kept aside (`V69`) and
       Undo restores them. A pair of two synced rows split by hand is remembered the same way and
@@ -388,12 +389,14 @@ household id in MDC.
     - **The bank's side of a card payment, before the card's (2026-12-30).** Uncategorised, leaving
       a bank account, no partner, and the line plainly pays an open linked card in its currency: a
       card phrase (`CREDIT CARD`, `CREDIT CRD`, `CARDPMT`, …), or a payment word and the line naming
-      the card (its name, its bank's name for it, its bank, or its last four). A payment word alone
-      (a utility, the rent, a loan) never waits. The ledger row says *Waiting for the card's side*
+      the card (its name or the bank's name for it when not generic like "Card", or its last four;
+      never the card's bank's name). A payment word alone never waits, and a loan, mortgage, auto,
+      student, lease or rent line never does. The ledger row says *Waiting for the card's side*
       for 5 days (`waiting[].side: BANK`, only `WAITING`), then is an ordinary row again. Never
       asked about, never *paid from outside* or *None of these* (`409 bank-pair-stale`). **While it
-      waits it is held out of *Not in plan* and *Left*** (the owner's decision); past the window it
-      counts again, and once paired it is a transfer.
+      waits it is held out of *Not in plan* and *Left*** (the owner's decision), but not out of the
+      weekly check-in's spending; past the window it counts again, and once paired it is a
+      transfer.
     - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
       to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
       the account** opens the candidates (account · date), and one tap pairs them as above; **None

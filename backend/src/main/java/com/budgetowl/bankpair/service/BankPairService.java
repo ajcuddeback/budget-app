@@ -695,18 +695,12 @@ public class BankPairService {
 
     /**
      * The open linked cards as a bank's line may name them (amended 2026-12-30): the card's own
-     * name, the bank's name for the account, and the bank's name itself only when no linked account
-     * that is not a card is at the same bank; the last four only when no other account has them.
+     * name and the bank's name for the account (a generic one, such as "Card", is no evidence:
+     * {@link PairMatcher#paysALinkedCard}); the last four only when no other account has them. The
+     * bank's own name is never used: "CAPITAL ONE AUTO PMT" names the bank, not the card.
      */
-    private static List<PairMatcher.LinkedCard> linkedCards(
+    static List<PairMatcher.LinkedCard> linkedCards(
             Map<UUID, Account> open, List<BankAccountLink> links, Map<String, Long> fours) {
-        Set<String> nonCardBanks = new HashSet<>();
-        for (BankAccountLink link : links) {
-            Account account = open.get(link.accountId());
-            if (account != null && !account.isCard() && link.bankName() != null) {
-                nonCardBanks.add(link.bankName().strip().toUpperCase(java.util.Locale.ROOT));
-            }
-        }
         List<PairMatcher.LinkedCard> cards = new ArrayList<>();
         for (BankAccountLink link : links) {
             Account account = open.get(link.accountId());
@@ -717,11 +711,6 @@ public class BankPairService {
             names.add(account.name());
             if (link.accountName() != null) {
                 names.add(link.accountName());
-            }
-            if (link.bankName() != null
-                    && !nonCardBanks.contains(
-                            link.bankName().strip().toUpperCase(java.util.Locale.ROOT))) {
-                names.add(link.bankName());
             }
             cards.add(
                     new PairMatcher.LinkedCard(

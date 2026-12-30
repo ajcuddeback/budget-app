@@ -87,7 +87,12 @@ public class UnplannedSpendingService {
                 memberships.requireMembership(actorId).household().baseCurrency());
     }
 
-    /** The unowned rows in {@code [from, to]}, grouped, for {@link UnplannedSpending#between}. */
+    /**
+     * The unowned rows in {@code [from, to]}, grouped, for {@link UnplannedSpending#between}: the
+     * weekly check-in's own figure. <b>Nothing is held out here</b> (ADR-0082, amended 2026-12-30):
+     * a card payment waiting for its card's side counts as spending in the check-in, so the week's
+     * surplus, which the check-in can move into a goal, is only ever under-stated, never over.
+     */
     @Transactional(readOnly = true)
     public List<SpendingGroup> groups(UUID actorId, LocalDate from, LocalDate to) {
         Household household = memberships.requireMembership(actorId).household();
@@ -96,7 +101,7 @@ public class UnplannedSpendingService {
                 household.baseCurrency().getCurrencyCode(),
                 from,
                 to,
-                heldOut(household.id()));
+                Set.of(NONE_HELD));
     }
 
     /**
@@ -114,6 +119,7 @@ public class UnplannedSpendingService {
                         household.id(),
                         household.baseCurrency().getCurrencyCode(),
                         transactionIds,
-                        heldOut(household.id())));
+                        // As groups(): the check-in holds nothing out.
+                        Set.of(NONE_HELD)));
     }
 }

@@ -74,12 +74,74 @@ public final class PairMatcher {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
+    private static final Pattern ALL_DIGITS = Pattern.compile("[0-9]+");
+
     /**
      * Words a leaving line must carry before a last four may override a category: it says money
      * moved, not that something was bought (amended 2026-12-30).
      */
     private static final List<String> TRANSFER_WORDS =
-            List.of("TRANSFER", "TRANSFERS", "XFER", "XFR", "OVERDRAFT", "TO", "FROM");
+            List.of("TRANSFER", "TRANSFERS", "XFER", "XFR", "OVERDRAFT");
+
+    /**
+     * {@code TO} and {@code FROM} are on nearly every merchant line, so they say money moved only
+     * when the next word names an account, or is an account's masked number.
+     */
+    private static final List<String> ACCOUNT_WORDS =
+            List.of(
+                    "ACCOUNT",
+                    "ACCT",
+                    "CHECKING",
+                    "CHK",
+                    "CHQ",
+                    "SAVINGS",
+                    "SAVING",
+                    "SAV",
+                    "SAVER",
+                    "CURRENT");
+
+    /** A masked or bare account number after {@code TO} or {@code FROM}. */
+    private static final Pattern MASKED_NUMBER =
+            Pattern.compile("(?i)(?:x+|\\*+|•+|…|\\.{2,})?[0-9]{4}");
+
+    /** A line about a loan or the rent is never the bank's side of a card payment. */
+    private static final List<String> LOAN_WORDS =
+            List.of("LOAN", "MORTGAGE", "MTG", "AUTO", "STUDENT", "LEASE", "RENT");
+
+    /**
+     * Words that say nothing about which card: a card's name made only of these is no evidence (a
+     * card the bank calls "Card" would otherwise hold every "CARD PAYMENT TO …").
+     */
+    private static final java.util.Set<String> GENERIC_NAME_WORDS =
+            java.util.Set.of(
+                    "CARD",
+                    "CARDS",
+                    "CREDIT",
+                    "DEBIT",
+                    "VISA",
+                    "MASTERCARD",
+                    "AMEX",
+                    "BANK",
+                    "ACCOUNT",
+                    "ACCT",
+                    "CHECKING",
+                    "SAVINGS",
+                    "CRD",
+                    "CC",
+                    "CARDPMT",
+                    "CRCARDPMT",
+                    "PAYMENT",
+                    "PAYMENTS",
+                    "PYMT",
+                    "PMT",
+                    "AUTOPAY",
+                    "EPAYMENT",
+                    "THANK",
+                    "YOU",
+                    "THE",
+                    "MY",
+                    "OUR",
+                    "JOINT");
 
     private PairMatcher() {}
 
@@ -237,8 +299,8 @@ public final class PairMatcher {
 
     /**
      * One open bank-linked card of the household, as a bank's own line may name it (amended
-     * 2026-12-30): its names (the card's account name, the bank's name for it, and its bank's name
-     * when no linked non-card account shares that bank) and its last four, or null.
+     * 2026-12-30): its names (the card's account name and the bank's name for that account; never
+     * the bank's own name) and its last four, or null.
      */
     public record LinkedCard(String currency, List<String> names, String lastFour) {
 
@@ -381,37 +443,81 @@ public final class PairMatcher {
         if (mentionsNonPayment(out.text()) || mentionsNonPayment(in.text())) {
             return false;
         }
-        String leaving = words(out.text());
-        if (leaving == null
-                || TRANSFER_WORDS.stream().noneMatch(word -> leaving.contains(" " + word + " "))) {
+        if (!saysMoneyMoved(out.text())) {
             return false;
         }
         return namesLastFour(out.text(), in.lastFour()) || namesLastFour(in.text(), out.lastFour());
     }
 
     /**
+     * Whether a leaving line says money moved between accounts: {@code TRANSFER}, {@code XFER},
+     * {@code XFR} or {@code OVERDRAFT}; or {@code TO} / {@code FROM} straight before an account
+     * word ({@code CHECKING}, {@code SAVINGS}, {@code ACCT}, …) or a masked account number.
+     */
+    static boolean saysMoneyMoved(String text) {
+        String words = words(text);
+        if (words == null) {
+            return false;
+        }
+        if (TRANSFER_WORDS.stream().anyMatch(word -> words.contains(" " + word + " "))) {
+            return true;
+        }
+        String[] tokens = WHITESPACE.split(text.strip().toUpperCase(Locale.ROOT));
+        for (int i = 0; i + 1 < tokens.length; i++) {
+            String here = tokens[i].replaceAll("[^\\p{L}]", "");
+            if (!here.equals("TO") && !here.equals("FROM")) {
+                continue;
+            }
+            String next = bare(tokens[i + 1]);
+            if (ACCOUNT_WORDS.contains(next.replaceAll("[^\\p{L}]", ""))
+                    || MASKED_NUMBER.matcher(next).matches()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A token without one opening bracket before it and one closing mark after it. */
+    private static String bare(String raw) {
+        String word = raw;
+        if (word.startsWith("(")) {
+            word = word.substring(1);
+        }
+        if (!word.isEmpty() && ").,;:".indexOf(word.charAt(word.length() - 1)) >= 0) {
+            word = word.substring(0, word.length() - 1);
+        }
+        return word;
+    }
+
+    /**
      * Whether {@code text} names these four digits as an account number: one whitespace-separated
      * token that is the four digits exactly, optionally after a mask ({@code x}, {@code *}, {@code
-     * •}, {@code #}, {@code …} or two or more dots), with at most an opening bracket before it and
-     * a closing bracket, comma, semicolon or full stop that ends the token after it. So {@code To
-     * Joint Checking 4412}, {@code x4412}, {@code •4412} and {@code acct ending 4412} name it;
-     * {@code IB0A4412CD}, {@code 4412.00}, {@code 12/28/4412}, {@code 800-555-4412}, {@code
-     * 94103-4412} and {@code REF:4412} never do.
+     * •}, {@code …} or two or more dots), with at most an opening bracket before it and a closing
+     * bracket, comma, semicolon or full stop that ends the token after it. So {@code To Joint
+     * Checking 4412}, {@code x4412}, {@code •4412} and {@code acct ending 4412} name it; {@code
+     * IB0A4412CD}, {@code 4412.00}, {@code 12/28/4412}, {@code 800-555-4412}, {@code 94103-4412},
+     * {@code REF:4412}, a store or check number {@code #4412} and the last group of {@code 800 555
+     * 4412} never do.
      */
     static boolean namesLastFour(String text, String lastFour) {
         if (text == null || lastFour == null || !FOUR_DIGITS.matcher(lastFour).matches()) {
             return false;
         }
-        Pattern token = Pattern.compile("(?i)(?:x+|\\*+|•+|#|…|\\.{2,})?" + lastFour);
-        for (String raw : WHITESPACE.split(text.strip())) {
-            String word = raw;
+        // No '#': "#4412" is a store or check number, not an account's mask.
+        Pattern token = Pattern.compile("(?i)(?:x+|\\*+|•+|…|\\.{2,})?" + lastFour);
+        String[] tokens = WHITESPACE.split(text.strip());
+        for (int i = 0; i < tokens.length; i++) {
+            String word = tokens[i];
             if (word.startsWith("(")) {
                 word = word.substring(1);
             }
             if (!word.isEmpty() && ").,;".indexOf(word.charAt(word.length() - 1)) >= 0) {
                 word = word.substring(0, word.length() - 1);
             }
-            if (token.matcher(word).matches()) {
+            // "800 555 4412": the last group of a number written in parts is not an account.
+            boolean afterDigits =
+                    i > 0 && ALL_DIGITS.matcher(tokens[i - 1].replaceAll("[()]", "")).matches();
+            if (token.matcher(word).matches() && !afterDigits) {
                 return true;
             }
         }
@@ -422,13 +528,17 @@ public final class PairMatcher {
      * Whether a row leaving a bank account plainly pays one of these linked cards, and so may wait
      * for the card's side (amended 2026-12-30). A payment word alone is not enough: a utility, the
      * rent or a loan says <em>payment</em> too. It needs a card phrase ({@code CREDIT CARD}, {@code
-     * CREDIT CRD}, {@code CARDPMT}, …), or a payment word and the line naming one of the cards (one
-     * of its names as whole words, or its last four as a token, as {@link #namesLastFour} reads
-     * one). Never a refund, a reward or interest.
+     * CREDIT CRD}, {@code CARDPMT}, …), or a payment word and the line naming one of the cards: one
+     * of its names as whole words, when that name has a word beyond generic card vocabulary, or its
+     * last four as a token, as {@link #namesLastFour} reads one. Never a refund, a reward or
+     * interest, and never a line about a loan, a mortgage, a lease or the rent.
      */
     public static boolean paysALinkedCard(String text, List<LinkedCard> cards) {
         String words = words(text);
         if (words == null || cards.isEmpty() || mentionsNonPayment(text)) {
+            return false;
+        }
+        if (LOAN_WORDS.stream().anyMatch(word -> words.contains(" " + word + " "))) {
             return false;
         }
         if (LEAVING_CARD_PHRASES.stream().anyMatch(phrase -> words.contains(" " + phrase + " "))) {
@@ -443,9 +553,19 @@ public final class PairMatcher {
             }
             for (String name : card.names()) {
                 String named = words(name);
-                if (named != null && !named.isBlank() && words.contains(named)) {
+                if (named != null && distinctive(named) && words.contains(named)) {
                     return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a card's name, in {@link #words} form, has a word that is not generic vocabulary. */
+    private static boolean distinctive(String named) {
+        for (String word : WHITESPACE.split(named.strip())) {
+            if (!word.isEmpty() && !GENERIC_NAME_WORDS.contains(word)) {
+                return true;
             }
         }
         return false;

@@ -491,6 +491,9 @@ class PairMatcherTest {
         assertThat(PairMatcher.namesLastFour("Oakland CA 94103-4412", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("REF:4412", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("TIME 12:4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("SHELL #4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("CALL 800 555 4412", "4412")).isFalse();
+        assertThat(PairMatcher.namesLastFour("CALL (800) 555 4412", "4412")).isFalse();
         assertThat(PairMatcher.namesLastFour("To 4412", null)).isFalse();
         assertThat(PairMatcher.namesLastFour(null, "4412")).isFalse();
 
@@ -502,6 +505,22 @@ class PairMatcherTest {
         assertThat(outcome.questions())
                 .singleElement()
                 .satisfies(q -> assertThat(q.transfer()).isTrue());
+    }
+
+    @Test
+    void toAndFromSayMoneyMovedOnlyBeforeAnAccountWordOrAMaskedNumber() {
+        assertThat(PairMatcher.saysMoneyMoved("Transfer 4412")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("XFER x4412")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("Overdraft to Joint Checking")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("TO CHECKING 4412")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("From savings")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("To acct ending 4412")).isTrue();
+        assertThat(PairMatcher.saysMoneyMoved("PAID TO x4412")).isTrue();
+        // A merchant line has TO or FROM too.
+        assertThat(PairMatcher.saysMoneyMoved("PAYMENT TO TESCO STORES 4412")).isFalse();
+        assertThat(PairMatcher.saysMoneyMoved("REFUND FROM AMAZON")).isFalse();
+        assertThat(PairMatcher.saysMoneyMoved("TO JOINT 4412")).isFalse();
+        assertThat(PairMatcher.saysMoneyMoved(null)).isFalse();
     }
 
     @Test
@@ -579,13 +598,30 @@ class PairMatcherTest {
                         "AUTOPAY RIVERSIDE WATER",
                         "CAR LOAN PAYMENT",
                         "MORTGAGE PYMT",
-                        "PAYMENT REF 88120")) {
+                        "PAYMENT REF 88120",
+                        "NORTHBANK AUTO PMT",
+                        "NORTHBANK CARD LOAN PAYMENT",
+                        "CREDIT CARD STUDENT LOAN")) {
             assertThat(PairMatcher.paysALinkedCard(line, USD_CARDS)).as(line).isFalse();
             Row row = bankRow(CHECKING, "-80.00", line, false, null);
             assertThat(PairMatcher.match(List.of(row), Set.of(), DAY, USD_CARDS).waiting())
                     .as(line)
                     .isEmpty();
         }
+    }
+
+    @Test
+    void aGenericCardNameIsNoEvidence() {
+        List<PairMatcher.LinkedCard> generic =
+                List.of(
+                        new PairMatcher.LinkedCard(
+                                "USD", List.of("Card", "Credit Card Account"), null));
+        assertThat(PairMatcher.paysALinkedCard("CARD PAYMENT TO TESCO STORES", generic)).isFalse();
+        assertThat(PairMatcher.paysALinkedCard("CREDIT CARD ACCOUNT PMT", generic))
+                .as("a card phrase is still a card phrase")
+                .isTrue();
+        Row tesco = bankRow(CHECKING, "-42.10", "CARD PAYMENT TO TESCO STORES", false, null);
+        assertThat(PairMatcher.match(List.of(tesco), Set.of(), DAY, generic).waiting()).isEmpty();
     }
 
     @Test

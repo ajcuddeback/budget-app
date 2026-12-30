@@ -572,6 +572,8 @@ class BankTransferEvidenceIT extends BankTestBase {
         World world = world(false, true);
         BigDecimal oldMonthBefore = figure(summaryOf(world.home().owner(), 7), "notInPlan");
         BigDecimal thisMonthBefore = figure(summaryOf(world.home().owner(), 1), "notInPlan");
+        BigDecimal oldLeftBefore = figure(summaryOf(world.home().owner(), 7), "left");
+        BigDecimal thisLeftBefore = figure(summaryOf(world.home().owner(), 1), "left");
         // Six days past: the card's side never came, so it is an ordinary outflow again.
         bank("k1", "Everyday").row("c7", daysAgo(7), "-184.20", "Northbank Credit Card");
         // A utility says PAYMENT too, but names no card: never waiting, always counted.
@@ -582,12 +584,88 @@ class BankTransferEvidenceIT extends BankTestBase {
         if (day(7).substring(0, 7).equals(day(1).substring(0, 7))) {
             assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
                     .isEqualByComparingTo(thisMonthBefore.add(new BigDecimal("264.20")));
+            assertThat(figure(summaryOf(world.home().owner(), 1), "left"))
+                    .isEqualByComparingTo(thisLeftBefore.subtract(new BigDecimal("264.20")));
         } else {
             assertThat(figure(summaryOf(world.home().owner(), 7), "notInPlan"))
                     .isEqualByComparingTo(oldMonthBefore.add(new BigDecimal("184.20")));
+            assertThat(figure(summaryOf(world.home().owner(), 7), "left"))
+                    .isEqualByComparingTo(oldLeftBefore.subtract(new BigDecimal("184.20")));
             assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
                     .isEqualByComparingTo(thisMonthBefore.add(new BigDecimal("80.00")));
+            assertThat(figure(summaryOf(world.home().owner(), 1), "left"))
+                    .isEqualByComparingTo(thisLeftBefore.subtract(new BigDecimal("80.00")));
         }
+    }
+
+    @Test
+    void aGenericCardNameAnInstitutionOnlyLineAndALoanLineAreNeverHeld() {
+        World world = world(false, true);
+        BigDecimal notInPlanBefore = figure(summaryOf(world.home().owner(), 1), "notInPlan");
+        BigDecimal leftBefore = figure(summaryOf(world.home().owner(), 1), "left");
+        // The bank calls the card "Card": a merchant line saying CARD names no card.
+        bank("k1", "Everyday").row("g1", daysAgo(1), "-42.10", "CARD PAYMENT TO TESCO STORES");
+        // Names the card's bank only: a payment to anything there.
+        bank("k1", "Everyday").row("g2", daysAgo(1), "-30.00", "NORTHBANK ONLINE PMT");
+        // Names the card, but about a loan.
+        bank("k1", "Everyday").row("g3", daysAgo(1), "-250.00", "NORTHBANK CARD LOAN PAYMENT");
+        sync(world);
+
+        assertThat(overview(world.home().owner()).get("waiting")).isEmpty();
+        assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore.add(new BigDecimal("322.10")));
+        assertThat(figure(summaryOf(world.home().owner(), 1), "left"))
+                .isEqualByComparingTo(leftBefore.subtract(new BigDecimal("322.10")));
+    }
+
+    @Test
+    void filingAWaitingRowUnderACategoryCountsItAgain() {
+        World world = world(false, true);
+        BigDecimal notInPlanBefore = figure(summaryOf(world.home().owner(), 1), "notInPlan");
+        bank("k1", "Everyday").row("c0", daysAgo(1), "-184.20", "Northbank Credit Card");
+        sync(world);
+        UUID out = rowIn(world.checking(), "c0");
+        assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore);
+
+        long version = world.home().owner().get("/api/transactions/" + out).numberField("version");
+        ApiResponse filed =
+                world.home()
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + out,
+                                "{\"version\":%d,\"categoryId\":\"%s\"}"
+                                        .formatted(version, seededCategoryId("Groceries")));
+        assertThat(filed.status()).as(filed.body()).isEqualTo(200);
+
+        assertThat(overview(world.home().owner()).get("waiting")).isEmpty();
+        assertThat(figure(summaryOf(world.home().owner(), 1), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore.add(new BigDecimal("184.20")));
+    }
+
+    @Test
+    void theWeeklyCheckInCountsAWaitingCardPaymentAsSpending() {
+        World world = world(false, true);
+        BigDecimal notInPlanBefore = figure(summaryOf(world.home().owner(), 0), "notInPlan");
+        bank("k1", "Everyday").row("c0", daysAgo(0), "-184.20", "Northbank Credit Card");
+        sync(world);
+        assertThat(overview(world.home().owner()).get("waiting")).hasSize(1);
+        // Held out of What's left...
+        assertThat(figure(summaryOf(world.home().owner(), 0), "notInPlan"))
+                .isEqualByComparingTo(notInPlanBefore);
+
+        // ...but the check-in counts it, so the week's surplus can only be under-stated.
+        JsonNode checkIn =
+                JSON.readTree(ok(world.home().owner().get("/api/check-ins/current")).body());
+        JsonNode spending = null;
+        for (JsonNode step : checkIn.get("steps")) {
+            if (step.hasNonNull("weekSpending")) {
+                spending = step.get("weekSpending");
+            }
+        }
+        assertThat(spending).as(checkIn.toString()).isNotNull();
+        assertThat(new BigDecimal(spending.get("amount").asString()))
+                .isGreaterThanOrEqualTo(new BigDecimal("184.20"));
     }
 
     @Test

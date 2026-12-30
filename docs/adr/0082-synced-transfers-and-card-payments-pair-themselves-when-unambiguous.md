@@ -139,15 +139,18 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
 1. **A line that names the other account is clearly one movement.** Between two bank accounts
    (neither a card), a mutual, unique pair is made automatically even when a rule, a person or the
    bank filed a row under a category, when all of these hold (`PairMatcher.namesTheOther`):
-   - the **leaving** line says money moved: one of the words `TRANSFER`, `TRANSFERS`, `XFER`,
-     `XFR`, `OVERDRAFT`, `TO`, `FROM`, as a whole word;
+   - the **leaving** line says money moved: `TRANSFER`, `TRANSFERS`, `XFER`, `XFR` or
+     `OVERDRAFT` as a whole word, or `TO` / `FROM` straight before an account word (`ACCOUNT`,
+     `ACCT`, `CHECKING`, `CHK`, `CHQ`, `SAVINGS`, `SAVING`, `SAV`, `SAVER`, `CURRENT`) or a
+     masked account number. Bare `TO` and `FROM` are on nearly every merchant line;
    - either line names the other row's account by its **last four digits** as a whitespace-separated
-     token that is exactly those four digits, optionally after a mask (`x…`, `*…`, `•…`, `#`, `…`
-     or two or more dots), with at most an opening bracket before it and a closing bracket, comma,
-     semicolon or full stop ending the token after it (`To Joint Checking 4412`, `x4412`, `•4412`,
-     `acct ending 4412`). Digits inside a longer token never count: `IB0A4412CD`, `4412.00`,
-     `12/28/2026`, `800-555-4412`, `94103-4412`, `REF:4412`. A check or store number (`CHECK 4412`,
-     `SHELL #4412`) is refused by the transfer-word rule;
+     token that is exactly those four digits, optionally after a mask (`x…`, `*…`, `•…`, `…` or two
+     or more dots), with at most an opening bracket before it and a closing bracket, comma,
+     semicolon or full stop ending the token after it, and not straight after a token that is all
+     digits (`To Joint Checking 4412`, `x4412`, `•4412`, `acct ending 4412`). Never inside a longer
+     token (`IB0A4412CD`, `4412.00`, `12/28/2026`, `800-555-4412`, `94103-4412`, `REF:4412`), never a
+     store or check number (`#4412`), never the last group of `800 555 4412`. `CHECK 4412` is refused
+     by the transfer-word rule;
    - **no other account of the household** has the same last four: every account counts, archived,
      unlinked and kept by hand included, so a hand-kept card ending in the same four makes the digits
      no evidence;
@@ -173,10 +176,13 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    **plainly pays one of the household's open linked cards in its currency**
    (`PairMatcher.paysALinkedCard`): a card phrase (`CREDIT CARD`, `CREDIT CRD`, `CRCARDPMT`,
    `CARDPMT`, `CC PYMT`), or a payment word **and** the line naming a linked card: the card's
-   account name, the bank's name for that account, the card's bank when no linked non-card account
-   is at the same bank, or the card's last four as a token (decision 1's token rule, unique across
-   the household). A payment word alone never waits: a utility, the rent or a loan says *payment*
-   too. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
+   account name or the bank's name for that account, each only when it has a word beyond generic
+   card vocabulary (`CARD`, `CREDIT`, `DEBIT`, `VISA`, `MASTERCARD`, `AMEX`, `BANK`, `ACCOUNT`,
+   `CHECKING`, `SAVINGS`, the payment words, …), or the card's last four as a token (decision 1's
+   token rule, unique across the household). The card's **bank's** name is never evidence ("CAPITAL
+   ONE AUTO PMT" names the bank, not the card). A payment word alone never waits: a utility, the
+   rent or a loan says *payment* too, and a line with `LOAN`, `MORTGAGE`, `MTG`, `AUTO`, `STUDENT`,
+   `LEASE` or `RENT` never waits at all. It shows as *Waiting for the card's side* for the 5 days of the window (`waiting[].side:
    BANK`, only ever `WAITING`; absent reads as `CARD`). It is never asked about and never answered
    *paid from outside* or *None of these* (`409 bank-pair-stale`), because remembering it would
    leave the card's side to be asked *paid from outside* later.
@@ -186,7 +192,10 @@ the card's side nor was asked about for a card kept by hand (#176, G11).
    paired transfer is (`HeldOutOfSpending`, read by `UnplannedSpendingService`, implemented by
    `WaitingCardPaymentHold`). Past the window it is an ordinary row again and counts as before;
    once paired it is a transfer and counts as one. Reports' income and spending are not changed:
-   they read history, where five days of waiting have passed.
+   they read history, where five days of waiting have passed. **The weekly check-in does not hold
+   it out**: its `weekSpending` counts the row, so the surplus the check-in can move into a goal is
+   only ever under-stated, never over-stated (`UnplannedSpendingService.groups` and `counted` hold
+   nothing out).
 5. **The hand path suggests, and only for a synced row.** `GET /api/bank-pairs/rows/{id}/suggestions`
    lists, for a row a sync wrote, the synced rows the pair would take that are equal and opposite
    in another open account of the same currency, dated within 31 days either way (bounded in the
