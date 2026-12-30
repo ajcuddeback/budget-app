@@ -536,6 +536,51 @@ class DebtFollowsCardIT extends ApiTestBase {
     }
 
     /**
+     * Finding 3: both halves of a follow put back at once, the old debt held at no card. Each put
+     * back holds the card the other half is at before either debt, so the gate on the card queues
+     * them both. Whichever goes first comes back; the second reads it in the plan and is refused,
+     * so the card is never counted twice. Deterministic: the same answers in either order.
+     */
+    @Test
+    void both_halves_of_a_follow_put_back_at_once_bring_back_one_and_refuse_the_other()
+            throws Exception {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Store Card", "-1000.00");
+        UUID handKept = handKept(owner, "Store Card", "950.00", null);
+        UUID now = UUID.fromString(follow(owner, handKept, card).stringField("id"));
+        assertThat(owner.post("/api/debts/" + now + "/archive", "").status()).isEqualTo(200);
+
+        List<ApiResponse> answers = new ArrayList<>();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "accounts", card);
+            Future<ApiResponse> old =
+                    pool.submit(() -> owner.post("/api/debts/" + handKept + "/unarchive", ""));
+            Future<ApiResponse> cardBacked =
+                    pool.submit(() -> owner.post("/api/debts/" + now + "/unarchive", ""));
+            awaitBackendsBlockedBy(gate, 2);
+            gate.rollback();
+            answers.add(old.get(60, TimeUnit.SECONDS));
+            answers.add(cardBacked.get(60, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(answers).extracting(ApiResponse::status).containsExactlyInAnyOrder(200, 409);
+        ApiResponse refused = answers.stream().filter(a -> a.status() == 409).findFirst().get();
+        assertThat(refused.stringField("code")).isEqualTo("debt-follows-card");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debts WHERE id IN (?, ?) AND NOT archived",
+                                Long.class,
+                                handKept,
+                                now))
+                .as("one record of the card in the plan, never two")
+                .isEqualTo(1L);
+    }
+
+    /**
      * The index under the lock: a card-backed debt in the plan that already took this debt over,
      * written around the application, as a writer that skipped the lock would leave it. Following
      * again meets {@code ux_debts_replaces_debt}, which is answered {@code 409 debt-follows-card},

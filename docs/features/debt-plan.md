@@ -3563,7 +3563,8 @@ card account `FOR UPDATE` before the debt (cards, then debts, as every card path
 holds the other half of its follow:** that debt's card as well as its own (accounts in UUID order),
 then both debt rows in the one debt order. Two members putting back the old debt and its card-backed
 debt at once then queue at the card, even when the old debt is held at no card, and the second reads
-the first in the plan and is `409 debt-follows-card`. Before the 0.10.1 review a hand-kept debt at
+the first in the plan and is `409 debt-follows-card`: one comes back, never both
+(`DebtFollowsCardIT`, both put back behind a held card). Before the 0.10.1 review a hand-kept debt at
 no card took no card lock, so both could pass and the card was counted twice.
 
 Two follows of one debt at once queue on the debt's row lock, whichever cards they name. The second
@@ -3582,7 +3583,7 @@ The histories store a point per day, rebuilt from the earliest day a write marks
 first known day, weeks or years before either debt's anchor, so a debt that reads its balance from
 an account (Add to debt plan as well as a follow) marks from that account's first known day: the
 earlier of the day it was created and its first transaction, or everything when the account cannot
-be read. Removing a debt from the plan or putting it back marks from the earlier of the old and the
+be read; deleting such a debt marks from the same day. Removing a debt from the plan or putting it back marks from the earlier of the old and the
 new day it left (and its anchor), and for a card-backed half of a follow from its card's first known
 day too. Before the 0.10.1 review both marked from the debt's anchor only, so the stored points
 counted the card twice until the nightly rebuild.
@@ -3602,10 +3603,11 @@ above.
 and after; a card payment counted once afterwards; the bill link, and its return on put back both
 ways with the month's figures, the bill marked by a payment and the accounts' balances; the
 histories' reading of today after follow, remove and put back; two follows at once, and the unique
-index's answer; planned extras; put-back refusals; archive out of and back into net worth; refusals;
+index's answer; both halves put back at once; planned extras; put-back refusals; archive out of and back into net worth; refusals;
 cross-household `404`; `VIEWER` `403`), `DebtHistoryCountedDaysIT` (a removed debt counted before it
 left and not after, a followed debt until the card's first day with no day counting both or
-neither, and the stale marks of a follow and a put back), `DebtFollowsCardUpgradeIT`, `DebtIT`'s
+neither, a follower removed weeks later handing the days from then back to the debt put back, and
+the stale marks of a follow, a put back and deleting a card-backed debt), `DebtFollowsCardUpgradeIT`, `DebtIT`'s
 route sweeps, `DebtTest`, `CountedDaysTest`, `DebtPlanSweepTest`, `NetWorthSweepTest`. Web: `follow-card.spec.ts`, the detail, plan and accounts page specs, and
 `tools/ui/specs/app/follow-card.spec.ts` in both viewports and dark. Phone: `follow_card_test.dart`
 and `follow_card_golden_test.dart`.

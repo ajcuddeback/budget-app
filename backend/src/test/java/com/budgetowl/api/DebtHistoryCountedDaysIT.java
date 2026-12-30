@@ -138,6 +138,86 @@ class DebtHistoryCountedDaysIT extends ApiTestBase {
                 .isBeforeOrEqualTo(left);
     }
 
+    /**
+     * The takeover span that ends: follow, remove the card-backed debt some days later, put the old
+     * debt back. The card-backed debt counted from the card's first day until the day it left, and
+     * the old debt before and after, never beside it and never neither. Weeks apart, so the span is
+     * not empty and an engine that let an archived follower take over for good is caught.
+     */
+    @Test
+    void a_follower_removed_later_hands_the_days_from_then_back_to_the_debt_put_back() {
+        ApiClient owner = seedHousehold().owner();
+        LocalDate cardStarts = today().minusDays(30);
+        LocalDate left = today().minusDays(10);
+        UUID card = card(owner, "Store Card", "-1000.00");
+        createTransaction(owner, card, cardStarts.toString(), "-10.00", null);
+        UUID handKept = handKept(owner, "Store Card", "950.00", today().minusDays(60));
+        UUID followed = follow(owner, handKept, card);
+        assertThat(owner.post("/api/debts/" + followed + "/archive", "").status()).isEqualTo(200);
+        leftThePlanOn(followed, left);
+        assertThat(owner.post("/api/debts/" + handKept + "/unarchive", "").status()).isEqualTo(200);
+
+        Read read = read(householdOf(handKept));
+        NetWorthSweep.DebtSeries old = read.series(handKept);
+        NetWorthSweep.DebtSeries now = read.series(followed);
+        DebtPlanSweep.PlanDebt oldPlanned = read.planDebt(handKept);
+        DebtPlanSweep.PlanDebt nowPlanned = read.planDebt(followed);
+
+        for (LocalDate day = old.firstKnown(); !day.isAfter(today()); day = day.plusDays(1)) {
+            assertThat(counts(old, day) ^ counts(now, day))
+                    .as("net worth's history counts exactly one of them on %s", day)
+                    .isTrue();
+            assertThat(counts(oldPlanned, day) ^ counts(nowPlanned, day))
+                    .as("the plan's history counts exactly one of them on %s", day)
+                    .isTrue();
+        }
+        assertThat(counts(old, left.minusDays(1))).isFalse();
+        assertThat(counts(old, left)).as("back from the day the card's debt left").isTrue();
+        assertThat(counts(now, left.minusDays(1))).isTrue();
+        assertThat(counts(now, left)).isFalse();
+        assertThat(counts(oldPlanned, left.minusDays(1))).isFalse();
+        assertThat(counts(oldPlanned, left)).isTrue();
+        assertThat(counts(nowPlanned, left.minusDays(1))).isTrue();
+        assertThat(counts(nowPlanned, left)).isFalse();
+
+        assertThat(read.plan(left.minusDays(1)))
+                .as("the card's ledger the day before it left")
+                .isEqualByComparingTo("1010.00");
+        assertThat(read.plan(left))
+                .as("the debt put back, from that day")
+                .isEqualByComparingTo(read.planDebtOwed(handKept, left));
+        assertThat(read.netWorthDebts(left.minusDays(1)))
+                .as("the card carries what is owed on it")
+                .isEqualByComparingTo("0");
+        assertThat(read.netWorthDebts(left))
+                .isEqualByComparingTo(read.planDebtOwed(handKept, left));
+        assertThat(read.plan(today()))
+                .as("and today, as the plan counts it")
+                .isEqualByComparingTo(owner.get("/api/debts").stringField("owed"));
+    }
+
+    @Test
+    void deleting_a_card_backed_debt_marks_the_history_stale_from_the_cards_first_known_day() {
+        ApiClient owner = seedHousehold().owner();
+        LocalDate cardStarts = today().minusDays(45);
+        UUID card = card(owner, "Store Card", "-1000.00");
+        createTransaction(owner, card, cardStarts.toString(), "-10.00", null);
+        UUID inPlan =
+                created(
+                        owner.post(
+                                "/api/accounts/" + card + "/debt",
+                                "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}"));
+        UUID household = householdOf(inPlan);
+        jdbc.update("DELETE FROM net_worth_dirty");
+
+        assertThat(owner.delete("/api/debts/" + inPlan).status()).isEqualTo(204);
+
+        assertThat(markedFrom(household))
+                .as("it was counted from the card's first day, weeks before its anchor")
+                .isNotNull()
+                .isBeforeOrEqualTo(cardStarts);
+    }
+
     // ------------------------------------------------------------------------------- helpers
 
     /** The engine's series and two sweeps' readers, built in one read-only transaction. */
@@ -158,6 +238,13 @@ class DebtHistoryCountedDaysIT extends ApiTestBase {
             return DebtPlanSweep.on(planned, day).getOrDefault(GBP, Money.zero(GBP)).amount();
         }
 
+        DebtPlanSweep.PlanDebt planDebt(UUID debt) {
+            return planned.debts().stream()
+                    .filter(one -> one.id().equals(debt))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("not in the plan's history: " + debt));
+        }
+
         BigDecimal planDebtOwed(UUID debt, LocalDate day) {
             Function<LocalDate, Money> owed =
                     planned.debts().stream()
@@ -176,6 +263,12 @@ class DebtHistoryCountedDaysIT extends ApiTestBase {
                             NetWorthHistoryEngine.Loaded loaded = engine.loadBoth(household);
                             return new Read(loaded.netWorth(), loaded.plan());
                         });
+    }
+
+    private static boolean counts(DebtPlanSweep.PlanDebt debt, LocalDate day) {
+        return debt.firstKnown() != null
+                && !debt.firstKnown().isAfter(day)
+                && debt.counted().countsOn(day);
     }
 
     private static boolean counts(NetWorthSweep.DebtSeries series, LocalDate day) {
