@@ -85,6 +85,14 @@ final List<Scenario> scenarios = [
     (tester, v) => homePhone(tester, v, file: 'envelopes', state: 'envelopes'),
   ),
 
+  // The month bar at double text: each part's name, figure and small bar, one to a row, in its
+  // own colour, with nothing cut short.
+  Scenario('home-month-bar', [large], (tester, v) async {
+    final phone = await homePhone(tester, v);
+    await scrollTo(tester, 'Bills to pay');
+    return phone;
+  }),
+
   // The rail of the two weeks: overdue first, then each day, money in above money out.
   Scenario('home-coming-up', [light, dark, large], (tester, v) async {
     final phone = await homePhone(tester, v);

@@ -101,6 +101,12 @@
   --chart-1: var(--olive-700); /* 6.3:1 */
   --chart-2: var(--apricot-600); /* 3.4:1 */
   --chart-3: #6f8fa3; /* 3.4:1 */
+  /* The month bar's parts (dashboard.md, The month bar). With --chart-2 and --chart-3 they pass
+     the dataviz validator all-pairs in both themes (CVD dE >= 9.6, normal >= 17.2), so any two can
+     meet when a part is zero; --chart-6 is the rare one (investments). Graphics: 3:1 or better. */
+  --chart-4: #6d4494; /* plum, 7.1:1 */
+  --chart-5: #22685e; /* teal, 6.4:1 */
+  --chart-6: #0b3c67; /* navy, 11.1:1 */
   --chart-grid: var(--cream-300); /* decorative */
 
   /* ── Focus: distinct from every fill, 3:1+ on every ground in both themes ────────────── */
@@ -246,6 +252,9 @@
   --chart-1: var(--olive-400);
   --chart-2: var(--apricot-400);
   --chart-3: #8fb3c8; /* 7.5:1 */
+  --chart-4: #966cb0; /* 4.0:1 */
+  --chart-5: #2d9570; /* 4.5:1 */
+  --chart-6: #4a94db; /* 5.2:1 */
   --chart-grid: #3a322a;
   --focus: #9db4ff; /* 8.3:1 */
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
@@ -296,6 +305,9 @@
     --chart-1: var(--olive-400);
     --chart-2: var(--apricot-400);
     --chart-3: #8fb3c8;
+    --chart-4: #966cb0;
+    --chart-5: #2d9570;
+    --chart-6: #4a94db;
     --chart-grid: #3a322a;
     --focus: #9db4ff;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);

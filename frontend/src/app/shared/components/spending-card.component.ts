@@ -149,12 +149,14 @@ interface Bar {
       border-radius: var(--radius-sm);
     }
 
+    /* Two series side by side: --chart-2 and --chart-4 pass the dataviz validator in both themes
+       (--chart-1 beside --chart-3 did not in dark). Each is named by its month beside it. */
     .versus-fill.this {
-      background: var(--chart-1);
+      background: var(--chart-2);
     }
 
     .versus-fill.last {
-      background: var(--chart-3);
+      background: var(--chart-4);
     }
 
     .bars {

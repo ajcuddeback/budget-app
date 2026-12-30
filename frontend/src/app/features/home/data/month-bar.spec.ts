@@ -9,6 +9,7 @@ describe('monthBar', () => {
 
     expect(bar.over).toBe(false);
     expect(bar.incomeMark).toBeNull();
+    expect(bar.parts.map((part) => part.kind)).toEqual(['bills', 'envelopes', 'debt', 'goals']);
     expect(bar.parts.map((part) => [part.key, part.amount])).toEqual([
       ['home.bar.bills', '900.0000'],
       ['home.bar.envelopes', '750.0000'],

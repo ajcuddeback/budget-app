@@ -133,6 +133,18 @@ describe('HomeHeroComponent', () => {
     expect(text(fixture)).toContain('Left £837.00');
   });
 
+  it('gives each part of the bar its own colour, its key and small bar the same', async () => {
+    const fixture = await hero();
+
+    const parts = (selector: string) =>
+      Array.from(element(fixture).querySelectorAll(selector)).map(
+        (one) => one.className.match(/p-(\w+)/)?.[1],
+      );
+    expect(parts('.track .seg:not(.rest)')).toEqual(['bills', 'envelopes', 'debt', 'goals']);
+    expect(parts('.labels li:not(.rest)')).toEqual(['bills', 'envelopes', 'debt', 'goals']);
+    expect(element(fixture).querySelectorAll('.labels li .swatch')).toHaveLength(4);
+  });
+
   it('over plan, marks what comes in and names what ran past it, in words', async () => {
     const fixture = await hero({ summary: OVER_PLAN });
 

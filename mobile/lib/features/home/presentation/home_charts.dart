@@ -13,6 +13,22 @@ import 'package:nightjar/shared/widgets/bo_icon.dart';
 /// The gap between two filled parts of a bar, so neighbours never merge (the dataviz spacer).
 const double _gap = 2;
 
+/// A part of the month bar's own chart colour (dashboard.md, *The month bar*). The four common
+/// parts pass the dataviz validator all-pairs in both themes, so any two can meet when a part is
+/// zero; `chart1` is never beside `chart2`. Spending past the plan is [ColorTokens.negative],
+/// hatched by the painter, so it never reads as a part of the plan.
+Color barPartColor(BuildContext context, BarPartKind kind) {
+  final c = context.colors;
+  return switch (kind) {
+    BarPartKind.bills => c.chart3,
+    BarPartKind.envelopes => c.chart4,
+    BarPartKind.debtPayments => c.chart2,
+    BarPartKind.goals => c.chart5,
+    BarPartKind.investments => c.chart6,
+    BarPartKind.overspent || BarPartKind.notInPlan => c.negative,
+  };
+}
+
 /// A part of the month bar in words.
 String barPartName(BuildContext context, BarPartKind kind) {
   final l = context.l10n;
@@ -110,7 +126,7 @@ class MonthBarView extends StatelessWidget {
                 size: Size.infinite,
                 painter: _MonthBarPainter(
                   bar: bar,
-                  fill: c.chart1,
+                  colors: [for (final part in bar.parts) barPartColor(context, part.kind)],
                   overFill: c.negative,
                   track: c.barTrack,
                   hatch: c.negative,
@@ -139,6 +155,7 @@ class MonthBarView extends StatelessWidget {
                           amount: money(part.amount),
                           fraction: part.fraction,
                           over: part.over,
+                          color: barPartColor(context, part.kind),
                         ),
                       ),
                   ],
@@ -159,12 +176,16 @@ class _PartLine extends StatelessWidget {
     required this.amount,
     required this.fraction,
     required this.over,
+    required this.color,
   });
 
   final String name;
   final String amount;
   final double fraction;
   final bool over;
+
+  /// The part's colour on the bar, repeated by its swatch and its small bar.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +200,19 @@ class _PartLine extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: SpaceTokens.s2,
           children: [
-            Text(name, style: text.bodySmall?.copyWith(color: over ? c.negative : c.ink2)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: SpaceTokens.s2,
+              children: [
+                _Swatch(color: color, hatched: over),
+                Flexible(
+                  child: Text(
+                    name,
+                    style: text.bodySmall?.copyWith(color: over ? c.negative : c.ink2),
+                  ),
+                ),
+              ],
+            ),
             Text(
               amount,
               textDirection: context.amountDirection,
@@ -191,7 +224,7 @@ class _PartLine extends StatelessWidget {
             ),
           ],
         ),
-        Meter(fraction: fraction, color: over ? c.negative : c.chart1, height: SpaceTokens.s1),
+        Meter(fraction: fraction, color: color, hatched: over),
       ],
     );
   }
@@ -200,7 +233,7 @@ class _PartLine extends StatelessWidget {
 class _MonthBarPainter extends CustomPainter {
   _MonthBarPainter({
     required this.bar,
-    required this.fill,
+    required this.colors,
     required this.overFill,
     required this.track,
     required this.hatch,
@@ -210,7 +243,9 @@ class _MonthBarPainter extends CustomPainter {
   });
 
   final MonthBar bar;
-  final Color fill;
+
+  /// Each part's colour, in the order of `bar.parts`.
+  final List<Color> colors;
   final Color overFill;
   final Color track;
   final Color hatch;
@@ -229,14 +264,17 @@ class _MonthBarPainter extends CustomPainter {
     final gaps = bar.parts.length - 1 + (bar.left > 0 ? 1 : 0);
     final room = size.width - _gap * (gaps < 0 ? 0 : gaps);
     var at = 0.0;
-    for (final part in bar.parts) {
+    for (final (i, part) in bar.parts.indexed) {
       final width = (part.fraction * room).clamp(_gap, size.width);
       final left = x(at);
       final right = x(at + width);
-      canvas.drawRect(
-        Rect.fromLTRB(rtl ? right : left, 0, rtl ? left : right, size.height),
-        Paint()..color = part.over ? overFill : fill,
-      );
+      final rect = Rect.fromLTRB(rtl ? right : left, 0, rtl ? left : right, size.height);
+      if (part.over) {
+        // Spending past the plan: hatched, one way for Overspent and the other for Not in plan.
+        _hatch(canvas, rect, flip: part.kind == BarPartKind.notInPlan);
+      } else {
+        canvas.drawRect(rect, Paint()..color = colors[i]);
+      }
       at += width + _gap;
     }
     if (bar.incomeMark case final mark?) {
@@ -248,12 +286,7 @@ class _MonthBarPainter extends CustomPainter {
         ..save()
         ..clipRect(past)
         ..drawRect(past, Paint()..color = hatchGround);
-      final stripe = Paint()
-        ..color = hatch
-        ..strokeWidth = 3;
-      for (var s = -size.height; s < size.width + size.height; s += SpaceTokens.s2) {
-        canvas.drawLine(Offset(s, size.height), Offset(s + size.height, 0), stripe);
-      }
+      paintHatch(canvas, past, hatch);
       canvas
         ..restore()
         ..drawRect(
@@ -264,9 +297,18 @@ class _MonthBarPainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _hatch(Canvas canvas, Rect rect, {required bool flip}) {
+    canvas
+      ..save()
+      ..clipRect(rect)
+      ..drawRect(rect, Paint()..color = hatchGround);
+    paintHatch(canvas, rect, overFill, flip: flip);
+    canvas.restore();
+  }
+
   @override
   bool shouldRepaint(_MonthBarPainter old) =>
-      old.bar != bar || old.fill != fill || old.track != track || old.rtl != rtl;
+      old.bar != bar || old.colors != colors || old.track != track || old.rtl != rtl;
 }
 
 /// A thin bar: [fraction] of the track filled, rounded ends. Hidden from semantics by the caller,
@@ -277,6 +319,7 @@ class Meter extends StatelessWidget {
     required this.color,
     this.height = SizeTokens.barH,
     this.outlined = false,
+    this.hatched = false,
     super.key,
   });
 
@@ -284,6 +327,9 @@ class Meter extends StatelessWidget {
   final Color color;
   final double height;
   final bool outlined;
+
+  /// Spending past the plan: [color] in diagonal stripes, as on the month bar.
+  final bool hatched;
 
   @override
   Widget build(BuildContext context) {
@@ -309,13 +355,79 @@ class Meter extends StatelessWidget {
             FractionallySizedBox(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: fraction.clamp(0.0, 1.0),
-              child: ColoredBox(color: color),
+              child: hatched ? _Hatched(color: color) : ColoredBox(color: color),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Diagonal stripes of [color] across [rect]: the texture that says "past the plan" wherever the
+/// month bar shows it, so it is never told by colour alone. [flip] turns them the other way.
+void paintHatch(Canvas canvas, Rect rect, Color color, {bool flip = false}) {
+  final stripe = Paint()
+    ..color = color
+    ..strokeWidth = 3;
+  final h = rect.height;
+  canvas
+    ..save()
+    ..clipRect(rect);
+  for (var s = rect.left - h; s < rect.right + h; s += SpaceTokens.s2) {
+    if (flip) {
+      canvas.drawLine(Offset(s, rect.top), Offset(s + h, rect.bottom), stripe);
+    } else {
+      canvas.drawLine(Offset(s, rect.bottom), Offset(s + h, rect.top), stripe);
+    }
+  }
+  canvas.restore();
+}
+
+/// [color] hatched on its soft ground, filling its box.
+class _Hatched extends StatelessWidget {
+  const _Hatched({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _HatchPainter(color: color, ground: context.colors.negativeSoft),
+  );
+}
+
+class _HatchPainter extends CustomPainter {
+  _HatchPainter({required this.color, required this.ground});
+
+  final Color color;
+  final Color ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = ground);
+    paintHatch(canvas, rect, color);
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter old) => old.color != color || old.ground != ground;
+}
+
+/// A part's key on the month bar: a small square in its colour, hatched for spending past the plan.
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.color, required this.hatched});
+
+  final Color color;
+  final bool hatched;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(RadiusTokens.xs),
+    child: SizedBox.square(
+      dimension: SpaceTokens.s3,
+      child: hatched ? _Hatched(color: color) : ColoredBox(color: color),
+    ),
+  );
 }
 
 /// An empty track with an outline: a chart waiting for its first figure.

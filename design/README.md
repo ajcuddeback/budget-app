@@ -127,6 +127,7 @@ Ratios are WCAG 2.x relative-luminance contrast, measured with the sheet's own v
 | `--jar-low` | under a fifth left (graphic) | `#c77436` | 3.4 | `#f6a06b` | 8.1 |
 | `--jar-over` | the over-budget outline | = `--negative` | 6.4 | = `--negative` | 8.3 |
 | `--chart-1/2/3` | chart series | `#56633f` `#c77436` `#6f8fa3` | 6.3 / 3.4 / 3.4 | `#aebf92` `#f6a06b` `#8fb3c8` | 8.5 / 8.1 / 7.5 |
+| `--chart-4/5/6` | more series: plum, teal, navy (Home's month bar) | `#6d4494` `#22685e` `#0b3c67` | 7.1 / 6.4 / 11.1 | `#966cb0` `#2d9570` `#4a94db` | 4.0 / 4.5 / 5.2 |
 | `--focus` | the focus ring | `#3b5bdb` | 5.5 | `#9db4ff` | 8.3 |
 
 **Rules that ride on the palette.**

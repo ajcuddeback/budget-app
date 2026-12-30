@@ -437,8 +437,8 @@ void main() {
 
       expect(find.text('Weekly check-in · due Sunday'), findsOneWidget);
       expect(find.text('3 charges waiting on a category.'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
-      await settle(tester);
+      // Under the hero's month bar: scrolled into view before the tap, clear of the tab bar.
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
       expect(location(container), '/more/check-in');
     });
 

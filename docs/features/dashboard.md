@@ -322,7 +322,7 @@ tracks, `--jar-fill` bars and the category icon per row. The mockup moved it to 
 keeps it because the owner asked for it there (owner can move it).
 
 **This month against last (0.9.1).** Under *"July 2026: $1,943.10 in all"*, two bars on one scale:
-this month so far (`--chart-1`) and last month in all (`--chart-3`), each labelled with its month.
+this month so far (`--chart-2`) and last month in all (`--chart-4`; `--chart-1` and `--chart-3` until the month bar recoloured them), each labelled with its month.
 The longer is the full track; each is a ratio through `amountFraction` (`spending` and
 `comparedSpending`, both already in the response), so no money is summed. The words above carry
 both figures, so the bars are `aria-hidden`. Left out when last month had no spending. The card is
@@ -482,22 +482,34 @@ One wide track of the month's income, filled by the parts of `committed` the sum
 
 | Part | Field | Drawn |
 | --- | --- | --- |
-| Bills | `billsExcludingDebts` | `--chart-1` |
-| Envelopes | `envelopesAllocated` | `--chart-1` |
-| Debt payments | `debtPayments` | `--chart-1` |
-| Goals | `goalsSetAside` | `--chart-1` |
-| Moved to investments | `movedToInvestments` (#161), when above zero | `--chart-1` |
-| Overspent | `overPlan`, when above zero | `--negative` |
-| Not in plan | `notInPlan`, when above zero | `--negative` |
+| Bills | `billsExcludingDebts` | `--chart-3` (slate) |
+| Envelopes | `envelopesAllocated` | `--chart-4` (plum) |
+| Debt payments | `debtPayments` | `--chart-2` (apricot) |
+| Goals | `goalsSetAside` | `--chart-5` (teal) |
+| Moved to investments | `movedToInvestments` (#161), when above zero | `--chart-6` (navy) |
+| Overspent | `overPlan`, when above zero | `--negative`, hatched 135° |
+| Not in plan | `notInPlan`, when above zero | `--negative`, hatched 45° |
+
+**Colours (owner request after 0.10.1).** Each part has its own chart token, so neighbours can be
+told apart; `--chart-4/5/6` were added to the design system for it (`design/README.md`). The four
+common parts (`--chart-2/3/4/5`) pass the dataviz validator **all-pairs** in both themes (worst CVD
+ΔE 9.6 light, 9.9 dark; normal-vision ΔE 17.2 light, 17.6 dark), so a zero part dropping out never
+puts two hard-to-tell colours side by side. `--chart-6` (investments, rare) passes against goals,
+debt payments and the negative colour; `--chart-1` is not used, because beside `--chart-2` or
+`--chart-3` it falls under the floors in dark. Spending past the plan is the negative colour as a
+texture, so it can sit beside apricot (which it is close to in dark) and still read differently.
+The validator still flags the system's muted chroma and its dark lightness band; separation, 3:1
+contrast, the 2 px gaps and the words carry the meaning.
 
 - **Covered:** the track is `income` long; the empty end is `left`, pinned *"Left $25.90"* above it.
 - **Over plan:** the track is `committed` long. A 2 px `--ink` mark stands where `income` ends, with
   the alert icon and *"Coming in $3,640.00"* in `--negative` above it, and everything past the mark
   is hatched (`--negative` on `--negative-soft`, 45°).
-- Parts are one hue split by 2 px surface gaps and named in words under the bar: on a wide hero each
-  label sits under its part when every part is at least 7 % of the track; otherwise (and on every
-  phone) as a list, two to a row, each with its amount and a thin bar of its share. *Overspent* and
-  *Not in plan* are worded in `--negative`, so colour is never the only sign.
+- Parts are split by 2 px surface gaps and named in words under the bar, each with a swatch in its
+  colour: on a wide hero each label sits under its part when every part is at least 7 % of the
+  track; otherwise (and on every phone) as a list, two to a row, each with its amount and a thin bar
+  of its share in the same colour. *Overspent* and *Not in plan* are worded in `--negative` and
+  hatched, so colour is never the only sign.
 - **Text equivalent.** The drawing is `aria-hidden`; a visually hidden table (web) or one semantics
   label (phone) states *"August: what comes in and where it is planned"*, Coming in, each part and
   Left, every figure as the summary sent it.
@@ -542,8 +554,9 @@ One wide track of the month's income, filled by the parts of `committed` the sum
   outlined bar in `--jar-over` with the alert icon and *"Over by $11.20"*. Footer: *"Bars show what's
   left in each envelope."* Empty: three outlined empty tracks and *"No envelopes for August"*. The
   jars stay on Budget.
-- **Spending by category**: unchanged (#142 and 0.9.1's this month against last). Its this-month bar
-  is `--chart-1` beside last month's `--chart-3`, never `--chart-1` beside `--chart-2`.
+- **Spending by category**: unchanged (#142 and 0.9.1's this month against last), except that the
+  this-month bar is `--chart-2` and last month's `--chart-4` (was `--chart-1` beside `--chart-3`,
+  under the normal-vision floor in dark). Budget's copy of the card changes with it.
 - **Accounts**: rows gain the account type's avatar, the balance on the name's row. A card with a
   `creditLimit` adds a bar of what it owes (its balance below zero) against the limit, in
   `--chart-2`, and *"of $5,000.00 limit"*; past it, the bar is full in `--negative` with the alert
@@ -557,7 +570,8 @@ One wide track of the month's income, filled by the parts of `committed` the sum
 Money in is `--chart-3`, money out `--chart-2` (ΔE 12.7 or more between them in both themes by the
 dataviz validator, which also flags `--chart-3`'s low chroma: it stays because position, sign and
 words carry the meaning). `--chart-1` and `--chart-2` are never drawn side by side as series (ΔE 5.4
-in dark for deuteranopia).
+in dark for deuteranopia), nor `--chart-1` and `--chart-3` (normal-vision ΔE 9.9 in dark). The
+month bar's colours are under *The month bar* above.
 
 ### What the design had that is not built
 
@@ -584,7 +598,7 @@ Web: `month-bar.spec.ts` (parts, over plan, older server), `home-cards.spec.ts` 
 empty, over, text equivalents, limit bar, payoff and net worth lines), `home.page.spec.ts` (order,
 history read only with a figure, failures), and `tools/ui/specs/app/home.spec.ts` at 1440 and 390,
 light and dark, over plan, empty and first run. Phone: `home_cards_test.dart`, `home_test.dart`, and
-goldens `home`, `home-over`, `home-coming-up`, `home-lower`, `home-envelopes`, `home-empty` and the
+goldens `home`, `home-over`, `home-month-bar` (2× text), `home-coming-up`, `home-lower`, `home-envelopes`, `home-empty` and the
 rest of `home_golden_test.dart`.
 
 ### Upgrade

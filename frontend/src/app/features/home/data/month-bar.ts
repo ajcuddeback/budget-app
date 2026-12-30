@@ -3,8 +3,13 @@ import { amountFraction, isAmount, sameAmount } from '../../../core/money';
 import { PeriodSummary, isNegative } from '../../bills/data/bills.models';
 import { nothingPlanned } from './hero';
 
+/** Which part of `committed` a piece of the bar is; each has its own chart colour. */
+export type BarPartKind =
+  'bills' | 'envelopes' | 'debt' | 'goals' | 'investments' | 'overspent' | 'notInPlan';
+
 /** One filled part of the month bar: a field of the summary, as the server sent it. */
 export interface BarPart {
+  readonly kind: BarPartKind;
   readonly key: MessageKey;
   readonly amount: string;
   /** The part as a share of the bar: a dimensionless ratio, 0 to 1. Geometry, never money. */
@@ -55,24 +60,24 @@ export function monthBar(summary: PeriodSummary): MonthBar | null {
     return null;
   }
   const share = (amount: string) => clamp(amountFraction(amount, whole));
-  const fields: [MessageKey, string | undefined, boolean][] = [
-    ['home.bar.bills', billsExcludingDebts, false],
-    ['home.bar.envelopes', summary.envelopesAllocated, false],
-    ['home.bar.debtPayments', debtPayments, false],
-    ['home.bar.goals', summary.goalsSetAside, false],
-    ['home.bar.investments', summary.movedToInvestments, false],
-    ['home.bar.overspent', summary.overPlan, true],
-    ['home.bar.notInPlan', summary.notInPlan, true],
+  const fields: [BarPartKind, MessageKey, string | undefined, boolean][] = [
+    ['bills', 'home.bar.bills', billsExcludingDebts, false],
+    ['envelopes', 'home.bar.envelopes', summary.envelopesAllocated, false],
+    ['debt', 'home.bar.debtPayments', debtPayments, false],
+    ['goals', 'home.bar.goals', summary.goalsSetAside, false],
+    ['investments', 'home.bar.investments', summary.movedToInvestments, false],
+    ['overspent', 'home.bar.overspent', summary.overPlan, true],
+    ['notInPlan', 'home.bar.notInPlan', summary.notInPlan, true],
   ];
   const parts: BarPart[] = [];
-  for (const [key, amount, past] of fields) {
+  for (const [kind, key, amount, past] of fields) {
     if (
       amount !== undefined &&
       isAmount(amount) &&
       !isNegative(amount) &&
       !sameAmount(amount, '0')
     ) {
-      parts.push({ key, amount, fraction: share(amount), over: past });
+      parts.push({ kind, key, amount, fraction: share(amount), over: past });
     }
   }
   const left = over ? 0 : share(summary.left);

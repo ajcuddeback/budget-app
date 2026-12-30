@@ -109,8 +109,8 @@ class SpendingByCategoryView extends StatelessWidget {
   }
 }
 
-/// *This month against last* (0.9.1): this month so far (`--chart-1`) and all of last month
-/// (`--chart-3`), two bars on one scale ([spendingVersus]), each beside its month's name. The
+/// *This month against last* (0.9.1): this month so far (`--chart-2`) and all of last month
+/// (`--chart-4`, a pair the dataviz validator passes in both themes), two bars on one scale ([spendingVersus]), each beside its month's name. The
 /// sentences above carry both figures, so the drawing is left out of semantics rather than read
 /// twice.
 class _Versus extends StatelessWidget {
@@ -142,8 +142,8 @@ class _Versus extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            bar(month, versus.now, c.chart1, const Key('versus-this')),
-            bar(lastMonth, versus.before, c.chart3, const Key('versus-last')),
+            bar(month, versus.now, c.chart2, const Key('versus-this')),
+            bar(lastMonth, versus.before, c.chart4, const Key('versus-last')),
           ],
         ),
       ),

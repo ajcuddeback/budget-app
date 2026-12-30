@@ -43,7 +43,12 @@ import { monthBar } from '../data/month-bar';
         </div>
         <div class="track" aria-hidden="true" data-testid="month-bar">
           @for (part of bar.parts; track part.key) {
-            <span class="seg" [class.over]="part.over" [style.flex-grow]="part.fraction"></span>
+            <span
+              class="seg"
+              [class]="'p-' + part.kind"
+              [class.over]="part.over"
+              [style.flex-grow]="part.fraction"
+            ></span>
           }
           @if (bar.left > 0) {
             <span class="seg rest" [style.flex-grow]="bar.left"></span>
@@ -55,8 +60,12 @@ import { monthBar } from '../data/month-bar';
         </div>
         <ul class="labels" aria-hidden="true">
           @for (part of bar.parts; track part.key) {
-            <li [class.over]="part.over" [style.flex-grow]="part.fraction">
-              <span class="name">{{ part.key | t }}</span>
+            <li
+              [class]="'p-' + part.kind"
+              [class.over]="part.over"
+              [style.flex-grow]="part.fraction"
+            >
+              <span class="name"><span class="swatch"></span>{{ part.key | t }}</span>
               <span class="amount">{{ part.amount | money: sums.currency }}</span>
               <span class="mini"
                 ><span class="mini-fill" [style.inline-size.%]="part.fraction * 100"></span
@@ -140,13 +149,51 @@ import { monthBar } from '../data/month-bar';
       background: var(--bar-track);
       overflow: hidden;
     }
+    /*
+     * Each part its own chart colour (design/README.md, chart roles): --chart-1 is never drawn beside
+     * --chart-2, and the four common parts pass the validator all-pairs in both themes, so any two
+     * can meet when a part is zero. Spending past the plan is the negative colour, hatched: a
+     * texture as well as a hue, so it never reads as a part of the plan.
+     */
+    .p-bills {
+      --part: var(--chart-3);
+    }
+    .p-envelopes {
+      --part: var(--chart-4);
+    }
+    .p-debt {
+      --part: var(--chart-2);
+    }
+    .p-goals {
+      --part: var(--chart-5);
+    }
+    .p-investments {
+      --part: var(--chart-6);
+    }
+    .seg,
+    .swatch,
+    .mini-fill {
+      background: var(--part);
+    }
+    .p-overspent,
+    .p-notInPlan {
+      --hatch-angle: 135deg;
+    }
+    .p-notInPlan {
+      --hatch-angle: 45deg;
+    }
+    .over .mini-fill,
+    .over .swatch,
+    .seg.over {
+      background: repeating-linear-gradient(
+        var(--hatch-angle),
+        var(--negative) 0 var(--space-1),
+        var(--negative-soft) var(--space-1) var(--space-2)
+      );
+    }
     .seg {
       flex-basis: 0;
       min-inline-size: 2px;
-      background: var(--chart-1);
-    }
-    .seg.over {
-      background: var(--negative);
     }
     .seg.rest {
       background: transparent;
@@ -200,7 +247,7 @@ import { monthBar } from '../data/month-bar';
     .mini {
       grid-column: 1 / -1;
       display: block;
-      block-size: var(--space-1);
+      block-size: var(--space-2);
       margin-block-start: var(--space-1);
       border-radius: var(--radius-pill);
       background: var(--bar-track);
@@ -210,10 +257,14 @@ import { monthBar } from '../data/month-bar';
       display: block;
       block-size: 100%;
       min-inline-size: 2px;
-      background: var(--chart-1);
     }
-    .over .mini-fill {
-      background: var(--negative);
+    .swatch {
+      display: inline-block;
+      inline-size: var(--space-3);
+      block-size: var(--space-3);
+      margin-inline-end: var(--space-2);
+      border-radius: var(--radius-xs);
+      vertical-align: -0.1em;
     }
     /* Wide enough, and every part wide enough: each label sits under its own part. */
     @container (min-width: 40rem) {
