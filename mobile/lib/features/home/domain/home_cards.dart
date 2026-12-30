@@ -11,7 +11,9 @@ import 'package:nightjar/shared/figures.dart';
 
 /// Coming up covers today and the thirteen days after it.
 const int comingUpDays = 14;
-const int comingUpLimit = 5;
+
+/// At most this many on one side of one day of Coming up; the rest are counted ("+2 more").
+const int comingUpPerSide = 3;
 const int envelopeLimit = 4;
 const int accountLimit = 6;
 const int goalLimit = 3;
@@ -71,8 +73,8 @@ final class PaycheckDue extends ComingUpRow {
 
 /// `DUE` bill occurrences overdue or due from [today] to [comingUpEnd], and paychecks not yet
 /// received dated in the same window: overdue first, then by date (a bill before a paycheck on the
-/// same day), then by name; at most [comingUpLimit]. [bills] and [income] are this month's and,
-/// when the window crosses month end, next month's.
+/// same day), then by name: everything in the window, because the timeline has a place for each
+/// day. [bills] and [income] are this month's and, when the window crosses month end, next month's.
 List<ComingUpRow> comingUp(
   Iterable<BillsPage> bills,
   CalendarDate today, {
@@ -98,7 +100,46 @@ List<ComingUpRow> comingUp(
         if (a is BillDue != b is BillDue) return a is BillDue ? -1 : 1;
         return a.name.compareTo(b.name);
       });
-  return rows.take(comingUpLimit).toList();
+  return rows;
+}
+
+/// One stop of Coming up's rail: the overdue bills (`date` null), or one day with something on it.
+/// `ins` are paychecks, `outs` bills, each cut to [comingUpPerSide] with the rest counted.
+typedef ComingUpDay = ({
+  CalendarDate? date,
+  List<ComingUpRow> ins,
+  List<ComingUpRow> outs,
+  int moreIns,
+  int moreOuts,
+});
+
+/// [rows] (in [comingUp]'s order) grouped into the rail's stops: overdue first, then each day.
+List<ComingUpDay> comingUpStops(List<ComingUpRow> rows) {
+  final stops = <ComingUpDay>[];
+  ComingUpDay stop(CalendarDate? date, Iterable<ComingUpRow> on) {
+    final ins = on.whereType<PaycheckDue>().toList();
+    final outs = on.whereType<BillDue>().toList();
+    return (
+      date: date,
+      ins: ins.take(comingUpPerSide).toList(),
+      outs: outs.take(comingUpPerSide).toList(),
+      moreIns: ins.length > comingUpPerSide ? ins.length - comingUpPerSide : 0,
+      moreOuts: outs.length > comingUpPerSide ? outs.length - comingUpPerSide : 0,
+    );
+  }
+
+  final overdue = rows.where((r) => r.overdue).toList();
+  if (overdue.isNotEmpty) stops.add(stop(null, overdue));
+  final dates = <CalendarDate>[
+    for (final r in rows)
+      if (!r.overdue) r.date,
+  ];
+  final seen = <CalendarDate>{};
+  for (final date in dates) {
+    if (!seen.add(date)) continue;
+    stops.add(stop(date, rows.where((r) => !r.overdue && r.date == date)));
+  }
+  return stops;
 }
 
 /// The unarchived envelopes.
@@ -142,15 +183,6 @@ HeroCase heroCase(PeriodSummary s) {
   final terms = [s.income, s.bills, s.committed];
   return terms.every((wire) => (signOf(wire) ?? 0) == 0) ? HeroCase.empty : HeroCase.planned;
 }
-
-enum Greeting { morning, afternoon, evening }
-
-/// Morning before 12:00, afternoon before 18:00, evening after, by the device clock.
-Greeting greetingAt(DateTime local) => local.hour < 12
-    ? Greeting.morning
-    : local.hour < 18
-    ? Greeting.afternoon
-    : Greeting.evening;
 
 /// The first word of a display name.
 String firstName(String displayName) => displayName.trim().split(RegExp(r'\s+')).first;
@@ -208,4 +240,62 @@ double spendingBarFraction(CategorySpending row, CategorySpending first) {
   final larger = (now >= before ? now : before).toStringAsFixed(4);
   double fraction(String value) => (amountFraction(value, larger) ?? 0).clamp(0.0, 1.0);
   return (now: fraction(now.toStringAsFixed(4)), before: fraction(before.toStringAsFixed(4)));
+}
+
+/// Which part of `committed` a piece of the month bar is: each is a field of the summary.
+enum BarPartKind { bills, envelopes, debtPayments, goals, investments, overspent, notInPlan }
+
+/// One filled part of the month bar: the summary's own figure and its share of the bar, a
+/// dimensionless ratio. `over` is spending past the plan (ADR-0064).
+typedef BarPart = ({BarPartKind kind, String amount, double fraction, bool over});
+
+/// The month bar (dashboard.md, *The month bar*): the month's income as a track, filled by the
+/// parts of `committed`, the empty end `left`. Over plan the track is `committed` long and
+/// `incomeMark` says where income ends. The web's `monthBar`, to the ratio.
+typedef MonthBar = ({List<BarPart> parts, double left, double? incomeMark, bool over});
+
+/// The bar for [s], or null with nothing to draw: nothing planned, no income to measure against,
+/// or a server older than ADR-0049 with no `committed` and none of its parts. Every amount is the
+/// summary's string; the only arithmetic is each part's length as a ratio of the whole.
+MonthBar? monthBar(PeriodSummary s) {
+  final committed = s.committed;
+  final bills = s.billsExcludingDebts;
+  final debt = s.debtPayments;
+  if (committed == null || bills == null || debt == null || heroCase(s) == HeroCase.empty) {
+    return null;
+  }
+  final over = (signOf(s.left) ?? 0) < 0;
+  final whole = over ? committed : s.income;
+  if ((signOf(whole) ?? 0) <= 0) return null;
+  double share(String amount) => (amountFraction(amount, whole) ?? 0).clamp(0.0, 1.0);
+  final fields = <(BarPartKind, String?, bool)>[
+    (BarPartKind.bills, bills, false),
+    (BarPartKind.envelopes, s.envelopesAllocated, false),
+    (BarPartKind.debtPayments, debt, false),
+    (BarPartKind.goals, s.goalsSetAside, false),
+    (BarPartKind.investments, s.movedToInvestments, false),
+    (BarPartKind.overspent, s.overPlan, true),
+    (BarPartKind.notInPlan, s.notInPlan, true),
+  ];
+  return (
+    parts: [
+      for (final (kind, amount, past) in fields)
+        if (amount != null && (signOf(amount) ?? 0) > 0)
+          (kind: kind, amount: amount, fraction: share(amount), over: past),
+    ],
+    left: over ? 0.0 : share(s.left),
+    incomeMark: over ? (amountFraction(s.income, committed) ?? 0).clamp(0.0, 1.0) : null,
+    over: over,
+  );
+}
+
+/// A card's limit bar: what it owes (a balance below zero) as a share of its limit, and whether
+/// that is past it. Null for an account with no usable limit. A ratio, never a figure.
+({String limit, double fraction, bool over})? cardLimit(Account account) {
+  final limit = account.creditLimit;
+  if (limit == null || (signOf(limit) ?? 0) <= 0) return null;
+  final balance = account.balance.amount;
+  final owed = balance.sign < 0 ? (-balance).toStringAsFixed(4) : '0';
+  final share = amountFraction(owed, limit) ?? 0;
+  return (limit: limit, fraction: share.clamp(0.0, 1.0), over: share > 1);
 }

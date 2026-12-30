@@ -7,8 +7,8 @@ import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
 /// Home, rendered from the plans household (`bills.generated.json`, MobilePlansFixtureIT), the
-/// check-in week and the envelopes household: the top of the screen and the bottom, every empty
-/// state, and the check-in line's three buttons. **Read them.**
+/// check-in week and the envelopes household: the month bar, over plan, the Coming up rail, the
+/// bottom of the screen, every empty state, and the check-in line's three buttons. **Read them.**
 void main() => runGoldens(scenarios);
 
 const List<Variant> _threeWays = [light, dark, large];
@@ -76,6 +76,21 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('home-empty', _threeWays, (tester, v) => homePhone(tester, v, state: 'empty')),
+
+  // Over plan: the headline in the negative colour with its alert, and the bar past the income
+  // mark, hatched, with Overspent named under it.
+  Scenario(
+    'home-over',
+    bothThemes,
+    (tester, v) => homePhone(tester, v, file: 'envelopes', state: 'envelopes'),
+  ),
+
+  // The rail of the two weeks: overdue first, then each day, money in above money out.
+  Scenario('home-coming-up', [light, dark, large], (tester, v) async {
+    final phone = await homePhone(tester, v);
+    await scrollTo(tester, 'Coming up');
+    return phone;
+  }),
 
   Scenario('home-envelopes', bothThemes, (tester, v) async {
     final phone = await homePhone(tester, v, file: 'envelopes', state: 'envelopes');

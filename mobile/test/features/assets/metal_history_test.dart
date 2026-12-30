@@ -226,8 +226,9 @@ void main() {
       // Gold + silver now: 5511.58 + 812.40.
       await revealIn(tester, find.text('Total').last);
       expect(find.text(r'$6,323.98'), findsOneWidget);
+      // On this screen: Home, offstage under it, has a "Now" of its own (the payoff line's axis).
       for (final heading in ['Metal', 'Now', 'Over this range']) {
-        expect(find.text(heading, skipOffstage: false), findsOneWidget, reason: heading);
+        expect(find.text(heading), findsOneWidget, reason: heading);
       }
     });
 

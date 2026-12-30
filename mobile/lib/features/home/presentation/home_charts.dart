@@ -1,0 +1,537 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/home/domain/home_cards.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+
+/// The pieces Home draws its charts with (dashboard.md, *The month bar*). Every one takes ratios
+/// worked out in `home_cards.dart` or the charts' one conversion, [plotValue]; none adds money.
+
+/// The gap between two filled parts of a bar, so neighbours never merge (the dataviz spacer).
+const double _gap = 2;
+
+/// A part of the month bar in words.
+String barPartName(BuildContext context, BarPartKind kind) {
+  final l = context.l10n;
+  return switch (kind) {
+    BarPartKind.bills => l.home_bar_bills,
+    BarPartKind.envelopes => l.home_bar_envelopes,
+    BarPartKind.debtPayments => l.home_bar_debtPayments,
+    BarPartKind.goals => l.home_bar_goals,
+    BarPartKind.investments => l.home_bar_investments,
+    BarPartKind.overspent => l.home_bar_overspent,
+    BarPartKind.notInPlan => l.home_bar_notInPlan,
+  };
+}
+
+/// The month bar under the hero's headline: the month's income as one track, filled by bills,
+/// envelopes, debt payments and goals, the empty end what's left. Over plan, everything past the
+/// *Coming in* mark is hatched. Under it, each part by name with a small bar of its share.
+///
+/// The drawing is excluded from semantics; one label states every figure it draws, the bar's text
+/// equivalent, as the web's hidden table does.
+class MonthBarView extends StatelessWidget {
+  const MonthBarView({required this.summary, required this.month, super.key});
+
+  final PeriodSummary summary;
+
+  /// "August", in the phone's language.
+  final String month;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    if (heroCase(summary) == HeroCase.empty) {
+      return CustomPaint(
+        painter: _DashedEdge(color: c.lineStrong, radius: RadiusTokens.sm),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: SpaceTokens.s4,
+            vertical: SpaceTokens.s3,
+          ),
+          child: Text(
+            l.home_bar_empty,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: c.ink2),
+          ),
+        ),
+      );
+    }
+    final bar = monthBar(summary);
+    if (bar == null) return const SizedBox.shrink();
+    String money(String wire) => context.money(summary.money(wire));
+    final said = [
+      l.home_bar_caption(month),
+      '${l.home_hero_comingIn} ${money(summary.income)}',
+      for (final part in bar.parts) '${barPartName(context, part.kind)} ${money(part.amount)}',
+      '${l.home_bar_leftHeading} ${money(summary.left)}',
+    ].join('. ');
+    final strong = text.labelMedium?.copyWith(
+      fontWeight: const FontWeight(WeightTokens.bold),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Semantics(
+      container: true,
+      label: said,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SpaceTokens.s1,
+          children: [
+            if (bar.incomeMark case final mark?)
+              Align(
+                alignment: AlignmentDirectional(mark * 2 - 1, 0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: SpaceTokens.s1,
+                  children: [
+                    BoIcon(BoIcons.alert, color: c.negative, size: TypeScaleTokens.small),
+                    Text(
+                      l.home_bar_comingIn(money(summary.income)),
+                      style: strong?.copyWith(color: c.negative),
+                    ),
+                  ],
+                ),
+              )
+            else if (bar.left > 0)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(l.home_bar_left(money(summary.left)), style: strong),
+              ),
+            SizedBox(
+              key: const Key('month-bar'),
+              height: SpaceTokens.s6,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _MonthBarPainter(
+                  bar: bar,
+                  fill: c.chart1,
+                  overFill: c.negative,
+                  track: c.barTrack,
+                  hatch: c.negative,
+                  hatchGround: c.negativeSoft,
+                  mark: c.ink,
+                  rtl: Directionality.of(context) == TextDirection.rtl,
+                ),
+              ),
+            ),
+            const SizedBox(height: SpaceTokens.s2),
+            LayoutBuilder(
+              builder: (context, box) {
+                // Two to a row while they fit: at large text, one, so no figure is cut short.
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final columns = box.maxWidth / scale >= 260 ? 2 : 1;
+                final width = (box.maxWidth - SpaceTokens.s5 * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: SpaceTokens.s5,
+                  runSpacing: SpaceTokens.s2,
+                  children: [
+                    for (final part in bar.parts)
+                      SizedBox(
+                        width: width,
+                        child: _PartLine(
+                          name: barPartName(context, part.kind),
+                          amount: money(part.amount),
+                          fraction: part.fraction,
+                          over: part.over,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One part under the month bar: its name, its figure, and a thin bar of its share.
+class _PartLine extends StatelessWidget {
+  const _PartLine({
+    required this.name,
+    required this.amount,
+    required this.fraction,
+    required this.over,
+  });
+
+  final String name;
+  final String amount;
+  final double fraction;
+  final bool over;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SpaceTokens.s1,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: SpaceTokens.s2,
+          children: [
+            Text(name, style: text.bodySmall?.copyWith(color: over ? c.negative : c.ink2)),
+            Text(
+              amount,
+              textDirection: context.amountDirection,
+              style: text.bodyMedium?.copyWith(
+                color: over ? c.negative : c.ink,
+                fontWeight: const FontWeight(WeightTokens.bold),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        Meter(fraction: fraction, color: over ? c.negative : c.chart1, height: SpaceTokens.s1),
+      ],
+    );
+  }
+}
+
+class _MonthBarPainter extends CustomPainter {
+  _MonthBarPainter({
+    required this.bar,
+    required this.fill,
+    required this.overFill,
+    required this.track,
+    required this.hatch,
+    required this.hatchGround,
+    required this.mark,
+    required this.rtl,
+  });
+
+  final MonthBar bar;
+  final Color fill;
+  final Color overFill;
+  final Color track;
+  final Color hatch;
+  final Color hatchGround;
+  final Color mark;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final whole = Offset.zero & size;
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(whole, const Radius.circular(RadiusTokens.sm)))
+      ..drawRect(whole, Paint()..color = track);
+    double x(double from) => rtl ? size.width - from : from;
+    final gaps = bar.parts.length - 1 + (bar.left > 0 ? 1 : 0);
+    final room = size.width - _gap * (gaps < 0 ? 0 : gaps);
+    var at = 0.0;
+    for (final part in bar.parts) {
+      final width = (part.fraction * room).clamp(_gap, size.width);
+      final left = x(at);
+      final right = x(at + width);
+      canvas.drawRect(
+        Rect.fromLTRB(rtl ? right : left, 0, rtl ? left : right, size.height),
+        Paint()..color = part.over ? overFill : fill,
+      );
+      at += width + _gap;
+    }
+    if (bar.incomeMark case final mark?) {
+      final from = x(mark * size.width);
+      final past = rtl
+          ? Rect.fromLTRB(0, 0, from, size.height)
+          : Rect.fromLTRB(from, 0, size.width, size.height);
+      canvas
+        ..save()
+        ..clipRect(past)
+        ..drawRect(past, Paint()..color = hatchGround);
+      final stripe = Paint()
+        ..color = hatch
+        ..strokeWidth = 3;
+      for (var s = -size.height; s < size.width + size.height; s += SpaceTokens.s2) {
+        canvas.drawLine(Offset(s, size.height), Offset(s + size.height, 0), stripe);
+      }
+      canvas
+        ..restore()
+        ..drawRect(
+          Rect.fromLTWH(from - _gap / 2, 0, _gap, size.height),
+          Paint()..color = this.mark,
+        );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MonthBarPainter old) =>
+      old.bar != bar || old.fill != fill || old.track != track || old.rtl != rtl;
+}
+
+/// A thin bar: [fraction] of the track filled, rounded ends. Hidden from semantics by the caller,
+/// whose words already say what it draws. [outlined] draws the over-budget outline instead.
+class Meter extends StatelessWidget {
+  const Meter({
+    required this.fraction,
+    required this.color,
+    this.height = SizeTokens.barH,
+    this.outlined = false,
+    super.key,
+  });
+
+  final double fraction;
+  final Color color;
+  final double height;
+  final bool outlined;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final radius = BorderRadius.circular(RadiusTokens.pill);
+    if (outlined) {
+      return Container(
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: color, width: SizeTokens.jarEdge),
+        ),
+      );
+    }
+    return ClipRRect(
+      borderRadius: radius,
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: c.barTrack),
+            FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: fraction.clamp(0.0, 1.0),
+              child: ColoredBox(color: color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An empty track with an outline: a chart waiting for its first figure.
+class GhostTrack extends StatelessWidget {
+  const GhostTrack({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: SpaceTokens.s3,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(RadiusTokens.pill),
+      border: Border.all(color: context.colors.lineStrong),
+    ),
+  );
+}
+
+/// A small line with a soft area under it: the debt plan falling to zero, or net worth over time.
+/// [label] names it as an image (its text equivalent); without one it is hidden from semantics.
+class Sparkline extends StatelessWidget {
+  const Sparkline({
+    required this.amounts,
+    required this.color,
+    this.fromZero = false,
+    this.label,
+    this.height = SpaceTokens.s14,
+    super.key,
+  });
+
+  /// Decimal strings as the API sent them, oldest first.
+  final List<String> amounts;
+  final Color color;
+  final bool fromZero;
+  final String? label;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final values = [for (final a in amounts) ?plotValue(a)];
+    if (values.length < 2) return const SizedBox.shrink();
+    final drawn = SizedBox(
+      height: height,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _SparkPainter(
+          values: values,
+          color: color,
+          fromZero: fromZero,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+      ),
+    );
+    final said = label;
+    return said == null
+        ? ExcludeSemantics(child: drawn)
+        : Semantics(
+            image: true,
+            label: said,
+            child: ExcludeSemantics(child: drawn),
+          );
+  }
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter({
+    required this.values,
+    required this.color,
+    required this.fromZero,
+    required this.rtl,
+  });
+
+  final List<double> values;
+  final Color color;
+  final bool fromZero;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var top = values.first;
+    var bottom = values.first;
+    for (final v in values) {
+      if (v > top) top = v;
+      if (v < bottom) bottom = v;
+    }
+    if (fromZero && bottom > 0) bottom = 0;
+    final span = top - bottom == 0 ? 1.0 : top - bottom;
+    final step = size.width / (values.length - 1);
+    final line = Path();
+    for (var i = 0; i < values.length; i++) {
+      final along = i * step;
+      final x = rtl ? size.width - along : along;
+      final y = size.height - (values[i] - bottom) / span * size.height;
+      if (i == 0) {
+        line.moveTo(x, y);
+      } else {
+        line.lineTo(x, y);
+      }
+    }
+    final area = Path.from(line)
+      ..lineTo(rtl ? 0 : size.width, size.height)
+      ..lineTo(rtl ? size.width : 0, size.height); // a filled path closes itself
+    canvas
+      ..drawPath(area, Paint()..color = color.withValues(alpha: 0.14))
+      ..drawPath(
+        line,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      old.values != values || old.color != color || old.rtl != rtl;
+}
+
+/// A dashed rounded edge, for a chart that has nothing to draw yet.
+class _DashedEdge extends CustomPainter {
+  _DashedEdge({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = SizeTokens.jarEdge;
+    final outline = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(SizeTokens.jarEdge / 2),
+          Radius.circular(radius),
+        ),
+      );
+    for (final metric in outline.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += SpaceTokens.s3) {
+        canvas.drawPath(metric.extractPath(d, d + SpaceTokens.s2), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedEdge old) => old.color != color;
+}
+
+/// The axis of Coming up with nothing on it: fourteen ticks and today, so the empty card still
+/// shows what will fill it. Decorative.
+class EmptyAxis extends StatelessWidget {
+  const EmptyAxis({required this.today, super.key});
+
+  /// "Today", in the phone's language.
+  final String today;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SpaceTokens.s1,
+        children: [
+          Text(
+            today,
+            style: text.labelSmall?.copyWith(fontWeight: const FontWeight(WeightTokens.bold)),
+          ),
+          SizedBox(
+            height: SpaceTokens.s3,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _AxisPainter(
+                line: c.lineStrong,
+                today: c.ink3,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AxisPainter extends CustomPainter {
+  _AxisPainter({required this.line, required this.today, required this.rtl});
+
+  final Color line;
+  final Color today;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = line
+      ..strokeWidth = 1;
+    final mid = size.height / 2;
+    canvas.drawLine(Offset(0, mid), Offset(size.width, mid), paint);
+    final step = size.width / (comingUpDays - 1);
+    for (var i = 0; i < comingUpDays; i++) {
+      final x = i * step;
+      canvas.drawLine(Offset(x, mid - SpaceTokens.s1), Offset(x, mid + SpaceTokens.s1), paint);
+    }
+    final start = rtl ? size.width : 0.0;
+    canvas.drawLine(
+      Offset(start, 0),
+      Offset(start, size.height),
+      Paint()
+        ..color = today
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AxisPainter old) => old.line != line;
+}

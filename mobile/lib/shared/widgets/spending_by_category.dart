@@ -30,7 +30,24 @@ class SpendingByCategoryView extends StatelessWidget {
     final group = spendingGroup(report);
     final rows = group == null ? const <CategorySpending>[] : spendingRows(group);
     if (group == null || (rows.isEmpty && group.uncategorisedCount == 0)) {
-      return Sentence(l.home_spending_empty(month));
+      // Empty tracks where the bars will be: the card says what will fill it, not a blank.
+      final ghost = Container(
+        height: SpaceTokens.s3,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(RadiusTokens.pill),
+          border: Border.all(color: context.colors.lineStrong),
+        ),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SpaceTokens.s4,
+        children: [
+          ExcludeSemantics(
+            child: Column(spacing: SpaceTokens.s4, children: [ghost, ghost]),
+          ),
+          Sentence(l.home_spending_empty(month)),
+        ],
+      );
     }
     final others = report.currencies.length - 1;
     return Column(
