@@ -41,6 +41,7 @@ account to seeing your first month's budget.
 | [Tag your transactions](features/tag-your-transactions.md) | Label transactions across categories, see everything with a tag and its total, and rename, merge or delete a tag |
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under, and find your tags                                                   |
 | [File new rows with rules](features/file-new-rows-with-rules.md) | Rules that file and rename rows from your bank and imports, their order, making one from a transaction, and filing past rows |
+| [See and change your rules](features/see-and-change-your-rules.md) | Every kind of rule in one place: categories, bills a row pays, and bank-row answers, with what each matched lately |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |

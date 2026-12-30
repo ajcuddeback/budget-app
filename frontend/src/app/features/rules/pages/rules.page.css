@@ -61,3 +61,58 @@
     justify-content: flex-start;
   }
 }
+
+.rule-recent {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.rule-warn {
+  color: var(--warning);
+}
+
+/* A row's More actions: a menu-like panel under its button, from the design tokens. */
+.rule-more {
+  position: relative;
+}
+
+.rule-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.rule-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rule-more-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--space-1));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-inline-size: 12rem;
+  padding: var(--space-1);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.rule-more-menu > .btn {
+  justify-content: flex-start;
+}
+
+.rule-more-danger {
+  color: var(--negative);
+}
+
+@media (max-width: 40rem) {
+  .rule-more-menu {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+  }
+}

@@ -29,7 +29,7 @@ The packages signed with it:
 
 | Package | Releases | Google developer verification |
 | --- | --- | --- |
-| `app.nightjar.night_jar` (Nightjar) | 0.10.0 and later | Registered with this certificate, limited-distribution account; **In Review** at Google as of 2026-12-29 |
+| `app.nightjar.night_jar` (Nightjar) | 0.10.0 and later | Registered with this certificate, limited-distribution account; **approved** by Google on 2026-12-29 |
 | `app.budgetowl.budget_owl` (Budget Owl) | 0.5.3 to 0.9.1; never again | Refused ("already seen"), which is why the id changed |
 
 `release-apk.yml` refuses an APK whose package is not `app.nightjar.night_jar`. Never change the
@@ -258,7 +258,7 @@ refuse or warn about an app whose developer and package are not registered. **Be
    you to prove you hold the key by signing a small file or APK with it: do that on your own
    computer from the backup, never in CI. Google refused `app.budgetowl.budget_owl` ("already
    seen"), so `app.nightjar.night_jar` was registered instead, with the same certificate, in
-   December 2026 (ADR-0091). **In Review** at Google as of 2026-12-29.
+   December 2026 (ADR-0091). **Approved** by Google on 2026-12-29.
 3. When Google accepts it, put the date in the [Release certificate](#release-certificate) table,
    and in `CHANGELOG.md` if anything changes for phones. If Google refuses it too, stop and decide
    before the next release: an APK that cannot be registered may be refused by phones in 2027.

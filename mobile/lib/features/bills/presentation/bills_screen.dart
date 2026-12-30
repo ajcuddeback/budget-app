@@ -1330,7 +1330,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final locale = context.localeName;
     final label = incomeLabel(context, source);
     final numbers = intl.NumberFormat.decimalPattern(locale);
+    String money(String wire) => context.money(Money.fromWire(wire, source.currency));
     final facts = <String>[
+      // The date's own figures first: what this paycheck plans, and what arrived, may differ from
+      // the source's usual amount (a dated change of pay), and they are what Change opens on.
+      if (paycheck != null) '${l.bills_income_plannedLabel} ${money(paycheck.plannedAmount)}',
+      if (paycheck?.receivedAmount case final received?)
+        '${l.bills_income_receivedLabel} ${money(received)}',
       scheduleSaid(l, source.schedule, locale),
       if (source.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       // A fortnightly wage lands two or three times: that is the month the household has.
@@ -1339,7 +1345,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       else
         l.bills_income_arrivals(numbers.format(source.dates.length)),
       // A source's "Expected this month" is a line here (phase 5a).
-      '${l.bills_income_total} ${context.money(Money.fromWire(source.expectedForPeriod, source.currency))}',
+      '${l.bills_income_total} ${money(source.expectedForPeriod)}',
       '${l.bills_income_eachLabel} ${_each(context, source)}',
       if (source.hourly)
         l.bills_income_hourlyTerms(
@@ -1357,11 +1363,22 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     ];
     final choices = <MoreChoice<_IncomeDo>>[
       if (canWrite) ...[
-        // Reversible by tapping Received again, so it is not asked about first.
-        if (paycheck != null && paycheck.received)
+        if (paycheck != null && paycheck.received) ...[
+          // What arrived on this date, opened on what was recorded (ADR-0045: a recorded deposit
+          // follows the amount).
+          MoreChoice(_IncomeDo.changeReceived, BoIcons.pencil, l.bills_income_changeReceived),
+          // Reversible by tapping Received again, so it is not asked about first.
           MoreChoice(_IncomeDo.undo, BoIcons.undo, l.bills_income_undo),
+        ] else if (paycheck != null && source.active && !source.hourly)
+          // This date's plan figure, opened on it rather than on the source's usual amount.
+          MoreChoice(_IncomeDo.changePlanned, BoIcons.pencil, l.bills_income_changePlanned),
         if (source.active) ...[
-          MoreChoice(_IncomeDo.edit, BoIcons.pencil, l.common_edit),
+          // From a paycheck's More, Edit is the whole source, so it says so.
+          MoreChoice(
+            _IncomeDo.edit,
+            BoIcons.pencil,
+            paycheck == null ? l.common_edit : l.bills_income_editSchedule,
+          ),
           MoreChoice(_IncomeDo.retire, BoIcons.flag, l.bills_retire),
           MoreChoice(_IncomeDo.delete, BoIcons.trash, l.common_delete, danger: true),
         ] else
@@ -1381,6 +1398,18 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     if (choice == null || !mounted) return;
     final writer = ref.read(billsWriterProvider);
     switch (choice) {
+      case _IncomeDo.changeReceived:
+        await _openSheet(
+          ReceivePaycheckSheet(
+            accountId: source.accountId,
+            name: label,
+            currency: source.currency,
+            paycheck: paycheck!,
+            accountName: source.accountName,
+          ),
+        );
+      case _IncomeDo.changePlanned:
+        await _openSheet(PlannedPaycheckSheet(name: label, source: source, paycheck: paycheck!));
       case _IncomeDo.undo:
         await _run(
           _paycheckId(paycheck!),
@@ -1485,7 +1514,7 @@ final class _Pick {
 }
 
 /// What an income row's *More* was asked to do.
-enum _IncomeDo { undo, edit, retire, delete, restore }
+enum _IncomeDo { changeReceived, changePlanned, undo, edit, retire, delete, restore }
 
 /// "Mapped · COMCAST XFINITY · Everyday Checking •4417 · exact match", with Unmap.
 class _MappingLine extends StatelessWidget {

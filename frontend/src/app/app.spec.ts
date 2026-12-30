@@ -39,6 +39,8 @@ interface Reads {
   /** The server's summary; absent, it answers 404 as a server a release behind does. */
   summary?: Record<string, number>;
   weekStatus?: 'NOT_STARTED' | 'DRAFT' | 'COMPLETED';
+  /** `GET /api/rules/summary`; absent, it answers 404 as a server a release behind does. */
+  rules?: { listed: boolean; count: number };
 }
 
 /**
@@ -103,6 +105,13 @@ function answerRound(http: HttpTestingController, reads: Reads): void {
       currency: 'USD',
       cardExtras: many(reads.cardExtras),
     });
+  }
+  for (const one of http.match('/api/rules/summary')) {
+    if (reads.rules) {
+      one.flush(reads.rules);
+    } else {
+      one.flush({ code: 'request-rejected' }, { status: 404, statusText: 'Not Found' });
+    }
   }
   for (const one of http.match('/api/check-ins/current')) {
     one.flush({ status: reads.weekStatus ?? 'NOT_STARTED', weekEnd: '2026-08-23' });
@@ -200,6 +209,18 @@ describe('App, the shell', () => {
     expect(nav.querySelector('a[href="/check-in"] .badge')?.textContent?.trim()).toBe('Sun');
     expect(texts(sidebar(fixture).querySelectorAll('.sidebar-foot a'))).toEqual(['Settings']);
     expect(current(fixture, sidebar(fixture))).toEqual(['Home']);
+  });
+
+  it('lists Rules after Needs you only where the server says it is useful (#196)', async () => {
+    const without = await signIn(user('OWNER'), '/home', { rules: { listed: false, count: 0 } });
+    expect(sidebar(without).querySelector('a[href="/rules"]')).toBeNull();
+    without.destroy();
+
+    const fixture = await signIn(user('OWNER'), '/rules', { rules: { listed: true, count: 2 } });
+    const weekly = sidebar(fixture).querySelector('nav')!.querySelectorAll('ul')[1];
+    expect(texts(weekly.querySelectorAll('a'))).toEqual(['Check-inSun', 'Needs you', 'Rules']);
+    expect(current(fixture, sidebar(fixture))).toEqual(['Rules']);
+    expect(root(fixture).querySelector('.app-bar-title')?.textContent?.trim()).toBe('Rules');
   });
 
   it.each([

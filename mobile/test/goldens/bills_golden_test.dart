@@ -218,7 +218,38 @@ final List<Scenario> scenarios = [
   Scenario('income-edit-fortnightly', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await tapVisible(tester, more('Salary').first);
-    await tapText(tester, 'Edit');
+    await tapText(tester, 'Edit the whole schedule');
+    return phone;
+  }),
+
+  // A paycheck that plans its own figure (a dated change of pay): its More says that date's
+  // planned amount, and Change the planned amount opens on it, not the source's usual one.
+  Scenario('bills-paycheck-own-plan', bothThemes, (tester, v) async {
+    final phone = await _ownPlanPhone(tester, v);
+    await tapVisible(tester, more('Salary').first);
+    return phone;
+  }),
+
+  Scenario('bills-paycheck-planned-sheet', bothThemes, (tester, v) async {
+    final phone = await _ownPlanPhone(tester, v);
+    await tapVisible(tester, more('Salary').first);
+    await tapText(tester, 'Change the planned amount');
+    return phone;
+  }),
+
+  // A received one: what arrived and what was planned, and the change opens on what arrived.
+  Scenario('bills-paycheck-change-received', bothThemes, (tester, v) async {
+    final phone = await _ownPlanPhone(tester, v, receivedAmount: '2099.9800');
+    await tapVisible(tester, more('Salary').first);
+    // Below the facts: the sheet builds its choices as they scroll in.
+    await tester.scrollUntilVisible(
+      find.text('Change the amount received'),
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await tapText(tester, 'Change the amount received');
     return phone;
   }),
 
@@ -247,23 +278,25 @@ final List<Scenario> scenarios = [
   }),
 
   // A received row whose deposit was recorded reads "In {account}" in its More (#87).
+  // The answer is changed before the app starts, or Home's read of the month is what shows.
   Scenario('bills-paycheck-recorded', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v, file: 'bills', state: 'plans');
-    (phone.server as FixtureServer).transform = (path, body) {
-      if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
-      final content = body['content'];
-      if (content is! List<Object?>) return null;
-      for (final source in content.whereType<Map<String, Object?>>().where(
-        (s) => s['id'] == 'inc-0001',
-      )) {
-        ((source['paychecks']! as List<Object?>).first! as Map<String, Object?>)
-          ..['received'] = true
-          ..['receivedAmount'] = '1850.0000'
-          ..['transactionId'] = 'txn-1'
-          ..['recordedTransaction'] = true;
-      }
-      return body;
-    };
+    final server = FixtureServer.load('bills', state: 'plans')
+      ..transform = (path, body) {
+        if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
+        final content = body['content'];
+        if (content is! List<Object?>) return null;
+        for (final source in content.whereType<Map<String, Object?>>().where(
+          (s) => s['id'] == 'inc-0001',
+        )) {
+          ((source['paychecks']! as List<Object?>).first! as Map<String, Object?>)
+            ..['received'] = true
+            ..['receivedAmount'] = '1850.0000'
+            ..['transactionId'] = 'txn-1'
+            ..['recordedTransaction'] = true;
+        }
+        return body;
+      };
+    final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await _openBills(tester);
     await tapVisible(tester, more('Salary').first);
     return phone;
@@ -350,4 +383,35 @@ Object? _withEnds(String path, Object? body) {
     }
   }
   return body;
+}
+
+/// Bills with Salary's Aug 14 paycheck planning $2,100 against the source's usual $1,850, received
+/// for [receivedAmount] (its deposit recorded) when given.
+///
+/// The answer is changed before the app starts: Home reads the month's income first, and the
+/// Budget tab shows what that read cached.
+Future<TestPhone> _ownPlanPhone(WidgetTester tester, Variant v, {String? receivedAmount}) async {
+  final server = FixtureServer.load('bills', state: 'plans')
+    ..transform = (path, body) {
+      if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
+      final content = body['content'];
+      if (content is! List<Object?>) return null;
+      for (final source in content.whereType<Map<String, Object?>>().where(
+        (s) => s['id'] == 'inc-0001',
+      )) {
+        final first = (source['paychecks']! as List<Object?>).first! as Map<String, Object?>;
+        first['plannedAmount'] = '2100.0000';
+        if (receivedAmount != null) {
+          first
+            ..['received'] = true
+            ..['receivedAmount'] = receivedAmount
+            ..['transactionId'] = 'txn-1'
+            ..['recordedTransaction'] = true;
+        }
+      }
+      return body;
+    };
+  final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+  await _openBills(tester);
+  return phone;
 }

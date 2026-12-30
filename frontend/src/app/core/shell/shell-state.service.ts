@@ -14,6 +14,7 @@ import {
   readNotYet,
 } from '../../features/needs-you/data/kept-by-hand';
 import { NeedsYouService, NeedsYouSummary } from '../../features/needs-you/data/needs-you.service';
+import { RulesService } from '../../features/rules/data/rules.service';
 import {
   StatementNamesService,
   billQuestionCount,
@@ -40,6 +41,7 @@ export class ShellState {
   private readonly billsService = inject(BillsService);
   private readonly accounts = inject(AccountsService);
   private readonly checkIns = inject(CheckInService);
+  private readonly rules = inject(RulesService);
 
   private readonly status = signal<BankStatus | null>(null);
   private readonly sameOne = signal(0);
@@ -51,6 +53,11 @@ export class ShellState {
   private readonly kept = signal(0);
   /** The open week's Sunday, or null once it is completed or could not be read. */
   readonly checkInDue = signal<string | null>(null);
+  /**
+   * Whether the sidebar lists Rules (#196, rules.md rule 7): a bank connected or any rule at all,
+   * as the server decides. A server a release behind (404) or a failed read lists nothing.
+   */
+  readonly rulesListed = signal(false);
 
   readonly banksListed = computed(() => {
     const status = this.status();
@@ -80,7 +87,7 @@ export class ShellState {
 
   /** Reads everything again: at sign-in and on moving to another place. */
   async refresh(): Promise<void> {
-    await Promise.all([this.refreshCount(), this.refreshCheckIn()]);
+    await Promise.all([this.refreshCount(), this.refreshCheckIn(), this.refreshRules()]);
   }
 
   async refreshCount(): Promise<void> {
@@ -169,6 +176,11 @@ export class ShellState {
     this.checkInDue.set(week && week.status !== 'COMPLETED' ? week.weekEnd : null);
   }
 
+  async refreshRules(): Promise<void> {
+    const summary = await firstValueFrom(this.rules.summary().pipe(catchError(() => of(null))));
+    this.rulesListed.set(summary?.listed ?? false);
+  }
+
   /** What *Needs you*'s bank questions read, or left open after an answer. */
   reportBankQuestions(sameOne: number, pairQuestions: number): void {
     this.sameOne.set(sameOne);
@@ -199,5 +211,6 @@ export class ShellState {
     this.otherQuestions.set(0);
     this.kept.set(0);
     this.checkInDue.set(null);
+    this.rulesListed.set(false);
   }
 }

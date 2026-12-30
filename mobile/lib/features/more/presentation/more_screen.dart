@@ -12,6 +12,7 @@ import 'package:nightjar/features/bank/data/bank_repository.dart';
 import 'package:nightjar/features/check_in/data/check_in_repository.dart';
 import 'package:nightjar/features/check_in/domain/check_in.dart';
 import 'package:nightjar/features/needs_you/data/needs_you_repository.dart';
+import 'package:nightjar/features/rules/data/rules.dart';
 import 'package:nightjar/shared/widgets/bo_icon.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -19,7 +20,8 @@ import 'package:nightjar/shared/widgets/status.dart';
 /// More (mobile-app.md, "Redesign (A)"): the places the bottom bar has no room for, in four
 /// groups — Every week, Plans, Your money, Settings — then the pages reached from inside a place,
 /// the server and signing out. Banks is listed only where bank connections are in use, Admin only
-/// for the instance administrator; the API refuses anybody else whatever this shows.
+/// for the instance administrator; the API refuses anybody else whatever this shows. Rules (#196)
+/// is listed under Every week where a bank is connected or any rule exists, as the server says.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -28,9 +30,11 @@ class MoreScreen extends ConsumerWidget {
     final l = context.l10n;
     final session = ref.watch(signedInProvider);
     final server = session?.server;
+    final ruleSummary = ref.watch(rulesSummaryProvider).data;
     final offered = {
       if (ref.watch(bankStatusProvider).data?.listed ?? false) Audience.banks,
       if (session?.user.instanceAdmin ?? false) Audience.admin,
+      if (ruleSummary?.listed ?? false) Audience.rules,
     };
     final count = ref.watch(needsYouCountProvider);
     final week = ref.watch(checkInProvider(null)).data;
@@ -43,6 +47,9 @@ class MoreScreen extends ConsumerWidget {
         return count == 1 ? l.more_questionOne : l.more_questions(count.toString());
       }
       if (d == admin) return l.more_thisServer;
+      if (d == rules && ruleSummary != null && ruleSummary.count > 0) {
+        return ruleSummary.count == 1 ? l.more_ruleOne : l.more_rules('${ruleSummary.count}');
+      }
       return null;
     }
 
@@ -60,7 +67,7 @@ class MoreScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          group(l.shell_everyWeek, [checkIn, needsYou]),
+          group(l.shell_everyWeek, [checkIn, needsYou, rules]),
           group(l.place_plans, placeTabs[Place.plans]!),
           group(l.more_yourMoney, [netWorth, assets, insights]),
           group(l.place_settings, [...placeTabs[Place.settings]!, categories, devices]),

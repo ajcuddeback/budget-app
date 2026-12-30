@@ -7,6 +7,7 @@ import 'package:nightjar/core/config/environment.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/bank/presentation/bank_row_offer.dart';
 import 'package:nightjar/features/bills/data/bills_repository.dart';
@@ -97,10 +98,22 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
   /// paycheck is not already linked to a deposit this sheet did not write (the server would refuse
   /// to move it). Marking received always records or links a deposit (#115), so with no account
   /// the only way is to use one already recorded.
-  bool get _canRecord => widget.accountName != null && !widget.paycheck.linkedElsewhere;
+  bool get _canRecord =>
+      widget.accountName != null && !widget.paycheck.linkedElsewhere && !_recordedHere;
 
-  /// A paycheck already linked to a deposit keeps it: re-stating it needs nothing more.
+  /// A paycheck already linked to a deposit keeps it: re-stating it sends that transaction back
+  /// with the amount, so the link stays and no money moves (without it, the server would read a
+  /// receipt with no deposit and refuse it).
   bool get _alreadyHasDeposit => widget.paycheck.linkedElsewhere;
+
+  /// Received with the deposit this receipt recorded: re-stating it sends the amount alone, so the
+  /// server amends that deposit **in its own account**. `recordDeposit` would re-record it in the
+  /// source's current account, moving a past deposit after a change of bank (0.9.2 review). No
+  /// other deposit is offered beside it (the server would refuse one).
+  bool get _recordedHere => widget.paycheck.received && widget.paycheck.recordedTransaction;
+
+  /// The paycheck already has its deposit, and keeps it.
+  bool get _keepsDeposit => _alreadyHasDeposit || _recordedHere;
 
   @override
   void dispose() {
@@ -121,6 +134,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
             widget.paycheck.payDate,
             _amount.text,
             recordDeposit: _canRecord,
+            keepTransactionId: _alreadyHasDeposit ? widget.paycheck.transactionId : null,
             bankMatchToken: token,
             bankRowsDeclined: _bank.declined,
           );
@@ -163,7 +177,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
     final l = context.l10n;
     final online = canWriteNow(ref);
     final canRecord = _canRecord;
-    final mayRecord = canRecord || _alreadyHasDeposit;
+    final mayRecord = canRecord || _keepsDeposit;
     final account = ref
         .watch(accountsProvider)
         .data
@@ -208,13 +222,18 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
             enableSuggestions: false,
             decoration: InputDecoration(
               labelText: l.bills_income_receivedAmount,
-              helperText: l.bills_income_receivedAmountHint(widget.currency),
+              // Re-stating a received paycheck opens on what was recorded, not on the plan.
+              helperText: widget.paycheck.received
+                  ? l.bills_income_receivedAgainHint(widget.currency)
+                  : l.bills_income_receivedAmountHint(widget.currency),
               helperMaxLines: 3,
             ),
             validator: (value) => amountProblem(context, value),
             onChanged: (_) => setState(() {}),
           ),
           if (canRecord) CardNote(l.bills_phone_depositGoesTo(widget.accountName!)),
+          if (_recordedHere) CardNote(l.bills_income_keepsRecordedNote),
+          if (_alreadyHasDeposit) CardNote(l.bills_income_keepsLinkedNote),
           fieldGap,
           BankRowPicker(rows: _bank, enabled: !busy),
           FilledButton(
@@ -229,7 +248,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
           FilledButton(onPressed: null, child: Text(l.bills_income_receive)),
           fieldGap,
         ],
-        if (!_alreadyHasDeposit) ...[
+        if (!_keepsDeposit) ...[
           if (mayRecord || linking) fieldGap,
           OutlinedButton(
             style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
@@ -237,6 +256,88 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> wit
             child: Text(l.bills_income_useDeposit),
           ),
         ],
+        const OfflineNote(),
+      ],
+    );
+  }
+}
+
+/// Change the plan figure of one paycheck, from its *More* (bills-and-income.md, *One paycheck's
+/// own figures*). The amount opens on **that date's** planned amount, not the source's usual one,
+/// and is saved as pay from that pay date (ADR-0044): this paycheck and later ones plan it,
+/// earlier ones keep theirs, and **a pay change set for a later date is replaced**. The hint says
+/// both, and that no money moves (rule 13). Nothing is sent when the amount is unchanged.
+class PlannedPaycheckSheet extends ConsumerStatefulWidget {
+  const PlannedPaycheckSheet({
+    required this.name,
+    required this.source,
+    required this.paycheck,
+    super.key,
+  });
+
+  /// The source's name as shown, for the title.
+  final String name;
+  final IncomeSource source;
+  final Paycheck paycheck;
+
+  @override
+  ConsumerState<PlannedPaycheckSheet> createState() => _PlannedPaycheckSheetState();
+}
+
+class _PlannedPaycheckSheetState extends ConsumerState<PlannedPaycheckSheet> with SheetWrite {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _amount = TextEditingController(
+    text: trimAmount(widget.paycheck.plannedAmount),
+  );
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    if (sameAmount(_amount.text.trim(), widget.paycheck.plannedAmount)) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final l = context.l10n;
+    await write(() async {
+      await ref
+          .read(billsWriterProvider)
+          .changePlannedFrom(widget.source, widget.paycheck.payDate, _amount.text);
+      return l.bills_income_plannedChanged;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    return SheetFrame(
+      title: l.bills_income_receiveTitle(widget.name, context.date(widget.paycheck.payDate)),
+      busy: busy,
+      formKey: _form,
+      error: failure,
+      children: [
+        TextFormField(
+          controller: _amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(
+            labelText: l.bills_income_plannedAmount,
+            helperText: l.bills_income_plannedAmountHint,
+            helperMaxLines: 3,
+          ),
+          validator: (value) => amountProblem(context, value),
+        ),
+        fieldGap,
+        FilledButton(
+          onPressed: busy || !online ? null : _save,
+          child: Text(busy ? l.common_saving : l.common_save),
+        ),
         const OfflineNote(),
       ],
     );

@@ -20,10 +20,11 @@ import 'package:nightjar/l10n/gen/app_localizations.dart';
 /// Keeps this phone's card reminders in step with the server (money-flow.md, "Card reminders").
 ///
 /// Each sync reads `GET /api/card-reminders`, books one reminder per card per day for the unpaid
-/// items whose time is still to come (naming the card only with "Include names and amounts" on), and cancels every booked one that is no longer wanted: its item paid (on any
-/// device), the person signed out, a `VIEWER`, or reminders turned off. It runs at sign-in, after
-/// every write ([dataRevisionProvider]), when the app comes back to the front, and when the switch
-/// moves. A failed read keeps what is booked: the next sync decides again.
+/// items whose time is still to come (naming the card only when this phone's "Name the card in
+/// reminders" or the member's "Include names and amounts" is on), and cancels every booked one that
+/// is no longer wanted: its item paid (on any device), the person signed out, a `VIEWER`, or
+/// reminders turned off. It runs at sign-in, after every write ([dataRevisionProvider]), when the
+/// app comes back to the front, and when either switch moves. A failed read keeps what is booked: the next sync decides again.
 ///
 /// Permission is asked for the first time there is a reminder to book. Refusing it turns
 /// reminders off on this phone, so the person is never asked twice unless they turn them back on.
@@ -91,6 +92,7 @@ final cardReminderSyncProvider = Provider<void>((ref) {
     ..listen(appLockedProvider, (_, _) => openTapped())
     ..listen(sessionProvider, (_, _) => unawaited(sync()))
     ..listen(cardRemindersChoiceProvider, (_, _) => unawaited(sync()))
+    ..listen(cardReminderNamesProvider, (_, _) => unawaited(sync()))
     ..listen(dataRevisionProvider, (_, _) => unawaited(sync()));
   // Once this provider has built: a reminder that opened the app is handed over at once, and a
   // provider may not change another while it builds.
@@ -149,7 +151,8 @@ final RegExp _id = RegExp(r'^[0-9A-Za-z-]{1,64}$');
 Future<void> _syncOnce(Ref ref, ReminderPlatform platform) async {
   final session = ref.read(sessionProvider);
   final on = ref.read(cardRemindersChoiceProvider);
-  if (session is SessionStarting || on == null) return;
+  final namedHere = ref.read(cardReminderNamesProvider);
+  if (session is SessionStarting || on == null || namedHere == null) return;
   final api = ref.read(apiClientProvider);
   if (!on ||
       api == null ||
@@ -169,12 +172,14 @@ Future<void> _syncOnce(Ref ref, ReminderPlatform platform) async {
     return;
   }
   final summaries = summariesFor(due);
-  // Card names only when the member lets their messages say names and amounts, asked of the server
-  // each time so turning it off anywhere takes effect at the next sync: the lock screen shows this
-  // to anyone holding the phone. A failed read, or no copy of the accounts, keeps the text generic.
+  // Card names only when this phone's "Name the card in reminders" is on (#199), or else when the
+  // member lets their messages say names and amounts, asked of the server each time so turning it
+  // off anywhere takes effect at the next sync: the lock screen shows this to anyone holding the
+  // phone. Either one names the card; with this phone's on, the server is not asked. A failed read,
+  // or no copy of the accounts, keeps the text generic.
   final household = session.membership?.householdId;
   final names = <String, String>{
-    if (due.isNotEmpty && household != null && await _includeDetails(api))
+    if (due.isNotEmpty && household != null && (namedHere || await _includeDetails(api)))
       for (final account
           in await AccountsResource().cachedCopy(ref, household) ?? const <Account>[])
         account.id: account.name,

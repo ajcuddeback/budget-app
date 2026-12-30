@@ -92,9 +92,11 @@ unpaid for 5 days**. It doesn't show amounts or shops, so nobody glancing at you
 anything. Tap it to open the card's page. If several cards are due on the same day, Android stacks
 their reminders together.
 
-If you've turned on **Include names and amounts** in your notification settings (see
-[Get reminders on your phone](get-reminders-on-your-phone.md)), the reminder names the card
-instead, such as **Time to pay Travel Card**. Turn it off and the next reminder names no card.
+To see which card it is, turn on **Name the card in reminders** (below). The reminder then names
+the card, such as **Time to pay Travel Card** with **3 charges unpaid for 5 days**. It still never
+shows an amount. If you've turned on **Include names and amounts** in your notification settings
+(see [Get reminders on your phone](get-reminders-on-your-phone.md)), the card is named too. When
+both are off, the next reminder names no card.
 
 You get one reminder per card for each day's purchases, and none once they're paid. The first time
 there's something to remind you about, your phone asks whether Nightjar Budget may send notifications.
@@ -102,12 +104,25 @@ there's something to remind you about, your phone asks whether Nightjar Budget m
 To turn reminders off, or back on:
 
 1. In the mobile app, select **More**, then **Preferences**.
-2. Under **Notifications**, switch **Card reminders** off or on.
+2. Under **Reminders and calendars**, switch **Card reminders** off or on.
 
-   ![Preferences in the mobile app, with Card reminders switched on under Notifications.](../images/pay-a-credit-card--phone-reminders.png)
+   ![Preferences in the mobile app, with Card reminders switched on and Name the card in reminders off below it.](../images/pay-a-credit-card--phone-reminders.png)
 
    The setting is for this phone only. If you said no to notifications, the switch stays off and
    tells you to allow them in your phone's settings.
+
+To have reminders name the card:
+
+1. In the mobile app, select **More**, then **Preferences**.
+2. Under **Card reminders**, switch on **Name the card in reminders**.
+
+   It shows only while **Card reminders** is on.
+
+   ![Preferences in the mobile app, with Name the card in reminders switched on under Card reminders.](../images/pay-a-credit-card--phone-reminder-names.png)
+
+   The next reminder names the card. Anyone who picks up your phone can read it on the lock
+   screen, so it's off at first. This setting is for this phone only: your other phones and the
+   people you share the household with each choose for themselves.
 
 A **viewer** doesn't get reminders, because they can't pay the card.
 

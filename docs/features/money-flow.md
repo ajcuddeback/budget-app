@@ -249,13 +249,17 @@ Phone only: the web shows no notifications, so it has no switch.
 
 - At **9 am, 5 days after a card item's date** (in the phone's time zone), the phone shows **one
   notification per card for that day**, however many of its items fall due then (0.9.1; before,
-  one per item, which stacked three identical notifications for three charges). What it says
-  follows the member's **Include names and amounts** (notifications.md), read from the server at
-  each sync:
-  - **On:** *"Time to pay {card name}"* / *"3 charges unpaid for 5 days"* (*"1 charge …"* for one).
-    The name comes from the phone's cached accounts; with no cached copy, the text is as for off.
-  - **Off** (the default), or the setting can't be read: *"Time to pay a card"* / *"3 card charges
-    unpaid for 5 days"*. No card named, because the lock screen shows it to whoever holds the phone.
+  one per item, which stacked three identical notifications for three charges). Whether it names
+  the card follows **either** of two switches (0.9.2, #199; the owner's request, the OR the
+  recommended reading): this phone's own **Name the card in reminders** (below), or the member's
+  server-side **Include names and amounts** (notifications.md), read from the server at each sync
+  when this phone's switch is off:
+  - **Named** (either on): *"Time to pay {card name}"* / *"3 charges unpaid for 5 days"*
+    (*"1 charge …"* for one). The name comes from the phone's cached accounts; with no cached copy,
+    the text is as for not named.
+  - **Not named** (both off, the default; or this phone's is off and the server's can't be read):
+    *"Time to pay a card"* / *"3 card charges unpaid for 5 days"*. No card named, because the lock
+    screen shows it to whoever holds the phone.
   - **Never an amount or payee**, in either case: the API does not send them.
   On Android it may arrive a little after 9 (an inexact alarm); never before.
 - **Grouped:** every card reminder shares one notification group (Android group key, iOS thread).
@@ -265,8 +269,18 @@ Phone only: the web shows no notifications, so it has no switch.
 - Tapping a card's reminder opens the card's page, with the items, their ages and **Pay from…**.
 - Once per card and day at most, and none once all of that day's items on it are paid, on this
   phone or anywhere else. Paying one of several lowers the count at the next sync.
-- **Preferences → Notifications → Card reminders** turns it off or on, for this phone only. It is on by
-  default. A `VIEWER` is not offered it and gets none: there is nothing they could pay. It sits in
+- **Preferences → Reminders and calendars → Card reminders** turns it off or on, for this phone
+  only. It is on by default.
+- **Name the card in reminders** (0.9.2, #199) sits under it, shown only while Card reminders is
+  on: *"Shows the card's name on your lock screen, never amounts. This phone only."* **Off by
+  default** (lock-screen privacy), kept on this phone only (a one-word file in Application
+  Support beside the Card reminders choice, `budget_owl.card_reminder_names`; not wiped by a
+  sign-out, never sent to the server). Moving it syncs at once, so the booked reminders change
+  text straight away. The web has no such switch, as it has no card reminders; no server change.
+  Why a phone switch and not only the server's: *Include names and amounts* is off by default and
+  shown only once server notifications are set up, so most people saw *"Time to pay a card"* with
+  no way to choose otherwise. Either one on names the card; turning this one off does not hide a
+  name the server's setting asks for. A `VIEWER` is not offered it and gets none: there is nothing they could pay. It sits in
   the same card as the server's notifications (notifications.md, ADR-0074), whose row is named
   **Bills, debts and bank sync**: one place for every nudge, two rows that each say what they
   cover. The server sends no alert about card charges, so nothing is reminded of twice.
@@ -282,9 +296,10 @@ by card and reminder day, books (again, which replaces it) one reminder for each
 summary for each time with two or more, and cancels every booked one no longer wanted. A
 reminder's id is FNV-1a over `card|{accountId}|{reminder day}`, a summary's over
 `summary|{reminder day}`, so the same card and day keep one id on every sync. When there is
-something to book, the sync also reads `GET /api/notification-settings` for `includeDetails`, and
-the accounts only from the phone's own cache (no request). A sync runs at sign-in, after
-every write, when the app comes back to the front, and when the switch moves. Signing out, a
+something to book and this phone's *Name the card in reminders* is off, the sync also reads
+`GET /api/notification-settings` for `includeDetails`; when either names the card, it reads the
+accounts only from the phone's own cache (no request). A sync runs at sign-in, after
+every write, when the app comes back to the front, and when either switch moves. Signing out, a
 `VIEWER` or the switch off cancels every one. A failed read keeps what is booked.
 
 - **Once at most, with nothing remembered:** a reminder whose time has passed is never booked, so
@@ -314,8 +329,10 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   request), so there is none to forge. A stranger: `401` (the `Authorization*IT` sweeps). A `VIEWER` reading it:
   allowed, as the card pages are; the phone books nothing for them. Size: at most 200 rows from a
   one-week window. The lock screen: generic text naming no card unless the member has turned on
-  *Include names and amounts*, which they set for exactly this; read fresh at each sync, so turning
-  it off takes effect at the next one, and a failed read counts as off. A forged tap: any Android app can
+  *Include names and amounts*, which they set for exactly this, or this phone's *Name the card in
+  reminders* (#199), which the person holding the phone turned on for this phone alone; both off
+  by default, the server's read fresh at each sync, so turning it off takes effect at the next one,
+  and a failed read counts as off. Neither ever adds an amount. A forged tap: any Android app can
   send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
   it is shaped like an id, and the card page resolves it through the household like any other id
   (`404` otherwise). It opens nothing before sign-in or behind the app lock, the gate a share
@@ -327,14 +344,17 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   (nothing is written).
 - **Controls:** `CardService.reminders` resolves the household with `requireMembership`;
   `CardItemPaymentRepository.unpaidItemsSince` filters `householdId` on `t` and `a`; the response
-  record has three fields; the sync's text is fixed strings plus, only with the member's *Include
-  names and amounts* on, the card's name and a count of charges; a tap passes
+  record has three fields; the sync's text is fixed strings plus a count of charges and, only with
+  the member's *Include names and amounts* or this phone's *Name the card in reminders* on, the
+  card's name; a tap passes
   `canOpenFromOutside` and an id-shaped check before it opens anything; no push service, no background
   work, no exact-alarm permission, receivers not exported (`platform_config_test`).
 - **Tests:** `CardReminderIT` (window, newest first, the three fields, paid and part-paid, undo,
   open cards only, `card_items_since`, empty, every role on the session and the phone, `401`);
   the `Authorization*IT` sweeps; `card_reminders_test.dart` (times across month ends and a leap day, once
-  only, grouping by card and day, a charge paid since, a day boundary, ids, both privacy modes, the
+  only, grouping by card and day, a charge paid since, a day boundary, ids, both privacy modes, this
+  phone's naming switch on and off and either switch naming the card, the switch in Preferences
+  (off at first, only while reminders are on, hidden from a `VIEWER`), the
   summary, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
   once, a refusal, a failed read, a pass that fails during sign-out, the tap, a tap that opened the
   app, a tap behind the lock, a payload that is not an id); `platform_config_test` (permissions, receivers, the iOS
@@ -347,6 +367,10 @@ Nothing on the server changes meaning and nothing is stored. An older phone neve
 read. A new phone against an older server gets a `404`, which it takes as a failed read, so it
 books nothing. At the first sync after the new APK, unpaid items from the last 5 days get
 reminders; older ones get none.
+
+0.9.2's *Name the card in reminders* needs nothing from the server and stores nothing on it: an
+updated phone starts with it off, so its reminders read exactly as before until the person turns
+it on.
 
 ## Credit limits and usage (#64, #31 parts 1–2, 0.7.0)
 

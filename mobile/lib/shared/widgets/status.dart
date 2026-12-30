@@ -48,9 +48,20 @@ class StaleBanner extends ConsumerWidget {
 
 /// A quiet strip at the top of a screen: a stale label, an offline note, a notice.
 class NoticeBanner extends StatelessWidget {
-  const NoticeBanner({required this.text, this.icon, this.success = false, this.action, super.key});
+  const NoticeBanner({
+    required this.text,
+    this.title,
+    this.icon,
+    this.success = false,
+    this.action,
+    super.key,
+  });
 
   final String text;
+
+  /// A short heading above [text], for a notice that needs one ("Budget Owl is now Nightjar
+  /// Budget").
+  final String? title;
   final IconData? icon;
   final bool success;
 
@@ -90,7 +101,21 @@ class NoticeBanner extends StatelessWidget {
               Icon(icon, size: 20, color: c.ink),
               const SizedBox(width: SpaceTokens.s2),
             ],
-            Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+            Expanded(
+              child: title == null
+                  ? Text(text, style: Theme.of(context).textTheme.bodyMedium)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: SpaceTokens.s1,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(title!, style: Theme.of(context).textTheme.titleMedium),
+                        ),
+                        Text(text, style: Theme.of(context).textTheme.bodyMedium),
+                      ],
+                    ),
+            ),
             if (action case final action?) ...[const SizedBox(width: SpaceTokens.s2), action],
           ],
         ),

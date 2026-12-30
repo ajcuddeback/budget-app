@@ -1105,6 +1105,12 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
 
 **Where statement names are set** (web and phone):
 
+- **Rules** (#196, [rules.md](rules.md)): every bill's names, under *It pays a bill*, each with what
+  it matched lately. Edit and Delete there change one name through its own route (below), never
+  the whole list, so a name added meanwhile is kept. A card's bill says the card payment marks it.
+- **The phone's bill form** will not send the list back while a name has a kind it cannot read (a
+  server a release ahead): it says so rather than rewrite that name as *contains*.
+
 - **The bill form**: *How it shows on your statement*, one text box (the bill's first name), with
   a live preview 300 ms after typing of the recent money-out rows it matches (*"Matches 3 recent
   rows, like TECO PEOPLES GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind
@@ -1158,6 +1164,8 @@ another household's is `404`; writes are `OWNER`/`MEMBER`, `requireWriteAccess` 
 |---|---|---|
 | `GET` | `/api/bills/{id}/statement-names` | The bill's names |
 | `PUT` | `/api/bills/{id}/statement-names` | `{names: [{matchText, matchKind?, accountId?}]}`, at most 10, replaces them |
+| `PATCH` | `/api/bills/{billId}/statement-names/{nameId}` | `{matchText, matchKind?, accountId?}`: that one name, the others untouched; a copy becomes a plain name and its charge rule goes (#196) |
+| `DELETE` | `/api/bills/{billId}/statement-names/{nameId}` | That one name, with its charge rule if a copy. `204` (#196) |
 | `POST` | `/api/bills/{id}/statement-names` | One more, `{matchText, matchKind?, accountId?, transactionId?}`; with a row, decides it at once |
 | `POST` | `/api/statement-names/preview` | `{matchText, matchKind?, accountId?}`: up to 5 money-out rows of the last 120 days it matches, and how many. Writes nothing; any member. A `POST` so the text being typed never lands in a URL |
 | `GET` | `/api/bill-matches` | `{marked: [...], asks: [...], asksTotal}`: unreviewed marks, open questions (at most 50) |
@@ -2029,3 +2037,68 @@ Where it reads the sections above differently, and why:
   moves."* (`bills.suggest.note`, the suggestion's amount and cadence words) under its answers, tied
   to **Add it**; a `VIEWER`, who has no answers, has no note (CLAUDE.md #13).
 - **Not yet:** the screenshot recapture (one pass at the end of 0.9.0).
+
+### One paycheck's own figures (0.9.2)
+
+The owner's report: a paycheck's *More* (*"Austin SOHO · Dec 2, 2026"*) listed only the source's
+facts (*"Each time $3,976.05"*, the terms in effect at the month's end), and its one **Edit** opened
+the whole source on that amount, while the date planned $4,270.00 under an earlier dated change of
+pay and received $4,269.98. There is **no per-date override** in the model: a paycheck's
+`plannedAmount` is the terms in effect on its pay date (ADR-0044), its received figure is its
+receipt. What regressed in the redesign (phone `30f0882e`, web `4b585316`) was where the date's own
+figures show: before it, each source card listed its paychecks with *Planned* and *Received* side by
+side and kept **Edit** on the source's header; the redesign put the source's facts and Edit under a
+heading naming one date. Neither client ever had a per-paycheck change, so changing what arrived took
+Undo and Received again.
+
+- **The facts start with the date's own figures**: *"Planned {amount}"* (`plannedAmount`) and, once
+  received, *"Received {amount}"* (`receivedAmount`), then the source's facts as before.
+- **Change the amount received** (a received paycheck): the existing Received sheet or dialog,
+  opened on `receivedAmount` with *"Prefilled with what you recorded…"*. What it sends depends on
+  the deposit the paycheck already has (fixed after the 0.9.2 money review):
+  - **One the receipt recorded** (`recordedTransaction`): `{receivedAmount, requireDeposit}`, **no
+    `recordDeposit`**. The server's "absent" branch amends that deposit **in its own account**.
+    `recordDeposit: true` would delete it and record it again in the source's *current* account, so
+    a December paycheck corrected after direct deposit moved from SoFi to Chase would move its money
+    to Chase. *"The deposit stays in its account. Its amount changes to match."* No other deposit
+    is offered beside it, and a source with no account now can still correct it.
+  - **One it is only linked to**: `{receivedAmount, transactionId: <the same one>,
+    requireDeposit}`. The link stays and no money moves (the deposit is the ledger's). Without the
+    `transactionId` the server reads a receipt with no deposit and refuses it (`422
+    paycheck-needs-deposit`). *"The linked transaction isn't changed. Only this paycheck's figure
+    is."*
+  - **None** (*No deposit*): as Received, `recordDeposit: true`, which records one at the new
+    amount in the source's account (or *Use a deposit already recorded*).
+  - `IncomeDepositIT` asserts both accounts' balances after a change of account, the linked case,
+    and the no-deposit case.
+- **Change the planned amount** (not received, active, fixed pay): a one-field sheet or dialog,
+  *"Planned for this paycheck"*, opened on that date's `plannedAmount`. It saves the source `PATCH`
+  `{version, amount, effectiveFrom: payDate}`: this paycheck and later ones plan it, earlier ones
+  keep theirs, and **terms that start on or after the date are deleted** (`IncomeService` replaces
+  them), so a pay change already set for a later date is gone. The hint says it outright: *"This
+  and later paychecks plan this. Any later pay change is replaced. No money moves."* An unchanged
+  amount sends nothing. **No `payKind`** is sent, so the server's guard refuses an amount that would
+  replace hourly pay set for a later date (`409 income-pay-kind-required`, shown as *"That pay is
+  hourly, so a single amount can't replace it. Nothing was saved."*). Hourly sources are not offered
+  it: their figure is rate × hours, not an amount to type.
+  - **Not built: asking before a later pay change is replaced.** The clients cannot see later terms
+    (an income source has no terms endpoint or `nextTermsChange`). An additive field would do it,
+    but every committed phone fixture with an income response would need regenerating, which needs
+    Docker; left for after 0.9.2, with the wording above in its place.
+- **A `VIEWER`** sees the date's figures and neither change (tests on both clients).
+- **From a paycheck, Edit reads *"Edit the whole schedule"***; a source with no paycheck this month
+  keeps **Edit**.
+- **No server change**; no new field. A phone a release behind keeps its two actions.
+- **A true one-off figure for one date** (a bonus on one paycheck, nothing after it) is not in the
+  model. It would need a per-paycheck plan row and an ADR; not built.
+
+Two figures from the owner's screenshots, checked against the code:
+
+- **"Counting from Dec 30, 2026"** is the stored fortnightly anchor. Neither client nor the server
+  moves it on save: the form sends the schedule only when it differs (`sameSchedule`) and the server
+  re-anchors nothing. A future anchor is harmless here: `Recurrence` steps from it in both
+  directions (`floorMod`), so Dec 2, 16 and 30 are the same Wednesdays, and an income source, unlike
+  a bill, takes no start date from its anchor, so no earlier paycheck is hidden.
+- **"Expected this month $12,222.08"** is `expectedForPeriod`: received amounts plus the plan figure
+  of each paycheck not received, each date's own. $4,269.98 (Dec 2) + $3,976.05 (Dec 16) + $3,976.05
+  (Dec 30, planned) = $12,222.08, not 3 × $3,976.05 = $11,928.15.

@@ -11,9 +11,25 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-29
+
+### What's new
+
 - **Budget Owl is now called Nightjar Budget.** Your data, server and sign-in stay exactly the same.
 - **The phone app is now Nightjar.** Install it once as a new app, sign in, then remove Budget Owl: the user guide's "Move to the Nightjar app" page shows how.
-- **A new app icon and a new mascot**: a little nightjar under a coin moon, for Nightjar Budget, on the web, Android and iPhone.
+- **A new app icon and a new mascot**: a little nightjar under a coin moon, for Nightjar Budget, on the web and on phones.
+
+## [0.9.2] - 2026-12-29
+
+### What's new
+
+- **One place for all your rules**, in More: what gets a category, which charges pay a bill, and bank answers, with what each matched lately. (#196)
+- **Card reminders can name the card.** Turn on Name the card in reminders on your phone to see which card it is. Amounts never show.
+- **Moving to Nightjar Budget.** Once your server becomes Nightjar Budget, this phone app says so and shows how to switch to the new app.
+
+### Fixed
+
+- **One paycheck, its own amount.** Changing a paycheck starts from the amount you set or received for that date, not the usual amount.
 
 ## [0.9.1] - 2026-12-29
 

@@ -227,10 +227,12 @@ void main() {
       String state = 'card-interest',
       String who = 'owner',
       bool on = true,
+      bool named = false,
       void Function(TestPhone phone)? setup,
     }) async {
       final server = FixtureServer.load('cards', state: state);
-      final phone = TestPhone(server: server, cardReminders: on)..signedIn(who);
+      final phone = TestPhone(server: server, cardReminders: on, cardReminderNames: named)
+        ..signedIn(who);
       setup?.call(phone);
       final container = await pumpApp(tester, phone);
       await settle(tester);
@@ -283,6 +285,48 @@ void main() {
       final hidden = phone.reminders.bookedReminders.values.single;
       expect(hidden.title, 'Time to pay a card');
       expect(hidden.body, '1 card charge unpaid for 5 days');
+    });
+
+    // #199: this phone's own "Name the card in reminders", off by default.
+    testWidgets("names the card with this phone's switch on, without asking the server", (
+      tester,
+    ) async {
+      final (server, phone, container) = await start(tester, named: true);
+      var details = false;
+      server.intercept = (method, uri, body) => uri.path == '/api/notification-settings'
+          ? (status: 200, body: _settings(includeDetails: details))
+          : null;
+      final accounts = container.listen(accountsProvider, (_, _) {});
+      await settle(tester);
+      accounts.close();
+
+      await resync(tester, container);
+      final named = phone.reminders.bookedReminders.values.single;
+      expect(named.title, 'Time to pay Travel Card');
+      expect(named.body, '1 charge unpaid for 5 days');
+      // Never an amount: only the name and the count.
+      expect('${named.title} ${named.body}', isNot(contains(RegExp(r'\d+\.\d'))));
+      expect(
+        server.served,
+        isNot(contains('GET /api/notification-settings')),
+        reason: "with this phone's switch on, the server's setting is not needed",
+      );
+
+      // Turned off here, with the server's setting off too: the next sync names no card.
+      await tester.runAsync(
+        () => container.read(cardReminderNamesProvider.notifier).choose(on: false),
+      );
+      await settle(tester);
+      final hidden = phone.reminders.bookedReminders.values.single;
+      expect(hidden.title, 'Time to pay a card');
+      expect(hidden.body, '1 card charge unpaid for 5 days');
+      final stored = File('${phone.supportDirectory.path}/${CardReminderNamesNotifier.fileName}');
+      expect(await tester.runAsync(stored.readAsString), 'off');
+
+      // Either switch names it: the server's on, this phone's off.
+      details = true;
+      await resync(tester, container);
+      expect(phone.reminders.bookedReminders.values.single.title, 'Time to pay Travel Card');
     });
 
     testWidgets('stacks two cards under one summary, and drops it once one card is paid', (
@@ -541,11 +585,51 @@ void main() {
         expect(phone.reminders.bookedReminders, isEmpty);
       });
 
+      Finder namesSwitch() => find.descendant(
+        of: find.ancestor(
+          of: find.text('Name the card in reminders'),
+          matching: find.byType(SettingsRow),
+        ),
+        matching: find.byType(Switch),
+      );
+
+      testWidgets('naming the card is off at first, says it is this phone only, and names it', (
+        tester,
+      ) async {
+        final (_, phone, container) = await start(tester);
+        final accounts = container.listen(accountsProvider, (_, _) {});
+        await settle(tester);
+        accounts.close();
+        await openPreferences(tester);
+        await revealIn(tester, find.text('Name the card in reminders'));
+
+        expect(tester.widget<Switch>(namesSwitch()).value, isFalse);
+        expect(
+          find.text("Shows the card's name on your lock screen, never amounts. This phone only."),
+          findsOneWidget,
+        );
+        expect(phone.reminders.bookedReminders.values.single.title, 'Time to pay a card');
+
+        await tapVisible(tester, namesSwitch());
+
+        expect(tester.widget<Switch>(namesSwitch()).value, isTrue);
+        expect(phone.reminders.bookedReminders.values.single.title, 'Time to pay Travel Card');
+      });
+
+      testWidgets('naming the card is offered only while reminders are on', (tester) async {
+        await start(tester, on: false);
+        await openPreferences(tester);
+        await revealIn(tester, find.text('Card reminders'));
+
+        expect(find.text('Name the card in reminders'), findsNothing);
+      });
+
       testWidgets('a VIEWER is not offered the switch', (tester) async {
         await start(tester, state: 'card-viewer', who: 'viewer');
         await openPreferences(tester);
 
         expect(find.text('Card reminders'), findsNothing);
+        expect(find.text('Name the card in reminders'), findsNothing);
       });
     });
   });

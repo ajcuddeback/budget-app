@@ -49,6 +49,10 @@ final class BankPairsWriter {
     idempotent: true,
   );
 
+  /// Takes back a remembered `NONE` / `OUTSIDE` (the Rules screen's *Ask again*, #196): the row
+  /// is matched, and asked about, again.
+  Future<void> forget(String transactionId) => _write('DELETE', _row(transactionId));
+
   Future<void> undo(String id) =>
       _write('POST', '/api/bank-pairs/${Uri.encodeComponent(id)}/undo', body: {}, idempotent: true);
 

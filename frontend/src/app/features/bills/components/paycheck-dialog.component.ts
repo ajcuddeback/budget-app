@@ -16,6 +16,7 @@ import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { trimAmount } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
@@ -40,8 +41,13 @@ export type DepositChoice =
   | { kind: 'link'; transactionId: string }
   /** Use the row the bank already brought in (rule 30). */
   | { kind: 'bank'; token: string }
-  /** A deposit is already behind it (linked by hand); only the amount is corrected. */
-  | { kind: 'keep' };
+  /**
+   * A deposit is already behind it, and only the amount is corrected. A deposit it is only
+   * linked to goes back as `transactionId`, so the link stays and no money moves; one it recorded
+   * is amended where it is, by the amount alone (no `recordDeposit`, which would re-record it in
+   * the source's current account).
+   */
+  | { kind: 'keep'; transactionId?: string };
 
 /** What the dialog hands back. */
 export interface PaycheckSubmission {
@@ -60,7 +66,7 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
         ...(submission.deposit.bankRowsDeclined ? { bankRowsDeclined: true } : {}),
       };
     case 'link':
-      // The deposit's own amount is the paycheck's, so none is sent beside it.
+      // No amount is sent: the server takes the plan figure, not the deposit's own amount.
       return { transactionId: submission.deposit.transactionId, requireDeposit: true };
     case 'bank':
       return {
@@ -69,7 +75,13 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
         requireDeposit: true,
       };
     case 'keep':
-      return { receivedAmount: submission.receivedAmount, requireDeposit: true };
+      return {
+        receivedAmount: submission.receivedAmount,
+        ...(submission.deposit.transactionId
+          ? { transactionId: submission.deposit.transactionId }
+          : {}),
+        requireDeposit: true,
+      };
   }
 }
 
@@ -79,7 +91,8 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
  * Receiving means money arrived, so it **records the deposit in the source's account** or **uses a
  * deposit already recorded** (#115). There is no third choice of ticking it with nothing behind it.
  * The amount opens filled in with the plan figure (for an hourly wage, the low end), and is the
- * thing to correct when recording; a deposit that is used brings its own amount.
+ * thing to correct when recording. A deposit that is used is linked with no amount sent, and the
+ * paycheck then counts the plan figure (a follow-up: it should count the deposit's).
  *
  * A paycheck whose deposit is a transaction this receipt did not record keeps it, and only the
  * amount can change. With no account on the source, the choice is the deposit already recorded.
@@ -166,8 +179,25 @@ export class PaycheckDialogComponent {
       paycheck.received && paycheck.transactionId !== null && paycheck.recordedTransaction !== true
     );
   });
-  protected readonly canRecord = computed(() => this.accountName() !== null && !this.linkedOnly());
-  protected readonly canLink = computed(() => !this.linkedOnly());
+  /** Received with the deposit this receipt recorded: re-stating it amends that one (ADR-0045). */
+  private readonly recordedHere = computed(() => {
+    const paycheck = this.paycheck();
+    return paycheck.received && paycheck.recordedTransaction === true;
+  });
+  /** Record a new deposit: never beside one it already has. */
+  protected readonly canRecord = computed(
+    () => this.accountName() !== null && !this.linkedOnly() && !this.recordedHere(),
+  );
+  /** No other deposit is offered beside one already behind it: the server would refuse it. */
+  protected readonly canLink = computed(() => !this.linkedOnly() && !this.recordedHere());
+  /** What happens to the deposit it already has, when only the amount is corrected. */
+  protected readonly keepsNoteKey = computed<MessageKey | null>(() =>
+    this.linkedOnly()
+      ? 'bills.income.keepsLinkedNote'
+      : this.recordedHere()
+        ? 'bills.income.keepsRecordedNote'
+        : null,
+  );
   protected readonly linking = computed(() => this.canLink() && this.mode() === 'link');
 
   /** Asked once a paycheck; a new paycheck asks again. */
@@ -278,11 +308,16 @@ export class PaycheckDialogComponent {
     const [token] = this.bankTokens();
     this.submitted.emit({
       receivedAmount,
+      // A deposit already behind it keeps it (0.9.2 review): one only linked goes back by id, and
+      // one this receipt recorded is amended in its own account by the amount alone. Recording
+      // it again would move a past deposit to the source's current account.
       deposit: this.linkedOnly()
-        ? { kind: 'keep' }
-        : token
-          ? { kind: 'bank', token }
-          : { kind: 'record', ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}) },
+        ? { kind: 'keep', transactionId: this.paycheck().transactionId ?? undefined }
+        : this.recordedHere()
+          ? { kind: 'keep' }
+          : token
+            ? { kind: 'bank', token }
+            : { kind: 'record', ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}) },
     });
   }
 }

@@ -47,6 +47,8 @@
   <Match>
     <Or>
       <Class name="com.budgetowl.rule.persistence.RuleLedger"/>
+      <!-- #196: the Rules page's reads; the same injected JdbcTemplate. -->
+      <Class name="com.budgetowl.rule.persistence.RuleOverviewLedger"/>
       <Class name="com.budgetowl.bill.persistence.RecurringLedger"/>
       <!-- #166: the rows "Same one?" and the balance gap read; the same injected JdbcTemplate. -->
       <Class name="com.budgetowl.bank.persistence.RecordedRows"/>

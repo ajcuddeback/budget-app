@@ -212,6 +212,19 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // #199: this phone names the card in its reminders.
+  Scenario('preferences-card-reminder-names', const [light, dark, large], (tester, v) async {
+    final phone = TestPhone(
+      server: FixtureServer.load('cards', state: 'card-interest'),
+      cardReminderNames: true,
+    )..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'More');
+    await tapText(tester, 'Preferences');
+    await revealIn(tester, find.text('Name the card in reminders'));
+    return phone;
+  }),
+
   // Turned on where the phone refuses notifications: the switch stays off and says why.
   Scenario('preferences-card-reminders-refused', bothThemes, (tester, v) async {
     final phone = await openFromMore(

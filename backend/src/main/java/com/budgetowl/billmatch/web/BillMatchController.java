@@ -19,7 +19,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -451,6 +453,27 @@ public class BillMatchController {
                 names.replace(caller.userId(), billId, inputs).stream()
                         .map(NameResponse::of)
                         .toList());
+    }
+
+    /**
+     * One name changed, the bill's others untouched (#196): the Rules page never rewrites names it
+     * is not changing, so one added meanwhile by another member or a sync is kept.
+     */
+    @PatchMapping("/api/bills/{billId}/statement-names/{nameId}")
+    NameResponse edit(
+            TransportAuthentication caller,
+            @PathVariable UUID billId,
+            @PathVariable UUID nameId,
+            @Valid @RequestBody NameRequest request) {
+        return NameResponse.of(names.edit(caller.userId(), billId, nameId, request.input()));
+    }
+
+    /** One name removed, the bill's others untouched (#196). */
+    @DeleteMapping("/api/bills/{billId}/statement-names/{nameId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(
+            TransportAuthentication caller, @PathVariable UUID billId, @PathVariable UUID nameId) {
+        names.delete(caller.userId(), billId, nameId);
     }
 
     @PostMapping("/api/bills/{billId}/statement-names")
