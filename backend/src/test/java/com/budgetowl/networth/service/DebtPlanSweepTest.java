@@ -82,7 +82,7 @@ class DebtPlanSweepTest {
                         null,
                         false,
                         always(USD, "4790.00"),
-                        d("2026-03-01"));
+                        CountedDays.EVERY_DAY.takenOverBetween(d("2026-03-01"), null));
         PlanDebt followed =
                 new PlanDebt(
                         UUID.randomUUID(),
@@ -101,6 +101,52 @@ class DebtPlanSweepTest {
         assertThat(DebtPlanSweep.on(inputs, d("2026-03-01")).get(USD).amount())
                 .as("from then, the card alone: never both")
                 .isEqualByComparingTo("4812.40");
+    }
+
+    @Test
+    void a_debt_put_back_after_its_follower_left_counts_again_from_that_day_and_never_beside_it() {
+        AccountSeries card =
+                new AccountSeries(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        AccountType.CREDIT_CARD,
+                        USD,
+                        new BigDecimal("-4812.40"),
+                        d("2026-03-01"),
+                        true,
+                        new java.util.TreeMap<>());
+        PlanDebt putBack =
+                new PlanDebt(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        USD,
+                        null,
+                        d("2026-01-01"),
+                        null,
+                        true,
+                        always(USD, "4790.00"),
+                        CountedDays.EVERY_DAY.takenOverBetween(d("2026-03-01"), d("2026-07-10")));
+        PlanDebt removed =
+                new PlanDebt(
+                        UUID.randomUUID(),
+                        "Store Card",
+                        USD,
+                        card,
+                        d("2026-03-01"),
+                        null,
+                        false,
+                        null,
+                        CountedDays.until(d("2026-07-10")));
+        Inputs inputs = new Inputs(List.of(putBack, removed));
+
+        assertThat(DebtPlanSweep.on(inputs, d("2026-02-28")).get(USD).amount())
+                .isEqualByComparingTo("4790.00");
+        assertThat(DebtPlanSweep.on(inputs, d("2026-07-09")).get(USD).amount())
+                .as("while the card-backed debt was in the plan, the card alone")
+                .isEqualByComparingTo("4812.40");
+        assertThat(DebtPlanSweep.on(inputs, d("2026-07-10")).get(USD).amount())
+                .as("from the day it left, the debt put back, as the plan counts it today")
+                .isEqualByComparingTo("4790.00");
     }
 
     @Test

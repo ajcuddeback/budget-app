@@ -2,11 +2,23 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.Money;
+import com.budgetowl.networth.service.DebtPlanSweep;
+import com.budgetowl.networth.service.NetWorthHistoryEngine;
+import com.budgetowl.networth.service.NetWorthSweep;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -33,7 +45,10 @@ class DebtFollowsCardIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    private static final Currency GBP = Currency.getInstance("GBP");
+
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private NetWorthHistoryEngine engine;
 
     private static String today() {
         return LocalDate.now(ZoneOffset.UTC).toString();
@@ -211,6 +226,110 @@ class DebtFollowsCardIT extends ApiTestBase {
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo("1904.00");
     }
 
+    /**
+     * The reverse of the test above (finding 2): the old debt put back and removed again, then the
+     * card-backed debt put back. The archived old debt held the bill, so before the fix the bill
+     * paid a debt nobody plans, the card's minimum was counted beside it, and a card payment marked
+     * nothing.
+     */
+    @Test
+    void putting_the_card_backed_debt_back_after_the_old_one_takes_the_bill_back_from_it() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Store Card", "-1000.00");
+        UUID checking = account(owner, "Checking", "CHECKING", "2000.00");
+        ApiResponse madeBill =
+                owner.post(
+                        "/api/bills",
+                        """
+                        {"name":"Store Card payment","expectedAmount":"96.00",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                        """);
+        UUID bill = UUID.fromString(madeBill.stringField("id"));
+        UUID handKept = createDebt(owner, "Store Card", "950.00", "24.99", "96.00", bill);
+        String period = YearMonth.now(ZoneOffset.UTC).toString();
+        ApiResponse before = owner.get("/api/periods/" + period + "/summary");
+        UUID now = UUID.fromString(follow(owner, handKept, card).stringField("id"));
+        assertThat(owner.post("/api/debts/" + now + "/archive", "").status()).isEqualTo(200);
+        assertThat(owner.post("/api/debts/" + handKept + "/unarchive", "").status()).isEqualTo(200);
+        assertThat(owner.post("/api/debts/" + handKept + "/archive", "").status()).isEqualTo(200);
+
+        ApiResponse back = owner.post("/api/debts/" + now + "/unarchive", "");
+
+        assertThat(back.status()).as(back.body()).isEqualTo(200);
+        assertThat(back.stringField("billId"))
+                .as("the bill pays the card-backed debt's minimum again")
+                .isEqualTo(bill.toString());
+        assertThat(owner.get("/api/debts/" + handKept).body()).contains("\"billId\":null");
+        ApiResponse after = owner.get("/api/periods/" + period + "/summary");
+        assertThat(after.stringField("debtMinimumsNotInBills"))
+                .as("the minimum is the bill's, not counted beside it")
+                .isEqualTo(before.stringField("debtMinimumsNotInBills"));
+        assertThat(after.stringField("left")).isEqualTo(before.stringField("left"));
+
+        ApiResponse paid =
+                owner.post(
+                        "/api/accounts/" + card + "/card-payments",
+                        "{\"fromAccountId\":\"%s\",\"amount\":\"96.00\",\"date\":\"%s\",\"itemIds\":[]}"
+                                .formatted(checking, today()));
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND status = 'PAID'",
+                                Long.class,
+                                bill))
+                .as("a payment into the card marks the bill that pays its debt")
+                .isEqualTo(1L);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("1904.00");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("-904.00");
+        assertThat(owner.get("/api/debts/" + now).stringField("balance")).isEqualTo("904.0000");
+    }
+
+    /**
+     * Finding 1: follow, remove the card-backed debt, put the old one back. Today's net worth and
+     * the plan count the old debt, and so must the histories: before the fix the archived follower
+     * still took the old debt over from the card's first known day, today included, so every day
+     * the history rebuilt from then left it out. Read from the engine the rebuild runs, for today,
+     * because the histories' own last point is the live figure and could not disagree.
+     */
+    @Test
+    void after_the_card_backed_debt_leaves_and_the_old_one_comes_back_the_histories_count_it() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Store Card", "-1000.00");
+        UUID handKept = handKept(owner, "Store Card", "950.00", null);
+        UUID now = UUID.fromString(follow(owner, handKept, card).stringField("id"));
+        assertThat(owner.post("/api/debts/" + now + "/archive", "").status()).isEqualTo(200);
+        assertThat(owner.post("/api/debts/" + handKept + "/unarchive", "").status()).isEqualTo(200);
+        UUID household = householdOf(handKept);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+
+        BigDecimal[] history = new BigDecimal[2];
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            NetWorthHistoryEngine.Loaded loaded = engine.loadBoth(household);
+                            history[0] =
+                                    NetWorthSweep.on(loaded.netWorth(), today)
+                                            .counted()
+                                            .debts()
+                                            .amount();
+                            history[1] =
+                                    DebtPlanSweep.on(loaded.plan(), today)
+                                            .getOrDefault(GBP, Money.zero(GBP))
+                                            .amount();
+                        });
+
+        assertThat(debtsInNetWorth(owner))
+                .as("the old debt is back; the card's debt is out")
+                .isEqualByComparingTo("950.00");
+        assertThat(history[0])
+                .as("net worth's history on today, as the rebuild reads it")
+                .isEqualByComparingTo(debtsInNetWorth(owner));
+        assertThat(history[1])
+                .as("the plan's history on today, as the rebuild reads it")
+                .isEqualByComparingTo(owner.get("/api/debts").stringField("owed"));
+    }
+
     @Test
     void a_debt_put_back_can_follow_another_card_but_never_the_one_whose_debt_was_removed() {
         ApiClient owner = seedHousehold().owner();
@@ -373,6 +492,94 @@ class DebtFollowsCardIT extends ApiTestBase {
         assertThat(archived.stringField("code")).isEqualTo("debt-archived");
     }
 
+    /**
+     * Finding 4: two follows of one debt at once, to two cards, so the cards' locks do not queue
+     * them. Both read the debt's version first; the gate holds the debt's row until both wait on
+     * it. Whichever the database lets through first follows; the other then reads the debt as that
+     * one left it, and its version is stale. Deterministic: the same answer in either order.
+     */
+    @Test
+    void a_second_follow_of_one_debt_at_once_is_a_stale_version_and_one_card_debt_is_made()
+            throws Exception {
+        ApiClient owner = seedHousehold().owner();
+        UUID first = card(owner, "Store Card", "-1000.00");
+        UUID second = card(owner, "Travel Card", "-500.00");
+        UUID handKept = handKept(owner, "Store Card", "950.00", null);
+        long version = owner.get("/api/debts/" + handKept).numberField("version");
+
+        List<ApiResponse> answers = new ArrayList<>();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", handKept);
+            Future<ApiResponse> one = pool.submit(() -> followAt(owner, handKept, first, version));
+            Future<ApiResponse> two = pool.submit(() -> followAt(owner, handKept, second, version));
+            awaitBackendsBlockedBy(gate, 2);
+            gate.rollback();
+            answers.add(one.get(60, TimeUnit.SECONDS));
+            answers.add(two.get(60, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(answers).extracting(ApiResponse::status).containsExactlyInAnyOrder(201, 409);
+        ApiResponse refused = answers.stream().filter(a -> a.status() == 409).findFirst().get();
+        assertThat(refused.stringField("code"))
+                .as("the debt's row lock queues them, so the index is never what refuses")
+                .isEqualTo("stale-version");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debts WHERE replaces_debt_id = ?",
+                                Long.class,
+                                handKept))
+                .isEqualTo(1L);
+    }
+
+    /**
+     * The index under the lock: a card-backed debt in the plan that already took this debt over,
+     * written around the application, as a writer that skipped the lock would leave it. Following
+     * again meets {@code ux_debts_replaces_debt}, which is answered {@code 409 debt-follows-card},
+     * and nothing is changed.
+     */
+    @Test
+    void a_follow_that_meets_the_unique_index_is_debt_follows_card_and_changes_nothing() {
+        ApiClient owner = seedHousehold().owner();
+        UUID taken = card(owner, "Store Card", "-1000.00");
+        UUID other = card(owner, "Travel Card", "-500.00");
+        UUID handKept = handKept(owner, "Store Card", "950.00", null);
+        UUID household = householdOf(handKept);
+        jdbc.update(
+                """
+                INSERT INTO debts (id, household_id, name, kind, type, currency, apr,
+                                   minimum_payment, anchor_balance, anchor_date, balance_source,
+                                   account_id, balance_from_account, replaces_debt_id)
+                VALUES (?, ?, 'Store Card', 'CREDIT_CARD', 'CREDIT_CARD', 'GBP', 24.990,
+                        96.0000, 1000.0000, ?, 'CONFIRMED', ?, true, ?)
+                """,
+                UUID.randomUUID(),
+                household,
+                LocalDate.now(ZoneOffset.UTC),
+                taken,
+                handKept);
+        backfillTerms();
+
+        ApiResponse again = follow(owner, handKept, other);
+
+        assertThat(again.status()).as(again.body()).isEqualTo(409);
+        assertThat(again.stringField("code")).isEqualTo("debt-follows-card");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT archived FROM debts WHERE id = ?", Boolean.class, handKept))
+                .as("rolled back: the old debt is still in the plan")
+                .isFalse();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debts WHERE account_id = ?",
+                                Long.class,
+                                other))
+                .isZero();
+    }
+
     @Test
     void another_households_debt_or_card_is_not_found_and_a_viewer_is_refused() {
         Household home = seedHousehold();
@@ -469,6 +676,16 @@ class DebtFollowsCardIT extends ApiTestBase {
         return client.post(
                 "/api/debts/" + debt + "/follow-card",
                 "{\"accountId\":\"%s\",\"version\":%d}".formatted(account, version));
+    }
+
+    private static ApiResponse followAt(ApiClient client, UUID debt, UUID account, long version) {
+        return client.post(
+                "/api/debts/" + debt + "/follow-card",
+                "{\"accountId\":\"%s\",\"version\":%d}".formatted(account, version));
+    }
+
+    private UUID householdOf(UUID debt) {
+        return jdbc.queryForObject("SELECT household_id FROM debts WHERE id = ?", UUID.class, debt);
     }
 
     private static UUID handKept(ApiClient client, String name, String balance, UUID account) {

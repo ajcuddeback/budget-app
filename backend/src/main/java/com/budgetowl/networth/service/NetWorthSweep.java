@@ -86,9 +86,8 @@ public final class NetWorthSweep {
      * @param balanceOn what it owed on a day, from an anchor; unused for a card
      * @param readsFromItsAccount its balance is read from {@code accountId}, which carries it in
      *     net worth whatever that account's type says now (#176 review, L5)
-     * @param countsUntil the first day it is no longer counted, or null for every day: the day it
-     *     was removed from the plan, or the day the card-backed debt that took it over starts,
-     *     whichever is sooner (ADR-0092)
+     * @param counted the days it is counted on: before it was removed from the plan, and not while
+     *     a card-backed debt that took it over was counted instead (ADR-0092)
      */
     public record DebtSeries(
             UUID id,
@@ -102,7 +101,11 @@ public final class NetWorthSweep {
             boolean held,
             Function<LocalDate, Money> balanceOn,
             boolean readsFromItsAccount,
-            LocalDate countsUntil) {
+            CountedDays counted) {
+
+        public DebtSeries {
+            counted = counted == null ? CountedDays.EVERY_DAY : counted;
+        }
 
         /** A debt counted on every day it is known, as before archive dates (V101). */
         public DebtSeries(
@@ -129,7 +132,7 @@ public final class NetWorthSweep {
                     held,
                     balanceOn,
                     readsFromItsAccount,
-                    null);
+                    CountedDays.EVERY_DAY);
         }
 
         /** A debt whose balance is its own, from its anchors. */
@@ -351,7 +354,7 @@ public final class NetWorthSweep {
             if (debt.firstKnown() == null || debt.firstKnown().isAfter(day)) {
                 continue;
             }
-            if (debt.countsUntil() != null && !day.isBefore(debt.countsUntil())) {
+            if (!debt.counted().countsOn(day)) {
                 continue;
             }
             boolean paidOff = debt.settledOn() != null && !day.isBefore(debt.settledOn());
