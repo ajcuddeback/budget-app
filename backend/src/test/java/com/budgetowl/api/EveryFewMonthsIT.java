@@ -252,7 +252,11 @@ class EveryFewMonthsIT extends PlannerTestBase {
                         "/api/income/" + pension,
                         "{\"version\":%d,\"schedule\":%s}"
                                 .formatted(
-                                        ok(owner.get("/api/income/" + pension))
+                                        ok(owner.get(
+                                                        "/api/income/"
+                                                                + pension
+                                                                + "?period="
+                                                                + first()))
                                                 .get("version")
                                                 .asLong(),
                                         everyMonths(3, from)));
@@ -334,7 +338,11 @@ class EveryFewMonthsIT extends PlannerTestBase {
                         "/api/income/" + dividend,
                         "{\"version\":%d,\"schedule\":%s}"
                                 .formatted(
-                                        ok(owner.get("/api/income/" + dividend))
+                                        ok(owner.get(
+                                                        "/api/income/"
+                                                                + dividend
+                                                                + "?period="
+                                                                + first()))
                                                 .get("version")
                                                 .asLong(),
                                         everyMonths(4, firstDue())));
@@ -360,7 +368,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
         assertThat(created.status()).as(created.body()).isEqualTo(201);
 
         // A month's share of the bill, so three of them are the bill (#210).
-        JsonNode debt = ok(owner.get("/api/debts/" + created.stringField("debtId")));
+        JsonNode debt = ok(owner.get("/api/debts/" + created.stringField("debtId"))).get("debt");
         assertThat(bd(debt.get("minimumPayment").asString())).isEqualByComparingTo("100");
         BigDecimal[] after = quarterOfLeft(owner);
         // The due month: the bill, carrying the minimum. The two months between: nothing, because
@@ -385,7 +393,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
 
         UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
 
-        assertThat(ok(owner.get("/api/debts/" + debt)).get("billId").asString())
+        assertThat(ok(owner.get("/api/debts/" + debt)).get("debt").get("billId").asString())
                 .isEqualTo(bill.toString());
         BigDecimal[] after = quarterOfLeft(owner);
         assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
@@ -455,6 +463,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
                                 .formatted(
                                         first().plusMonths(3),
                                         ok(owner.get("/api/debts/" + debt))
+                                                .get("debt")
                                                 .get("version")
                                                 .asLong()));
         assertThat(raised.status()).as(raised.body()).isEqualTo(200);
@@ -483,7 +492,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
                         "{\"expectedAmount\":\"200.00\",\"effectiveFrom\":\"%s\",\"version\":%d}"
                                 .formatted(
                                         first().plusMonths(3).atDay(1),
-                                        ok(owner.get("/api/bills/" + bill))
+                                        ok(owner.get("/api/bills/" + bill + "?period=" + first()))
                                                 .get("version")
                                                 .asLong()));
         assertThat(lowered.status()).as(lowered.body()).isEqualTo(200);
