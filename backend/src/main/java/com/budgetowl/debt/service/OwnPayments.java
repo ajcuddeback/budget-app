@@ -33,6 +33,8 @@ import java.util.function.Function;
  * @param laterBillChange the first date after the split's day on which the bill's amount changes,
  *     within the months a projection covers; null when it does not. A change beyond them cannot
  *     move a projection, so it is not recorded here (ADR-0056)
+ * @param billStartDate the linked bill's first day (#210), or null: no date before it pays the
+ *     debt, and no month before its month is skipped
  * @param billEndDate the linked bill's last day (#85), or null when it goes on. The bill pays the
  *     debt on its dates up to and including it; a month in which it has no such date, the month it
  *     ends in included, pays the minimum, exactly as if no bill were linked. That is the month's
@@ -46,7 +48,28 @@ public record OwnPayments(
         Money extraPerMonth,
         Function<LocalDate, Money> billAmountOn,
         LocalDate laterBillChange,
-        LocalDate billEndDate) {
+        LocalDate billEndDate,
+        LocalDate billStartDate) {
+
+    /** A bill with no start date: every debt before a bill's start was read here (#210). */
+    public OwnPayments(
+            Money minimum,
+            Recurrence cadence,
+            BillSplit split,
+            Money extraPerMonth,
+            Function<LocalDate, Money> billAmountOn,
+            LocalDate laterBillChange,
+            LocalDate billEndDate) {
+        this(
+                minimum,
+                cadence,
+                split,
+                extraPerMonth,
+                billAmountOn,
+                laterBillChange,
+                billEndDate,
+                null);
+    }
 
     /** A bill that goes on: every debt before a bill could end. */
     public OwnPayments(
@@ -122,6 +145,10 @@ public record OwnPayments(
      */
     private List<LocalDate> billDatesIn(YearMonth month) {
         List<LocalDate> dates = cadence.datesIn(month);
+        if (billStartDate != null && !month.isAfter(YearMonth.from(billStartDate))) {
+            // None before the bill starts (#210), as the bill itself projects none.
+            dates = dates.stream().filter(date -> !date.isBefore(billStartDate)).toList();
+        }
         if (billEndDate == null || month.isBefore(YearMonth.from(billEndDate))) {
             return dates;
         }
@@ -133,14 +160,18 @@ public record OwnPayments(
      * EVERY_N_MONTHS} bill with no date in it, between its first date and the month it ends. Such a
      * bill pays the debt on its own dates, so in its other months the debt pays nothing on its own
      * and its minimum is not counted in what is left (#210). Never for a bill that falls every
-     * month, for one before its first due date, or from the month the bill ends: those months pay
-     * the minimum, as a debt with no bill does.
+     * month, for one before its start or first due date, or from the month the bill ends: those
+     * months pay the minimum, as a debt with no bill does. A bill that does not cover the months it
+     * stands for is given no cadence ({@link BillSplit#coversItsMonths}), so it never skips.
      */
     public boolean skips(YearMonth month) {
         if (cadence == null || !isSparse(cadence.kind())) {
             return false;
         }
         if (billEndDate != null && !month.isBefore(YearMonth.from(billEndDate))) {
+            return false;
+        }
+        if (billStartDate != null && month.isBefore(YearMonth.from(billStartDate))) {
             return false;
         }
         if (cadence.kind() == ScheduleKind.EVERY_N_MONTHS
@@ -256,6 +287,17 @@ public record OwnPayments(
             return cadence.kind() == ScheduleKind.EVERY_N_MONTHS
                     ? Math.max(1, 12 / cadence.everyMonths())
                     : paymentsPerYear(cadence.kind());
+        }
+
+        /**
+         * Whether one payment covers the months it stands for: what it puts toward the loan is at
+         * least the minimum per payment (the minimum × 12 for a yearly bill, × N for one every N
+         * months). Only such a yearly or every-few-months bill is followed (#210); one that falls
+         * short leaves the debt paying its minimum every month, as before such a bill had a
+         * cadence, so `left` is never raised by more than the bill pays.
+         */
+        public boolean coversItsMonths() {
+            return towardTheLoan().compareTo(minimumPerPayment) >= 0;
         }
 
         /**

@@ -1665,10 +1665,12 @@ premium, a dividend. One month is Every month and twelve is Every year, which st
   for any bill.
 - **Monthly shares.** Where a paycheck is worked out from hours, one every N months covers
   `52 × N ÷ 12` weeks (`IncomeTerms.hourlyPaycheck`, `BigDecimal`). A debt paid by such a bill
-  is paid on the bill's dates only: in a due month the bill carries the minimum, and in the months
-  between the minimum counts nothing (`OwnPayments.skips`), so a $300 quarterly loan bill takes
-  $300 a quarter off what is left, not $900. A yearly bill now works the same way (debt-plan.md, "A
-  bill that skips months").
+  that covers N months of its minimum is paid on the bill's dates only: in a due month the bill
+  carries the minimum, and in the months between the minimum counts nothing (`OwnPayments.skips`),
+  so a $300 quarterly bill on a $100 a month loan takes $300 a quarter off what is left. A bill that
+  falls short leaves the minimum counted every month, as before. A debt made from such a bill takes
+  the bill ÷ N as its minimum. A yearly bill works the same way (debt-plan.md, "A bill that skips
+  months").
 - **Forms (web and phone).** **Every few months** follows Every year in the schedule picker,
   including the Planner's Add a bill and Add income. Choosing it shows one row, **Every [3]
   months** (a number field, 3 to start, 2–11, *"Enter 2 to 11 months."* otherwise), and the date

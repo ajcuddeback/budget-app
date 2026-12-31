@@ -186,6 +186,12 @@ public class DebtBalanceService {
                         // (#210): what it pays goes to the loan, as it did before it had a cadence.
                         debt.billSplitConfirmed()
                                 || OwnPayments.isSparse(bill.recurrence().kind()));
+        if (OwnPayments.isSparse(bill.recurrence().kind()) && !split.coversItsMonths()) {
+            // A yearly or every-few-months bill below the minimum it stands for (a card's annual
+            // fee linked to the card): followed, it would raise `left` by more than it pays. The
+            // debt pays its minimum every month, exactly as before such a bill had a cadence.
+            return new OwnPayments(minimum, null, null, extra);
+        }
         // Only a bill whose amount has changed needs a date to ask: with one row it is the same
         // amount on every date, and the split alone says so.
         Function<LocalDate, Money> billAmountOn =
@@ -216,7 +222,8 @@ public class DebtBalanceService {
                 extra,
                 billAmountOn,
                 laterChange,
-                bill.endDate().orElse(null));
+                bill.endDate().orElse(null),
+                bill.startDate().orElse(null));
     }
 
     private Currency baseCurrencyOf(UUID householdId) {

@@ -345,29 +345,29 @@ class EveryFewMonthsIT extends PlannerTestBase {
     // ---------------------------------------------------------------------------------- debts
 
     @Test
-    void a_debt_paid_by_a_quarterly_bill_costs_exactly_the_bill_over_a_quarter() {
+    void a_debt_created_from_a_quarterly_bill_takes_a_third_of_it_and_costs_the_bill_a_quarter() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         BigDecimal[] before = quarterOfLeft(owner);
-        UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
 
-        // The minimum a debt made from the bill takes: the bill's own amount.
-        UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "300.00", bill);
+        ApiResponse created =
+                owner.post(
+                        "/api/bills",
+                        ("{\"name\":\"Loan bill\",\"expectedAmount\":\"300.00\",\"schedule\":%s,"
+                                        + "\"paysOffDebt\":{\"create\":{\"type\":\"PERSONAL_LOAN\","
+                                        + "\"balance\":\"5000.00\",\"balanceDate\":\"%s\",\"apr\":\"5\"}}}")
+                                .formatted(quarterly(), LocalDate.now()));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
 
-        assertThat(ok(owner.get("/api/debts/" + debt)).get("billId").asString())
-                .isEqualTo(bill.toString());
+        // A month's share of the bill, so three of them are the bill (#210).
+        JsonNode debt = ok(owner.get("/api/debts/" + created.stringField("debtId")));
+        assertThat(bd(debt.get("minimumPayment").asString())).isEqualByComparingTo("100");
         BigDecimal[] after = quarterOfLeft(owner);
         // The due month: the bill, carrying the minimum. The two months between: nothing, because
-        // the bill is how that debt is paid (#210). 300 over the quarter, not 900.
+        // the bill covers them. 300 over the quarter, not 900.
         assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
         assertThat(before[1].subtract(after[1])).isEqualByComparingTo("0");
         assertThat(before[2].subtract(after[2])).isEqualByComparingTo("0");
-        assertThat(
-                        before[0]
-                                .add(before[1])
-                                .add(before[2])
-                                .subtract(after[0].add(after[1]).add(after[2])))
-                .isEqualByComparingTo("300");
         assertThat(
                         bd(
                                 summary(owner, first().plusMonths(1))
@@ -377,18 +377,63 @@ class EveryFewMonthsIT extends PlannerTestBase {
     }
 
     @Test
-    void a_typed_minimum_paid_by_a_quarterly_bill_asks_nothing_in_the_months_between() {
+    void a_typed_minimum_a_quarterly_bill_covers_asks_nothing_in_the_months_between() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         BigDecimal[] before = quarterOfLeft(owner);
         UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
 
-        createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+        UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
 
+        assertThat(ok(owner.get("/api/debts/" + debt)).get("billId").asString())
+                .isEqualTo(bill.toString());
         BigDecimal[] after = quarterOfLeft(owner);
         assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
         assertThat(before[1].subtract(after[1])).isEqualByComparingTo("0");
         assertThat(before[2].subtract(after[2])).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void a_quarterly_bill_that_does_not_cover_the_minimum_leaves_it_counted_every_month() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        BigDecimal[] before = quarterOfLeft(owner);
+        UUID bill = bill(owner, "Card fee", "300.00", quarterly());
+
+        // 300 a month is 900 a quarter: the 300 bill is far short, so it is not how the debt is
+        // paid and the minimum counts in every month, as before 0.12.0.
+        createDebt(owner, "Card", "5000.00", "19.900", "300.00", bill);
+
+        BigDecimal[] after = quarterOfLeft(owner);
+        assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
+        assertThat(before[1].subtract(after[1])).isEqualByComparingTo("300");
+        assertThat(before[2].subtract(after[2])).isEqualByComparingTo("300");
+    }
+
+    @Test
+    void before_a_quarterly_bill_starts_the_debt_pays_its_minimum() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        BigDecimal[] before = quarterOfLeft(owner);
+        BigDecimal startMonth = left(owner, first().plusMonths(3));
+        UUID bill =
+                created(
+                        owner.post(
+                                "/api/bills",
+                                "{\"name\":\"Loan bill\",\"expectedAmount\":\"300.00\",\"startDate\":\"%s\",\"schedule\":%s}"
+                                        .formatted(first().plusMonths(3).atDay(1), quarterly())),
+                        "a quarterly bill that starts later");
+
+        createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+
+        // The first due date is before the start, so that quarter the bill pays nothing and the
+        // debt pays its own minimum every month; from the start, the bill covers it.
+        BigDecimal[] after = quarterOfLeft(owner);
+        assertThat(before[0].subtract(after[0])).isEqualByComparingTo("100");
+        assertThat(before[1].subtract(after[1])).isEqualByComparingTo("100");
+        assertThat(before[2].subtract(after[2])).isEqualByComparingTo("100");
+        assertThat(startMonth.subtract(left(owner, first().plusMonths(3))))
+                .isEqualByComparingTo("300");
     }
 
     /** What is left in the first due month and the two after it. */

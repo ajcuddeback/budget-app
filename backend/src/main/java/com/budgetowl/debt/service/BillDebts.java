@@ -7,12 +7,16 @@ import com.budgetowl.bill.service.NewBill;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Map;
@@ -123,7 +127,7 @@ public class BillDebts {
                         wanted.balance(),
                         wanted.balanceDate(),
                         wanted.apr(),
-                        bill.expectedAmount().amount().toPlainString(),
+                        monthlyMinimumOf(bill).toPlainString(),
                         null,
                         null,
                         null,
@@ -133,6 +137,29 @@ public class BillDebts {
                         null,
                         null,
                         null));
+    }
+
+    /**
+     * The monthly minimum a debt made from {@code bill} takes: the bill's amount, or for a yearly
+     * or every-few-months bill its share of one month (#210): the amount ÷ 12, or ÷ N. Rounded down
+     * to the minor unit, so N months of it never exceed the bill and the bill covers the minimum it
+     * stands for.
+     */
+    static BigDecimal monthlyMinimumOf(BillView bill) {
+        BigDecimal amount = bill.expectedAmount().amount();
+        Recurrence recurrence = bill.recurrence();
+        int months =
+                switch (recurrence.kind()) {
+                    case YEARLY -> 12;
+                    case EVERY_N_MONTHS -> recurrence.everyMonths();
+                    default -> 1;
+                };
+        if (months == 1) {
+            return amount;
+        }
+        int digits = bill.expectedAmount().currency().getDefaultFractionDigits();
+        int scale = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);
+        return amount.divide(BigDecimal.valueOf(months), scale, RoundingMode.DOWN);
     }
 
     /** The kind the type implies. */

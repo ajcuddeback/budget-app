@@ -227,7 +227,7 @@ class OwnPaymentsTest {
     @Test
     void a_quarterly_bill_pays_the_loan_on_its_dates_and_nothing_in_the_months_between() {
         OwnPayments loan =
-                sparse(Recurrence.everyFewMonths(3, LocalDate.of(2027, 1, 10)), "300.00", "300.00");
+                sparse(Recurrence.everyFewMonths(3, LocalDate.of(2027, 1, 10)), "300.00", "100.00");
 
         Money year = Money.zero(USD);
         for (int month = 1; month <= 12; month++) {
@@ -242,7 +242,7 @@ class OwnPaymentsTest {
         assertThat(year).isEqualTo(usd("1200.00"));
         // Before its first due date the debt pays its own minimum, as with no bill.
         assertThat(loan.skips(YearMonth.of(2026, 12))).isFalse();
-        assertThat(loan.paymentIn(YearMonth.of(2026, 12))).isEqualTo(usd("300.00"));
+        assertThat(loan.paymentIn(YearMonth.of(2026, 12))).isEqualTo(usd("100.00"));
         assertThat(loan.mostInAMonth()).isEqualTo(usd("300.00"));
     }
 
@@ -259,16 +259,17 @@ class OwnPaymentsTest {
 
     @Test
     void a_yearly_bill_pays_once_a_year_and_after_it_ends_the_minimum_comes_back() {
+        // 28.50 a month is 342 a year: the 342 bill covers it.
         OwnPayments loan =
                 new OwnPayments(
-                        usd("342.00"),
+                        usd("28.50"),
                         Recurrence.yearly(6, 15),
                         new OwnPayments.BillSplit(
                                 ScheduleKind.YEARLY,
                                 1,
                                 usd("342.00"),
                                 OwnPayments.BillSplit.minimumPerPayment(
-                                        usd("342.00"), Recurrence.yearly(6, 15)),
+                                        usd("28.50"), Recurrence.yearly(6, 15)),
                                 Money.zero(USD),
                                 Money.zero(USD),
                                 Money.zero(USD),
@@ -278,11 +279,55 @@ class OwnPaymentsTest {
                         null,
                         LocalDate.of(2028, 3, 31));
 
+        assertThat(loan.split().coversItsMonths()).isTrue();
         assertThat(loan.paymentIn(YearMonth.of(2027, 6))).isEqualTo(usd("342.00"));
         assertThat(loan.paymentIn(YearMonth.of(2027, 7))).isEqualTo(usd("0"));
         assertThat(loan.skips(YearMonth.of(2028, 2))).isTrue();
         // From the month the bill ends, the debt pays its own minimum (#85).
         assertThat(loan.skips(YearMonth.of(2028, 3))).isFalse();
-        assertThat(loan.paymentIn(YearMonth.of(2028, 4))).isEqualTo(usd("342.00"));
+        assertThat(loan.paymentIn(YearMonth.of(2028, 4))).isEqualTo(usd("28.50"));
+    }
+
+    @Test
+    void a_bill_covers_its_months_only_when_one_payment_is_n_months_of_minimum() {
+        Recurrence yearly = Recurrence.yearly(6, 15);
+        Recurrence quarterly = Recurrence.everyFewMonths(3, LocalDate.of(2027, 1, 10));
+
+        // A 342 yearly bill on a 342 a month debt (a card's annual fee): far short.
+        assertThat(sparse(yearly, "342.00", "342.00").split().coversItsMonths()).isFalse();
+        assertThat(sparse(quarterly, "300.00", "100.00").split().coversItsMonths()).isTrue();
+        assertThat(sparse(quarterly, "299.99", "100.00").split().coversItsMonths()).isFalse();
+    }
+
+    @Test
+    void no_month_before_the_bill_starts_is_skipped_or_paid_by_the_bill() {
+        Recurrence quarterly = Recurrence.everyFewMonths(3, LocalDate.of(2027, 1, 10));
+        OwnPayments.BillSplit split =
+                new OwnPayments.BillSplit(
+                        ScheduleKind.EVERY_N_MONTHS,
+                        4,
+                        usd("300.00"),
+                        OwnPayments.BillSplit.minimumPerPayment(usd("100.00"), quarterly),
+                        Money.zero(USD),
+                        Money.zero(USD),
+                        Money.zero(USD),
+                        true);
+        OwnPayments loan =
+                new OwnPayments(
+                        usd("100.00"),
+                        quarterly,
+                        split,
+                        Money.zero(USD),
+                        null,
+                        null,
+                        null,
+                        LocalDate.of(2027, 4, 1));
+
+        // January's date is before the start: the minimum, not the bill; February and March too.
+        assertThat(loan.skips(YearMonth.of(2027, 1))).isFalse();
+        assertThat(loan.paymentIn(YearMonth.of(2027, 1))).isEqualTo(usd("100.00"));
+        assertThat(loan.paymentIn(YearMonth.of(2027, 3))).isEqualTo(usd("100.00"));
+        assertThat(loan.paymentIn(YearMonth.of(2027, 4))).isEqualTo(usd("300.00"));
+        assertThat(loan.skips(YearMonth.of(2027, 5))).isTrue();
     }
 }

@@ -1172,22 +1172,22 @@ class PayoffLadderTest {
                         com.budgetowl.common.schedule.ScheduleKind.EVERY_N_MONTHS,
                         4,
                         money("300.00"),
-                        OwnPayments.BillSplit.minimumPerPayment(money("300.00"), quarterly),
+                        OwnPayments.BillSplit.minimumPerPayment(money("100.00"), quarterly),
                         money("0"),
                         money("0"),
                         money("0"),
                         true);
-        // The minimum a debt made from the bill takes: the bill's amount (BillDebts).
+        // The minimum a debt made from the bill takes: its share of one month, 300 ÷ 3 (BillDebts).
         LadderDebt loan =
                 withOwn(
-                        debt(1, "Loan", "1200.00", "0.000", "300.00"),
-                        new OwnPayments(money("300.00"), quarterly, split, money("0")));
+                        debt(1, "Loan", "1200.00", "0.000", "100.00"),
+                        new OwnPayments(money("100.00"), quarterly, split, money("0")));
 
         PayoffProjection.Ranked plan =
                 (PayoffProjection.Ranked)
                         ladder.project(
                                 PayoffStrategy.AVALANCHE,
-                                money("300.00"),
+                                money("100.00"),
                                 List.of(loan),
                                 YearMonth.of(2027, 1));
 

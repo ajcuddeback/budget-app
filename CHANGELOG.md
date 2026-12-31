@@ -17,7 +17,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- **A loan paid by a yearly bill** no longer takes its minimum off what's left in the months the bill isn't due.
+- **A loan paid by a yearly bill that covers it** no longer takes its minimum off what's left in the months the bill isn't due.
 
 ## [0.11.0] - 2026-12-30
 
