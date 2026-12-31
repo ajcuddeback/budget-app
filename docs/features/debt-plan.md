@@ -385,7 +385,9 @@ subtracted, as the plan's extra is.
 months it stands for** pays the debt on its own dates and nothing in the months between
 (`OwnPayments.skips`). Covers means one payment puts at least the minimum per payment toward the
 loan: the minimum × 12 for a yearly bill, × N for one every N months
-(`BillSplit.coversItsMonths`). Then the debt's projection pays nothing of its own in a skipped
+(`BillSplit.coversItsMonths`), judged per month with the minimum in force then, and against every
+dated amount of the bill a projection can reach, so a minimum raised or a bill lowered from a later
+date stops the skipping (ADR-0056). Then the debt's projection pays nothing of its own in a skipped
 month, and the month's summary counts **no** minimum for it (`debtMinimumsNotInBills` adds 0, its
 share is 0): a $300 quarterly bill on a $100 a month loan takes exactly $300 a quarter off what is
 left. Before the bill's start date or first due date, and from the month it ends, the debt pays its
