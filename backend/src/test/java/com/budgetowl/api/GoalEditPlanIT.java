@@ -47,6 +47,65 @@ class GoalEditPlanIT extends ApiTestBase {
     }
 
     @Test
+    void a_plan_a_rename_and_an_account_in_one_patch_move_the_version_exactly_once() {
+        Household household = seedHousehold();
+        UUID goal = japan(household.owner(), "110");
+        UUID account = createAccount(household.owner(), "Holiday savings", null);
+        long before = version(household.owner(), goal);
+
+        ApiResponse edited =
+                patch(
+                        household.owner(),
+                        goal,
+                        "\"name\":\"Kyoto\",\"accountId\":\"%s\",\"monthlyContribution\":\"165\""
+                                .formatted(account));
+
+        assertThat(edited.status()).isEqualTo(200);
+        assertThat(edited.stringField("name")).isEqualTo("Kyoto");
+        assertThat(edited.stringField("accountId")).isEqualTo(account.toString());
+        assertThat(edited.stringField("monthlyContribution")).isEqualTo("165.0000");
+        assertThat(edited.numberField("version"))
+                .as("one write: the plan and the fields are saved together, not one after another")
+                .isEqualTo(before + 1);
+    }
+
+    @Test
+    void a_name_taken_with_a_plan_change_is_refused_and_saves_neither() {
+        Household household = seedHousehold();
+        japan(household.owner(), "50");
+        UUID goal =
+                UUID.fromString(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/goals",
+                                        "{\"name\":\"Kyoto\",\"targetAmount\":\"2000\","
+                                                + "\"monthlyContribution\":\"110\"}")
+                                .stringField("id"));
+        long before = version(household.owner(), goal);
+        Long steps =
+                jdbc.queryForObject("SELECT count(*) FROM goal_contribution_steps", Long.class);
+
+        // The plan's steps are written and flushed first; the name index refuses afterwards.
+        ApiResponse refused =
+                patch(
+                        household.owner(),
+                        goal,
+                        "\"name\":\"Japan\",\"monthlyContribution\":\"165\",\"fromPeriod\":\"%s\""
+                                .formatted(now().plusMonths(1)));
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("goal-name-taken");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM goal_contribution_steps", Long.class))
+                .as("the step written before the refusal is rolled back")
+                .isEqualTo(steps);
+        ApiResponse read = household.owner().get("/api/goals/" + goal);
+        assertThat(read.numberField("version")).isEqualTo(before);
+        assertThat(read.stringField("name")).isEqualTo("Kyoto");
+        assertThat(read.stringField("monthlyContribution")).isEqualTo("110.0000");
+    }
+
+    @Test
     void a_from_period_ahead_leaves_this_month_alone_and_adds_a_later_step() {
         Household household = seedHousehold();
         UUID goal = japan(household.owner(), "110");
