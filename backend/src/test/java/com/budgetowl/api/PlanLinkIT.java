@@ -50,6 +50,22 @@ class PlanLinkIT extends ImportApiTestBase {
         return month().atDay(15);
     }
 
+    /**
+     * The due date nearest today, as the candidates are ordered (days apart, then the earlier):
+     * usually {@link #due()}, but on the 31st the 15th of next month is a day nearer.
+     */
+    private static LocalDate nearestDue() {
+        return java.util.stream.Stream.of(due().minusMonths(1), due(), due().plusMonths(1))
+                .min(
+                        java.util.Comparator.comparingLong(
+                                        (LocalDate each) ->
+                                                Math.abs(
+                                                        java.time.temporal.ChronoUnit.DAYS.between(
+                                                                each, today())))
+                                .thenComparing(each -> each))
+                .orElseThrow();
+    }
+
     @Autowired private PlatformTransactionManager transactionManager;
 
     @AfterEach
@@ -77,7 +93,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(found.get("income")).isEmpty();
         JsonNode first = found.at("/bills/0");
         assertThat(first.get("billId").asString()).isEqualTo(gym.toString());
-        assertThat(first.get("dueDate").asString()).isEqualTo(due().toString());
+        assertThat(first.get("dueDate").asString()).isEqualTo(nearestDue().toString());
         assertThat(first.get("expectedAmount").asString()).isEqualTo("42.0000");
         assertThat(first.get("suggested").asBoolean()).isTrue();
         // The payee "Gym Co" is the bill "Gym" in other words; the amount alone suggests nothing.
@@ -301,7 +317,7 @@ class PlanLinkIT extends ImportApiTestBase {
 
         assertThat(found.get("truncated").asBoolean()).isTrue();
         assertThat(found.get("bills")).hasSize(50);
-        assertThat(found.at("/bills/0/dueDate").asString()).isEqualTo(due().toString());
+        assertThat(found.at("/bills/0/dueDate").asString()).isEqualTo(nearestDue().toString());
     }
 
     @Test
