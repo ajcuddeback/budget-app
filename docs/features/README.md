@@ -33,7 +33,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Transactions | Shipped — API and web UI; user guide outstanding | [transactions.md](transactions.md) |
 | Envelopes | Shipped — API, web UI and user guide | [envelopes.md](envelopes.md) |
 | Bills & income | Shipped — API, web UI and user guide | [bills-and-income.md](bills-and-income.md) |
-| Saving up for a bill: a bill's own fund, counted monthly (#212) | Designed for 0.12.0, not built (ADR-0093) | [save-up-bills.md](save-up-bills.md) |
+| Saving up for a bill: a bill's own fund, counted monthly (#212) | Server built behind a flag (off); clients, check-in and Reports to come (ADR-0093) | [save-up-bills.md](save-up-bills.md) |
 | Transfers | In progress — slice 8 | [transfers.md](transfers.md) |
 | Household management (invites, roles) | Shipped with authentication & households | [authentication-and-households.md](authentication-and-households.md) |
 | File import (CSV/OFX/QIF) | Shipped — API, web UI and user guide (slice 12) | [file-import.md](file-import.md) |

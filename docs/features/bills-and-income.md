@@ -1724,7 +1724,8 @@ for the date and the account (recording on any date within the start and end dat
 
 ### Saving up for a bill (0.12.0, #212)
 
-**Designed, not built.** ADR-0093; the full design is [save-up-bills.md](save-up-bills.md).
+**Server built behind a flag (off); clients, check-in and Reports not built.** ADR-0093; the full
+design and what is built are in [save-up-bills.md](save-up-bills.md).
 
 - A bill paid every 2 months or more (*Every few months*, *Every year*, a dated *One time*) has a
   **Save up for it** switch and a savings account. Underneath is a fund on the goal engine that the

@@ -1,8 +1,11 @@
 # Feature: Saving up for a bill
 
 - **Issue:** #212, for 0.12.0
-- **Status:** Designed, not built. The owner's decisions are fixed (below), and D6, D10 and D11
-  were confirmed by the owner on 2026-12-31. Revised after the security review of 7a282e53
+- **Status:** **Server built, behind a flag; clients, the check-in item and Reports not built.**
+  `budgetowl.save-up.enabled` is false by default and deliberately not in `application.yml`, so
+  no instance can switch a bill on until the rest ships; see [As built](#as-built-012-server-only).
+  The owner's decisions are fixed (below), and D6, D10 and D11 were confirmed by the owner on
+  2026-12-31. Revised after the security review of 7a282e53
   (H1–H2, M1–M6, L1–L5) and its re-review of f0c4043f (N1–N8). ADR-0093 records the core decision.
 - **Depends on:** bills & income, goals, the weekly check-in, reporting. Builds on #210's *Every few
   months* schedule (`EVERY_N_MONTHS`, `everyMonths` 2–11, migration V102): **#210 merges first**;
@@ -472,6 +475,63 @@ the row, the bill, the fund. A saving-up bill has no debt (D4), so no path takes
 - **`SaveUpUpgradeIT`:** V103 on the demo fixture, everything unchanged to the cent.
 - **Web and phone:** form, card, sheets, older-response decoding; `tools/ui-check.sh` in both
   viewports and dark mode.
+
+## As built (0.12.0, server only)
+
+Built on `claude/save-up-bills`, all of it behind `budgetowl.save-up.enabled` (default false).
+While it is off, `saveUp` on a bill is `400 validation-failed`, reason `save-up-unavailable`, no
+fund can exist, and so no other path here is reachable; `GET /api/bills` sends
+`saveUpOffered: true` only when it is on, and the clients are to show the switch only then.
+
+- **V103** exactly as [Data model](#data-model-v103-additive-after-210s-v102), plus
+  `ix_goals_bill_id` for the foreign key. No row changes (`SaveUpUpgradeIT`, demo household from
+  V102). `SchemaMigrationIT` and `migration-versions.txt` list it.
+- **The figures.** `SaveUpPlan` (pure) is the formula in [How it counts](#how-it-counts), clamps
+  included; `SaveUpPlanTest` runs the worked example and every variant to the cent, the rounding
+  case and a property test. `BillInputs.funds` carries the fund that counts in the month (N2), so
+  the summary, the Bills list, `breakdown.bills.items` and the Planner read one computation.
+  `BillsForPeriod.total` counts `saveUp(b, P)` in place of the occurrences; `outstanding` counts
+  what is left to set aside, plus `uncovered` while the payment is due.
+- **The fund boundary.** `GoalRepository` filters `billId is null` everywhere
+  (`findByIdAndHouseholdIdAndBillIdIsNull`, the list, the cap, `findAllForHousehold`);
+  `goalWithdrawals` and the check-in's goal lookup too. Funds are read only by
+  `BillFundRepository` through `goal.service.BillFunds`, whose engine calls are package-private in
+  `GoalService`. `BillFundBoundaryArchitectureTest` holds both rules, with its allow-list
+  (`CheckInLedgerRepository.goalNames`, `GoalContributionRepository.findFunding` and `.isFund`,
+  `BillRepository.isSavingUp`). The ledger shows a fund's set-aside as `savedFor` (bill id, name),
+  never as a goal chip. A fund's set-aside keeps its label month when its transfer is edited or the
+  bank re-dates it (`followKeepingLabel`, `redateKeepingLabel`).
+- **The link rule (D9), live for every goal now:** `GoalService.requireLinkRule` on new links only;
+  `400 validation-failed`, reason `link-is-spending`. #89's deposit link for a goal kept in no
+  account still works. Clients do not yet filter their candidates or word the reason.
+- **Writes.** The switch on `POST`/`PATCH /api/bills` (`saveUp`, three-way on `PATCH`), D3–D5,
+  M6 (`409 save-up-schedule` unless the same edit sends `saveUp: null`), retire closes, off from
+  next month, on again in the month reopens (D12), caps (`409 save-up-limit`), steps written on
+  switch-on and on an amount or schedule edit. Set-asides (`POST/GET/DELETE
+  /api/bills/{id}/set-asides`): a transfer, an earmark capped at the unclaimed balance (M4, N6), or
+  a link (bank lag of 7 days). `fund_covered` is stored on every path that saves a paid bill date
+  (`BillService` saves through one hook). `moveFromSavings` on the occurrence `PUT` and `POST
+  .../move-from-savings` link the bank's unowned transfer of `covered` within 14 days when there is
+  one, else record one (N8); never for a card, `409 bill-paid-from-savings`. Un-pay (`DUE`,
+  `SKIPPED`, forget, detach, deleting the payment row) removes the move it recorded. D13: `409
+  bill-fund-moved`. The move's legs are owned (M2): `RecordedTransactionGuard` and
+  `TransferService.update` refuse them. A debt link to a saving-up bill is `409
+  save-up-pays-a-debt` from the debt side too, both under the bill's lock.
+- **Tests.** `BillSaveUpIT` (the worked example on a settable clock, `left` asserted every month;
+  refusals; set-asides with both balances; Also move and un-pay; D13; the fund on every goal path;
+  the link rule; `VIEWER`, CSRF, bearer). ITs compile here and run in CI (no Docker locally).
+
+**Not built yet** (the next change, before the flag is turned on):
+
+- Web and phone: the bill form's switch and account picker, the Saving up card, Set aside, the
+  Mark paid line, Home's *Coming up*, the `savedFor` chip, Move later, and the copy; goldens and
+  `tools/ui-check.sh`; the user guide and the CHANGELOG line.
+- The check-in's step-3 `save.{billId}.{yyyy-mm}` item (D14).
+- Reports spreading by set-aside (D11), the switch-off return line, both `kept` checks, CSV marks.
+- `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
+  `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their
+  cases are in `BillSaveUpIT`).
+- `TransferService` pair and split of a move leg are not refused yet (amount and date edits are).
 
 ## Out of scope and known gaps
 

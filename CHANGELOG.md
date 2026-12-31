@@ -17,6 +17,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
+- **A goal can only be linked to money going into its account**, so linking a purchase can't make what's left look bigger.
 - **You can change a goal's monthly amount when you edit it.**
 - **A loan paid by a yearly bill that covers it** no longer takes its minimum off what's left in the months the bill isn't due.
 
