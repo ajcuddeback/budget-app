@@ -106,13 +106,17 @@ Map<String, Object?> scheduleBody(ScheduleForm form) {
 }
 
 /// Whether [body] says the same schedule the server already has.
+///
+/// A schedule this phone cannot read, left as it was, is the same: the form keeps it and the edit
+/// sends no schedule, so a newer server's kind survives an edit of the name or amount.
 bool sameSchedule(Schedule schedule, Map<String, Object?> body) =>
+    (schedule.kind == ScheduleKind.unknown && body['kind'] == ScheduleKind.unknown.wire) ||
     schedule.kind.wire == body['kind'] &&
-    schedule.dayOfMonth == body['dayOfMonth'] &&
-    schedule.month == body['month'] &&
-    schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
-    schedule.anchorDate?.iso == body['anchorDate'] &&
-    schedule.everyMonths == body['everyMonths'];
+        schedule.dayOfMonth == body['dayOfMonth'] &&
+        schedule.month == body['month'] &&
+        schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
+        schedule.anchorDate?.iso == body['anchorDate'] &&
+        schedule.everyMonths == body['everyMonths'];
 
 /// What the bill sheet holds. Amounts are the text typed, already checked.
 final class BillForm {
@@ -294,6 +298,11 @@ final class IncomeForm {
   final CalendarDate? effectiveFrom;
   final ScheduleForm schedule;
   final String? accountId;
+
+  /// "Starts on". A one-time source's date is its own start, and one every few months starts on
+  /// its first payday (#210), so neither sends one.
+  bool get startsOnItsOwn =>
+      schedule.kind != ScheduleKind.oneTime && schedule.kind != ScheduleKind.everyNMonths;
 }
 
 /// The pay terms, wholesale: `FIXED` with its amount, or `HOURLY` with its rate and hours.
@@ -321,8 +330,7 @@ Map<String, Object?> createIncomeBody(IncomeForm form) => {
   'schedule': scheduleBody(form.schedule),
   if (form.accountId != null) 'accountId': form.accountId,
   // A one-time source's date is its own start: the server ignores a start date, so none is sent.
-  if (form.startDate != null && form.schedule.kind != ScheduleKind.oneTime)
-    'startDate': form.startDate!.iso,
+  if (form.startDate != null && form.startsOnItsOwn) 'startDate': form.startDate!.iso,
 };
 
 /// [today] is the phone's own date: "from the next paycheck" is from today, and the server would
@@ -336,7 +344,7 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
     patch.addAll(payTermsBody(form));
     patch['effectiveFrom'] = (form.effectiveFrom ?? today).iso;
   }
-  if (form.schedule.kind != ScheduleKind.oneTime && form.startDate != original.startDate) {
+  if (form.startsOnItsOwn && form.startDate != original.startDate) {
     patch['startDate'] = form.startDate?.iso;
   }
   final schedule = scheduleBody(form.schedule);

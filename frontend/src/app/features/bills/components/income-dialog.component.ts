@@ -24,7 +24,7 @@ import { FieldErrorComponent } from '../../../shared/components/field-error.comp
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
-import { IncomeFormValue, payTermsChanged } from '../data/bill-patch';
+import { IncomeFormValue, incomeStartsOnItsOwn, payTermsChanged } from '../data/bill-patch';
 import { IncomeSource, PayKind } from '../data/bills.models';
 import { ScheduleKind } from '../data/schedule.models';
 import {
@@ -113,6 +113,8 @@ export class IncomeDialogComponent {
   private readonly kindNow = signal<ScheduleKind>('MONTHLY');
   /** One time: a single fixed payment, so hourly pay and "Starts on" are not offered. */
   protected readonly oneTime = computed(() => this.kindNow() === 'ONE_TIME');
+  /** One-time and every-few-months sources start on their own date, so no Starts on (#210). */
+  protected readonly showsStartDate = computed(() => incomeStartsOnItsOwn(this.kindNow()));
 
   protected readonly hourly = computed(
     () => !this.oneTime() && (this.value()?.payKind ?? 'FIXED') === 'HOURLY',

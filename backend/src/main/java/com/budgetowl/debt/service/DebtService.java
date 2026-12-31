@@ -1585,10 +1585,14 @@ public class DebtService {
             // leave that minimum counted in neither term, raising `left` by it silently.
             UUID carriedBy =
                     debt.debt().billId().filter(billsAlreadyCounted::contains).orElse(null);
+            // A month a yearly or every-few-months bill skips (#210): the bill pays the debt on
+            // its own dates, so the minimum it stands for asks nothing this month.
+            boolean skipped = carriedBy == null && debt.own().skips(month);
+            Money counted = skipped ? Money.zero(base) : minimum;
             if (carriedBy == null) {
-                notInBills = notInBills.plus(minimum);
+                notInBills = notInBills.plus(counted);
             }
-            shares.add(new DebtFigures.Share(debt.id(), debt.debt().name(), minimum, carriedBy));
+            shares.add(new DebtFigures.Share(debt.id(), debt.debt().name(), counted, carriedBy));
         }
         shares.sort(
                 Comparator.comparing(

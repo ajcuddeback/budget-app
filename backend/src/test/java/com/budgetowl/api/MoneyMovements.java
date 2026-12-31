@@ -859,8 +859,10 @@ public final class MoneyMovements {
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-84.50")))
                             .expect(Consumer.DEBT, unchanged())
                             .expect(Consumer.BILL, moves(becomes("Vet", "PAID 84.5000 recorded")))
-                            // Not counted until paid: the bills total, and so what is left, take it
-                            // only now. Nothing was outstanding for it.
+                            // Not counted until paid: the bills total, and so what is left, take
+                            // the
+                            // 84.50 paid only now, never the 250.00 expected. Nothing was
+                            // outstanding for it, so billsOutstanding stays put.
                             .expect(Consumer.BUDGET_LEFT, moves(delta("left", "-84.50")))
                             .expect(Consumer.PLANNER, unchanged())
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
@@ -2147,9 +2149,13 @@ public final class MoneyMovements {
 
     // ------------------------------------------------------------------------- the actions
 
-    /** An irregular vet bill paid from checking, with no category: set up by its row alone. */
+    /**
+     * An irregular vet bill paid from checking, with no category: set up by its row alone. Its
+     * expected 250.00 is not the 84.50 paid, so a figure that counted the bill before it was paid,
+     * or counted the expected amount, would move by the wrong amount and fail the row.
+     */
     private static String irregularVet() {
-        return "{\"name\":\"Vet\",\"expectedAmount\":\"0.00\",\"schedule\":{\"kind\":\"IRREGULAR\"},"
+        return "{\"name\":\"Vet\",\"expectedAmount\":\"250.00\",\"schedule\":{\"kind\":\"IRREGULAR\"},"
                 + "\"paidFromAccountId\":\"%s\"}";
     }
 

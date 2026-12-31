@@ -28,7 +28,7 @@ class CheckInEveryFewMonthsIT extends CheckInTestBase {
                         ok(
                                         owner.post(
                                                 "/api/bills",
-                                                "{\"name\":\"Vet\",\"expectedAmount\":\"0.00\","
+                                                "{\"name\":\"Vet\",\"expectedAmount\":\"250.00\","
                                                         + "\"schedule\":{\"kind\":\"IRREGULAR\"}}"),
                                         201)
                                 .stringField("id"));

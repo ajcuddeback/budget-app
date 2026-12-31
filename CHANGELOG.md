@@ -15,6 +15,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - **Bills can repeat every few months**, like every 3 or 6, and irregular bills show in your list until you pay them.
 
+### Fixed
+
+- **A loan paid by a yearly bill** no longer takes its minimum off what's left in the months the bill isn't due.
+
 ## [0.11.0] - 2026-12-30
 
 ### What's new

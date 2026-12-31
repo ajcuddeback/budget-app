@@ -325,8 +325,9 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
             if (next.kind == ScheduleKind.oneTime) _hourly = false;
           }),
         ),
-        // The date is a one-time source's own start, so no start date is asked.
-        if (!oneTime) ...[
+        // The date is a one-time source's own start, and the first payday is the start of one every
+        // few months, so neither asks for a start date.
+        if (!oneTime && _schedule.kind != ScheduleKind.everyNMonths) ...[
           fieldGap,
           _dateField(
             label: l.bills_income_startDate,

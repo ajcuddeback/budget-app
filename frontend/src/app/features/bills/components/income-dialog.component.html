@@ -158,7 +158,7 @@
       irregularHintKey="bills.income.irregularHint"
     />
 
-    @if (!oneTime()) {
+    @if (showsStartDate()) {
       <div class="field">
         <label for="income-start">{{ 'bills.income.startDate' | t }}</label>
         <input

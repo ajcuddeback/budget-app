@@ -305,11 +305,14 @@ class DebtPeriodSummaryIT extends ApiTestBase {
     }
 
     @Test
-    void a_minimum_whose_bill_is_not_due_this_month_counts_into_what_is_left() {
+    void a_minimum_paid_by_a_yearly_bill_asks_nothing_in_the_months_the_bill_skips() {
         Household household = seedHousehold();
         createIncome(household.owner(), "Salary", "2400.00");
-        // A YEARLY bill due in June. In March its occurrence list is empty, so it adds nothing to
-        // the bills term — and the debt's link to it survives, which is the trap.
+        // A YEARLY bill due in June pays the car loan on its own date (#210). In March its
+        // occurrence list is empty, so it adds nothing to the bills term, and the loan's minimum
+        // asks nothing either: the bill is how that debt is paid. Before 0.12.0 the minimum
+        // counted in all eleven other months, taking 342 a month off `left` for a debt paid once a
+        // year.
         UUID yearly =
                 createYearlyBill(household.owner(), "Car payment", "342.00", due().getMonthValue());
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
@@ -318,17 +321,12 @@ class DebtPeriodSummaryIT extends ApiTestBase {
 
         ApiResponse march = household.owner().get("/api/periods/" + march() + "/summary");
 
-        // Eleven months in twelve, the bills term does not carry it. Treating the debt as covered
-        // because it names a bill would drop 342 from both terms and read `left` as 2097.
         assertThat(march.stringField("bills")).isEqualTo("0.0000");
-        assertThat(march.stringField("debtMinimumsNotInBills")).isEqualTo("645.0000");
-        assertThat(march.stringField("left")).isEqualTo("1755.0000");
-        assertThat(march.stringField("left")).isNotEqualTo("2097.0000");
+        assertThat(march.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");
+        assertThat(march.stringField("left")).isEqualTo("2097.0000");
 
-        // In June the bill IS due, so the same 342 moves from the debt term to the bills term and
-        // the headline does not move. That is the counted-once rule doing its job in both
-        // directions, which is what makes it a rule rather than a subtraction that happens to
-        // work this month.
+        // In June the bill IS due: the 342 is in the bills term, and the loan's minimum is carried
+        // by it, so it is counted once there.
         ApiResponse june = household.owner().get("/api/periods/" + due() + "/summary");
         assertThat(june.stringField("bills")).isEqualTo("342.0000");
         assertThat(june.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");

@@ -325,6 +325,14 @@ export function firstDateIsStart(kind: ScheduleKind): boolean {
   return kind === 'FORTNIGHTLY' || kind === 'EVERY_N_MONTHS';
 }
 
+/**
+ * Whether an income source's "Starts on" is the form's to send: a one-time source's date is its
+ * own start, and one every few months starts on its first payday (#210).
+ */
+export function incomeStartsOnItsOwn(kind: ScheduleKind): boolean {
+  return kind !== 'ONE_TIME' && kind !== 'EVERY_N_MONTHS';
+}
+
 /** Whether "Last payment" is the form's to send: a one-time item's own date is its end. */
 function endsOnItsOwn(form: BillFormValue): boolean {
   return form.schedule.kind !== 'ONE_TIME';
@@ -447,7 +455,7 @@ export function buildIncomeCreate(form: IncomeFormValue): CreateIncomeRequest {
   if (form.accountId !== '') {
     request.accountId = form.accountId;
   }
-  if (form.startDate !== '' && form.schedule.kind !== 'ONE_TIME') {
+  if (form.startDate !== '' && incomeStartsOnItsOwn(form.schedule.kind)) {
     request.startDate = form.startDate;
   }
   return request;
@@ -476,7 +484,7 @@ export function buildIncomePatch(
   }
 
   const start = form.startDate === '' ? null : form.startDate;
-  if (form.schedule.kind !== 'ONE_TIME' && start !== original.startDate) {
+  if (incomeStartsOnItsOwn(form.schedule.kind) && start !== original.startDate) {
     patch.startDate = start;
   }
 

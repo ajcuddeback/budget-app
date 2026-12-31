@@ -137,7 +137,9 @@ class ScheduleFields extends ConsumerWidget {
         ),
         const SizedBox(height: SpaceTokens.s2),
         DropdownButtonFormField<ScheduleKind>(
-          initialValue: value.kind == ScheduleKind.unknown ? null : value.kind,
+          // A kind this phone cannot read stays chosen, as "On a schedule", so an edit of the name
+          // or amount saves and leaves it as it is.
+          initialValue: value.kind,
           isExpanded: true,
           decoration: InputDecoration(labelText: l.bills_howOften),
           items: [

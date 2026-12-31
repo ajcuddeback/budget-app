@@ -267,8 +267,12 @@ public class BillService {
         }
         switch (changes.startDate()) {
             case Change.Unchanged<LocalDate> ignored -> {
-                if (rescheduled) {
-                    // A fortnightly schedule written now starts no earlier than its first payment.
+                if (rescheduled && bill.firstDateIsStart()) {
+                    // Fortnightly and every few months start on their first date, and neither
+                    // client sends a start for them: the start follows the first date, earlier as
+                    // well as later. Keeping the old one would hide every date before it (#210).
+                    bill.startOn(null);
+                } else if (rescheduled) {
                     bill.startOn(bill.startDate().orElse(null));
                 }
             }

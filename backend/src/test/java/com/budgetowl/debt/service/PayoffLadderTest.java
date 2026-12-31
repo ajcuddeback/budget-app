@@ -1162,6 +1162,46 @@ class PayoffLadderTest {
         assertThat(plan.debtFreeMonth()).isBefore(monthly.debtFreeMonth());
     }
 
+    @Test
+    void aQuarterlyBillPaysItsDebtOnlyOnItsDatesAndClearsItInFourPayments() {
+        com.budgetowl.common.schedule.Recurrence quarterly =
+                com.budgetowl.common.schedule.Recurrence.everyFewMonths(
+                        3, java.time.LocalDate.of(2027, 1, 10));
+        OwnPayments.BillSplit split =
+                new OwnPayments.BillSplit(
+                        com.budgetowl.common.schedule.ScheduleKind.EVERY_N_MONTHS,
+                        4,
+                        money("300.00"),
+                        OwnPayments.BillSplit.minimumPerPayment(money("300.00"), quarterly),
+                        money("0"),
+                        money("0"),
+                        money("0"),
+                        true);
+        // The minimum a debt made from the bill takes: the bill's amount (BillDebts).
+        LadderDebt loan =
+                withOwn(
+                        debt(1, "Loan", "1200.00", "0.000", "300.00"),
+                        new OwnPayments(money("300.00"), quarterly, split, money("0")));
+
+        PayoffProjection.Ranked plan =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("300.00"),
+                                List.of(loan),
+                                YearMonth.of(2027, 1));
+
+        // 300 in January, April, July and October, and nothing in the months between (#210):
+        // the freed minimum is not rolled onto the same loan, which paid it three times too fast.
+        for (ProjectionMonth row : plan.rungs().get(0).months()) {
+            boolean due = (row.month().getMonthValue() - 1) % 3 == 0;
+            assertThat(row.amount())
+                    .as(row.month().toString())
+                    .isEqualTo(due ? money("300.00") : money("0"));
+        }
+        assertThat(plan.debtFreeMonth()).isEqualTo(YearMonth.of(2027, 10));
+    }
+
     private static LadderDebt debt(
             int number, String name, String balance, String rate, String minimum) {
         return new LadderDebt(

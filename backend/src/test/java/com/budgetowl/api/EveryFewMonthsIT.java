@@ -3,6 +3,7 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
@@ -135,7 +136,9 @@ class EveryFewMonthsIT extends PlannerTestBase {
         assertThat(dueDates(owner, "Water", first().plusMonths(3))).isEmpty();
         assertThat(dueDates(owner, "Water", first().plusMonths(6))).hasSize(1);
 
-        // An older phone sends only what it edits, and never a schedule it cannot read.
+        // A client that sends only what it edits leaves the schedule as it is: the web, and a phone
+        // from 0.12.0 on, which keeps a kind it cannot read. A 0.11.0 phone cannot save an edit of
+        // such a bill at all (its schedule picker has no value for it).
         long version = json(moved).get("version").asLong();
         ApiResponse renamed =
                 owner.patch(
@@ -154,6 +157,112 @@ class EveryFewMonthsIT extends PlannerTestBase {
                                 .formatted(json(renamed).get("version").asLong()));
         assertThat(monthly.status()).as(monthly.body()).isEqualTo(200);
         assertThat(json(monthly).get("schedule").has("everyMonths")).isFalse();
+    }
+
+    @Test
+    void moving_the_first_due_date_earlier_projects_the_earlier_date() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID water = bill(owner, "Water", "120.00", quarterly());
+        LocalDate earlier = first().minusMonths(2).atDay(10);
+
+        // Neither client sends a start date with this kind: the start follows the first date,
+        // earlier as well as later, so a start kept from 10 March cannot hide 10 January.
+        ApiResponse moved =
+                owner.patch(
+                        "/api/bills/" + water,
+                        "{\"version\":0,\"schedule\":%s}".formatted(everyMonths(3, earlier)));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(json(moved).get("startDate").asString()).isEqualTo(earlier.toString());
+        assertThat(dueDates(owner, "Water", first().minusMonths(2)))
+                .containsExactly(earlier.toString());
+        assertThat(
+                        owner.put(
+                                        "/api/bills/" + water + "/occurrences/" + earlier,
+                                        "{\"status\":\"PAID\"}")
+                                .status())
+                .isEqualTo(200);
+    }
+
+    @Test
+    void a_monthly_bill_with_a_start_moved_to_every_three_months_from_an_earlier_date() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID gym =
+                created(
+                        owner.post(
+                                "/api/bills",
+                                "{\"name\":\"Gym\",\"expectedAmount\":\"45.00\",\"startDate\":\"%s\",\"schedule\":{\"kind\":\"MONTHLY\",\"dayOfMonth\":1}}"
+                                        .formatted(first().atDay(1))),
+                        "a monthly bill with a start");
+        LocalDate from = first().minusMonths(2).atDay(15);
+
+        ApiResponse moved =
+                owner.patch(
+                        "/api/bills/" + gym,
+                        "{\"version\":0,\"schedule\":%s}".formatted(everyMonths(3, from)));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(dueDates(owner, "Gym", first().minusMonths(2))).containsExactly(from.toString());
+    }
+
+    @Test
+    void moving_a_fortnightly_first_payment_earlier_projects_the_earlier_dates() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        LocalDate friday =
+                first().atDay(1)
+                        .with(java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY));
+        UUID cleaner =
+                bill(
+                        owner,
+                        "Cleaner",
+                        "60.00",
+                        "{\"kind\":\"FORTNIGHTLY\",\"dayOfWeek\":\"FRIDAY\",\"anchorDate\":\"%s\"}"
+                                .formatted(friday));
+        LocalDate earlier = friday.minusWeeks(6);
+
+        ApiResponse moved =
+                owner.patch(
+                        "/api/bills/" + cleaner,
+                        "{\"version\":0,\"schedule\":{\"kind\":\"FORTNIGHTLY\",\"dayOfWeek\":\"FRIDAY\",\"anchorDate\":\"%s\"}}"
+                                .formatted(earlier));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(json(moved).get("startDate").asString()).isEqualTo(earlier.toString());
+        assertThat(dueDates(owner, "Cleaner", YearMonth.from(earlier)))
+                .contains(earlier.toString());
+    }
+
+    @Test
+    void income_with_a_start_moved_to_every_three_months_from_an_earlier_payday() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID pension =
+                created(
+                        owner.post(
+                                "/api/income",
+                                "{\"name\":\"Pension\",\"amount\":\"410.00\",\"startDate\":\"%s\",\"schedule\":{\"kind\":\"MONTHLY\",\"dayOfMonth\":1}}"
+                                        .formatted(first().atDay(1))),
+                        "income with a start");
+        LocalDate from = first().minusMonths(2).atDay(15);
+
+        ApiResponse moved =
+                owner.patch(
+                        "/api/income/" + pension,
+                        "{\"version\":%d,\"schedule\":%s}"
+                                .formatted(
+                                        ok(owner.get("/api/income/" + pension))
+                                                .get("version")
+                                                .asLong(),
+                                        everyMonths(3, from)));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        JsonNode read =
+                ok(owner.get("/api/income/" + pension + "?period=" + first().minusMonths(2)));
+        assertThat(read.get("paychecks")).hasSize(1);
+        assertThat(read.get("paychecks").get(0).get("payDate").asString())
+                .isEqualTo(from.toString());
     }
 
     @Test
@@ -236,22 +345,59 @@ class EveryFewMonthsIT extends PlannerTestBase {
     // ---------------------------------------------------------------------------------- debts
 
     @Test
-    void a_debt_paid_by_a_quarterly_bill_counts_its_minimum_in_the_months_the_bill_skips() {
+    void a_debt_paid_by_a_quarterly_bill_costs_exactly_the_bill_over_a_quarter() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
-        BigDecimal due = left(owner, first());
-        BigDecimal between = left(owner, first().plusMonths(1));
+        BigDecimal[] before = quarterOfLeft(owner);
         UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
 
-        UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+        // The minimum a debt made from the bill takes: the bill's own amount.
+        UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "300.00", bill);
 
         assertThat(ok(owner.get("/api/debts/" + debt)).get("billId").asString())
                 .isEqualTo(bill.toString());
-        // In a due month the bill carries the minimum, as a yearly bill does in its month.
-        assertThat(left(owner, first())).isEqualByComparingTo(due.subtract(bd("300")));
-        // In a month the bill skips, the debt's own minimum counts.
-        assertThat(left(owner, first().plusMonths(1)))
-                .isEqualByComparingTo(between.subtract(bd("100")));
+        BigDecimal[] after = quarterOfLeft(owner);
+        // The due month: the bill, carrying the minimum. The two months between: nothing, because
+        // the bill is how that debt is paid (#210). 300 over the quarter, not 900.
+        assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
+        assertThat(before[1].subtract(after[1])).isEqualByComparingTo("0");
+        assertThat(before[2].subtract(after[2])).isEqualByComparingTo("0");
+        assertThat(
+                        before[0]
+                                .add(before[1])
+                                .add(before[2])
+                                .subtract(after[0].add(after[1]).add(after[2])))
+                .isEqualByComparingTo("300");
+        assertThat(
+                        bd(
+                                summary(owner, first().plusMonths(1))
+                                        .get("debtMinimumsNotInBills")
+                                        .asString()))
+                .isEqualByComparingTo("0");
+    }
+
+    @Test
+    void a_typed_minimum_paid_by_a_quarterly_bill_asks_nothing_in_the_months_between() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        BigDecimal[] before = quarterOfLeft(owner);
+        UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
+
+        createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+
+        BigDecimal[] after = quarterOfLeft(owner);
+        assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
+        assertThat(before[1].subtract(after[1])).isEqualByComparingTo("0");
+        assertThat(before[2].subtract(after[2])).isEqualByComparingTo("0");
+    }
+
+    /** What is left in the first due month and the two after it. */
+    private static BigDecimal[] quarterOfLeft(ApiClient owner) {
+        return new BigDecimal[] {
+            left(owner, first()),
+            left(owner, first().plusMonths(1)),
+            left(owner, first().plusMonths(2))
+        };
     }
 
     // -------------------------------------------------------------------------------- planner
@@ -297,8 +443,10 @@ class EveryFewMonthsIT extends PlannerTestBase {
         BigDecimal start = accountBalance(owner, checking);
         BigDecimal before = left(owner, first());
         BigDecimal outstanding = outstanding(owner, first());
+        BigDecimal billsTotalBefore =
+                bd(json(owner.get("/api/bills?period=" + first())).get("total").asString());
 
-        UUID vet = billPaidFrom(owner, "Vet", "0.00", "{\"kind\":\"IRREGULAR\"}", checking);
+        UUID vet = billPaidFrom(owner, "Vet", "250.00", "{\"kind\":\"IRREGULAR\"}", checking);
 
         JsonNode listed = billNamed(json(owner.get("/api/bills?period=" + first())), "Vet");
         assertThat(listed).as("listed in a month it has no date in").isNotNull();
@@ -318,6 +466,9 @@ class EveryFewMonthsIT extends PlannerTestBase {
                 .isEqualByComparingTo(start.subtract(bd("84.50")));
         assertThat(left(owner, first())).isEqualByComparingTo(before.subtract(bd("84.50")));
         assertThat(outstanding(owner, first())).isEqualByComparingTo(outstanding);
+        // The 84.50 paid, never the 250.00 expected.
+        assertThat(bd(json(owner.get("/api/bills?period=" + first())).get("total").asString()))
+                .isEqualByComparingTo(billsTotalBefore.add(bd("84.50")));
         JsonNode once = billNamed(json(owner.get("/api/bills?period=" + first())), "Vet");
         assertThat(once.get("occurrences")).hasSize(1);
         assertThat(once.get("occurrences").get(0).get("status").asString()).isEqualTo("PAID");

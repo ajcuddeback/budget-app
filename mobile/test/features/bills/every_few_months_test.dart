@@ -94,6 +94,24 @@ void main() {
     });
   });
 
+  group('a kind this phone cannot read', () {
+    final unread = Schedule(kind: ScheduleKind.unknown, anchorDate: d('2027-03-04'));
+
+    test("is offered as the item's own, so the sheet can save", () {
+      expect(
+        ScheduleKind.offered(oneTime: true, everyFewMonths: true, current: ScheduleKind.unknown),
+        contains(ScheduleKind.unknown),
+      );
+      expect(ScheduleKind.offered(oneTime: true), isNot(contains(ScheduleKind.unknown)));
+    });
+
+    test('is left as it is: an edit of the name sends no schedule', () {
+      final form = ScheduleForm.of(unread);
+      expect(sameSchedule(unread, scheduleBody(form)), isTrue);
+      expect(sameSchedule(unread, scheduleBody(form.withKind(ScheduleKind.monthly))), isFalse);
+    });
+  });
+
   group('what is sent', () {
     test('a quarter to start from, with the date kept and the day of the month cleared', () {
       final form = ScheduleForm(
@@ -122,6 +140,22 @@ void main() {
         ).missing,
         isEmpty,
       );
+    });
+
+    test('an income source sends no start date: its first payday is its start', () {
+      final body = createIncomeBody(
+        IncomeForm(
+          name: 'Dividend',
+          amount: '50',
+          schedule: ScheduleForm(
+            kind: ScheduleKind.everyNMonths,
+            everyMonths: 3,
+            anchorDate: d('2027-03-04'),
+          ),
+          startDate: d('2027-01-01'),
+        ),
+      );
+      expect(body.containsKey('startDate'), isFalse);
     });
 
     test('a bill sends no start date: its first due date is its start', () {
@@ -249,6 +283,7 @@ void main() {
 
       expect(find.text('First payday'), findsOneWidget);
       expect(find.text('First due'), findsNothing);
+      expect(find.text('Starts on'), findsNothing);
     });
 
     testWidgets('Irregular says in one line that it has no set date', (tester) async {

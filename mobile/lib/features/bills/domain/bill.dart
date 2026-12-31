@@ -46,7 +46,8 @@ enum ScheduleKind {
   static const List<ScheduleKind> choosable = [monthly, yearly, weekly, fortnightly, irregular];
 
   /// [choosable], with **Every few months** after Every year and **One time** last, each when the
-  /// server is known to have it. A server a release behind refuses the kind, so it is not offered
+  /// server is known to have it, and a kind this phone cannot read last of all when it is the
+  /// item's own (it shows as "On a schedule" and is sent back unchanged: no schedule in the edit). A server a release behind refuses the kind, so it is not offered
   /// there ([serverHasOneTime], [serverHasEveryFewMonths]). [current] stays in the list so an item
   /// already on that kind can still be opened and edited.
   static List<ScheduleKind> offered({
@@ -61,6 +62,8 @@ enum ScheduleKind {
     fortnightly,
     irregular,
     if (oneTime || current == ScheduleKind.oneTime) ScheduleKind.oneTime,
+    // A kind a newer server invented, kept as it is so an edit can be saved without changing it.
+    if (current == ScheduleKind.unknown) ScheduleKind.unknown,
   ];
 
   /// The web's name for the kind (`bills.kind.*`). A kind a newer server invents gets a neutral word.

@@ -272,12 +272,18 @@ public class Bill implements HouseholdOwned {
      */
     public void startOn(LocalDate newStartDate) {
         LocalDate start = schedule == ScheduleKind.ONE_TIME ? null : newStartDate;
-        boolean firstIsStart =
-                schedule == ScheduleKind.FORTNIGHTLY || schedule == ScheduleKind.EVERY_N_MONTHS;
-        if (firstIsStart && (start == null || start.isBefore(anchorDate))) {
+        if (firstDateIsStart() && (start == null || start.isBefore(anchorDate))) {
             start = anchorDate;
         }
         this.startDate = start;
+    }
+
+    /**
+     * Whether the schedule's own first date is where the bill starts: a fortnightly bill's first
+     * payment, and the first due date of one every few months (#210).
+     */
+    public boolean firstDateIsStart() {
+        return schedule == ScheduleKind.FORTNIGHTLY || schedule == ScheduleKind.EVERY_N_MONTHS;
     }
 
     /**

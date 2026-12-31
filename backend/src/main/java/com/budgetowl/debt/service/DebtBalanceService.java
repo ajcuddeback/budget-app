@@ -166,10 +166,10 @@ public class DebtBalanceService {
         if (bill == null || !bill.isActive() || !debt.currency().equals(baseCurrency)) {
             return new OwnPayments(minimum, null, null, extra);
         }
-        int perYear = OwnPayments.BillSplit.paymentsPerYear(bill.recurrence().kind());
-        if (perYear == 0) {
+        if (!OwnPayments.BillSplit.hasCadence(bill.recurrence().kind())) {
             return new OwnPayments(minimum, null, null, extra);
         }
+        int perYear = OwnPayments.BillSplit.paymentsPerYear(bill.recurrence());
         Money zero = Money.zero(debt.currency());
         OwnPayments.BillSplit split =
                 new OwnPayments.BillSplit(
@@ -178,11 +178,14 @@ public class DebtBalanceService {
                         Money.of(
                                 billTerms.inForce(bill.id(), splitDay).expectedAmount(),
                                 debt.currency()),
-                        OwnPayments.BillSplit.minimumPerPayment(minimum, perYear),
+                        OwnPayments.BillSplit.minimumPerPayment(minimum, bill.recurrence()),
                         terms.escrowPerPayment().orElse(zero),
                         terms.insurancePerPayment().orElse(zero),
                         terms.feesPerPayment().orElse(zero),
-                        debt.billSplitConfirmed());
+                        // A yearly or every-few-months bill has no split a client asks about
+                        // (#210): what it pays goes to the loan, as it did before it had a cadence.
+                        debt.billSplitConfirmed()
+                                || OwnPayments.isSparse(bill.recurrence().kind()));
         // Only a bill whose amount has changed needs a date to ask: with one row it is the same
         // amount on every date, and the split alone says so.
         Function<LocalDate, Money> billAmountOn =

@@ -149,9 +149,12 @@ describe('Every few months on the income form (#210)', () => {
     expect(root.querySelector('label[for="income-anchor"]')?.textContent?.trim()).toBe(
       'First payday',
     );
+    // The first payday is the start: no Starts on, and none is sent.
+    expect(root.querySelector('#income-start')).toBeNull();
     type(root, '#income-anchor', '2027-01-31');
     submit(root);
 
+    expect(buildIncomeCreate(fixture.componentInstance.sent!).startDate).toBeUndefined();
     expect(buildIncomeCreate(fixture.componentInstance.sent!).schedule).toEqual({
       kind: 'EVERY_N_MONTHS',
       anchorDate: '2027-01-31',

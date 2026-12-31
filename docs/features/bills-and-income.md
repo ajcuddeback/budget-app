@@ -351,7 +351,9 @@ before it (`404`, as for any date the bill cannot fall on).
 
 - **A fortnightly bill's counting-from date is its first payment**, and the forms label it
   **First payment**. Whenever a fortnightly schedule is created or changed, or its start date is
-  sent, the start date becomes the later of the one sent and that first payment, so every other
+  sent, the start date becomes the later of the one sent and that first payment; a schedule change
+  that sends no start date moves the start to the new first payment, earlier included (#210, so a
+  first payment moved back is not hidden by the old one). So every other
   Thursday counted from 24 December 2026 has nothing in November or on 10 December. On web and
   phone the first payment also sets the weekday.
 - **A recorded occurrence is never removed by a start date.** One dated before it (paid,
@@ -1656,14 +1658,17 @@ premium, a dividend. One month is Every month and twelve is Every year, which st
   the first due date. Everything that projects reads that, so it counts in its months' bills total,
   `left`, the check-in, Home's Coming up, card reminders, the Planner and plan-link candidates, and
   in no other month. Mark paid and Mark received take only a projected date (`404` otherwise).
-- **Start date.** The first due date is the start: the forms show no **Starts on**, and the server
-  keeps a bill's start no earlier than it, as for a fortnightly bill. An end date works as for any
-  bill.
+- **Start date.** The first due date is the start: the forms show no **Starts on** (income: the
+  first payday), and when the schedule changes without a start date the server moves a bill's start
+  to the new first date, earlier as well as later, as it now does for a fortnightly bill too. Moving
+  10 March to 10 January projects January. An income source's start is cleared. An end date works as
+  for any bill.
 - **Monthly shares.** Where a paycheck is worked out from hours, one every N months covers
   `52 × N ÷ 12` weeks (`IncomeTerms.hourlyPaycheck`, `BigDecimal`). A debt paid by such a bill
-  pays its own minimum each month, as with a yearly bill (`OwnPayments.paymentsPerYear` is 0); in a
-  month the bill falls in, the bill carries the minimum, and in the others the minimum counts on its
-  own.
+  is paid on the bill's dates only: in a due month the bill carries the minimum, and in the months
+  between the minimum counts nothing (`OwnPayments.skips`), so a $300 quarterly loan bill takes
+  $300 a quarter off what is left, not $900. A yearly bill now works the same way (debt-plan.md, "A
+  bill that skips months").
 - **Forms (web and phone).** **Every few months** follows Every year in the schedule picker,
   including the Planner's Add a bill and Add income. Choosing it shows one row, **Every [3]
   months** (a number field, 3 to start, 2–11, *"Enter 2 to 11 months."* otherwise), and the date
@@ -1674,9 +1679,15 @@ premium, a dividend. One month is Every month and twelve is Every year, which st
   and leave it out of every other, so every earlier response reads byte for byte as it did.
 - **An older phone** parses the kind as `unknown` (`ScheduleKind.parse` never throws), lists the
   item with the neutral *"On a schedule"* and the dates and amounts the server projected, and can
-  Mark paid, Mark received and Undo. It cannot edit the schedule (no picker value). A phone built
-  from this change offers the kind only when the server's release notes show a release after
-  `0.11.0` (`everyFewMonthsOfferedProvider`), as One time is gated. The server upgrades first.
+  Mark paid, Mark received and Undo. **It can't edit the item at all**: its schedule picker has no
+  value for the kind and the sheet requires one, and choosing another kind to get past it would
+  overwrite the schedule. Edit it on the web or a newer phone. A phone built from this change
+  offers the kind only when the server's release notes show a release after `0.11.0`
+  (`everyFewMonthsOfferedProvider`), as One time is gated. The server upgrades first.
+- **A kind a phone cannot read is kept from now on.** From 0.12.0 the phone's picker shows a kind
+  it does not know as *"On a schedule"*, chosen, so the sheet saves; the edit sends no schedule
+  (`sameSchedule` treats an unread kind left as it was as unchanged), and the server keeps it. A
+  future kind is then editable (name, amount, account) on a phone a release behind.
 - **Upgrade (`V102`).** Adds the nullable `every_months` column to `bills` and `income_sources`,
   re-adds the two schedule CHECKs on each with the six existing cases copied unchanged plus the new
   one, and adds `ck_*_every_months` tying the count to the kind and holding it to 2–11. No row is
