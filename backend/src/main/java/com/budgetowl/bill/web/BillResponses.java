@@ -98,7 +98,11 @@ public final class BillResponses {
             boolean paidWithoutTransaction,
             boolean afterEnd,
             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean debtPaymentRecorded,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String debtPaymentSkipped) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) String debtPaymentSkipped,
+            // #212: what a saving-up bill's fund covered of this payment, and its move back from
+            // savings; left out of every other occurrence.
+            @JsonInclude(JsonInclude.Include.NON_NULL) BigDecimal fundCovered,
+            @JsonInclude(JsonInclude.Include.NON_NULL) UUID fundMoveTransactionId) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -139,7 +143,9 @@ public final class BillResponses {
                     view.paidWithoutTransaction(),
                     view.afterEnd(),
                     debtPaymentRecorded,
-                    debtPaymentSkipped);
+                    debtPaymentSkipped,
+                    view.fundCovered() == null ? null : view.fundCovered().amount(),
+                    view.fundMoveTransactionId());
         }
     }
 
@@ -191,7 +197,9 @@ public final class BillResponses {
             LocalDate endDate,
             boolean ended,
             @JsonInclude(JsonInclude.Include.NON_NULL) LoggedPaymentResponse existingPayment,
-            boolean debtPrompt) {
+            boolean debtPrompt,
+            // #212: the bill's fund and this month's share while it saves up, else null.
+            SaveUpResponse saveUp) {
 
         /** Redacted — amounts are financial data. */
         @Override
@@ -241,7 +249,96 @@ public final class BillResponses {
                     view.endDate(),
                     view.ended(),
                     debt == null ? null : LoggedPaymentResponse.of(debt.logged()),
-                    debt != null && debt.debtPrompt());
+                    debt != null && debt.debtPrompt(),
+                    SaveUpResponse.of(view.saveUp()));
+        }
+    }
+
+    /**
+     * A bill saving up (ADR-0093): the savings account and this month's figures. Money as strings.
+     *
+     * @param monthly the plan's figure, "$100/mo"
+     * @param setAside set aside this month
+     * @param toSetAside still to set aside this month: Set aside's amount
+     * @param saved what the fund holds now
+     * @param target the cycle's amount, "of $600"
+     * @param dueOn the cycle's due date
+     * @param behind planned earlier in the cycle and not set aside, "$45 behind"
+     * @param paidThisCycle the cycle's payment is made: "Paid · saving again from Jul"
+     * @param counts what this month's bills count for it: "$100 counts this month"
+     * @param covered what the fund pays of the due payment: Mark paid's "Also move $600"
+     * @param open whether the switch is on; false for one switched off that counts this month
+     */
+    public record SaveUpResponse(
+            UUID accountId,
+            String accountName,
+            boolean accountArchived,
+            BigDecimal monthly,
+            BigDecimal setAside,
+            BigDecimal toSetAside,
+            BigDecimal saved,
+            BigDecimal target,
+            LocalDate dueOn,
+            BigDecimal behind,
+            boolean paidThisCycle,
+            boolean dueThisMonth,
+            BigDecimal counts,
+            BigDecimal covered,
+            boolean open) {
+
+        static SaveUpResponse of(BillView.SaveUp view) {
+            if (view == null) {
+                return null;
+            }
+            var f = view.figures();
+            return new SaveUpResponse(
+                    view.accountId(),
+                    view.accountName(),
+                    view.accountArchived(),
+                    f.monthly().amount(),
+                    f.setAside().amount(),
+                    f.toSetAside().amount(),
+                    f.saved().amount(),
+                    f.target().amount(),
+                    f.dueOn(),
+                    f.behind().amount(),
+                    f.paidThisCycle(),
+                    f.dueThisMonth(),
+                    f.counts().amount(),
+                    f.covered().amount(),
+                    view.open());
+        }
+
+        @Override
+        public String toString() {
+            return "SaveUpResponse[accountId=" + accountId + "]";
+        }
+    }
+
+    /** A set-aside into a bill's fund (ADR-0093). */
+    public record SetAsideResponse(
+            UUID id,
+            LocalDate date,
+            java.time.YearMonth month,
+            BigDecimal amount,
+            String currency,
+            UUID transactionId,
+            boolean recordedTransaction) {
+
+        static SetAsideResponse of(com.budgetowl.goal.service.BillFunds.SetAside view) {
+            return new SetAsideResponse(
+                    view.id(),
+                    view.date(),
+                    view.month(),
+                    view.amount().amount(),
+                    view.amount().currency().getCurrencyCode(),
+                    view.transactionId(),
+                    view.recordedTransaction());
+        }
+
+        @Override
+        public String toString() {
+            return "SetAsideResponse[id=" + id + "]";
         }
     }
 
@@ -290,7 +387,9 @@ public final class BillResponses {
             BigDecimal outstanding,
             BigDecimal overdue,
             String currency,
-            List<AccountBillsResponse> byAccount) {
+            List<AccountBillsResponse> byAccount,
+            // #212: whether this server offers Save up for it; clients show the switch only then.
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean saveUpOffered) {
 
         /** Redacted, for the reason {@code LedgerResponse} is. */
         @Override
@@ -298,7 +397,10 @@ public final class BillResponses {
             return "BillsResponse[bills=" + content.size() + "]";
         }
 
-        static BillsResponse of(BillsForPeriod found, Map<UUID, List<MappingResponse>> mappings) {
+        static BillsResponse of(
+                BillsForPeriod found,
+                Map<UUID, List<MappingResponse>> mappings,
+                boolean saveUpOffered) {
             return new BillsResponse(
                     found.bills().stream()
                             .map(
@@ -320,7 +422,8 @@ public final class BillResponses {
                                                     group.archived(),
                                                     group.billIds(),
                                                     group.total().amount()))
-                            .toList());
+                            .toList(),
+                    saveUpOffered);
         }
     }
 

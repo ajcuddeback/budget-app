@@ -33,9 +33,13 @@ public record BillsForPeriod(
 
     /**
      * What one bill adds to {@link #total}: a paid occurrence at what was paid, a due one at what
-     * was budgeted, a skipped one nothing.
+     * was budgeted, a skipped one nothing; a bill saving up, its month's share (ADR-0093).
      */
     public static Money monthAmount(BillView bill) {
+        if (bill.saveUp() != null) {
+            // A bill saving up counts its share, in place of its occurrences (ADR-0093).
+            return bill.saveUp().figures().counts();
+        }
         Money sum = Money.zero(bill.expectedAmount().currency());
         for (OccurrenceView occurrence : bill.occurrences()) {
             sum =

@@ -77,6 +77,74 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("householdId") UUID householdId, @Param("billId") UUID billId);
 
     /**
+     * What is recorded for these bills from {@code fromPeriod} on: a saving-up bill's cycles read
+     * every occurrence since its fund's first month (ADR-0093). Bounded by the 50 open funds and
+     * the per-bill occurrence cap.
+     */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId in :billIds
+              and o.period >= :fromPeriod
+            order by o.dueDate asc, o.id asc
+            """)
+    List<BillOccurrence> findForBillsSince(
+            @Param("householdId") UUID householdId,
+            @Param("billIds") java.util.Collection<UUID> billIds,
+            @Param("fromPeriod") java.time.LocalDate fromPeriod);
+
+    /**
+     * The occurrence whose move back from savings is this row or its transfer's other leg (D10): it
+     * owns that movement (M2).
+     */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.fundMoveTransactionId in :transactionIds
+            """)
+    List<BillOccurrence> findByFundMove(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") java.util.Collection<UUID> transactionIds);
+
+    /**
+     * The bank's (or a left-behind) transfer from savings into {@code intoId} of exactly {@code
+     * amount}, dated in the window, that nothing owns: no move back, no goal contribution, no bill
+     * payment (N8). The arriving legs, oldest first.
+     */
+    @Query(
+            """
+            select t from com.budgetowl.transaction.domain.Transaction t,
+                          com.budgetowl.transaction.domain.Transaction o
+            where t.householdId = :householdId
+              and o.householdId = :householdId
+              and t.transferGroupId = o.transferGroupId
+              and t.id <> o.id
+              and t.accountId = :intoId
+              and o.accountId = :savingsId
+              and t.amount = :amount
+              and t.date between :from and :to
+              and not exists (select 1 from BillOccurrence b
+                              where b.householdId = :householdId
+                                and (b.fundMoveTransactionId = t.id
+                                     or b.fundMoveTransactionId = o.id
+                                     or b.transactionId = t.id
+                                     or b.transactionId = o.id))
+              and not exists (select 1 from com.budgetowl.goal.domain.GoalContribution c
+                              where c.householdId = :householdId
+                                and (c.transactionId = t.id or c.transactionId = o.id))
+            order by t.date asc, t.id asc
+            """)
+    List<com.budgetowl.transaction.domain.Transaction> findUnownedMoves(
+            @Param("householdId") UUID householdId,
+            @Param("savingsId") UUID savingsId,
+            @Param("intoId") UUID intoId,
+            @Param("amount") java.math.BigDecimal amount,
+            @Param("from") java.time.LocalDate from,
+            @Param("to") java.time.LocalDate to);
+
+    /**
      * Everything recorded for one month, for every bill at once.
      *
      * <p>Batched deliberately: the Bills &amp; Income page asks about a whole month, and one query

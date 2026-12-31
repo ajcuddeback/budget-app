@@ -47,7 +47,52 @@ public record OccurrenceView(
         boolean beforeStart,
         boolean afterEnd,
         Long version,
-        PaidByCardPayment paidByCardPayment) {
+        PaidByCardPayment paidByCardPayment,
+        Money fundCovered,
+        UUID fundMoveTransactionId) {
+
+    /** Every occurrence of a bill that is not saving up (ADR-0093): no fund figures. */
+    public OccurrenceView(
+            UUID billId,
+            LocalDate dueDate,
+            Money expectedAmount,
+            OccurrenceStatus status,
+            Money actualAmount,
+            LocalDate paidDate,
+            UUID transactionId,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            boolean recordedTransaction,
+            StatusSource statusSource,
+            boolean recorded,
+            boolean overdue,
+            boolean surprising,
+            boolean beforeStart,
+            boolean afterEnd,
+            Long version,
+            PaidByCardPayment paidByCardPayment) {
+        this(
+                billId,
+                dueDate,
+                expectedAmount,
+                status,
+                actualAmount,
+                paidDate,
+                transactionId,
+                paidFromAccountId,
+                paidFromAccountName,
+                recordedTransaction,
+                statusSource,
+                recorded,
+                overdue,
+                surprising,
+                beforeStart,
+                afterEnd,
+                version,
+                paidByCardPayment,
+                null,
+                null);
+    }
 
     /**
      * Paid, and nothing records it: no transaction behind it and not a card payment's auto match.

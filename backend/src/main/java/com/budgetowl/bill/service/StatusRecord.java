@@ -21,6 +21,9 @@ import java.util.UUID;
  * @param requireTransaction the client's opt-in to "Mark paid always records or links" (#115): a
  *     {@code PAID} that would leave the occurrence with no transaction is refused with {@code 422
  *     bill-paid-needs-transaction}. False keeps the bare tick older clients send
+ * @param moveFromSavings for {@code PAID} on a saving-up bill paid from another account: "Also move
+ *     from Savings" (ADR-0093, D10) moves what the fund covered back in the same save. False, what
+ *     an older client sends, moves nothing
  */
 public record StatusRecord(
         OccurrenceStatus status,
@@ -28,7 +31,19 @@ public record StatusRecord(
         LocalDate paidDate,
         LocalDate today,
         UUID paidFromAccountId,
-        boolean requireTransaction) {
+        boolean requireTransaction,
+        boolean moveFromSavings) {
+
+    /** A statement from a client that predates saving up: nothing is moved back. */
+    public StatusRecord(
+            OccurrenceStatus status,
+            String actualAmount,
+            LocalDate paidDate,
+            LocalDate today,
+            UUID paidFromAccountId,
+            boolean requireTransaction) {
+        this(status, actualAmount, paidDate, today, paidFromAccountId, requireTransaction, false);
+    }
 
     /** A statement from a client that does not opt in: the bare tick is accepted. */
     public StatusRecord(

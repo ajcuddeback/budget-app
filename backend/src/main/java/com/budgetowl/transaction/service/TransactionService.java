@@ -544,6 +544,12 @@ public class TransactionService {
         events.publishEvent(new LedgerRowChange.Touching(householdId, transactionId));
         holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
         requireNotPaidCardItem(householdId, transaction);
+        // A saving-up bill's payment with a move back from savings (ADR-0093): the move's other
+        // account is locked with the accounts, before the row and the bill (L3).
+        List<Transaction> moveLegs = fundMoveLegs(householdId, transactionId);
+        for (Transaction leg : moveLegs) {
+            accounts.findByIdAndHouseholdIdForUpdate(leg.accountId(), householdId);
+        }
         // The app's lock order (accounts above): this row, then the bill of the occurrence it
         // pays, before that occurrence is read or touched.
         transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
@@ -578,6 +584,23 @@ public class TransactionService {
                 .findByTransaction(householdId, transactionId)
                 .ifPresent(
                         occurrence -> {
+                            if (occurrence.fundCovered().isPresent()) {
+                                // Deleting a saving-up bill's payment row is un-paying it: the
+                                // move back it recorded goes with it, a linked one is unlinked
+                                // (ADR-0093, N1). No 409; nothing is left behind.
+                                boolean recordedMove = occurrence.fundMoveRecorded();
+                                occurrence.markDue();
+                                billOccurrences.saveAndFlush(occurrence);
+                                if (recordedMove) {
+                                    for (Transaction leg : moveLegs) {
+                                        events.publishEvent(
+                                                new LedgerRowChange.Deleting(
+                                                        householdId, leg.id()));
+                                        transactions.delete(leg);
+                                    }
+                                }
+                                return;
+                            }
                             occurrence.transactionRemoved();
                             billOccurrences.saveAndFlush(occurrence);
                         });
@@ -589,6 +612,21 @@ public class TransactionService {
                 householdId,
                 transactionId,
                 actorId);
+    }
+
+    /**
+     * The legs of the move back from savings that the bill payment on this row recorded (ADR-0093),
+     * or none.
+     */
+    private List<Transaction> fundMoveLegs(UUID householdId, UUID transactionId) {
+        return billOccurrences
+                .findByTransaction(householdId, transactionId)
+                .filter(BillOccurrence::fundMoveRecorded)
+                .flatMap(BillOccurrence::fundMoveTransactionId)
+                .flatMap(leg -> transactions.findByIdAndHouseholdId(leg, householdId))
+                .flatMap(Transaction::transferGroupId)
+                .map(group -> transactions.findTransferLegs(householdId, group))
+                .orElse(List.of());
     }
 
     /** Payee suggestions for the entry form, scoped to the caller's household. */
@@ -1271,7 +1309,11 @@ public class TransactionService {
         for (FundingContribution funding : goalContributions.findFunding(householdId, ids)) {
             goalsById.put(
                     funding.transactionId(),
-                    new GoalLink(funding.goalId(), funding.goalName(), funding.contributionId()));
+                    new GoalLink(
+                            funding.goalId(),
+                            funding.goalName(),
+                            funding.contributionId(),
+                            funding.billId()));
         }
 
         Map<UUID, List<SplitLineRow>> linesById = splits.linesOf(householdId, ids);

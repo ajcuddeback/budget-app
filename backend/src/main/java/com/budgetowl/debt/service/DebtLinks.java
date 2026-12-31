@@ -170,9 +170,16 @@ public class DebtLinks {
      * It is also what keeps a minimum from being counted in both places.
      */
     public UUID requireBill(UUID billId, UUID householdId) {
-        return bills.findByIdAndHouseholdId(billId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such bill"))
-                .id();
+        // Locked, as switching Save up for it on locks it, so neither slips past the other (D4).
+        UUID found =
+                bills.findByIdAndHouseholdIdForUpdate(billId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such bill"))
+                        .id();
+        if (bills.isSavingUp(found, householdId)) {
+            throw new ConflictException(
+                    ErrorCode.SAVE_UP_PAYS_A_DEBT, "a bill that saves up cannot pay off a debt");
+        }
+        return found;
     }
 
     /** Where the linked bill is paid, for a debt that has no address of its own. */

@@ -276,6 +276,15 @@ public class TransferService {
                     "this card payment logged a debt payment or marked a bill paid; undo it and"
                             + " pay again to change its amount or date");
         }
+        if ((changes.amount() != null || changes.amountReceived() != null || changes.date() != null)
+                && !billOccurrences
+                        .findByFundMove(household.id(), legs.stream().map(Transaction::id).toList())
+                        .isEmpty()) {
+            // A saving-up bill's move back is its payment's (ADR-0093, M2).
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "this moved a bill's savings back; undo the payment first");
+        }
 
         Account from = account(out.accountId(), household.id());
         Account to = account(in.accountId(), household.id());
@@ -329,7 +338,12 @@ public class TransferService {
                 .filter(GoalContribution::recordedTransaction)
                 .ifPresent(
                         contribution -> {
-                            contribution.follow(in.date(), in.amount());
+                            if (goalContributions.isFund(household.id(), contribution.goalId())) {
+                                // A bill fund's set-aside keeps its label month (ADR-0093, N1).
+                                contribution.followKeepingLabel(in.date(), in.amount());
+                            } else {
+                                contribution.follow(in.date(), in.amount());
+                            }
                             goalContributions.saveAndFlush(contribution);
                         });
         // And a withdrawal recorded with it counts what left, when it left.

@@ -676,7 +676,8 @@ public class CheckInService {
                 if (choice == AnswerChoice.GOAL && command.accountId() != null) {
                     // A goal kept in no account has nowhere to move the money to.
                     boolean keptSomewhere =
-                            goals.findByIdAndHouseholdId(command.goalId(), householdId)
+                            goals.findByIdAndHouseholdIdAndBillIdIsNull(
+                                            command.goalId(), householdId)
                                     .map(goal -> goal.accountId().isPresent())
                                     .orElse(false);
                     if (!keptSomewhere) {

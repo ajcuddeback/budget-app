@@ -2,6 +2,7 @@ package com.budgetowl.bill.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.bill.service.BillChanges;
+import com.budgetowl.bill.service.BillSaveUpService;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
@@ -10,15 +11,20 @@ import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.bill.web.BillRequests.CreateBillRequest;
 import com.budgetowl.bill.web.BillRequests.DebtFromBillRequest;
+import com.budgetowl.bill.web.BillRequests.MoveFromSavingsRequest;
 import com.budgetowl.bill.web.BillRequests.PaysOffDebtRequest;
 import com.budgetowl.bill.web.BillRequests.RecordStatusRequest;
+import com.budgetowl.bill.web.BillRequests.SaveUpRequestBody;
+import com.budgetowl.bill.web.BillRequests.SetAsideRequest;
 import com.budgetowl.bill.web.BillRequests.UpdateBillRequest;
 import com.budgetowl.bill.web.BillResponses.BillResponse;
 import com.budgetowl.bill.web.BillResponses.BillsResponse;
 import com.budgetowl.bill.web.BillResponses.MappingResponse;
 import com.budgetowl.bill.web.BillResponses.OccurrenceResponse;
+import com.budgetowl.bill.web.BillResponses.SetAsideResponse;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.checkin.service.CheckInViews.ChargeRuleView;
+import com.budgetowl.common.Change;
 import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
@@ -72,12 +78,15 @@ public class BillController {
     private final ChargeRuleService chargeRules;
     private final BillDebts billDebts;
     private final PlanLinkService planLinks;
+    private final BillSaveUpService saveUps;
 
     public BillController(
             BillService bills,
             ChargeRuleService chargeRules,
             BillDebts billDebts,
-            PlanLinkService planLinks) {
+            PlanLinkService planLinks,
+            BillSaveUpService saveUps) {
+        this.saveUps = saveUps;
         this.bills = bills;
         this.chargeRules = chargeRules;
         this.billDebts = billDebts;
@@ -118,7 +127,7 @@ public class BillController {
                                                     rule.accountLastFour()))
                             .toList());
         }
-        return BillsResponse.of(found, mappings);
+        return BillsResponse.of(found, mappings, saveUps.offered());
     }
 
     /**
@@ -141,7 +150,8 @@ public class BillController {
                                 body.startDate(),
                                 body.paidFromAccountId(),
                                 body.payUrl(),
-                                body.endDate()),
+                                body.endDate(),
+                                saveUpOf(body.saveUp())),
                         debtFor(body.paysOffDebt()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
@@ -175,8 +185,87 @@ public class BillController {
                                 body.payUrlChange(),
                                 body.effectiveFrom(),
                                 body.version(),
-                                body.endDateChange()),
+                                body.endDateChange(),
+                                switch (body.saveUpChange()) {
+                                    case Change.Unchanged<SaveUpRequestBody> ignored ->
+                                            Change.unchanged();
+                                    case Change.Cleared<SaveUpRequestBody> ignored ->
+                                            Change.cleared();
+                                    case Change.SetTo<SaveUpRequestBody> on ->
+                                            Change.setTo(saveUpOf(on.value()));
+                                }),
                         debtFor(body.paysOffDebt())));
+    }
+
+    private static BillSaveUpService.SaveUpRequest saveUpOf(SaveUpRequestBody body) {
+        return body == null
+                ? null
+                : new BillSaveUpService.SaveUpRequest(body.accountId(), body.alreadySaved());
+    }
+
+    /**
+     * Sets money aside for a bill saving up (#212): records a transfer into its savings account, an
+     * earmark from savings itself, or links the bank's money-in row there. {@code OWNER} or {@code
+     * MEMBER}.
+     */
+    @PostMapping("/{id}/set-asides")
+    @Idempotent
+    ResponseEntity<SetAsideResponse> setAside(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @Valid @RequestBody SetAsideRequest body) {
+        SetAsideResponse created =
+                SetAsideResponse.of(
+                        saveUps.setAside(
+                                caller.userId(),
+                                id,
+                                body.date(),
+                                body.amount(),
+                                body.fromAccountId(),
+                                body.transactionId(),
+                                body.today()));
+        return ResponseEntity.created(
+                        URI.create("/api/bills/" + id + "/set-asides/" + created.id()))
+                .body(created);
+    }
+
+    /** The bill's set-asides, newest first. Any member. */
+    @GetMapping("/{id}/set-asides")
+    com.budgetowl.common.web.PageResponse<SetAsideResponse> setAsides(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        int clamped = Math.min(Math.max(size, 1), 200);
+        List<SetAsideResponse> found =
+                saveUps.setAsides(caller.userId(), id, page, clamped).stream()
+                        .map(SetAsideResponse::of)
+                        .toList();
+        return new com.budgetowl.common.web.PageResponse<>(
+                found, Math.max(page, 0), clamped, found.size(), found.isEmpty() ? 0 : 1);
+    }
+
+    /** Removes a set-aside and what it recorded. Another bill's is a {@code 404}. */
+    @DeleteMapping("/{id}/set-asides/{setAsideId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeSetAside(
+            TransportAuthentication caller, @PathVariable UUID id, @PathVariable UUID setAsideId) {
+        saveUps.removeSetAside(caller.userId(), id, setAsideId);
+    }
+
+    /**
+     * "Move $600 from Savings", later (#212): {@code {}} records the move, {@code {transactionId}}
+     * links the bank's transfer instead.
+     */
+    @PostMapping("/{id}/occurrences/{dueDate}/move-from-savings")
+    @Idempotent
+    OccurrenceResponse moveFromSavings(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @PathVariable LocalDate dueDate,
+            @Valid @RequestBody MoveFromSavingsRequest body) {
+        saveUps.moveLater(caller.userId(), id, dueDate, body.transactionId());
+        return OccurrenceResponse.of(bills.recordedOccurrence(caller.userId(), id, dueDate));
     }
 
     private static DebtForBill debtFor(PaysOffDebtRequest request) {
@@ -265,7 +354,8 @@ public class BillController {
                                 body.paidDate(),
                                 body.today(),
                                 body.paidFromAccountId(),
-                                body.requiresTransaction()),
+                                body.requiresTransaction(),
+                                body.movesFromSavings()),
                         body.recordsDebtPayment());
         return OccurrenceResponse.of(
                 new MarkedPaid(

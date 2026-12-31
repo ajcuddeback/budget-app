@@ -59,4 +59,20 @@ public interface BillRepository extends Repository<Bill, UUID> {
             @Param("includeInactive") boolean includeInactive);
 
     long countByHouseholdId(UUID householdId);
+
+    /**
+     * Whether the bill is saving up (ADR-0093): it has an open fund. Reads the flag, never the
+     * fund, so a debt link can refuse it (D4); allow-listed in {@code
+     * BillFundBoundaryArchitectureTest}.
+     */
+    @org.springframework.data.jpa.repository.Query(
+            """
+            select count(g) > 0 from Goal g
+            where g.householdId = :householdId
+              and g.billId = :billId
+              and g.savingUntil is null
+            """)
+    boolean isSavingUp(
+            @org.springframework.data.repository.query.Param("billId") UUID billId,
+            @org.springframework.data.repository.query.Param("householdId") UUID householdId);
 }

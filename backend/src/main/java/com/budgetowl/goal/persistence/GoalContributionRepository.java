@@ -147,7 +147,7 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     @Query(
             """
             select new com.budgetowl.goal.persistence.FundingContribution(
-                c.transactionId, c.id, g.id, g.name)
+                c.transactionId, c.id, g.id, g.name, g.billId)
             from GoalContribution c, Goal g
             where c.householdId = :householdId
               and g.householdId = :householdId
@@ -157,6 +157,20 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     List<FundingContribution> findFunding(
             @Param("householdId") UUID householdId,
             @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /**
+     * Whether this goal is a bill's fund (ADR-0093), for the transaction-keyed paths that follow a
+     * contribution's row: a fund's set-aside keeps its label month (N1). Allow-listed in {@code
+     * BillFundBoundaryArchitectureTest}: it reads the flag, never the fund.
+     */
+    @Query(
+            """
+            select count(g) > 0 from Goal g
+            where g.householdId = :householdId
+              and g.id = :goalId
+              and g.billId is not null
+            """)
+    boolean isFund(@Param("householdId") UUID householdId, @Param("goalId") UUID goalId);
 
     /** The contribution one row stands for, locked as its own writers lock it. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

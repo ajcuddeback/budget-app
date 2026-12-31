@@ -42,7 +42,9 @@ public final class BillPlan {
             views.removeIf(
                     view ->
                             view.recurrence().kind() == ScheduleKind.ONE_TIME
-                                    && view.occurrences().isEmpty());
+                                    && view.occurrences().isEmpty()
+                                    // Saving up for it, it counts its share every month.
+                                    && view.saveUp() == null);
         }
 
         Currency currency = inputs.currency();
@@ -50,6 +52,22 @@ public final class BillPlan {
         Money outstanding = Money.zero(currency);
         Money overdue = Money.zero(currency);
         for (BillView view : views) {
+            if (view.saveUp() != null) {
+                // A bill saving up counts its share, in place of its occurrences (ADR-0093). Still
+                // to pay: what is left to set aside, and in the due month what the fund cannot
+                // cover while the payment is due.
+                SaveUpPlan.Figures share = view.saveUp().figures();
+                total = total.plus(share.counts());
+                Money owing = share.toSetAside();
+                if (share.dueThisMonth() && !share.paidThisCycle()) {
+                    owing = owing.plus(share.uncovered());
+                    if (view.occurrences().stream().anyMatch(OccurrenceView::overdue)) {
+                        overdue = overdue.plus(share.uncovered());
+                    }
+                }
+                outstanding = outstanding.plus(owing);
+                continue;
+            }
             // A RETIRED bill contributes nothing to the month's figures even when the caller asked
             // to see it. It projects no occurrences, so in practice its only rows are the ones
             // recorded before it was retired — and a period where it was genuinely paid keeps
@@ -147,9 +165,34 @@ public final class BillPlan {
                             bill.createdAt(),
                             bill.updatedAt(),
                             terms.nextChange(bill.id(), today).orElse(null),
-                            bill.version()));
+                            bill.version(),
+                            saveUp(inputs, bill)));
         }
         return views;
+    }
+
+    /**
+     * The bill's fund and this month's share, when a fund counts in the period (or, for a write's
+     * view with no period, this month). Null otherwise.
+     */
+    private static BillView.SaveUp saveUp(BillInputs inputs, BillRow bill) {
+        SaveUpPlan.Fund fund = inputs.funds().get(bill.id());
+        if (fund == null) {
+            return null;
+        }
+        YearMonth month =
+                inputs.period() == null ? YearMonth.from(inputs.today()) : inputs.period();
+        if (!fund.activeIn(month)) {
+            return null;
+        }
+        BillView.PaidFrom account = inputs.payingAccounts().get(fund.accountId());
+        return new BillView.SaveUp(
+                fund.fundId(),
+                fund.accountId(),
+                account == null ? null : account.accountName(),
+                account != null && account.archived(),
+                fund.savingUntil() == null,
+                SaveUpPlan.figures(bill, inputs.terms(), inputs.currency(), fund, month));
     }
 
     /**
@@ -295,7 +338,9 @@ public final class BillPlan {
                                 group ->
                                         new OccurrenceView.PaidByCardPayment(
                                                 group, row.paidDate().orElse(null)))
-                        .orElse(null));
+                        .orElse(null),
+                row.fundCovered().map(figure -> Money.of(figure, currency)).orElse(null),
+                row.fundMoveTransactionId().orElse(null));
     }
 
     /**

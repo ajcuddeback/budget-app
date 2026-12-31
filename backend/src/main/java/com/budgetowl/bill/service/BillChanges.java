@@ -36,7 +36,40 @@ public record BillChanges(
         Change<String> payUrl,
         LocalDate effectiveFrom,
         long version,
-        Change<LocalDate> endDate) {
+        Change<LocalDate> endDate,
+        Change<BillSaveUpService.SaveUpRequest> saveUp) {
+
+    /** An edit that leaves Save up for it as it is: every caller from before #212. */
+    public BillChanges(
+            String name,
+            String expectedAmount,
+            Recurrence recurrence,
+            Change<UUID> categoryId,
+            Boolean amountVaries,
+            String tolerance,
+            Boolean active,
+            Change<LocalDate> startDate,
+            Change<UUID> paidFromAccountId,
+            Change<String> payUrl,
+            LocalDate effectiveFrom,
+            long version,
+            Change<LocalDate> endDate) {
+        this(
+                name,
+                expectedAmount,
+                recurrence,
+                categoryId,
+                amountVaries,
+                tolerance,
+                active,
+                startDate,
+                paidFromAccountId,
+                payUrl,
+                effectiveFrom,
+                version,
+                endDate,
+                Change.unchanged());
+    }
 
     /** An edit that leaves the end date as it is: every caller from before end dates existed. */
     public BillChanges(

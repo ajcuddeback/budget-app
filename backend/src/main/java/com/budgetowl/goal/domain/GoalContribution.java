@@ -187,6 +187,31 @@ public class GoalContribution implements HouseholdOwned {
     }
 
     /**
+     * Labels a bill fund's set-aside with the month it was made in (ADR-0093, N1): a bank row dated
+     * up to 7 days before the 1st still counts in the current month. Set once, at creation.
+     */
+    public void labelAs(YearMonth month) {
+        this.period = Objects.requireNonNull(month, "month").atDay(1);
+    }
+
+    /**
+     * Follows its transfer's arriving leg <b>keeping its label month</b>: a bill fund's set-aside
+     * never moves month when the bank re-dates it or a transfer is edited (ADR-0093, N1).
+     */
+    public void followKeepingLabel(LocalDate legDate, BigDecimal arrived) {
+        if (Objects.requireNonNull(arrived, "arrived").signum() <= 0) {
+            throw new IllegalArgumentException("a transfer's arriving leg is positive");
+        }
+        this.contributedOn = Objects.requireNonNull(legDate, "date");
+        this.amount = arrived;
+    }
+
+    /** The bank's date for a fund's set-aside, keeping its label month (N1). */
+    public void redateKeepingLabel(LocalDate date) {
+        this.contributedOn = Objects.requireNonNull(date, "date");
+    }
+
+    /**
      * @throws IllegalArgumentException if zero, or not in the goal's currency. A contribution of
      *     nothing records nothing
      */

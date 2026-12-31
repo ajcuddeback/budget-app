@@ -20,6 +20,7 @@ import java.util.UUID;
  * @param period the month, or null for bills on their own with no occurrences
  * @param bills in the order the live query gives (name, then id)
  * @param recorded the month's recorded occurrences by bill
+ * @param funds the fund that counts in the period, by bill (ADR-0093): facts, never scenario data
  */
 public record BillInputs(
         Currency currency,
@@ -31,7 +32,34 @@ public record BillInputs(
         BillTermRow.History terms,
         Map<UUID, CategoryRef> categories,
         Map<UUID, BillView.PaidFrom> payingAccounts,
-        Map<UUID, BillView.LinkedDebt> linkedDebts) {
+        Map<UUID, BillView.LinkedDebt> linkedDebts,
+        Map<UUID, SaveUpPlan.Fund> funds) {
+
+    /** Without funds: a household no bill of which saves up. */
+    public BillInputs(
+            Currency currency,
+            LocalDate today,
+            YearMonth period,
+            List<BillRow> bills,
+            Map<UUID, List<BillOccurrence>> recorded,
+            Map<UUID, TransactionAccount> paidFrom,
+            BillTermRow.History terms,
+            Map<UUID, CategoryRef> categories,
+            Map<UUID, BillView.PaidFrom> payingAccounts,
+            Map<UUID, BillView.LinkedDebt> linkedDebts) {
+        this(
+                currency,
+                today,
+                period,
+                bills,
+                recorded,
+                paidFrom,
+                terms,
+                categories,
+                payingAccounts,
+                linkedDebts,
+                Map.of());
+    }
 
     /** A category as a bill shows it. */
     public record CategoryRef(UUID id, String name, UUID parentId) {}
@@ -48,7 +76,8 @@ public record BillInputs(
                 otherTerms,
                 categories,
                 payingAccounts,
-                linkedDebts);
+                linkedDebts,
+                funds);
     }
 
     /**
@@ -78,7 +107,8 @@ public record BillInputs(
                 terms,
                 categories,
                 payingAccounts,
-                linkedDebts);
+                linkedDebts,
+                funds);
     }
 
     @Override
