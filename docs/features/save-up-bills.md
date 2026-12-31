@@ -1,8 +1,8 @@
 # Feature: Saving up for a bill
 
 - **Issue:** #212, for 0.12.0
-- **Status:** Designed, not built. The owner's decisions are fixed (below); this doc settles the
-  rest. ADR-0093 records the core decision.
+- **Status:** Designed, not built. The owner's decisions are fixed (below), and D6, D10 and D11
+  were confirmed by the owner on 2026-12-31. ADR-0093 records the core decision.
 - **Depends on:** bills & income, goals, the weekly check-in, reporting. Builds on #210's *Every few
   months* schedule (`EVERY_N_MONTHS`, `everyMonths` 2–11, migration V102).
 - **Related:** ADR-0045 and ADR-0086 (money that moves, moves an account), ADR-0049 and ADR-0064
@@ -41,12 +41,12 @@ Each is a decision, with the alternative it rejects.
 | D3 | **Only bills paid every 2 months or more save up:** `EVERY_N_MONTHS`, `YEARLY`, and `ONE_TIME` with a date. Others: `400 validation-failed`, reason `save-up-schedule`; the clients hide the switch. | Weekly, fortnightly, monthly: the share is the bill. Irregular: no next date to save for. |
 | D4 | **Not on a bill that pays a debt** (`409 save-up-pays-a-debt`). | Mixing with `debtMinimumsNotInBills` and the moved-bill rule for no known use. |
 | D5 | **The savings account** is one of the household's, base currency, not archived, not a card (`400`, reason `save-up-account`). | A card: money cannot be saved on one. |
-| D6 | **The share is committed.** A month counts `max(planned, set aside)` whether or not money was moved, the goals rule. | Count only what was moved: `left` would rise exactly when nothing was set aside. |
+| D6 | **The share is committed** (owner, 2026-12-31). A month counts `max(planned, set aside)` whether or not money was moved, the goals rule. | Count only what was moved: `left` would rise exactly when nothing was set aside. |
 | D7 | **The payment draws from the fund, derived, never stored.** A paid or due occurrence takes what the fund holds for it; nothing writes a negative contribution. | A stored withdrawal per payment: a second copy of the payment that every edit, link and undo must follow (ADR-0086's lesson), and one that `goalWithdrawals` would count. |
 | D8 | **What the fund cannot cover counts in the due month** (`uncovered`). | Let the fund go short silently: `left` would read high. |
 | D9 | **A set-aside always records or links** a movement: `fromAccountId` (transfer, or an earmark when it is the savings account itself) or `transactionId`. No bare record. | Bare set-asides: the fund drifts from the account, the #115 defect. |
-| D10 | **Paid from another account:** the fund still pays; the payment can move the money back from savings in the same save. | Count the full amount that month: the crater returns and the saved money is stranded. |
-| D11 | **Reports spread by set-asides:** each set-aside is the bill's spending in its month; a payment counts only what the fund did not cover. | Spread evenly by the share: shows spending in months nothing was saved, and the payment month must be rewritten when the amount differs. |
+| D10 | **Paid from another account:** the fund still pays, and *Also move from Savings* starts ticked (owner, 2026-12-31), moving the money back in the same save. | Count the full amount that month: the crater returns and the saved money is stranded. |
+| D11 | **Reports spread by what was set aside** (owner, 2026-12-31): each set-aside is the bill's spending in its month; a payment counts only what the fund did not cover. | Spread evenly by the share: shows spending in months nothing was saved, and the payment month must be rewritten when the amount differs. |
 | D12 | **Switching off applies from next month.** The money stays in savings; nothing moves. | From this month: this month's figure would change after the fact. |
 
 ## How it counts
@@ -142,7 +142,7 @@ reads low, never high (D6).
 | **Set aside** from Savings itself | the contribution alone (an earmark: the money is already there) | — | deletes the contribution |
 | **Set aside**, linking a transfer the bank brought | the contribution, linked (`transactionId`) | not owned | deletes the contribution; the transfer stays |
 | **Mark paid** from Savings | the spending row in Savings (existing Paid from) | the occurrence | existing un-pay; the draw is derived, so nothing else |
-| **Mark paid** from Checking, *Also move from Savings* on | the spending row in Checking, and a transfer Savings → Checking of `draw(o)` | the occurrence (`fund_move_transaction_id`) | un-pay removes both |
+| **Mark paid** from Checking, *Also move from Savings* (ticked by default) | the spending row in Checking, and a transfer Savings → Checking of `draw(o)` | the occurrence (`fund_move_transaction_id`) | un-pay removes both |
 | A bank row linked or matched to the bill | nothing new; the draw is derived | not owned | detach, as today |
 | **Switch off** | nothing (D12) | — | switch on again: a new fund |
 

@@ -33,6 +33,9 @@ in June. *"It will appear as though I am spending more and not saving more month
 6. **Reports spread it by set-aside:** each set-aside is the bill's spending in its month, a payment
    counts only what the fund did not cover. Balances and net worth stay real.
 
+The owner confirmed on 2026-12-31: a month not set aside still counts the share; *Also move from
+Savings* starts ticked; Reports spread by what was set aside.
+
 The rules, formula and worked example are in
 [save-up-bills.md](../features/save-up-bills.md).
 
