@@ -71,8 +71,8 @@ Notation as in the glossary's **Left over**. For one saving-up bill `b`, fund `f
 held(P)      = f.startingAmount + Σ set-asides labelled before P − Σ covered(o), o due before P
 setAside(P)  = Σ set-asides labelled P
 covered(D)   = fund_covered, stored at payment                        once paid
-             = min(A, held(D) + setAside(D))                          while due (projected)
-uncovered(D) = A − covered(D)
+             = max(0, min(A, held(D) + setAside(D)))                  while due, and when stored
+uncovered(D) = max(0, A − covered(D))
 need(P)      = max(0, A − held(P))
 planned(P)   = min(step(P), need(P))                 -- never more than the cycle still needs
 saveUp(b, P) = max(planned(P), setAside(P))                     for P before D
@@ -84,7 +84,11 @@ saveUp(b, D) = max(planned(D), setAside(D) + uncovered(D))      while due
 exactly it (M3). Once paid, the due month asks for nothing more; a set-aside after it (a
 corrective one after a short-funded payment, N4) counts in its month and toward the next cycle.
 `held` drops below zero only if a set-aside is reduced or removed after its cycle was paid; the next
-cycle then needs more, which reads low. Un-paying clears `fund_covered`. Rounded up at the currency's minor unit, as `requiredMonthly`
+cycle then needs more, which reads low; `covered` is still at least 0, so Mark paid never fails the
+`CHECK`. **When a paid occurrence's amount changes and no move back exists**, the listener that
+already makes it follow its row (ADR-0086) sets `fund_covered = min(fund_covered, A)` in the same
+transaction, so a payment edited from $600 to $550 never leaves `uncovered` at −$50 and `left` $50
+high. With a move back, the amount is frozen (D13). Un-paying clears `fund_covered`. Rounded up at the currency's minor unit, as `requiredMonthly`
 is; the cap in `planned` absorbs the rounding ($500 over 6 months: $83.34 five times, $83.30 last).
 
 ### The `left` formula, term by term
@@ -177,7 +181,7 @@ it (a linked one is unlinked), and `fund_covered` is cleared. No `409`; nothing 
 - **Unclaimed balance (M4, N6).** The savings account's balance over all its rows, any status (as
   the balance is), dated on or before today; less every unarchived goal's `saved` kept in it; less
   what goals kept in no account have linked to rows in it, net; less every other active fund's
-  `held` there. *Already saved* ≤ min(`A`, unclaimed); an earmark ≤ unclaimed: `400`, reason
+  `held` there, each counted as at least 0. *Already saved* ≤ min(`A`, unclaimed); an earmark ≤ unclaimed: `400`, reason
   `more-than-unclaimed`. A check-in earmark (`fromAccountId` = the savings account) is capped again
   at completion under the account and fund locks; above it, nothing is recorded. When a goal is kept there, the form says *"Savings
   also holds goals. Already saved can't include their money."* No goal is converted.
@@ -326,7 +330,12 @@ Once paid, the card reads *"Paid · saving again from Jul"*.
 *"Already moved it? Link it"*, which lists money-in rows in Savings only.
 
 **Mark paid sheet:** Paid from preselects Savings; another non-card account shows
-*"[x] Also move $600 from Savings"* (`covered`).
+*"[x] Also move $600 from Savings"* (`covered`). If an unowned transfer from Savings to that
+account of `covered` exists within 14 days (the bank's, or legs left by an un-pay), the line reads
+*"[x] Link the bank's transfer from Savings"* instead, so no second move is recorded (M-B, as N8).
+
+**Deleting the payment row** in Transactions, when it recorded a move: the confirmation says
+*"This also removes the $600 move from Savings."*
 
 **Home.** *Coming up*: *"Set aside $100 · Car insurance"* until done, and the due date as any bill.
 
@@ -421,7 +430,9 @@ the row, the bill, the fund. A saving-up bill has no debt (D4), so no path takes
 ## Test plan
 
 - **`SaveUpPlanTest`** (pure): the example and every variant; properties: on track reads
-  `⌈A ÷ N⌉` capped; `held` ≥ 0 unless a paid cycle's set-aside shrank; `covered` ≤ money in; `Σ saveUp` over a cycle ≥ `A − held` at its
+  `⌈A ÷ N⌉` capped; `held` ≥ 0 unless a paid cycle's set-aside shrank; `covered` ≤ money in; at all times, after any
+  sequence of set-asides, payments, edits and un-pays, `uncovered` ≥ 0, `covered` ≥ 0 and
+  `fund_covered` ≤ `A`; `Σ saveUp` over a cycle ≥ `A − held` at its
   start.
 - **`BillSaveUpIT`:** on, off, reopen in-month, caps; steps; D3–D5 refusals; M6 (schedule out of D3
   with and without `saveUp`, from an older-client body; a debt link both ways).
@@ -439,7 +450,10 @@ the row, the bill, the fund. A saving-up bill has no debt (D4), so no path takes
   after the move `409 bill-fund-moved`; deleting or detaching the payment with a move removes the
   move and clears `fund_covered`; after payment, a date, amount or delete edit of a set-aside leg in
   Transactions and a bank *Same one* across a month boundary leave `covered` and the move unchanged;
-  a deleted move back with the bank's transfer present offers the link, not a second move; a card
+  a deleted move back with the bank's transfer present offers the link, not a second move; un-pay,
+  then re-pay with the move ticked, links the left-behind transfer and records no second one; a
+  payment edited from $600 to $550 with no move sets `fund_covered` to $550 and `left` does not
+  rise; Mark paid after a paid cycle's set-aside was removed succeeds with `covered` 0; a card
   gets no move; `bill-paid-from-savings`.
 - **`BillFundIsolationIT`:** every goal-id path in [The fund boundary](#the-fund-boundary) `404`s or
   leaves the fund out; every transaction-keyed path still sees it; the chip names the bill; the move
