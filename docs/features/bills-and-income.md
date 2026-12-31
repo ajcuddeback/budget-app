@@ -1652,8 +1652,9 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
   at what the cycle still needs, plus in the due month what the fund cannot cover. The occurrence's
   own amount is not counted, so $600 every 6 months reads $100 a month, June included.
 - **Set aside** records a transfer into the savings account (or links a money-in row in it). The
-  fund covers only money actually in it (`covered`, derived, never stored); paying from another
-  account moves `covered` back in the same save. Once paid, that cycle is closed.
+  fund covers only money actually in it (`covered`, stored on the occurrence at payment); paying
+  from another account moves exactly that back in the same save, and the payment's amount is then
+  frozen until the move is undone.
 - Funds are outside `goalsSetAside` and `goalWithdrawals`, and a link must be money in, so nothing
   counts twice and no link hides spending. Reports spread it by set-aside.
 

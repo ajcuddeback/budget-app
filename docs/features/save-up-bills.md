@@ -3,7 +3,7 @@
 - **Issue:** #212, for 0.12.0
 - **Status:** Designed, not built. The owner's decisions are fixed (below), and D6, D10 and D11
   were confirmed by the owner on 2026-12-31. Revised after the security review of 7a282e53
-  (H1–H2, M1–M6, L1–L5). ADR-0093 records the core decision.
+  (H1–H2, M1–M6, L1–L5) and its re-review of f0c4043f (N1–N8). ADR-0093 records the core decision.
 - **Depends on:** bills & income, goals, the weekly check-in, reporting. Builds on #210's *Every few
   months* schedule (`EVERY_N_MONTHS`, `everyMonths` 2–11, migration V102): **#210 merges first**;
   if this lands first, V103 is renumbered.
@@ -43,13 +43,13 @@ so June still loses the $600.
 | D4 | **Not on a bill that pays a debt**, from either side: `409 save-up-pays-a-debt`. | Mixing with the moved-bill rule for no known use. |
 | D5 | **Savings account:** the household's, base currency, open, not a card (`400`, reason `save-up-account`). | A card: money cannot be saved on one. |
 | D6 | **The share is committed** (owner, 2026-12-31). A month counts `max(planned, set aside)` whether or not money moved. | Count only what moved: `left` rises exactly when nothing was saved. |
-| D7 | **The fund covers only money actually in it** (`covered`), derived and never stored. Nothing writes a negative contribution. | A stored withdrawal per payment: a copy every edit must follow, and one `goalWithdrawals` would count. |
+| D7 | **The fund covers only money actually in it** (`covered`). It is **stored on the occurrence at payment** (`fund_covered`, N1); before payment it is projected. Nothing writes a negative contribution. | A stored withdrawal per payment: one `goalWithdrawals` would count. Deriving it after payment: a later edit of a set-aside re-derives it after money has moved. |
 | D8 | **What the fund does not cover counts in the due month** (`uncovered = A − covered`). | A fund that goes short silently: `left` reads high. |
-| D9 | **A set-aside records or links real money into the savings account** (H1). A link must be money in, in that account, unowned; the amount is the row's. Earmarks and *Already saved* are capped by the account's unclaimed balance (M4). | Any row as "evidence": linking a purchase hides it from `notInPlan`. |
+| D9 | **A set-aside records or links real money into the savings account** (H1). A link is never a non-transfer outflow (N3). Earmarks and *Already saved* are capped by the account's unclaimed balance (M4, N6). | Any row as "evidence": linking a purchase hides it from `notInPlan`. |
 | D10 | **Paid from another account:** *Also move from Savings* starts ticked (owner, 2026-12-31) and moves `covered` back in the same save. Not for a card (M5). | Count the full amount that month: the crater returns. |
 | D11 | **Reports spread by what was set aside** (owner, 2026-12-31). | Spread evenly: spending shown in months nothing was saved. |
 | D12 | **Switching off applies from next month**; the money stays in savings. Switching on again before then reopens the same fund (L1). | From this month: this month changes after the fact. |
-| D13 | **Once a cycle's bill is paid, that cycle is closed**: no set-aside is added to or removed from it, and while a move back exists the payment's amount is not edited (`409 bill-paid-this-cycle`; *"Undo the payment first."*). | Let `covered` follow later edits: the move back and Reports would have to follow too. |
+| D13 | **While a move back exists, the payment's amount is frozen** (`409 bill-fund-moved`; *"Undo the move from Savings first."*). Any later set-aside or set-aside edit affects only the next cycle, because `covered` is stored (N1, N4). A fund contribution keeps the label month it was created with and never follows a date change. | Close the paid cycle to every edit: misses the paths that follow a bank's date or a transfer edit. |
 | D14 | **The check-in offers only the share still to set aside, at exactly that amount**, unticked (H2). | A free amount, ticked by default: moves money the surplus also counted, and records for a phone that never showed it. |
 
 ## How it counts
@@ -59,22 +59,32 @@ Notation as in the glossary's **Left over**. For one saving-up bill `b`, fund `f
 - **The cycle** of `P` runs from the later of `f.savingFrom` and the month after the previous
   occurrence's due month, to `D`, the due month of `b`'s first occurrence due in or after `P`. `A`
   is that occurrence's amount: `actualAmount` if paid, `expectedAmount` if due, `0` if skipped.
-  Occurrences belong to a cycle by **due month**; set-asides by their **label month**.
+  Occurrences belong to a cycle by **due month**; set-asides by their **label month**, fixed at
+  creation: a bank's *Same one* or a transfer edit may move a set-aside's date or amount, never its
+  label (N1).
+- **Funds read for `P`** are those active in it: `saving_from ≤ P < coalesce(saving_until, ∞)`, in
+  the summary, the Planner and Reports. "Open" (`saving_until` null) is used only for the caps and
+  for accepting set-asides (N2).
 - `step(P)`: the fund's effective-dated monthly amount, written only when a person acts (below).
 
 ```
 held(P)      = f.startingAmount + Σ set-asides labelled before P − Σ covered(o), o due before P
 setAside(P)  = Σ set-asides labelled P
-covered(D)   = min(A, held(D) + setAside(D))         -- money actually in the fund for the bill
+covered(D)   = fund_covered, stored at payment                        once paid
+             = min(A, held(D) + setAside(D))                          while due (projected)
 uncovered(D) = A − covered(D)
 need(P)      = max(0, A − held(P))
 planned(P)   = min(step(P), need(P))                 -- never more than the cycle still needs
 saveUp(b, P) = max(planned(P), setAside(P))                     for P before D
-saveUp(b, D) = max(planned(D), setAside(D) + uncovered(D))      in the due month
+saveUp(b, D) = max(planned(D), setAside(D) + uncovered(D))      while due
+             = setAside(D) + uncovered(D)                       once paid
 ```
 
-`covered` never exceeds what was put in, so `held` is never below zero and the move back never
-takes more than the fund holds (M3). Rounded up at the currency's minor unit, as `requiredMonthly`
+`covered` is fixed when it is stored, never more than the fund held then, and the move back takes
+exactly it (M3). Once paid, the due month asks for nothing more; a set-aside after it (a
+corrective one after a short-funded payment, N4) counts in its month and toward the next cycle.
+`held` drops below zero only if a set-aside is reduced or removed after its cycle was paid; the next
+cycle then needs more, which reads low. Un-paying clears `fund_covered`. Rounded up at the currency's minor unit, as `requiredMonthly`
 is; the cap in `planned` absorbs the rounding ($500 over 6 months: $83.34 five times, $83.30 last).
 
 ### The `left` formula, term by term
@@ -118,15 +128,16 @@ max(100, 100 + 0) = 100. The $600 row is owned by the occurrence, so `notInPlan`
 | Case | What changes | `left` |
 |---|---|---|
 | March not set aside | March still counts 100 (D6). June: `held` 400, `covered` 500, `uncovered` 100, `saveUp` 200 | Jun **2,300** |
-| June not set aside before paying | `covered` 500, `uncovered` 100, `saveUp` max(100, 0 + 100) = 100; June's set-aside is then closed (D13) | as main |
+| June not set aside before paying | `covered` 500 stored, `uncovered` 100, `saveUp` 0 + 100 = 100. A $100 set aside afterwards makes June 200 and July's cycle needs $100 less (N4) | as main |
 | Paid $660 | `covered` 600, `uncovered` 60, `saveUp` 160 | Jun **2,340** |
 | Premium known in April | Steps rewritten: Apr–Jun ⌈(660 − 300) ÷ 3⌉ = 120 | Apr–Jun **2,380** |
 | Switched on in April, nothing saved | Apr–Jun 200, then 100 | Apr–Jun **2,300** |
 | *Already saved* $300 in April | Apr–Jun 100; the $300 is in no month | as main |
 | $150 set aside in May | May 150. June: `held` 550, `planned` 50 | May 2,350 · Jun **2,450** |
-| Paid early, 20 May | `covered` 500 (June closed, D13); June `saveUp` max(100, 0 + 100) = 100 | as main |
-| Paid late, 3 July | June counts 100; July starts the next cycle | as main |
+| Paid early, 20 May | `covered` 500 stored; June `saveUp` 0 + 100 = 100 | as main |
+| Paid late, 3 July | June counts 100 while due, 100 + 0 once paid; July starts the next cycle | as main |
 | Paid from Checking, moved back | Checking −600 then +600; Savings −600 | as main |
+| June 30 set-aside, bank posts it 1 July | Its date follows the bank; its label stays June, so `covered` and `held` do not move | as main |
 | Skipped | `A` 0; the $500 held carries to the next cycle | Jun 2,500 |
 
 A month not set aside counts twice, once as committed and once as `uncovered`. That reads low,
@@ -140,28 +151,41 @@ never high (D6).
 | **Set aside** from Savings itself | the contribution alone (an earmark), within the unclaimed balance | — | deletes it |
 | **Set aside**, linking a row | the contribution, at the row's amount (D9) | not owned | deletes the contribution only |
 | **Mark paid** from Savings | the spending row in Savings | the occurrence | un-pay |
-| **Mark paid** from Checking, move ticked | the spending row, and a transfer Savings → Checking of `covered` | the occurrence (`fund_move_transaction_id`, the leg arriving in Checking) | un-pay removes both |
-| A bank row matched or linked to the bill | nothing new | not owned | detach |
+| **Mark paid** from Checking, move ticked | the spending row, and a transfer Savings → Checking of the stored `covered` | the occurrence (`fund_move_transaction_id`, the leg arriving in Checking) | un-pay removes both |
+| A bank row matched or linked to the bill | `fund_covered` | not owned | detach = un-pay |
+
+**Deleting or detaching the payment row is un-paying it** (N1): the move back it recorded goes with
+it (a linked one is unlinked), and `fund_covered` is cleared. No `409`; nothing is left behind.
 | **Switch off** | nothing | — | switch on again this month: the same fund |
 
-- **A link (D9, H1).** `transactionId` must be money in (`amount > 0`), in the fund's savings account,
-  base currency, owned by nothing (no plan item, no move back, no other contribution), dated in the
-  current month or up to 7 days before its 1st (bank lag; it is labelled the current month). The
-  contribution takes the row's amount; a different `amount` is `400`. An inflow is never counted in
-  `notInPlan` or `unbudgeted` (ADR-0064's amendment), so a link can hide nothing. **This check is in
-  the shared engine and applies to every goal** (`GoalService.requireUnattachedTransaction` and the
-  contribution create): a positive contribution links money in to the goal's kept-in account (any
-  account in its currency when it has none); a withdrawal links only a transfer leg leaving it.
-  Upgrade-visible for goals: a link a person could make before is now `400 validation-failed`, reason
-  `link-not-money-in` or `link-not-transfer`; existing links are left as they are.
+- **A link (D9, H1, N3).** The invariant: **a link is never a non-transfer outflow**, so it can
+  hide nothing from `notInPlan` or `unbudgeted`, which ignore inflows and transfers (ADR-0064's
+  amendment). In the shared engine, for every goal and fund (`GoalService.requireUnattachedTransaction`
+  and the contribution create):
+  - a positive contribution links money in to the account the goal is kept in (for a fund, its
+    savings account; for a goal kept in no account, any money-in row in its currency);
+  - a withdrawal links a transfer leg leaving that account, or, for a goal kept in no account, a
+    money-in row in its *Into* account (the #89 flow, unchanged).
+
+  The row is owned by nothing (no plan item, move back or other contribution). On create the
+  contribution takes the row's amount (`correct()` can still re-amount it later, which only lowers
+  `left`). A fund's link is dated in the current month or up to 7 days before its 1st (bank lag;
+  labelled the current month). Upgrade-visible for goals: a link that breaks the invariant is now
+  `400 validation-failed`, reason `link-is-spending`; existing links are left as they are.
 - **Dates (M4).** A set-aside is dated in the current month (the household's day, `today`), no later
   than tomorrow; the only exception is the link above. Past cycles cannot gain money.
-- **Unclaimed balance (M4).** The savings account's balance less every unarchived goal's `saved` kept
-  in it and every other open fund's `held` there. *Already saved* ≤ min(`A`, unclaimed); an earmark ≤
-  unclaimed: `400`, reason `more-than-unclaimed`. When a goal is kept there, the form says *"Savings
+- **Unclaimed balance (M4, N6).** The savings account's balance over all its rows, any status (as
+  the balance is), dated on or before today; less every unarchived goal's `saved` kept in it; less
+  what goals kept in no account have linked to rows in it, net; less every other active fund's
+  `held` there. *Already saved* ≤ min(`A`, unclaimed); an earmark ≤ unclaimed: `400`, reason
+  `more-than-unclaimed`. A check-in earmark (`fromAccountId` = the savings account) is capped again
+  at completion under the account and fund locks; above it, nothing is recorded. When a goal is kept there, the form says *"Savings
   also holds goals. Already saved can't include their money."* No goal is converted.
 - **Paid from another account, not moved.** An older client, an automatic match, or the tick off:
   Savings keeps the money and the paid row offers **Move $600 from Savings** until the next cycle.
+  If the bank has brought an unowned transfer from Savings to that account of `covered`, within 14
+  days of the payment, the offer is **Link the bank's transfer** instead, so a deleted move back is
+  never recorded twice (N8).
   Refused with `409 bill-paid-from-savings` when it was paid from Savings, `409 account-archived`
   when Savings is archived, `400` for a card (M5, L4). For a card, pay the card from Savings.
 - **A card** is never a set-aside's `fromAccountId` (`400`, reason `save-up-account`).
@@ -205,12 +229,14 @@ current month forwards, replacing later steps:
 One rule: **a fund is reached only through its bill.**
 
 - `GoalService.require` and every goal-id lookup use `findByIdAndHouseholdIdAndBillIdIsNull`. Funds
-  are read only by `BillFundRepository.findForBill(billId, householdId)` and
-  `findOpenForHousehold(householdId)`. The engine's contribution methods take an already-resolved
+  are read only by `BillFundRepository.findForBill(billId, householdId)`,
+  `findActiveIn(householdId, period)` (figures, N2) and `countOpen(householdId)` (caps). The engine's contribution methods take an already-resolved
   `Goal` and are package-private; the bill package calls them through one `BillFunds` facade. An
   `ArchitectureTest` fails the build if anything outside `bill` uses `BillFunds` or
-  `BillFundRepository`. (`@SQLRestriction` on `Goal` is not used: it would hide funds from the
-  transaction-keyed paths below.)
+  `BillFundRepository`, and a second fails on any JPQL naming `Goal` outside `BillFundRepository`
+  without `billId is null`, against an allow-list with a reason each (`CheckInLedgerRepository.goalNames`
+  and the transaction-keyed queries below) (N7). (`@SQLRestriction` on `Goal` is not used: it would
+  hide funds from the transaction-keyed paths.)
 - **Goal-id paths that must not see funds** (each `404`, or "not offered"): every `/api/goals` route;
   the goal list, its 50-goal cap and name check; the goals term and `goalWithdrawals`; Home's Goals
   card; `CheckInService` (:679, which calls the repository directly) and the check-in `ALLOCATION`
@@ -226,7 +252,7 @@ One rule: **a fund is reached only through its bill.**
 - **The move back is owned everywhere (M2)**, by its occurrence, both legs: `RecordedTransactionGuard`
   refuses linking either leg elsewhere (`409 transaction-recorded-by-bill`); `TransferService` refuses
   pair, split and amount or date edits (`409`, *"Undo the payment first."*); deleting it in
-  Transactions clears the link and the Move is offered again; `GoalService.requireUnattachedTransaction`,
+  Transactions clears the link and the Move (or its link, N8) is offered again; `GoalService.requireUnattachedTransaction`,
   `RecordedRows`, `BankFeedStore` and `PlanLinkRepository` treat it as owned; it is a named write in
   `MoneyMovementCoverageTest`.
 
@@ -234,11 +260,11 @@ One rule: **a fund is reached only through its bill.**
 
 Computed on read. For a saving-up bill's fund:
 
-- **Each set-aside is the bill's spending in its month**, under the bill's category (uncategorised
-  when it has none); the transfer stays a transfer elsewhere.
+- **Each set-aside is the bill's spending in its label month**, under the bill's category
+  (uncategorised when it has none); the transfer stays a transfer elsewhere.
 - **Each payment counts its `uncovered`**, in the month it is dated, taken off the row's own category
-  lines in proportion. D13 fixes `covered` at payment, and set-asides cannot be back-dated, so an
-  early or late payment changes no earlier month (L2).
+  lines in proportion. `covered` is stored at payment and labels never move, so an early or late
+  payment, or a bank re-dating a leg, changes no earlier month (L2, N1).
 - **Switching off rewrites nothing.** The fund's `held` at `savingUntil` is reported in that month as
   a negative line, *"Returned to savings · Car insurance"*.
 - `kept` uses the same spending, so its identity holds. The server's check becomes two: the identity,
@@ -315,12 +341,12 @@ Once paid, the card reads *"Paid · saving again from Jul"*.
 | Method | Path | Body / notes | Roles |
 |---|---|---|---|
 | `POST` · `PATCH` | `/api/bills[/{id}]` | Optional `saveUp: {accountId, alreadySaved?}`; `PATCH` three-way (absent leaves it, `null` off) | `OWNER`, `MEMBER` |
-| `GET` | `/api/bills?period=` | Each bill adds `saveUp` or `null`: `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `closed` | any member |
-| `POST` | `/api/bills/{id}/set-asides` | `{date, amount, fromAccountId}` or `{date, transactionId}`; `201`. `409 bill-not-saving-up`, `409 bill-paid-this-cycle` | `OWNER`, `MEMBER` |
+| `GET` | `/api/bills?period=` | Each bill adds `saveUp` or `null`: `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `paidThisCycle` | any member |
+| `POST` | `/api/bills/{id}/set-asides` | `{date, amount, fromAccountId}` or `{date, transactionId}`; `201`. `409 bill-not-saving-up` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bills/{id}/set-asides` | Paginated, newest first | any member |
-| `DELETE` | `/api/bills/{id}/set-asides/{setAsideId}` | `204`; removes what it recorded. `409 bill-paid-this-cycle` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/bills/{id}/set-asides/{setAsideId}` | `204`; removes what it recorded | `OWNER`, `MEMBER` |
 | `PUT` | `/api/bills/{id}/occurrences/{date}` | `PAID` adds optional `moveFromSavings`. Absent: no move | `OWNER`, `MEMBER` |
-| `POST` | `/api/bills/{id}/occurrences/{date}/move-from-savings` | The move, later. `409` already moved, not paid, `bill-paid-from-savings` | `OWNER`, `MEMBER` |
+| `POST` | `/api/bills/{id}/occurrences/{date}/move-from-savings` | The move, later: `{}` records it, `{transactionId}` links the bank's transfer (N8). `409` already moved, not paid, `bill-paid-from-savings` | `OWNER`, `MEMBER` |
 | `PUT` | `/api/check-ins/{week}/answers/save.{billId}.{yyyy-mm}` | `{"choice": "SET_ASIDE" \| "LEAVE", "fromAccountId"}`; no amount | `OWNER`, `MEMBER` |
 
 Money as strings. The role is checked before any lookup (`VIEWER` `403`), CSRF on the session
@@ -353,7 +379,10 @@ CREATE UNIQUE INDEX ux_goals_household_name_unarchived
     ON goals (household_id, lower(name)) WHERE NOT archived AND bill_id IS NULL;
 
 ALTER TABLE bill_occurrences
+    ADD COLUMN fund_covered numeric(19,4),     -- what the fund paid, stored at payment (N1)
     ADD COLUMN fund_move_transaction_id uuid,  -- the move back's leg arriving in the paid-from account
+    ADD COLUMN fund_move_recorded boolean NOT NULL DEFAULT false,  -- false: a bank transfer linked
+    ADD CONSTRAINT ck_bill_occurrences_fund_covered CHECK (fund_covered IS NULL OR fund_covered >= 0),
     ADD CONSTRAINT fk_bill_occurrences_fund_move FOREIGN KEY (fund_move_transaction_id, household_id)
         REFERENCES transactions (id, household_id) ON DELETE SET NULL (fund_move_transaction_id);
 CREATE UNIQUE INDEX ux_bill_occurrences_fund_move ON bill_occurrences (fund_move_transaction_id)
@@ -361,7 +390,7 @@ CREATE UNIQUE INDEX ux_bill_occurrences_fund_move ON bill_occurrences (fund_move
 ```
 
 - The fund's `target_amount` is `A` at switch-on, for its `CHECK`; figures read the bill.
-- **Backfill: none.** No existing row gets a `bill_id` or a move, so every figure, goal list and
+- **Backfill: none.** No existing row gets a `bill_id`, a `fund_covered` or a move, so every figure, goal list and
   report is unchanged to the cent; the index swap keeps the same rows unique. Proved on the demo
   fixture data.
 
@@ -385,26 +414,33 @@ the row, the bill, the fund. A saving-up bill has no debt (D4), so no path takes
 | Hide spending with a link | D9 in the shared engine: money in, to the account, unowned, at its amount |
 | Inflate the surplus | The four controls above; step 3 at exactly the remainder, re-checked under lock |
 | Fund money that is not there | `covered` ≤ money in; caps on *Already saved* and earmarks; current-month dates |
-| Move back more than saved, or let it drift | Move = `covered`; D13 refuses the edits that would change it |
+| Move back more than saved, or let it drift | `covered` stored at payment and moved exactly; labels fixed; payment amount frozen while moved |
 | Double counting | Payment owned; transfers excluded; share in `bills` only; reopen in-month |
 | Races | One lock order; `stale-version` |
 
 ## Test plan
 
 - **`SaveUpPlanTest`** (pure): the example and every variant; properties: on track reads
-  `⌈A ÷ N⌉` capped; `held` ≥ 0; `covered` ≤ money in; `Σ saveUp` over a cycle ≥ `A − held` at its
+  `⌈A ÷ N⌉` capped; `held` ≥ 0 unless a paid cycle's set-aside shrank; `covered` ≤ money in; `Σ saveUp` over a cycle ≥ `A − held` at its
   start.
 - **`BillSaveUpIT`:** on, off, reopen in-month, caps; steps; D3–D5 refusals; M6 (schedule out of D3
   with and without `saveUp`, from an older-client body; a debt link both ways).
-- **`BillSaveUpSummaryIT`:** January to June to the cent through the summary; switch-off, retire, end,
-  skip; funds outside `goalsSetAside` and `goalWithdrawals`.
+- **`BillSaveUpSummaryIT`:** January to June to the cent through the summary; switch-off (the current
+  month still counts its share, a past month's summary unchanged, N2), retire, end, skip; funds outside
+  `goalsSetAside` and `goalWithdrawals`.
 - **`BillSetAsideIT`:** transfer recorded (balances asserted); earmark and *Already saved* capped;
   date rules; H1 refusals (money out, another account, owned row, a move-back leg, another amount);
-  delete removes only what it recorded; `409 bill-paid-this-cycle` both ways.
-- **`GoalLinkRuleIT`:** the same H1 refusals for an ordinary goal; an existing link survives upgrade.
+  delete removes only what it recorded; a corrective set-aside after a short-funded payment counts
+  toward the next cycle; a check-in earmark above the unclaimed balance records nothing.
+- **`GoalLinkRuleIT`:** the same refusals for an ordinary goal; the #89 regression (a goal kept in
+  no account links its *Into* withdrawal to the bank's deposit); an existing link survives upgrade.
 - **`BillFundPaymentIT`:** paid from Savings; from Checking with the move (Checking net 0); move =
-  `covered` when June was not set aside; un-pay removes both; payment edited after the move `409`;
-  set-aside removed after the move `409`; a card gets no move; `bill-paid-from-savings`.
+  the stored `covered` when June was not set aside; un-pay removes both; the payment's amount edited
+  after the move `409 bill-fund-moved`; deleting or detaching the payment with a move removes the
+  move and clears `fund_covered`; after payment, a date, amount or delete edit of a set-aside leg in
+  Transactions and a bank *Same one* across a month boundary leave `covered` and the move unchanged;
+  a deleted move back with the bank's transfer present offers the link, not a second move; a card
+  gets no move; `bill-paid-from-savings`.
 - **`BillFundIsolationIT`:** every goal-id path in [The fund boundary](#the-fund-boundary) `404`s or
   leaves the fund out; every transaction-keyed path still sees it; the chip names the bill; the move
   back is refused by each owner check.

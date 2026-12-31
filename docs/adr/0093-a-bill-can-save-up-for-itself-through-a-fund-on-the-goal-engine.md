@@ -26,13 +26,14 @@ in June. *"It will appear as though I am spending more and not saving more month
 3. **`bills` counts the bill's share every month of its cycle**, `max(planned, set aside)` with the
    plan capped at what the cycle still needs, **plus, in the due month only, what the fund cannot
    cover.** The occurrence's own amount is not counted. Funds are outside `goalsSetAside`.
-4. **The fund covers only money actually in it** (`covered`), derived and never stored. No
-   withdrawal row, so nothing offsets other spending in `notInPlan`. Once a cycle's bill is paid, that
-   cycle is closed to set-asides and to edits that would change `covered`.
+4. **The fund covers only money actually in it** (`covered`), stored on the occurrence at payment
+   (`fund_covered`) and projected before it. No withdrawal row, so nothing offsets other spending in
+   `notInPlan`. A set-aside keeps the label month it was created with, so a later edit or a bank's
+   re-dating only affects the next cycle; while a move back exists the payment's amount is frozen.
 5. **Money moves as ledger rows (rule 13).** A set-aside records a transfer into the savings
-   account, or links a money-in row in it, unowned, at that row's amount. **This link rule is the
-   shared engine's, so it applies to every goal from 0.12.0** (new links only), and no link can take
-   spending out of `notInPlan`. A payment from another account moves `covered` back in the same save
+   account, or links a money-in row in it, unowned, at that row's amount. **The shared engine's rule
+   from 0.12.0, for every goal (new links only): a link is never a non-transfer outflow**, so no link
+   can take spending out of `notInPlan`. #89's *Into* deposit link still works. A payment from another account moves `covered` back in the same save
    (not for a card).
 6. **The check-in offers only the share still to set aside, at exactly that amount**, unticked,
    re-checked under lock at completion, so it never moves money the surplus counted.
@@ -67,6 +68,8 @@ balance change only once a fund is empty. Every goal query carries `bill_id IS N
 
 **Revised** the same day after the security review of 7a282e53 (two High, six Medium, five Low):
 `covered`, the shared link rule, the check-in rule, the fund boundary, closed cycles, caps and
-locks. The owner's three answers are unchanged.
+locks. Re-reviewed at f0c4043f: `covered` is stored at payment, labels never move, funds are read
+by the months they were active in, and the link rule keeps #89. The owner's three answers are
+unchanged.
 
 **Follow-ups:** build #212 on web, phone and server together; the user guide from the running UI.

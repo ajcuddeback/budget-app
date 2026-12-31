@@ -323,11 +323,12 @@ A goal with `bill_id` set is a bill's fund for *Save up for it* (ADR-0093,
 `goalsSetAside` and `goalWithdrawals` filter `bill_id IS NULL`, and `/api/goals/{id}` is `404` for
 it. Its contributions, transfers, undo and steps are this engine's; its figure is in `bills`.
 
-**The link rule changes for every goal (0.12.0, designed).** A new positive contribution's
-`transactionId` must be money in, to the goal's kept-in account (any account in its currency when it
-has none), unowned, and the contribution takes the row's amount; a withdrawal may link only a
-transfer leg leaving that account. Otherwise `400 validation-failed`, reason `link-not-money-in` or
-`link-not-transfer`. Links made before are left as they are. Reason: a linked outflow dropped out
+**The link rule changes for every goal (0.12.0, designed): a link is never a non-transfer
+outflow.** A new positive contribution links money in to the account the goal is kept in (any
+money-in row in its currency when it has none), unowned, and takes the row's amount on create. A
+withdrawal links a transfer leg leaving that account, or, for a goal kept in no account, a money-in
+row in its *Into* account (#89, unchanged). Otherwise `400 validation-failed`, reason
+`link-is-spending`. Links made before are left as they are. Reason: a linked outflow dropped out
 of `notInPlan`, so linking a purchase made What's left and the check-in surplus read high.
 
 ### Reached (decision 7)
