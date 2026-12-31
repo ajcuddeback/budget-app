@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/features/goals/data/goals_repository.dart';
 import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/features/goals/presentation/goal_sheet.dart';
 import 'package:nightjar/features/goals/presentation/goals_screen.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show settlePreview;
@@ -444,9 +445,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Save the plan', skipOffstage: false), findsNothing);
+      // Untouched, the preview is the stored plan, the later step included: what saving keeps.
+      expect(
+        find.descendant(
+          of: find.byType(GoalSheet),
+          matching: find.textContaining(
+            'Keeping to its plan, you reach it in March 2028',
+            skipOffstage: false,
+          ),
+        ),
+        findsOneWidget,
+        reason: 'the goal page behind says the same, being the same stored plan',
+      );
 
       await type(tester, 'Monthly amount (optional)', '165');
       await settlePreview(tester);
+      // Retyped, the new amount replaces the later step from this month, as saving does.
+      expect(
+        find.textContaining(
+          r'At $165.00 a month you reach it in February 2028',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
       await p.tap('Save');
 
       expect(p.writes.where((w) => !w.contains('preview')), ['PATCH /api/goals/gol-0001']);
