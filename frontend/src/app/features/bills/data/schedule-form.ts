@@ -1,11 +1,24 @@
-import { FormControl, FormGroup, NonNullableFormBuilder, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import {
   ScheduleFormValue,
   clearUnusedParameters,
   newScheduleForm,
   scheduleFormFrom,
 } from './bill-patch';
-import { Schedule, ScheduleKind, ScheduleParameter, usesParameter } from './schedule.models';
+import {
+  EVERY_MONTHS_MAX,
+  EVERY_MONTHS_MIN,
+  Schedule,
+  ScheduleKind,
+  ScheduleParameter,
+  usesParameter,
+} from './schedule.models';
 
 /**
  * The typed group the schedule editor drives.
@@ -19,9 +32,30 @@ export type ScheduleFormGroup = FormGroup<{
   month: FormControl<string>;
   dayOfWeek: FormControl<string>;
   anchorDate: FormControl<string>;
+  everyMonths: FormControl<string>;
 }>;
 
-const PARAMETERS: readonly ScheduleParameter[] = ['dayOfMonth', 'month', 'dayOfWeek', 'anchorDate'];
+const PARAMETERS: readonly ScheduleParameter[] = [
+  'dayOfMonth',
+  'month',
+  'dayOfWeek',
+  'anchorDate',
+  'everyMonths',
+];
+
+/** Every few months takes a whole number of months, 2–11: one is monthly and twelve yearly. */
+const everyMonthsValidator: ValidatorFn = (control) => {
+  const text = String(control.value ?? '').trim();
+  if (text === '') {
+    return null;
+  }
+  const months = Number(text);
+  return /^\d+$/.test(text) && months >= EVERY_MONTHS_MIN && months <= EVERY_MONTHS_MAX
+    ? null
+    : { everyMonths: true };
+};
+
+const EVERY_MONTHS_RULES = [Validators.required, everyMonthsValidator];
 
 /** A schedule group for something new. Monthly, which is what most bills and most wages are. */
 export function buildScheduleGroup(fb: NonNullableFormBuilder): ScheduleFormGroup {
@@ -31,6 +65,7 @@ export function buildScheduleGroup(fb: NonNullableFormBuilder): ScheduleFormGrou
     month: fb.control(''),
     dayOfWeek: fb.control(''),
     anchorDate: fb.control(''),
+    everyMonths: fb.control(''),
   });
   applyScheduleKind(group, 'MONTHLY');
   return group;
@@ -50,7 +85,8 @@ export function applyScheduleKind(group: ScheduleFormGroup, kind: ScheduleKind):
   group.patchValue(clearUnusedParameters(group.getRawValue(), kind), { emitEvent: false });
   for (const parameter of PARAMETERS) {
     const control = group.controls[parameter];
-    control.setValidators(usesParameter(kind, parameter) ? [Validators.required] : []);
+    const rules = parameter === 'everyMonths' ? EVERY_MONTHS_RULES : [Validators.required];
+    control.setValidators(usesParameter(kind, parameter) ? rules : []);
     control.updateValueAndValidity({ emitEvent: false });
   }
 }

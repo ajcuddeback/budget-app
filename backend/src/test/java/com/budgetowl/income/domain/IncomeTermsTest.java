@@ -47,6 +47,24 @@ class IncomeTermsTest {
     }
 
     @Test
+    void aPaycheckEveryFewMonthsCoversThatManyMonthsOfWeeks() {
+        IncomeTerms terms = hourly(null, "10.00", "30", "30", USD);
+        LocalDate first = LocalDate.of(2099, 1, 31);
+
+        // 300 a week × 52 × N ÷ 12: a quarter is three months' 1,300, half a year six.
+        assertThat(terms.paycheck(Recurrence.everyFewMonths(3, first), USD).amount())
+                .isEqualByComparingTo("3900.00");
+        assertThat(terms.paycheck(Recurrence.everyFewMonths(6, first), USD).amount())
+                .isEqualByComparingTo("7800.00");
+        // 17.33 × 21.5 = 372.595 a week; × 104 ÷ 12 = 3,229.1566…, rounded to the cent.
+        assertThat(
+                        hourly(null, "17.33", "21.5", "30", USD)
+                                .paycheck(Recurrence.everyFewMonths(2, first), USD)
+                                .amount())
+                .isEqualByComparingTo("3229.16");
+    }
+
+    @Test
     void anHourlyPaycheckIsRoundedToAnAmountAPaycheckCouldBe() {
         // 17.33 × 21.5 = 372.595, a cent that no bank pays out.
         assertThat(hourly(null, "17.33", "21.5", "30", USD).paycheck(WEEKLY, USD).amount())

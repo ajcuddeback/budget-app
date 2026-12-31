@@ -22,7 +22,9 @@ import java.util.function.Function;
  *
  * @param minimum the monthly minimum, always entered
  * @param cadence the linked bill's recurrence, or null when the bill has no cadence the projection
- *     can use: none linked, retired, yearly, irregular, or in another currency
+ *     can use: none linked, retired, irregular, one-time, or in another currency. A yearly or
+ *     every-few-months bill has one (#210): the debt is paid on the bill's dates and nothing in the
+ *     months between ({@link #skips})
  * @param split what one bill payment is made of, or null without a cadence
  * @param extraPerMonth the household's own regular extra, zero for none
  * @param billAmountOn what one payment of the bill is on a date, when the bill's amount is dated
@@ -31,6 +33,8 @@ import java.util.function.Function;
  * @param laterBillChange the first date after the split's day on which the bill's amount changes,
  *     within the months a projection covers; null when it does not. A change beyond them cannot
  *     move a projection, so it is not recorded here (ADR-0056)
+ * @param billStartDate the linked bill's first day (#210), or null: no date before it pays the
+ *     debt, and no month before its month is skipped
  * @param billEndDate the linked bill's last day (#85), or null when it goes on. The bill pays the
  *     debt on its dates up to and including it; a month in which it has no such date, the month it
  *     ends in included, pays the minimum, exactly as if no bill were linked. That is the month's
@@ -44,7 +48,28 @@ public record OwnPayments(
         Money extraPerMonth,
         Function<LocalDate, Money> billAmountOn,
         LocalDate laterBillChange,
-        LocalDate billEndDate) {
+        LocalDate billEndDate,
+        LocalDate billStartDate) {
+
+    /** A bill with no start date: every debt before a bill's start was read here (#210). */
+    public OwnPayments(
+            Money minimum,
+            Recurrence cadence,
+            BillSplit split,
+            Money extraPerMonth,
+            Function<LocalDate, Money> billAmountOn,
+            LocalDate laterBillChange,
+            LocalDate billEndDate) {
+        this(
+                minimum,
+                cadence,
+                split,
+                extraPerMonth,
+                billAmountOn,
+                laterBillChange,
+                billEndDate,
+                null);
+    }
 
     /** A bill that goes on: every debt before a bill could end. */
     public OwnPayments(
@@ -94,7 +119,11 @@ public record OwnPayments(
     public Money paymentIn(YearMonth month) {
         Money base = minimum;
         List<LocalDate> dates = cadence == null ? List.of() : billDatesIn(month);
-        if (!dates.isEmpty()) {
+        if (skips(month)) {
+            // A month a yearly or every-few-months bill skips: the bill pays the debt on its own
+            // dates, and the minimum it stands for is not paid as well (#210).
+            base = Money.zero(minimum.currency());
+        } else if (!dates.isEmpty()) {
             if (billAmountOn == null) {
                 base = split.towardTheLoan().times(dates.size());
             } else {
@@ -116,10 +145,45 @@ public record OwnPayments(
      */
     private List<LocalDate> billDatesIn(YearMonth month) {
         List<LocalDate> dates = cadence.datesIn(month);
+        if (billStartDate != null && !month.isAfter(YearMonth.from(billStartDate))) {
+            // None before the bill starts (#210), as the bill itself projects none.
+            dates = dates.stream().filter(date -> !date.isBefore(billStartDate)).toList();
+        }
         if (billEndDate == null || month.isBefore(YearMonth.from(billEndDate))) {
             return dates;
         }
         return dates.stream().filter(date -> !date.isAfter(billEndDate)).toList();
+    }
+
+    /**
+     * Whether {@code month} is one the linked bill skips: a {@code YEARLY} or {@code
+     * EVERY_N_MONTHS} bill with no date in it, between its first date and the month it ends. Such a
+     * bill pays the debt on its own dates, so in its other months the debt pays nothing on its own
+     * and its minimum is not counted in what is left (#210). Never for a bill that falls every
+     * month, for one before its start or first due date, or from the month the bill ends: those
+     * months pay the minimum, as a debt with no bill does. A bill that does not cover the months it
+     * stands for is given no cadence ({@link BillSplit#coversItsMonths}), so it never skips.
+     */
+    public boolean skips(YearMonth month) {
+        if (cadence == null || !isSparse(cadence.kind())) {
+            return false;
+        }
+        if (billEndDate != null && !month.isBefore(YearMonth.from(billEndDate))) {
+            return false;
+        }
+        if (billStartDate != null && month.isBefore(YearMonth.from(billStartDate))) {
+            return false;
+        }
+        if (cadence.kind() == ScheduleKind.EVERY_N_MONTHS
+                && month.isBefore(YearMonth.from(cadence.anchorDate()))) {
+            return false;
+        }
+        return cadence.datesIn(month).isEmpty();
+    }
+
+    /** A schedule that falls in some months and not others: once a year, or every few months. */
+    public static boolean isSparse(ScheduleKind kind) {
+        return kind == ScheduleKind.YEARLY || kind == ScheduleKind.EVERY_N_MONTHS;
     }
 
     /**
@@ -132,15 +196,17 @@ public record OwnPayments(
         if (cadence != null) {
             int most =
                     switch (split.kind()) {
-                        case MONTHLY -> 1;
+                        case MONTHLY, YEARLY, EVERY_N_MONTHS -> 1;
                         case FORTNIGHTLY -> 3;
                         case WEEKLY -> 5;
                         // No cadence is built for these; bound them as generously as weekly.
-                        case YEARLY, IRREGULAR, ONE_TIME -> 5;
+                        case IRREGULAR, ONE_TIME -> 5;
                     };
             base = split.towardTheLoan().times(most);
-            if (billEndDate != null && minimum.compareTo(base) > 0) {
-                // After the bill ends the debt pays its minimum, which may be the larger (#85).
+            boolean paysMinimumSometimes = billEndDate != null || isSparse(split.kind());
+            if (paysMinimumSometimes && minimum.compareTo(base) > 0) {
+                // After the bill ends, or before an every-few-months bill's first date, the debt
+                // pays its minimum, which may be the larger (#85, #210).
                 base = minimum;
             }
         }
@@ -169,7 +235,8 @@ public record OwnPayments(
      * What one payment of the linked bill is made of.
      *
      * @param kind the bill's schedule
-     * @param paymentsPerYear 12, 26 or 52
+     * @param paymentsPerYear 12, 26 or 52; 1 for a yearly bill, and {@code 12 ÷ N} rounded down for
+     *     one every N months (a label only)
      * @param billAmount one payment of the bill
      * @param minimumPerPayment {@code round(minimum × 12 ÷ paymentsPerYear)}; the minimum itself
      *     for a monthly bill
@@ -195,13 +262,61 @@ public record OwnPayments(
             Objects.requireNonNull(fees, "fees");
         }
 
-        /** Payments a year for a schedule the projection can follow, or 0 for one it cannot. */
+        /**
+         * Payments a year for a schedule the projection can follow, or 0 for one it cannot. For
+         * {@code EVERY_N_MONTHS} use {@link #paymentsPerYear(Recurrence)}, which knows N.
+         */
         public static int paymentsPerYear(ScheduleKind kind) {
             return switch (kind) {
                 case MONTHLY -> 12;
                 case FORTNIGHTLY -> 26;
                 case WEEKLY -> 52;
-                case YEARLY, IRREGULAR, ONE_TIME -> 0;
+                case YEARLY -> 1;
+                // Needs the count: see paymentsPerYear(Recurrence).
+                case EVERY_N_MONTHS, IRREGULAR, ONE_TIME -> 0;
+            };
+        }
+
+        /**
+         * Payments a year of {@code cadence}: as {@link #paymentsPerYear(ScheduleKind)}, and for
+         * every N months the whole payments in a year, {@code 12 ÷ N} rounded down (at least 1).
+         * Only a label: the minimum per payment is worked from the months instead ({@link
+         * #minimumPerPayment(Money, Recurrence)}), so an N that does not divide 12 loses nothing.
+         */
+        public static int paymentsPerYear(Recurrence cadence) {
+            return cadence.kind() == ScheduleKind.EVERY_N_MONTHS
+                    ? Math.max(1, 12 / cadence.everyMonths())
+                    : paymentsPerYear(cadence.kind());
+        }
+
+        /**
+         * Whether one payment covers the months it stands for: what it puts toward the loan is at
+         * least the minimum per payment (the minimum × 12 for a yearly bill, × N for one every N
+         * months). Only such a yearly or every-few-months bill is followed (#210); one that falls
+         * short leaves the debt paying its minimum every month, as before such a bill had a
+         * cadence, so `left` is never raised by more than the bill pays.
+         */
+        public boolean coversItsMonths() {
+            return towardTheLoan().compareTo(minimumPerPayment) >= 0;
+        }
+
+        /**
+         * Whether the projection can follow a bill on {@code kind}: it falls on dates of its own.
+         */
+        public static boolean hasCadence(ScheduleKind kind) {
+            return kind != ScheduleKind.IRREGULAR && kind != ScheduleKind.ONE_TIME;
+        }
+
+        /**
+         * The debt's monthly minimum as one payment of {@code cadence}: itself for a monthly bill,
+         * twelve months' for a yearly one, N months' for one every N months (#210), and {@code
+         * round(minimum × 12 ÷ 26 or 52)} for a fortnightly or weekly one.
+         */
+        public static Money minimumPerPayment(Money minimum, Recurrence cadence) {
+            return switch (cadence.kind()) {
+                case YEARLY -> minimum.times(12);
+                case EVERY_N_MONTHS -> minimum.times(cadence.everyMonths());
+                default -> minimumPerPayment(minimum, paymentsPerYear(cadence.kind()));
             };
         }
 

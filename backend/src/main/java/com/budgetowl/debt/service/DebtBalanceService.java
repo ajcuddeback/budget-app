@@ -166,10 +166,10 @@ public class DebtBalanceService {
         if (bill == null || !bill.isActive() || !debt.currency().equals(baseCurrency)) {
             return new OwnPayments(minimum, null, null, extra);
         }
-        int perYear = OwnPayments.BillSplit.paymentsPerYear(bill.recurrence().kind());
-        if (perYear == 0) {
+        if (!OwnPayments.BillSplit.hasCadence(bill.recurrence().kind())) {
             return new OwnPayments(minimum, null, null, extra);
         }
+        int perYear = OwnPayments.BillSplit.paymentsPerYear(bill.recurrence());
         Money zero = Money.zero(debt.currency());
         OwnPayments.BillSplit split =
                 new OwnPayments.BillSplit(
@@ -178,11 +178,20 @@ public class DebtBalanceService {
                         Money.of(
                                 billTerms.inForce(bill.id(), splitDay).expectedAmount(),
                                 debt.currency()),
-                        OwnPayments.BillSplit.minimumPerPayment(minimum, perYear),
+                        OwnPayments.BillSplit.minimumPerPayment(minimum, bill.recurrence()),
                         terms.escrowPerPayment().orElse(zero),
                         terms.insurancePerPayment().orElse(zero),
                         terms.feesPerPayment().orElse(zero),
-                        debt.billSplitConfirmed());
+                        // A yearly or every-few-months bill has no split a client asks about
+                        // (#210): what it pays goes to the loan, as it did before it had a cadence.
+                        debt.billSplitConfirmed()
+                                || OwnPayments.isSparse(bill.recurrence().kind()));
+        if (OwnPayments.isSparse(bill.recurrence().kind()) && !split.coversItsMonths()) {
+            // A yearly or every-few-months bill below the minimum it stands for (a card's annual
+            // fee linked to the card): followed, it would raise `left` by more than it pays. The
+            // debt pays its minimum every month, exactly as before such a bill had a cadence.
+            return new OwnPayments(minimum, null, null, extra);
+        }
         // Only a bill whose amount has changed needs a date to ask: with one row it is the same
         // amount on every date, and the split alone says so.
         Function<LocalDate, Money> billAmountOn =
@@ -213,7 +222,8 @@ public class DebtBalanceService {
                 extra,
                 billAmountOn,
                 laterChange,
-                bill.endDate().orElse(null));
+                bill.endDate().orElse(null),
+                bill.startDate().orElse(null));
     }
 
     private Currency baseCurrencyOf(UUID householdId) {
@@ -928,9 +938,9 @@ public class DebtBalanceService {
      *
      * <p>Two months is enough for every schedule that projects anything: the longest gap between
      * two occurrences of a {@code MONTHLY}, {@code WEEKLY} or {@code FORTNIGHTLY} bill is under a
-     * month, and a {@code YEARLY} one outside its month — like an {@code IRREGULAR} one, which
-     * projects nothing at all — falls through to the payment-date rule rather than making this scan
-     * twelve months to find out.
+     * month, and a {@code YEARLY} or {@code EVERY_N_MONTHS} one outside its month — like an {@code
+     * IRREGULAR} one, which projects nothing at all — falls through to the payment-date rule rather
+     * than making this scan twelve months to find out.
      */
     private static Optional<LocalDate> nextOccurrence(Bill bill, LocalDate today) {
         if (!bill.isActive()) {

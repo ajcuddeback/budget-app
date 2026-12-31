@@ -36,5 +36,15 @@ public enum ScheduleKind {
      * <p>Projects that one date in its own month and nothing in any other (#104). Added in 0.6.0
      * after the phone shipped, which reads an unfamiliar kind as "unknown" and carries on.
      */
-    ONE_TIME
+    ONE_TIME,
+
+    /**
+     * Every {@code everyMonths} months (2–11), counted from {@code anchorDate}, its first due date
+     * (#210): a quarterly water bill, a six-monthly insurance premium. Twelve is {@link #YEARLY}.
+     *
+     * <p>Each date is the anchor's day of the month in every N-th month from the anchor's, clamped
+     * to the month's last day as {@link #MONTHLY} is, so a bill first due on 31 January falls on 30
+     * April and then 31 July: the clamp never drifts the day. Nothing before the anchor.
+     */
+    EVERY_N_MONTHS
 }

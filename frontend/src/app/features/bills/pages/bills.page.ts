@@ -115,10 +115,10 @@ import {
   PaycheckRow,
   billCounts,
   daysLate,
-  hasNoSetDate,
   isZeroAmount,
   nearDay,
-  notDueBills,
+  noSetDateBills,
+  notDueDatedBills,
   paidOn,
   paidRows,
   paycheckCounts,
@@ -1401,12 +1401,22 @@ export class BillsPage {
       this.view(row, row.occurrence.dueDate, this.i18n.t(scheduleKindKey(row.bill.schedule.kind))),
     ),
   );
-  /** Bills with nothing in this month, each with its schedule or "No set date". */
+  /** Bills with a date to fall on and nothing in this month, each with its schedule. */
   protected readonly notDueList = computed(() =>
-    notDueBills(this.shownBills()).map((bill) => ({
+    notDueDatedBills(this.shownBills()).map((bill) => ({
       bill,
-      noSetDate: hasNoSetDate(bill),
-      meta: hasNoSetDate(bill) ? this.i18n.t('bills.tab.noSetDate') : this.said(bill.schedule),
+      meta: this.said(bill.schedule),
+    })),
+  );
+  /**
+   * Irregular bills with nothing recorded this month, under *Still to pay* (#210): one line, "No
+   * set date · Not counted until paid", and Mark paid on the date chosen.
+   */
+  protected readonly noDateList = computed(() =>
+    noSetDateBills(this.shownBills()).map((bill) => ({
+      bill,
+      meta: `${this.i18n.t('bills.tab.noSetDate')} · ${this.i18n.t('bills.tab.notCountedUntilPaid')}`,
+      showsAmount: !isZeroAmount(bill.expectedAmount),
     })),
   );
   protected readonly paycheckCountKey = computed<MessageKey>(() =>
@@ -2108,7 +2118,7 @@ export class BillsPage {
 
   /** A schedule in words — "Every other Wednesday, from 5 August 2026". */
   protected said(schedule: Schedule): string {
-    return scheduleSaid(schedule, this.i18n);
+    return scheduleSaid(schedule, this.i18n, this.today());
   }
 
   /** Whether a figure the server sent is negative. Read from its sign, never from a parse. */

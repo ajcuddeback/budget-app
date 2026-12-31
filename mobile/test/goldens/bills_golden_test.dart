@@ -194,9 +194,12 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // An irregular bill's Mark paid (#210) asks for the date, the amount and the account.
   Scenario('bills-irregular-record', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
-    await tapVisible(tester, find.text('Record a payment'));
+    final row = find.byKey(const ValueKey('no-date-bil-0008'));
+    await revealIn(tester, row);
+    await tapVisible(tester, find.descendant(of: row, matching: find.text('Mark paid')));
     return phone;
   }),
 
@@ -340,6 +343,29 @@ final List<Scenario> scenarios = [
     await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Add'));
     await tapVisible(tester, find.text('Every month').last);
     await tapVisible(tester, find.text('One time').last);
+    return phone;
+  }),
+
+  // Every few months (#210): the bill sheet with "Every [3] months" and First due.
+  Scenario('bill-add-every-few-months', [light, dark, large], (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    serveReleases(server, const ['0.12.0', '0.11.0']);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openBills(tester);
+    await tapText(tester, 'Add a bill');
+    await tapVisible(tester, find.text('Every month').last);
+    await tapVisible(tester, find.text('Every few months').last);
+    return phone;
+  }),
+
+  // An irregular bill with the bills to pay (#210): "No set date · Not counted until paid", and
+  // Mark paid, under the dated rows.
+  Scenario('bills-irregular', [light, dark], (tester, v) async {
+    final phone = await billsPhone(tester, v);
+    await revealIn(tester, find.text('Window cleaner').first);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 240));
+    await settle(tester);
     return phone;
   }),
 ];

@@ -17,6 +17,7 @@ import {
   buildPaidRecord,
   buildScheduleRequest,
   clearUnusedParameters,
+  firstDateIsStart,
   markPaidAccount,
   patchIsEmpty,
   scheduleFormFrom,
@@ -34,7 +35,14 @@ import { BillsService } from './bills.service';
 import { IncomeService } from './income.service';
 import { applyScheduleKind, buildScheduleGroup } from './schedule-form';
 import { scheduleSaid } from './schedule-text';
-import { Schedule, isoWeekday, scheduleKindKey, weekdayOf } from './schedule.models';
+import {
+  SCHEDULE_KINDS,
+  Schedule,
+  isoWeekday,
+  nextEveryFewMonths,
+  scheduleKindKey,
+  weekdayOf,
+} from './schedule.models';
 import { PeriodSummaryService } from './summary.service';
 
 const MONTHLY: Schedule = {
@@ -197,7 +205,27 @@ describe('clearUnusedParameters', () => {
       month: '',
       dayOfWeek: '',
       anchorDate: '',
+      everyMonths: '',
     });
+  });
+
+  it('starts every few months at a quarter and keeps the date it counts from', () => {
+    const now = clearUnusedParameters(
+      schedule({ kind: 'FORTNIGHTLY', dayOfWeek: 'MONDAY', anchorDate: '2027-03-04' }),
+      'EVERY_N_MONTHS',
+    );
+
+    expect(now).toEqual({
+      kind: 'EVERY_N_MONTHS',
+      dayOfMonth: '',
+      month: '',
+      dayOfWeek: '',
+      anchorDate: '2027-03-04',
+      everyMonths: '3',
+    });
+    expect(clearUnusedParameters({ ...now, everyMonths: '6' }, 'EVERY_N_MONTHS').everyMonths).toBe(
+      '6',
+    );
   });
 
   it('keeps the ones that still apply', () => {
@@ -691,7 +719,18 @@ describe('the display helpers', () => {
       month: '',
       dayOfWeek: '',
       anchorDate: '',
+      everyMonths: '',
     });
+    expect(
+      scheduleFormFrom({
+        kind: 'EVERY_N_MONTHS',
+        dayOfMonth: null,
+        month: null,
+        dayOfWeek: null,
+        anchorDate: '2027-03-04',
+        everyMonths: 6,
+      }).everyMonths,
+    ).toBe('6');
   });
 });
 
@@ -856,6 +895,110 @@ describe('IncomeService and PeriodSummaryService', () => {
       envelopesAllocated: '400.0000',
       left: '800.0000',
       currency: 'GBP',
+    });
+  });
+});
+
+describe('every few months (#210)', () => {
+  const quarterly: Schedule = {
+    kind: 'EVERY_N_MONTHS',
+    dayOfMonth: null,
+    month: null,
+    dayOfWeek: null,
+    anchorDate: '2027-01-31',
+    everyMonths: 3,
+  };
+
+  it('is offered right after Every year', () => {
+    expect(SCHEDULE_KINDS.indexOf('EVERY_N_MONTHS')).toBe(SCHEDULE_KINDS.indexOf('YEARLY') + 1);
+    expect(scheduleKindKey('EVERY_N_MONTHS')).toBe('bills.kind.EVERY_N_MONTHS');
+  });
+
+  it('sends the count and the first due date, and nothing else', () => {
+    expect(
+      buildScheduleRequest(
+        schedule({
+          kind: 'EVERY_N_MONTHS',
+          dayOfMonth: '',
+          anchorDate: '2027-03-04',
+          everyMonths: '6',
+        }),
+      ),
+    ).toEqual({ kind: 'EVERY_N_MONTHS', anchorDate: '2027-03-04', everyMonths: 6 });
+    // Another kind never sends a count, even one left in the form.
+    expect(buildScheduleRequest(schedule({ everyMonths: '3' }))).toEqual({
+      kind: 'MONTHLY',
+      dayOfMonth: 15,
+    });
+  });
+
+  it('needs a count of 2 to 11 and a first due date', () => {
+    const group = buildScheduleGroup(TestBed.inject(NonNullableFormBuilder));
+    group.controls.kind.setValue('EVERY_N_MONTHS');
+    applyScheduleKind(group, 'EVERY_N_MONTHS');
+
+    expect(group.controls.everyMonths.value).toBe('3');
+    expect(group.controls.anchorDate.hasError('required')).toBe(true);
+    group.controls.anchorDate.setValue('2027-03-04');
+    expect(group.valid).toBe(true);
+    for (const wrong of ['1', '12', '2.5', 'x']) {
+      group.controls.everyMonths.setValue(wrong);
+      expect(group.controls.everyMonths.hasError('everyMonths'), wrong).toBe(true);
+    }
+    group.controls.everyMonths.setValue('11');
+    expect(group.valid).toBe(true);
+  });
+
+  it('offers no Starts on, because the first due date is the start', () => {
+    expect(firstDateIsStart('EVERY_N_MONTHS')).toBe(true);
+    expect(firstDateIsStart('FORTNIGHTLY')).toBe(true);
+    expect(firstDateIsStart('MONTHLY')).toBe(false);
+    const created = buildBillCreate(
+      billForm({
+        schedule: schedule({
+          kind: 'EVERY_N_MONTHS',
+          dayOfMonth: '',
+          anchorDate: '2027-03-04',
+          everyMonths: '3',
+        }),
+        startDate: '2027-01-01',
+      }),
+    );
+    expect(created.startDate).toBeUndefined();
+    expect(created.schedule).toEqual({
+      kind: 'EVERY_N_MONTHS',
+      anchorDate: '2027-03-04',
+      everyMonths: 3,
+    });
+  });
+
+  it('finds the next due date, clamped to the month as the server does', () => {
+    expect(nextEveryFewMonths('2027-01-31', 3, '2026-12-31')).toBe('2027-01-31');
+    expect(nextEveryFewMonths('2027-01-31', 3, '2027-01-31')).toBe('2027-01-31');
+    expect(nextEveryFewMonths('2027-01-31', 3, '2027-02-01')).toBe('2027-04-30');
+    expect(nextEveryFewMonths('2027-01-31', 3, '2027-05-01')).toBe('2027-07-31');
+    expect(nextEveryFewMonths('2027-08-31', 6, '2027-09-01')).toBe('2028-02-29');
+    expect(nextEveryFewMonths('2027-08-31', 6, '2028-03-01')).toBe('2028-08-31');
+    expect(nextEveryFewMonths('2026-11-30', 3, '2027-02-01')).toBe('2027-02-28');
+    expect(nextEveryFewMonths('not a date', 3, '2027-02-01')).toBeNull();
+  });
+
+  describe('in words', () => {
+    let words: I18nService;
+
+    beforeEach(async () => {
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting()],
+      });
+      words = TestBed.inject(I18nService);
+      await words.use('en-US');
+    });
+
+    it('says how often and the next date, in one short line', () => {
+      expect(scheduleSaid(quarterly, words, '2027-02-10')).toBe('Every 3 months · next Apr 30');
+      expect(scheduleSaid(quarterly, words, '2026-12-31')).toBe('Every 3 months · next Jan 31');
+      // With no today, the first due date.
+      expect(scheduleSaid(quarterly, words)).toBe('Every 3 months · next Jan 31');
     });
   });
 });

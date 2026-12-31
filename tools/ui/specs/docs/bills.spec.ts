@@ -261,10 +261,19 @@ test('@doc adding a bill', async ({ page, doc }) => {
     { highlight: schedule },
   );
 
+  await dialog.getByLabel('How often').selectOption('EVERY_N_MONTHS');
+  await dialog.getByLabel('Every', { exact: true }).fill('6');
+  await dialog.getByLabel('First due').fill('2027-03-04');
+  await doc.capture(
+    'every-few-months',
+    'When it is due set to Every few months: Every 6 months, First due 4 March 2027.',
+    { highlight: schedule },
+  );
+
   await dialog.getByLabel('How often').selectOption('IRREGULAR');
   await doc.capture(
     'irregular',
-    'When it is due set to Irregular, with a note that it has no set date and you record each payment as it happens.',
+    'When it is due set to Irregular, with the line: No set date. Mark it paid when it comes.',
     { highlight: schedule },
   );
 
@@ -623,13 +632,14 @@ test('@doc a bill that is overdue, and one paid for more than budgeted', async (
     focus: page.locator('dl').filter({ hasText: 'Bills this month' }).first(),
   });
 
-  const vet = rowsIn(page, 'Not due this month', 'Vet').first();
-  await doc.capture('irregular', 'The Vet bill, with no dates of its own and a Record a payment button.', {
-    highlight: vet.getByRole('button', { name: 'Record a payment' }),
+  // An irregular bill is listed with the bills to pay (#210), counted only once paid.
+  const vet = rowsIn(page, 'Still to pay', 'Vet').first();
+  await doc.capture('irregular', 'The Vet bill under Still to pay: No set date · Not counted until paid, and its Mark paid button.', {
+    highlight: vet.getByRole('button', { name: /Mark paid/ }),
     step: 2,
   });
 
-  await vet.getByRole('button', { name: 'Record a payment' }).click();
+  await vet.getByRole('button', { name: /Mark paid/ }).click();
   await doc.capture(
     'irregular-form',
     'The Record a payment for Vet window, asking for the date it was due, the amount paid and the date paid.',

@@ -21,6 +21,7 @@ final class ScheduleForm {
     this.month,
     this.dayOfWeek,
     this.anchorDate,
+    this.everyMonths,
   });
 
   /// The server's schedule, for an edit.
@@ -30,6 +31,7 @@ final class ScheduleForm {
     month: schedule.month,
     dayOfWeek: schedule.dayOfWeek,
     anchorDate: schedule.anchorDate,
+    everyMonths: schedule.everyMonths,
   );
 
   final ScheduleKind kind;
@@ -37,6 +39,9 @@ final class ScheduleForm {
   final int? month;
   final DayOfWeek? dayOfWeek;
   final CalendarDate? anchorDate;
+
+  /// Every few months: how many (#210). Null for every other kind.
+  final int? everyMonths;
 
   /// The same form pointed at [next], with **the parameters [next] does not use cleared**: a weekly
   /// bill does not have a day of the month that is merely hidden.
@@ -46,6 +51,10 @@ final class ScheduleForm {
     month: next.parameters.contains(ScheduleParameter.month) ? month : null,
     dayOfWeek: next.parameters.contains(ScheduleParameter.dayOfWeek) ? dayOfWeek : null,
     anchorDate: next.parameters.contains(ScheduleParameter.anchorDate) ? anchorDate : null,
+    // A quarter to start from, so the row reads "Every 3 months" the moment it is chosen.
+    everyMonths: next.parameters.contains(ScheduleParameter.everyMonths)
+        ? everyMonths ?? everyMonthsDefault
+        : null,
   );
 
   ScheduleForm copyWith({
@@ -53,12 +62,14 @@ final class ScheduleForm {
     int? Function()? month,
     DayOfWeek? Function()? dayOfWeek,
     CalendarDate? Function()? anchorDate,
+    int? Function()? everyMonths,
   }) => ScheduleForm(
     kind: kind,
     dayOfMonth: dayOfMonth == null ? this.dayOfMonth : dayOfMonth(),
     month: month == null ? this.month : month(),
     dayOfWeek: dayOfWeek == null ? this.dayOfWeek : dayOfWeek(),
     anchorDate: anchorDate == null ? this.anchorDate : anchorDate(),
+    everyMonths: everyMonths == null ? this.everyMonths : everyMonths(),
   );
 
   /// The parameters the kind needs and the form does not have yet. Empty when it can be sent.
@@ -69,6 +80,8 @@ final class ScheduleForm {
         ScheduleParameter.month => month == null,
         ScheduleParameter.dayOfWeek => dayOfWeek == null,
         ScheduleParameter.anchorDate => anchorDate == null,
+        ScheduleParameter.everyMonths =>
+          everyMonths == null || everyMonths! < everyMonthsMin || everyMonths! > everyMonthsMax,
       })
         p,
   };
@@ -87,16 +100,23 @@ Map<String, Object?> scheduleBody(ScheduleForm form) {
       'dayOfWeek': form.dayOfWeek!.wire,
     if (uses.contains(ScheduleParameter.anchorDate) && form.anchorDate != null)
       'anchorDate': form.anchorDate!.iso,
+    if (uses.contains(ScheduleParameter.everyMonths) && form.everyMonths != null)
+      'everyMonths': form.everyMonths,
   };
 }
 
 /// Whether [body] says the same schedule the server already has.
+///
+/// A schedule this phone cannot read, left as it was, is the same: the form keeps it and the edit
+/// sends no schedule, so a newer server's kind survives an edit of the name or amount.
 bool sameSchedule(Schedule schedule, Map<String, Object?> body) =>
+    (schedule.kind == ScheduleKind.unknown && body['kind'] == ScheduleKind.unknown.wire) ||
     schedule.kind.wire == body['kind'] &&
-    schedule.dayOfMonth == body['dayOfMonth'] &&
-    schedule.month == body['month'] &&
-    schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
-    schedule.anchorDate?.iso == body['anchorDate'];
+        schedule.dayOfMonth == body['dayOfMonth'] &&
+        schedule.month == body['month'] &&
+        schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
+        schedule.anchorDate?.iso == body['anchorDate'] &&
+        schedule.everyMonths == body['everyMonths'];
 
 /// What the bill sheet holds. Amounts are the text typed, already checked.
 final class BillForm {
@@ -148,7 +168,7 @@ final class BillForm {
   final CalendarDate? startDate;
 
   bool get startsOnItsOwn =>
-      schedule.kind != ScheduleKind.fortnightly && schedule.kind != ScheduleKind.oneTime;
+      !schedule.kind.firstDateIsStart && schedule.kind != ScheduleKind.oneTime;
 }
 
 /// "This bill pays off a debt": link one by [debtId], or create one from the bill with the type,
@@ -278,6 +298,11 @@ final class IncomeForm {
   final CalendarDate? effectiveFrom;
   final ScheduleForm schedule;
   final String? accountId;
+
+  /// "Starts on". A one-time source's date is its own start, and one every few months starts on
+  /// its first payday (#210), so neither sends one.
+  bool get startsOnItsOwn =>
+      schedule.kind != ScheduleKind.oneTime && schedule.kind != ScheduleKind.everyNMonths;
 }
 
 /// The pay terms, wholesale: `FIXED` with its amount, or `HOURLY` with its rate and hours.
@@ -305,8 +330,7 @@ Map<String, Object?> createIncomeBody(IncomeForm form) => {
   'schedule': scheduleBody(form.schedule),
   if (form.accountId != null) 'accountId': form.accountId,
   // A one-time source's date is its own start: the server ignores a start date, so none is sent.
-  if (form.startDate != null && form.schedule.kind != ScheduleKind.oneTime)
-    'startDate': form.startDate!.iso,
+  if (form.startDate != null && form.startsOnItsOwn) 'startDate': form.startDate!.iso,
 };
 
 /// [today] is the phone's own date: "from the next paycheck" is from today, and the server would
@@ -320,7 +344,7 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
     patch.addAll(payTermsBody(form));
     patch['effectiveFrom'] = (form.effectiveFrom ?? today).iso;
   }
-  if (form.schedule.kind != ScheduleKind.oneTime && form.startDate != original.startDate) {
+  if (form.startsOnItsOwn && form.startDate != original.startDate) {
     patch['startDate'] = form.startDate?.iso;
   }
   final schedule = scheduleBody(form.schedule);

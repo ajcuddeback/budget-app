@@ -19,6 +19,10 @@ enum ScheduleKind {
   /// One date, counted once, in its own month (#104). Needs a server that has it: see
   /// `serverHasOneTime`.
   oneTime,
+
+  /// Every 2–11 months from a first due date (#210). Needs a server that has it: see
+  /// `serverHasEveryFewMonths`.
+  everyNMonths,
   unknown;
 
   static ScheduleKind parse(String wire) => switch (wire) {
@@ -28,20 +32,38 @@ enum ScheduleKind {
     'FORTNIGHTLY' => fortnightly,
     'IRREGULAR' => irregular,
     'ONE_TIME' => oneTime,
+    'EVERY_N_MONTHS' => everyNMonths,
     _ => unknown,
   };
 
-  String get wire => this == oneTime ? 'ONE_TIME' : name.toUpperCase();
+  String get wire => switch (this) {
+    oneTime => 'ONE_TIME',
+    everyNMonths => 'EVERY_N_MONTHS',
+    _ => name.toUpperCase(),
+  };
 
   /// The kinds a person may choose, in the web's order.
   static const List<ScheduleKind> choosable = [monthly, yearly, weekly, fortnightly, irregular];
 
-  /// [choosable], with **One time** last when the server is known to have it. A server a release
-  /// behind refuses the kind, so it is not offered there ([serverHasOneTime]). [current] stays in
-  /// the list so an item already one-time can still be opened and edited.
-  static List<ScheduleKind> offered({required bool oneTime, ScheduleKind? current}) => [
-    ...choosable,
+  /// [choosable], with **Every few months** after Every year and **One time** last, each when the
+  /// server is known to have it, and a kind this phone cannot read last of all when it is the
+  /// item's own (it shows as "On a schedule" and is sent back unchanged: no schedule in the edit). A server a release behind refuses the kind, so it is not offered
+  /// there ([serverHasOneTime], [serverHasEveryFewMonths]). [current] stays in the list so an item
+  /// already on that kind can still be opened and edited.
+  static List<ScheduleKind> offered({
+    required bool oneTime,
+    bool everyFewMonths = false,
+    ScheduleKind? current,
+  }) => [
+    monthly,
+    yearly,
+    if (everyFewMonths || current == ScheduleKind.everyNMonths) ScheduleKind.everyNMonths,
+    weekly,
+    fortnightly,
+    irregular,
     if (oneTime || current == ScheduleKind.oneTime) ScheduleKind.oneTime,
+    // A kind a newer server invented, kept as it is so an edit can be saved without changing it.
+    if (current == ScheduleKind.unknown) ScheduleKind.unknown,
   ];
 
   /// The web's name for the kind (`bills.kind.*`). A kind a newer server invents gets a neutral word.
@@ -55,8 +77,40 @@ enum ScheduleKind {
     weekly => const {ScheduleParameter.dayOfWeek},
     fortnightly => const {ScheduleParameter.dayOfWeek, ScheduleParameter.anchorDate},
     oneTime => const {ScheduleParameter.anchorDate},
+    everyNMonths => const {ScheduleParameter.everyMonths, ScheduleParameter.anchorDate},
     irregular || unknown => const {},
   };
+
+  /// Whether the schedule's own date is where it starts, so the sheets ask no "Starts on": a
+  /// fortnightly bill's first payment, and the first due date of one every few months.
+  bool get firstDateIsStart => this == fortnightly || this == everyNMonths;
+}
+
+/// The month counts Every few months offers: one is Every month and twelve Every year.
+const int everyMonthsMin = 2;
+const int everyMonthsMax = 11;
+
+/// What the month count starts at when Every few months is chosen: a quarter.
+const int everyMonthsDefault = 3;
+
+/// The next due date every [everyMonths] months from [anchor], on or after [today]: the anchor's
+/// day in every N-th month, clamped to the month's end as the server does, so a 31 January bill
+/// every three months falls on 30 April and then 31 July. The anchor itself before it comes.
+CalendarDate nextEveryFewMonths(CalendarDate anchor, int everyMonths, CalendarDate today) {
+  final start = anchor.year * 12 + anchor.month - 1;
+  final now = today.year * 12 + today.month - 1;
+  CalendarDate at(int step) {
+    final index = start + step * everyMonths;
+    final year = index ~/ 12;
+    final month = index % 12 + 1;
+    final last = DateTime.utc(year, month + 1, 0).day;
+    return CalendarDate(year, month, anchor.day > last ? last : anchor.day);
+  }
+
+  final diff = now - start;
+  final step = diff <= 0 ? 0 : (diff + everyMonths - 1) ~/ everyMonths;
+  final date = at(step);
+  return date.compareTo(today) >= 0 ? date : at(step + 1);
 }
 
 /// The last release whose server refuses `ONE_TIME` (#104). Any release after it has it.
@@ -73,7 +127,14 @@ const String lastReleaseWithoutOneTime = '0.6.0';
 bool serverHasOneTime(Iterable<String> releaseVersions) =>
     serverHasReleaseAfter(releaseVersions, lastReleaseWithoutOneTime);
 
-enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate }
+/// The last release whose server refuses `EVERY_N_MONTHS` (#210). Any release after it has it.
+const String lastReleaseWithoutEveryFewMonths = '0.11.0';
+
+/// Whether the server has Every few months, read the way [serverHasOneTime] reads One time.
+bool serverHasEveryFewMonths(Iterable<String> releaseVersions) =>
+    serverHasReleaseAfter(releaseVersions, lastReleaseWithoutEveryFewMonths);
+
+enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate, everyMonths }
 
 /// ISO order, Monday first.
 enum DayOfWeek {
@@ -106,6 +167,7 @@ final class Schedule {
     this.month,
     this.dayOfWeek,
     this.anchorDate,
+    this.everyMonths,
   });
 
   factory Schedule.fromJson(JsonMap json) {
@@ -116,6 +178,7 @@ final class Schedule {
       month: json.integerOrNull('month'),
       dayOfWeek: DayOfWeek.parse(json.stringOrNull('dayOfWeek')),
       anchorDate: anchor == null ? null : CalendarDate.parse(anchor),
+      everyMonths: json.integerOrNull('everyMonths'),
     );
   }
 
@@ -124,6 +187,9 @@ final class Schedule {
   final int? month;
   final DayOfWeek? dayOfWeek;
   final CalendarDate? anchorDate;
+
+  /// 2–11 for Every few months (#210); null for every other kind, and from an older server.
+  final int? everyMonths;
 }
 
 /// What a household has recorded about one occurrence. **There is no `OVERDUE`**: overdue is `DUE`

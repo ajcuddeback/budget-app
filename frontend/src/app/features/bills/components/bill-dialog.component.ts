@@ -35,6 +35,7 @@ import {
   BillDebtFormValue,
   BillFormValue,
   buildBillPatch,
+  firstDateIsStart,
   looksLikePayUrl,
 } from '../data/bill-patch';
 import { billPatchChangesAmount } from '../data/bill-terms';
@@ -78,8 +79,10 @@ const endAfterStartValidator: ValidatorFn = (control) => {
   }
   const kind = String(group.get('schedule.kind')?.value ?? '');
   const start = String(
-    (kind === 'FORTNIGHTLY' ? group.get('schedule.anchorDate') : group.get('startDate'))?.value ??
-      '',
+    (firstDateIsStart(kind as ScheduleKind)
+      ? group.get('schedule.anchorDate')
+      : group.get('startDate')
+    )?.value ?? '',
   );
   return start !== '' && end < start ? { endBeforeStart: true } : null;
 };
@@ -232,9 +235,12 @@ export class BillDialogComponent {
   protected readonly varies = this.variesNow.asReadonly();
 
   private readonly kindNow = signal<ScheduleKind>('MONTHLY');
-  /** A fortnightly bill starts on its first payment, and a one-time one on its date. */
+  /**
+   * A fortnightly bill starts on its first payment, one every few months on its first due date,
+   * and a one-time one on its date.
+   */
   protected readonly showsStartDate = computed(
-    () => this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
+    () => !firstDateIsStart(this.kindNow()) && this.kindNow() !== 'ONE_TIME',
   );
   /** A one-time item's date is its end too, so only a repeating bill asks when it stops. */
   protected readonly showsEndDate = computed(() => this.kindNow() !== 'ONE_TIME');

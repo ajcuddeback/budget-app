@@ -145,7 +145,10 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
       amount: _amount.text,
       schedule: _schedule,
       // A one-time item's date is its own start: no start date is sent (#104).
-      startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
+      startDate:
+          _schedule.kind == ScheduleKind.oneTime || _schedule.kind == ScheduleKind.everyNMonths
+          ? null
+          : _startDate,
       date: _date,
       endDate: _endDate,
       month: _isGoal ? _goalMonth : null,
@@ -333,10 +336,13 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
           ScheduleFields(
             heading: _t.type == TargetType.bill ? l.bills_schedule : l.bills_income_schedule,
             value: _schedule,
+            income: _t.type == TargetType.income,
             onChanged: (next) => setState(() => _schedule = next),
           ),
           fieldGap,
-          if (_schedule.kind != ScheduleKind.oneTime) ...[
+          // Every few months starts on its first due date, as on the web (#210).
+          if (_schedule.kind != ScheduleKind.oneTime &&
+              _schedule.kind != ScheduleKind.everyNMonths) ...[
             _dateField(
               label: l.planner_dialog_start,
               value: _startDate,

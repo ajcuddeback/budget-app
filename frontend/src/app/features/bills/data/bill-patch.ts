@@ -15,6 +15,7 @@ import {
 } from './bills.models';
 import {
   DayOfWeek,
+  EVERY_MONTHS_DEFAULT,
   Schedule,
   ScheduleKind,
   ScheduleRequest,
@@ -36,6 +37,8 @@ export interface ScheduleFormValue {
   dayOfWeek: string;
   /** `YYYY-MM-DD`. */
   anchorDate: string;
+  /** Every few months: how many, as the number field gives it (#210). Absent means none. */
+  everyMonths?: string;
 }
 
 /** What the bill dialog holds. `categoryId` of `''` means no category. */
@@ -172,6 +175,7 @@ const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
   month: '',
   dayOfWeek: '',
   anchorDate: '',
+  everyMonths: '',
 };
 
 /** A schedule form for a brand new thing: monthly, which is what most bills are. */
@@ -187,6 +191,10 @@ export function scheduleFormFrom(schedule: Schedule): ScheduleFormValue {
     month: schedule.month === null ? '' : String(schedule.month),
     dayOfWeek: schedule.dayOfWeek ?? '',
     anchorDate: schedule.anchorDate ?? '',
+    everyMonths:
+      schedule.everyMonths === null || schedule.everyMonths === undefined
+        ? ''
+        : String(schedule.everyMonths),
   };
 }
 
@@ -208,6 +216,10 @@ export function clearUnusedParameters(
     month: usesParameter(kind, 'month') ? form.month : '',
     dayOfWeek: usesParameter(kind, 'dayOfWeek') ? form.dayOfWeek : '',
     anchorDate: usesParameter(kind, 'anchorDate') ? form.anchorDate : '',
+    // A quarter to start from, so the row reads "Every 3 months" the moment it is chosen.
+    everyMonths: usesParameter(kind, 'everyMonths')
+      ? form.everyMonths || String(EVERY_MONTHS_DEFAULT)
+      : '',
   };
 }
 
@@ -233,6 +245,9 @@ export function buildScheduleRequest(form: ScheduleFormValue): ScheduleRequest {
   if (usesParameter(form.kind, 'anchorDate') && form.anchorDate !== '') {
     request.anchorDate = form.anchorDate;
   }
+  if (usesParameter(form.kind, 'everyMonths') && (form.everyMonths ?? '').trim() !== '') {
+    request.everyMonths = Number(form.everyMonths);
+  }
   return request;
 }
 
@@ -243,7 +258,8 @@ export function sameSchedule(schedule: Schedule, request: ScheduleRequest): bool
     (schedule.dayOfMonth ?? null) === (request.dayOfMonth ?? null) &&
     (schedule.month ?? null) === (request.month ?? null) &&
     (schedule.dayOfWeek ?? null) === ((request.dayOfWeek as DayOfWeek | undefined) ?? null) &&
-    (schedule.anchorDate ?? null) === (request.anchorDate ?? null)
+    (schedule.anchorDate ?? null) === (request.anchorDate ?? null) &&
+    (schedule.everyMonths ?? null) === (request.everyMonths ?? null)
   );
 }
 
@@ -298,7 +314,23 @@ export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
  * one-time item's own date is its start (the server ignores one).
  */
 function startsOnItsOwn(form: BillFormValue): boolean {
-  return form.schedule.kind !== 'FORTNIGHTLY' && form.schedule.kind !== 'ONE_TIME';
+  return !firstDateIsStart(form.schedule.kind) && form.schedule.kind !== 'ONE_TIME';
+}
+
+/**
+ * Whether a schedule's own date is where it starts, so the form offers no "Starts on": a
+ * fortnightly bill's first payment, and the first due date of one every few months (#210).
+ */
+export function firstDateIsStart(kind: ScheduleKind): boolean {
+  return kind === 'FORTNIGHTLY' || kind === 'EVERY_N_MONTHS';
+}
+
+/**
+ * Whether an income source's "Starts on" is the form's to send: a one-time source's date is its
+ * own start, and one every few months starts on its first payday (#210).
+ */
+export function incomeStartsOnItsOwn(kind: ScheduleKind): boolean {
+  return kind !== 'ONE_TIME' && kind !== 'EVERY_N_MONTHS';
 }
 
 /** Whether "Last payment" is the form's to send: a one-time item's own date is its end. */
@@ -423,7 +455,7 @@ export function buildIncomeCreate(form: IncomeFormValue): CreateIncomeRequest {
   if (form.accountId !== '') {
     request.accountId = form.accountId;
   }
-  if (form.startDate !== '' && form.schedule.kind !== 'ONE_TIME') {
+  if (form.startDate !== '' && incomeStartsOnItsOwn(form.schedule.kind)) {
     request.startDate = form.startDate;
   }
   return request;
@@ -452,7 +484,7 @@ export function buildIncomePatch(
   }
 
   const start = form.startDate === '' ? null : form.startDate;
-  if (form.schedule.kind !== 'ONE_TIME' && start !== original.startDate) {
+  if (incomeStartsOnItsOwn(form.schedule.kind) && start !== original.startDate) {
     patch.startDate = start;
   }
 

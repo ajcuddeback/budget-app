@@ -380,3 +380,10 @@ final oneTimeOfferedProvider = Provider.autoDispose<bool>((ref) {
   final releases = ref.watch(releaseNotesProvider.select((s) => s.data));
   return releases != null && serverHasOneTime([for (final r in releases) r.version]);
 });
+
+/// Whether to offer **Every few months** (#210), read the way [oneTimeOfferedProvider] reads One
+/// time: only once the release notes show a release after `lastReleaseWithoutEveryFewMonths`.
+final everyFewMonthsOfferedProvider = Provider.autoDispose<bool>((ref) {
+  final releases = ref.watch(releaseNotesProvider.select((s) => s.data));
+  return releases != null && serverHasEveryFewMonths([for (final r in releases) r.version]);
+});

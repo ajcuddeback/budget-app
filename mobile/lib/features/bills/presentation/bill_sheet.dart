@@ -557,9 +557,10 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     );
   }
 
-  /// The day the bill starts: its own start date, or a fortnightly bill's first payment.
+  /// The day the bill starts: its own start date, or a fortnightly bill's first payment, or the
+  /// first due date of one every few months.
   CalendarDate? get _startsOn =>
-      _schedule.kind == ScheduleKind.fortnightly ? _schedule.anchorDate : _startDate;
+      _schedule.kind.firstDateIsStart ? _schedule.anchorDate : _startDate;
 
   String? _endProblem() {
     final end = _endDate;
@@ -659,8 +660,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           firstPayment: true,
           onChanged: (next) => setState(() => _schedule = next),
         ),
-        // A fortnightly bill starts on its first payment, and a one-time bill on its one date, so
-        // neither has a separate "Starts on".
+        // A fortnightly bill starts on its first payment, one every few months on its first due
+        // date, and a one-time bill on its one date, so none has a separate "Starts on".
         if (_current(withDebt: false).startsOnItsOwn) ...[fieldGap, _startField(context)],
         // A one-time bill's date is its end too, so only a repeating bill asks when it stops.
         if (_current(withDebt: false).endsOnItsOwn) ...[fieldGap, _endField(context)],

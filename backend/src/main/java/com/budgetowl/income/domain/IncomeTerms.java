@@ -222,8 +222,8 @@ public class IncomeTerms implements HouseholdOwned {
 
     /**
      * Rounded to the currency's minor unit, so the plan names an amount a paycheck could be. A
-     * monthly paycheck covers 52⁄12 weeks and a yearly one 52; an irregular source projects no
-     * paycheck, so its figure is one week's.
+     * monthly paycheck covers 52⁄12 weeks, one every N months 52·N⁄12 and a yearly one 52; an
+     * irregular source projects no paycheck, so its figure is one week's.
      */
     public static Money hourlyPaycheck(
             BigDecimal hourlyRate, BigDecimal hours, Recurrence schedule, Currency currency) {
@@ -236,6 +236,10 @@ public class IncomeTerms implements HouseholdOwned {
                             weekly.multiply(BigDecimal.valueOf(52))
                                     .divide(BigDecimal.valueOf(12), 10, RoundingMode.HALF_EVEN);
                     case YEARLY -> weekly.multiply(BigDecimal.valueOf(52));
+                    // N months of weeks: 52 × N ÷ 12, as monthly is 52 ÷ 12 (#210).
+                    case EVERY_N_MONTHS ->
+                            weekly.multiply(BigDecimal.valueOf(52L * schedule.everyMonths()))
+                                    .divide(BigDecimal.valueOf(12), 10, RoundingMode.HALF_EVEN);
                 };
         int minor = Math.max(0, currency.getDefaultFractionDigits());
         return Money.of(exact.setScale(minor, RoundingMode.HALF_EVEN), currency);

@@ -7508,6 +7508,36 @@ abstract class AppLocalizations {
   /// **'Open envelopes'**
   String get bills_envelopes_open;
 
+  /// Web en.json "bills.everyMonths.after".
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bills_everyMonths_after;
+
+  /// Web en.json "bills.everyMonths.before".
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get bills_everyMonths_before;
+
+  /// Web en.json "bills.everyMonths.firstDue".
+  ///
+  /// In en, this message translates to:
+  /// **'First due'**
+  String get bills_everyMonths_firstDue;
+
+  /// Web en.json "bills.everyMonths.firstPayday".
+  ///
+  /// In en, this message translates to:
+  /// **'First payday'**
+  String get bills_everyMonths_firstPayday;
+
+  /// Web en.json "bills.everyMonths.invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 2 to 11 months.'**
+  String get bills_everyMonths_invalid;
+
   /// Web en.json "bills.expectedAmount".
   ///
   /// In en, this message translates to:
@@ -7796,6 +7826,12 @@ abstract class AppLocalizations {
   /// **'In {account}'**
   String bills_income_inAccount(String account);
 
+  /// Web en.json "bills.income.irregularHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No set date. Mark it received when it comes.'**
+  String get bills_income_irregularHint;
+
   /// Web en.json "bills.income.keepsLinkedNote".
   ///
   /// In en, this message translates to:
@@ -8051,8 +8087,14 @@ abstract class AppLocalizations {
   /// Web en.json "bills.irregularHint".
   ///
   /// In en, this message translates to:
-  /// **'Irregular bills have no set date. Record each payment as it happens.'**
+  /// **'No set date. Mark it paid when it comes.'**
   String get bills_irregularHint;
+
+  /// Web en.json "bills.kind.EVERY_N_MONTHS".
+  ///
+  /// In en, this message translates to:
+  /// **'Every few months'**
+  String get bills_kind_EVERY_N_MONTHS;
 
   /// Web en.json "bills.kind.FORTNIGHTLY".
   ///
@@ -8570,6 +8612,12 @@ abstract class AppLocalizations {
   /// **'Not listed in new months; everything recorded is kept.'**
   String get bills_retiredNote;
 
+  /// Web en.json "bills.said.EVERY_N_MONTHS".
+  ///
+  /// In en, this message translates to:
+  /// **'Every {months} months · next {date}'**
+  String bills_said_EVERY_N_MONTHS(String months, String date);
+
   /// Web en.json "bills.said.FORTNIGHTLY".
   ///
   /// In en, this message translates to:
@@ -8927,8 +8975,14 @@ abstract class AppLocalizations {
   /// Web en.json "bills.tab.noSetDate".
   ///
   /// In en, this message translates to:
-  /// **'No set date. Record it when it happens.'**
+  /// **'No set date'**
   String get bills_tab_noSetDate;
+
+  /// Web en.json "bills.tab.notCountedUntilPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted until paid'**
+  String get bills_tab_notCountedUntilPaid;
 
   /// Web en.json "bills.tab.notDueHeading".
   ///

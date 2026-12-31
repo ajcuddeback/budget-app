@@ -336,6 +336,32 @@ class DebtPeriodSummaryIT extends ApiTestBase {
     }
 
     @Test
+    void a_minimum_a_yearly_bill_covers_asks_nothing_in_the_months_the_bill_skips() {
+        Household household = seedHousehold();
+        createIncome(household.owner(), "Salary", "2400.00");
+        // A 1,200 YEARLY bill due in June covers the loan's 100 a month for the whole year (#210):
+        // it is how that debt is paid, so in March the minimum asks nothing. (A bill that does NOT
+        // cover it, above, leaves the minimum counted every month.)
+        UUID yearly =
+                createYearlyBill(
+                        household.owner(), "Loan payment", "1200.00", due().getMonthValue());
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        createDebt(household.owner(), "Loan", "5000.00", "6.400", "100.00", yearly);
+        createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
+
+        ApiResponse march = household.owner().get("/api/periods/" + march() + "/summary");
+        assertThat(march.stringField("bills")).isEqualTo("0.0000");
+        assertThat(march.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");
+        assertThat(march.stringField("left")).isEqualTo("2097.0000");
+
+        // June: the bill is due and carries the loan; the other two minimums count on their own.
+        ApiResponse june = household.owner().get("/api/periods/" + due() + "/summary");
+        assertThat(june.stringField("bills")).isEqualTo("1200.0000");
+        assertThat(june.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");
+        assertThat(june.stringField("left")).isEqualTo("897.0000");
+    }
+
+    @Test
     void skipping_the_bill_moves_that_minimum_back_into_what_is_left() {
         Household household = seedHousehold();
         createIncome(household.owner(), "Salary", "2400.00");

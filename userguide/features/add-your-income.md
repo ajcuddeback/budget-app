@@ -44,9 +44,12 @@ expected.
 
 5. Choose **How often** it arrives.
 
-   The section is headed **When it arrives**. The choices are the same six a bill has, and the
+   The section is headed **When it arrives**. The choices are the same seven a bill has, and the
    boxes underneath change to match what you picked:
-   [the six kinds of schedule](add-a-bill.md#the-six-kinds-of-schedule).
+   [the seven kinds of schedule](add-a-bill.md#the-seven-kinds-of-schedule).
+
+   Choose **Every few months** for money that arrives every 2 to 11 months, like a dividend every
+   3. Type the number, and pick the **First payday**.
 
    Choose **One time** for a bonus or a refund that arrives once. It counts in that month only. See
    [Add a one-time income or bill](add-a-one-time-income-or-bill.md).

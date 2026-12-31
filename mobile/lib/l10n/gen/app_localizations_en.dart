@@ -4454,6 +4454,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_envelopes_open => 'Open envelopes';
 
   @override
+  String get bills_everyMonths_after => 'months';
+
+  @override
+  String get bills_everyMonths_before => 'Every';
+
+  @override
+  String get bills_everyMonths_firstDue => 'First due';
+
+  @override
+  String get bills_everyMonths_firstPayday => 'First payday';
+
+  @override
+  String get bills_everyMonths_invalid => 'Enter 2 to 11 months.';
+
+  @override
   String get bills_expectedAmount => 'Amount';
 
   @override
@@ -4625,6 +4640,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_income_irregularHint => 'No set date. Mark it received when it comes.';
+
+  @override
   String get bills_income_keepsLinkedNote =>
       'The linked transaction isn\'t changed. Only this paycheck\'s figure is.';
 
@@ -4771,8 +4789,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_useDeposit => 'Use a deposit already recorded';
 
   @override
-  String get bills_irregularHint =>
-      'Irregular bills have no set date. Record each payment as it happens.';
+  String get bills_irregularHint => 'No set date. Mark it paid when it comes.';
+
+  @override
+  String get bills_kind_EVERY_N_MONTHS => 'Every few months';
 
   @override
   String get bills_kind_FORTNIGHTLY => 'Every other week';
@@ -5089,6 +5109,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_retiredNote => 'Not listed in new months; everything recorded is kept.';
 
   @override
+  String bills_said_EVERY_N_MONTHS(String months, String date) {
+    return 'Every $months months · next $date';
+  }
+
+  @override
   String bills_said_FORTNIGHTLY(String weekday, String from) {
     return 'Every other $weekday, counting from $from';
   }
@@ -5312,7 +5337,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bills_tab_noSetDate => 'No set date. Record it when it happens.';
+  String get bills_tab_noSetDate => 'No set date';
+
+  @override
+  String get bills_tab_notCountedUntilPaid => 'Not counted until paid';
 
   @override
   String get bills_tab_notDueHeading => 'Not due this month';

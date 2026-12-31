@@ -74,7 +74,21 @@ export function notDueBills(bills: readonly Bill[]): Bill[] {
   return bills.filter((bill) => bill.occurrences.length === 0);
 }
 
-/** A bill with no date to fall on: it is recorded when it happens (*Record a payment*). */
+/**
+ * *Still to pay*'s bills with no set date (#210): an irregular bill with nothing recorded this
+ * month. Listed with the month's bills, so it is never out of sight, but counted in no figure until
+ * it is paid; once paid it is a *Paid* row like any other.
+ */
+export function noSetDateBills(bills: readonly Bill[]): Bill[] {
+  return notDueBills(bills).filter(hasNoSetDate);
+}
+
+/** *Not due this month*: the bills with nothing this month that do have a date to fall on. */
+export function notDueDatedBills(bills: readonly Bill[]): Bill[] {
+  return notDueBills(bills).filter((bill) => !hasNoSetDate(bill));
+}
+
+/** A bill with no date to fall on: it is recorded when it happens (*Mark paid*). */
 export function hasNoSetDate(bill: Bill): boolean {
   return (
     bill.schedule.kind === 'IRREGULAR' ||

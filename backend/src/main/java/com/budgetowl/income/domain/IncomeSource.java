@@ -88,6 +88,11 @@ public class IncomeSource implements HouseholdOwned {
     @Column(name = "anchor_date")
     private LocalDate anchorDate;
 
+    /** 2–11 for {@code EVERY_N_MONTHS}, null otherwise ({@code V102}, #210). */
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    @Column(name = "every_months")
+    private Integer everyMonths;
+
     @Column(name = "account_id")
     private UUID accountId;
 
@@ -160,7 +165,8 @@ public class IncomeSource implements HouseholdOwned {
                 dayOfMonth,
                 scheduleMonth,
                 dayOfWeek == null ? null : DayOfWeek.of(dayOfWeek),
-                anchorDate);
+                anchorDate,
+                everyMonths);
     }
 
     /** Which account it lands in. Optional: a household may track income it cannot attribute. */
@@ -261,6 +267,7 @@ public class IncomeSource implements HouseholdOwned {
         this.scheduleMonth = recurrence.month();
         this.dayOfWeek = recurrence.dayOfWeek() == null ? null : recurrence.dayOfWeek().getValue();
         this.anchorDate = recurrence.anchorDate();
+        this.everyMonths = recurrence.everyMonths();
     }
 
     public void landsIn(UUID newAccountId) {
