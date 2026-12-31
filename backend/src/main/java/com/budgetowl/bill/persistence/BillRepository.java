@@ -65,14 +65,12 @@ public interface BillRepository extends Repository<Bill, UUID> {
      * fund, so a debt link can refuse it (D4); allow-listed in {@code
      * BillFundBoundaryArchitectureTest}.
      */
-    @org.springframework.data.jpa.repository.Query(
+    @Query(
             """
             select count(g) > 0 from Goal g
             where g.householdId = :householdId
               and g.billId = :billId
               and g.savingUntil is null
             """)
-    boolean isSavingUp(
-            @org.springframework.data.repository.query.Param("billId") UUID billId,
-            @org.springframework.data.repository.query.Param("householdId") UUID householdId);
+    boolean isSavingUp(@Param("billId") UUID billId, @Param("householdId") UUID householdId);
 }

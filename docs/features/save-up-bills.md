@@ -515,7 +515,8 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   one, else record one (N8); never for a card, `409 bill-paid-from-savings`. Un-pay (`DUE`,
   `SKIPPED`, forget, detach, deleting the payment row) removes the move it recorded. D13: `409
   bill-fund-moved`. The move's legs are owned (M2): `RecordedTransactionGuard` and
-  `TransferService.update` refuse them. A debt link to a saving-up bill is `409
+  `TransferService` refuses an amount or date edit and a split (a leg is never paired again: it is
+  already half of a transfer). A debt link to a saving-up bill is `409
   save-up-pays-a-debt` from the debt side too, both under the bill's lock.
 - **Tests.** `BillSaveUpIT` (the worked example on a settable clock, `left` asserted every month;
   refusals; set-asides with both balances; Also move and un-pay; D13; the fund on every goal path;
@@ -531,7 +532,6 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
 - `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
   `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their
   cases are in `BillSaveUpIT`).
-- `TransferService` pair and split of a move leg are not refused yet (amount and date edits are).
 
 ## Out of scope and known gaps
 

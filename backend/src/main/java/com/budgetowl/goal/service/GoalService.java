@@ -1213,10 +1213,10 @@ public class GoalService {
         return saveContribution(contribution);
     }
 
-    /** A fund's set-aside by id, through the fund (another fund's is a {@code 404}). */
-    GoalContribution fundContribution(UUID contributionId, Goal fund, UUID householdId) {
+    /** Whether this set-aside is one of this fund's (another fund's is a {@code 404}). */
+    boolean holdsContribution(UUID contributionId, Goal fund, UUID householdId) {
         requireFund(fund);
-        return requireContribution(contributionId, fund, householdId);
+        return contributions.findInGoal(contributionId, fund.id(), householdId).isPresent();
     }
 
     /** A fund's set-asides, newest first, for the bill's list. */

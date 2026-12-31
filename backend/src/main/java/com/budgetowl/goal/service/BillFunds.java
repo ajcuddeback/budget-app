@@ -221,16 +221,17 @@ public class BillFunds {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void remove(UUID actorId, Household household, UUID billId, UUID setAsideId) {
+        Goal owner = null;
         for (Goal fund : funds.findForBill(billId, household.id())) {
-            try {
-                engine.fundContribution(setAsideId, fund, household.id());
-            } catch (NotFoundException notThisOne) {
-                continue;
+            if (engine.holdsContribution(setAsideId, fund, household.id())) {
+                owner = fund;
+                break;
             }
-            engine.removeContribution(actorId, household, fund, setAsideId);
-            return;
         }
-        throw new NotFoundException("no such set-aside");
+        if (owner == null) {
+            throw new NotFoundException("no such set-aside");
+        }
+        engine.removeContribution(actorId, household, owner, setAsideId);
     }
 
     /** The bill's set-asides across its funds, newest first. */

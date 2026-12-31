@@ -390,6 +390,15 @@ public class TransferService {
         List<Transaction> legs = requireLegs(transferGroupId, householdId);
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
         holdLegs(householdId, legs);
+        if (!billOccurrences
+                .findByFundMove(householdId, legs.stream().map(Transaction::id).toList())
+                .isEmpty()) {
+            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2). A move leg
+            // is never paired again either: it is already half of a transfer.
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "this moved a bill's savings back; undo the payment first");
+        }
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         // A goal contribution recorded with this transfer is the same movement, so it goes too. One
@@ -636,6 +645,15 @@ public class TransferService {
         // Two ordinary rows are not a card payment: what it did is taken back as for an undo.
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
         holdLegs(householdId, legs);
+        if (!billOccurrences
+                .findByFundMove(householdId, legs.stream().map(Transaction::id).toList())
+                .isEmpty()) {
+            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2). A move leg
+            // is never paired again either: it is already half of a transfer.
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "this moved a bill's savings back; undo the payment first");
+        }
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         releaseSettlement(householdId, transferGroupId, legs);

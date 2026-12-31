@@ -91,8 +91,8 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             """)
     List<BillOccurrence> findForBillsSince(
             @Param("householdId") UUID householdId,
-            @Param("billIds") java.util.Collection<UUID> billIds,
-            @Param("fromPeriod") java.time.LocalDate fromPeriod);
+            @Param("billIds") Collection<UUID> billIds,
+            @Param("fromPeriod") LocalDate fromPeriod);
 
     /**
      * The occurrence whose move back from savings is this row or its transfer's other leg (D10): it
@@ -106,7 +106,7 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             """)
     List<BillOccurrence> findByFundMove(
             @Param("householdId") UUID householdId,
-            @Param("transactionIds") java.util.Collection<UUID> transactionIds);
+            @Param("transactionIds") Collection<UUID> transactionIds);
 
     /**
      * The bank's (or a left-behind) transfer from savings into {@code intoId} of exactly {@code
@@ -141,8 +141,8 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("savingsId") UUID savingsId,
             @Param("intoId") UUID intoId,
             @Param("amount") java.math.BigDecimal amount,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /**
      * Everything recorded for one month, for every bill at once.

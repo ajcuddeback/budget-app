@@ -59,7 +59,7 @@ public record BillView(
      *     month
      */
     public record SaveUp(
-            java.util.UUID fundId,
+            UUID fundId,
             UUID accountId,
             String accountName,
             boolean accountArchived,
