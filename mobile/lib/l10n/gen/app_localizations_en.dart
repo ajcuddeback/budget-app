@@ -10993,11 +10993,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave it empty for a goal with no date, like an emergency fund.';
 
   @override
-  String get goals_field_monthly => 'Each month (optional)';
+  String get goals_field_monthly => 'Monthly amount (optional)';
 
   @override
   String get goals_field_monthlyHint =>
-      'What you plan to set aside monthly. It comes off what\'s left to spend.';
+      'Planned each month. It comes off what\'s left to spend. No money moves.';
+
+  @override
+  String goals_field_monthlyLater(String amount, String month) {
+    return '$amount from $month is planned. A new amount here replaces it.';
+  }
 
   @override
   String get goals_field_name => 'What it is for';
@@ -11039,44 +11044,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_overdueTag => 'Overdue';
 
   @override
-  String get goals_plan_amount => 'Each month';
-
-  @override
-  String get goals_plan_amountHint => 'Zero pauses the goal.';
-
-  @override
   String get goals_plan_change => 'Change';
-
-  @override
-  String get goals_plan_from => 'Starting';
-
-  @override
-  String goals_plan_fromNext(String month) {
-    return 'Next month, $month';
-  }
-
-  @override
-  String goals_plan_fromThis(String month) {
-    return 'This month, $month';
-  }
-
-  @override
-  String get goals_plan_save => 'Save the plan';
-
-  @override
-  String goals_plan_saved(String month) {
-    return 'The plan is changed from $month.';
-  }
-
-  @override
-  String goals_plan_thisMonthUnchanged(String month) {
-    return '$month stays as it is. The new amount applies from the month after.';
-  }
-
-  @override
-  String goals_plan_title(String name) {
-    return 'Change the plan for $name';
-  }
 
   @override
   String get goals_previewUnavailable =>

@@ -911,12 +911,10 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 japan,
                 "{\"version\":" + version(owner, japan) + ",\"targetAmount\":\"4000\"}");
         record.in("goal-edited");
-        for (String amount : List.of("110", "165")) {
-            record.send(
-                    owner,
-                    "POST",
-                    japan + "/projection-preview",
-                    "{\"monthlyAmount\":\"" + amount + "\"}");
+        // The edit sheet as the plan's Change opens it, then with the monthly amount retyped: the
+        // plan is changed through the goal's own PATCH (#211).
+        for (String body : List.of("{}", "{\"monthlyAmount\":\"165\"}")) {
+            record.send(owner, "POST", japan + "/projection-preview", body);
         }
         goalStep(
                 record,
@@ -925,9 +923,9 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 goals,
                 "goal-edited",
                 "plan-changed",
-                "PUT",
-                japan + "/contribution-plan/" + PERIOD,
-                "{\"monthlyAmount\":\"165\",\"version\":" + version(owner, japan) + "}");
+                "PATCH",
+                japan,
+                "{\"monthlyContribution\":\"165\",\"version\":" + version(owner, japan) + "}");
         String newest =
                 JSON.readTree(owner.client().get(japan + "/contributions" + FIRST_PAGE).body())
                         .get("content")

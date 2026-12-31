@@ -15,11 +15,18 @@ void main() {
   Goal goal(String state, String id) =>
       GoalPage.fromJson(recorded.answer(state, goalsPath)).content.firstWhere((g) => g.id == id);
 
-  GoalForm formOf(Goal g, {String? targetAmount, String? Function()? targetMonth}) => GoalForm(
+  // An edit sheet opens with every field filled in, the monthly amount in force included.
+  GoalForm formOf(
+    Goal g, {
+    String? targetAmount,
+    String? Function()? targetMonth,
+    String? monthly,
+  }) => GoalForm(
     name: g.name,
     targetAmount: targetAmount ?? g.targetAmount,
     targetMonth: targetMonth == null ? g.targetMonth : targetMonth(),
     startingAmount: g.startingAmount,
+    monthlyContribution: monthly ?? g.monthlyContribution,
     accountId: g.accountId,
   );
 
@@ -115,11 +122,17 @@ void main() {
       );
     });
 
-    test("the plan sends its amount with the goal's version", () {
+    test("a new monthly amount rides in the edit's PATCH with the goal's version (#211)", () {
+      final japan = goal('goal-edited', 'gol-0001');
       expect(
-        planBody(monthlyAmount: '165', version: goal('goal-edited', 'gol-0001').version),
-        recorded.sent('goal-edited', 'PUT', '/api/goals/gol-0001/contribution-plan/2026-08'),
+        goalPatch(japan, formOf(japan, monthly: '165')),
+        recorded.sent('goal-edited', 'PATCH', '/api/goals/gol-0001'),
       );
+      expect(goalPatch(japan, formOf(japan, monthly: '110.00')), {'version': japan.version});
+      // An emptied field pauses the plan, as an emptied "already saved" is zero.
+      expect(goalPatch(japan, formOf(japan, monthly: ''))['monthlyContribution'], '0');
+      expect(monthlyChanged(japan, formOf(japan)), isFalse);
+      expect(monthlyChanged(japan, formOf(japan, monthly: '165')), isTrue);
     });
 
     test('previews ask with only what was changed', () {
@@ -131,6 +144,10 @@ void main() {
         isNull,
         reason: 'half-typed',
       );
+      expect(editPreviewBody(japan, formOf(japan, monthly: '165')), {
+        'monthlyAmount': '165',
+      }, reason: 'the monthly amount, retyped in the edit sheet, from this month');
+      expect(editPreviewBody(japan, formOf(japan, monthly: '16.')), isNull);
       expect(
         draftPreviewBody(const GoalForm(name: '', targetAmount: '900')),
         recorded.sent('plans', 'POST', '/api/goals/projection-preview'),
@@ -189,7 +206,6 @@ void main() {
       final laptop = goal('plans', 'gol-0003');
       expect(laptop.remaining, startsWith('-'));
       expect(unsigned(laptop.remaining), laptop.remaining.substring(1));
-      expect(nextMonth('2026-12'), '2027-01');
     });
   });
 }

@@ -138,9 +138,11 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  Scenario('goal-plan', bothThemes, (tester, v) async {
+  // The plan's Change: the same edit sheet, opened on the monthly amount, with the later step named.
+  Scenario('goal-edit-monthly', bothThemes, (tester, v) async {
     final phone = await goalPhone(tester, v, state: 'goal-edited');
     await tapText(tester, 'Change');
+    await settlePreview(tester);
     return phone;
   }),
 

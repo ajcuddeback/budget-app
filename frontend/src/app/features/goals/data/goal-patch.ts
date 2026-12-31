@@ -110,7 +110,24 @@ export function buildGoalPatch(goal: Goal, form: GoalFormValue): UpdateGoalReque
   if (account !== goal.accountId) {
     patch.accountId = account;
   }
+  // The plan, from this month, in the same write (#211). Sent only when it changed, so an edit
+  // of the name alone leaves a later step standing.
+  const monthly = editedMonthly(form);
+  if (!sameAmount(monthly, goal.monthlyContribution)) {
+    patch.monthlyContribution = monthly;
+  }
   return patch;
+}
+
+/** The edit form's monthly amount, where an emptied field is zero: a paused plan. */
+function editedMonthly(form: GoalFormValue): string {
+  const monthly = form.monthlyContribution.trim();
+  return monthly === '' ? '0' : monthly;
+}
+
+/** Whether the edit form's monthly amount differs from the one in force. */
+export function monthlyChanged(goal: Goal, form: GoalFormValue): boolean {
+  return !sameAmount(editedMonthly(form), goal.monthlyContribution);
 }
 
 /** Whether a patch would change nothing, so the dialog can close without a request. */
@@ -119,17 +136,21 @@ export function patchIsEmpty(patch: UpdateGoalRequest): boolean {
 }
 
 /**
- * What the edit dialog asks the server to project: the goal with the typed target, month and
- * starting amount substituted. `null` while an amount is half-typed — a question the server would
- * refuse is not worth asking.
+ * What the edit dialog asks the server to project: the goal with the typed target, month, starting
+ * amount and monthly amount substituted. `null` while an amount is half-typed — a question the
+ * server would refuse is not worth asking.
  */
 export function buildEditPreview(goal: Goal, form: GoalFormValue): GoalPreviewRequest | null {
   const target = form.targetAmount.trim();
   const start = form.startingAmount.trim() === '' ? '0' : form.startingAmount.trim();
-  if (!isAmount(target) || !isAmount(start)) {
+  const monthly = editedMonthly(form);
+  if (!isAmount(target) || !isAmount(start) || !isAmount(monthly)) {
     return null;
   }
   const request: GoalPreviewRequest = {};
+  if (!sameAmount(monthly, goal.monthlyContribution)) {
+    request.monthlyAmount = monthly;
+  }
   if (!sameAmount(target, goal.targetAmount)) {
     request.targetAmount = target;
   }
@@ -209,16 +230,6 @@ export function monthsBetween(from: string | null, to: string | null): number | 
   const start = monthIndex(from);
   const end = monthIndex(to);
   return start === null || end === null ? null : end - start;
-}
-
-/** The month after `YYYY-MM`. */
-export function nextMonth(period: string): string {
-  const index = monthIndex(period);
-  if (index === null) {
-    return period;
-  }
-  const next = index + 1;
-  return `${Math.floor(next / 12)}-${`${(next % 12) + 1}`.padStart(2, '0')}`;
 }
 
 function monthIndex(period: string | null): number | null {

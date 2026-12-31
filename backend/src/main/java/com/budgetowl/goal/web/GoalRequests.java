@@ -86,6 +86,11 @@ public final class GoalRequests {
      * are different instructions</b> for {@code targetMonth} and {@code accountId}: absent leaves
      * it alone, null clears it. Jackson calls a setter only when the property is present, and that
      * is the whole mechanism. There is no {@code currency}.
+     *
+     * <p>{@code monthlyContribution} (#211) sets the plan from {@code fromPeriod}, or the current
+     * month when that is absent, in the same transaction and under the same {@code version}, as
+     * {@code PUT /contribution-plan/{fromPeriod}} does. Both are optional; without them the plan is
+     * untouched, as for every client before them.
      */
     public static final class UpdateGoalRequest {
 
@@ -107,11 +112,32 @@ public final class GoalRequests {
 
         private boolean accountMentioned;
 
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String monthlyContribution;
+
+        private YearMonth fromPeriod;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
         public void setName(String name) {
             this.name = name;
+        }
+
+        public void setMonthlyContribution(String monthlyContribution) {
+            this.monthlyContribution = monthlyContribution;
+        }
+
+        public void setFromPeriod(YearMonth fromPeriod) {
+            this.fromPeriod = fromPeriod;
+        }
+
+        public String monthlyContribution() {
+            return monthlyContribution;
+        }
+
+        public YearMonth fromPeriod() {
+            return fromPeriod;
         }
 
         public void setTargetAmount(String targetAmount) {

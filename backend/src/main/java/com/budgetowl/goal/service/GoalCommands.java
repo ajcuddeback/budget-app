@@ -41,6 +41,9 @@ public final class GoalCommands {
     /**
      * A partial update. A {@code null} string is "not mentioned"; the two {@link Change} fields
      * also distinguish "clear it".
+     *
+     * @param monthlyContribution the plan from {@code fromPeriod} on, or null to leave the plan
+     * @param fromPeriod the month the plan changes from; null is the current month
      */
     public record GoalChanges(
             String name,
@@ -48,6 +51,8 @@ public final class GoalCommands {
             Change<YearMonth> targetMonth,
             String startingAmount,
             Change<UUID> accountId,
+            String monthlyContribution,
+            YearMonth fromPeriod,
             long version) {
 
         @Override

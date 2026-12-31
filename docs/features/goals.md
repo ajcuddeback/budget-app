@@ -419,11 +419,11 @@ page envelope from `../guides/api-style.md`.
 | `GET` | `/api/goals` | Paginated. `?includeArchived=true`. Each goal with `saved`, `remaining`, `reached`, this month's contribution, and its projection. Order: target month ascending with none last, then `lower(name)`, then `id` | any member |
 | `POST` | `/api/goals` | `201` + `Location` (id only). `409 goal-limit-reached` past the cap. `409 goal-name-taken` | `OWNER` / `MEMBER` |
 | `GET` | `/api/goals/{id}` | One goal, the same shape as a list row | any member |
-| `PATCH` | `/api/goals/{id}` | `name`, `targetAmount`, `targetMonth`, `startingAmount`, `accountId`, plus a required `version`. Three-way on `targetMonth` and `accountId`: an absent field is unchanged, and `null` clears it. `currency` is not accepted | `OWNER` / `MEMBER` |
+| `PATCH` | `/api/goals/{id}` | `name`, `targetAmount`, `targetMonth`, `startingAmount`, `accountId`, plus a required `version`. Three-way on `targetMonth` and `accountId`: an absent field is unchanged, and `null` clears it. `currency` is not accepted. Optional `monthlyContribution` and `fromPeriod` (#211): see below | `OWNER` / `MEMBER` |
 | `DELETE` | `/api/goals/{id}` | `204`. Takes its plan and contributions and no transactions | `OWNER` / `MEMBER` |
 | `POST` | `/api/goals/{id}/archive` · `/unarchive` | Retire without deleting, as accounts and debts do. `200` with the goal | `OWNER` / `MEMBER` |
 | `GET` | `/api/goals/{id}/contribution-plan` | The steps, paginated, oldest first | any member |
-| `PUT` | `/api/goals/{id}/contribution-plan/{fromPeriod}` | `{"monthlyAmount": "165.00", "version": 4}`. From that month on, the plan is this amount, replacing later steps. Idempotent. `422 goal-plan-period-past` before the current period. Uses the goal's `version` | `OWNER` / `MEMBER` |
+| `PUT` | `/api/goals/{id}/contribution-plan/{fromPeriod}` | `{"monthlyAmount": "165.00", "version": 4}`. From that month on, the plan is this amount, replacing later steps. Idempotent. `422 goal-plan-period-past` before the current period. Uses the goal's `version`. Kept for clients before #211; today's web and phone set the plan through `PATCH` | `OWNER` / `MEMBER` |
 | `GET` | `/api/goals/{id}/contributions` | Paginated, newest first, ties broken by `created_at` then `id`. The order is the server's, as the debt payment history is | any member |
 | `POST` | `/api/goals/{id}/contributions` | `{"amount": "110.00", "date": "2026-11-25", "note"?, "transactionId"?, "fromAccountId"?, "intoAccountId"?}`. `fromAccountId` records the transfer in (set-aside), `intoAccountId` the money out to an account (withdrawal, #89). `201` | `OWNER` / `MEMBER` |
 | `PATCH` · `DELETE` | `/api/goals/{id}/contributions/{contributionId}` | Correct · remove. `PATCH` needs the contribution's `version`. Three-way on `note` and `transactionId`. A contribution of the right household but the wrong goal is `404`, the envelope-entry rule | `OWNER` / `MEMBER` |
@@ -454,6 +454,15 @@ then reports. Assert this the way `DebtIT.the_preview_is_exactly_what_logging_th
   fact.
 - A `monthlyContribution` creates the first step at the current period.
 - No `householdId` and no user: both come from the caller's membership.
+
+**The plan through `PATCH /api/goals/{id}`** (#211). The edit also takes an optional
+`monthlyContribution` (an amount string, as `monthlyAmount` on the plan `PUT`, at the goal's
+currency scale) and an optional `fromPeriod` (`YYYY-MM`, the current period when absent). With
+`monthlyContribution`, the plan is set from that month exactly as the plan `PUT` sets it: the same
+service code, the same refusals (`422 goal-plan-period-past`, `422 goal-plan-period-too-far`,
+`409 goal-archived`), the same idempotence, in the same transaction and under the same `version` as
+the goal's fields. A refusal of either half saves neither. `fromPeriod` alone is `400` naming it.
+Without `monthlyContribution` the plan is untouched, which is what a client before #211 sends.
 
 **Contribution `date`** must be no later than tomorrow on the server's clock. The one day of slack
 is so a household east of the server is not refused at half past midnight. This is an assumption,
@@ -585,7 +594,8 @@ feature has. Regions, top to bottom and the same at both viewports:
 2. **Progress**: the goal row, larger, with `remaining`, plus the linked account's balance where
    there is one, labelled as the account's and not the goal's.
 3. **The plan**: the monthly amount in force, any future step (*"$165 from Sep 2026"*), and
-   **Change** to set one. The required monthly sits beside it, stated rather than subtracted.
+   **Change**, which opens **Edit** on its monthly amount (#211). The required monthly sits beside
+   it, stated rather than subtracted.
 4. **History**: date, amount, note, and *withdrawal* on negative rows. It is paginated, in the
    server's order. The starting amount is the first line, labelled as what was already saved, and
    is not a contribution row.
@@ -594,7 +604,15 @@ feature has. Regions, top to bottom and the same at both viewports:
 for November"*. One tap records the plan's amount. Change the amount for a top-up. **Take money
 out** is the same dialog for a withdrawal, not a minus sign typed into the first one.
 
-**Add a goal / Edit / Change the plan** show the server's preview as the amount settles. A late
+**Add a goal / Edit** show the server's preview as the amount settles.
+
+**Edit carries the monthly amount** (#211), prefilled with the amount in force; there is no
+separate plan dialog. Saving sends it only when it changed, and always from this month: there is no
+*Starting* choice, because one more field cost more clarity than scheduling a future change from
+the form was worth. A later step is named in one line under the field (*"$165.00 from September
+2026 is planned. A new amount here replaces it."*), since a new amount from this month replaces it.
+An emptied field is zero, a paused plan. An archived goal's edit has no monthly amount, as the
+server refuses a plan change on it. The field's hint says *"No money moves."* (CLAUDE.md #13). A late
 answer is dropped, a half-typed amount asks nothing, and a failed preview never blocks saving.
 These are the three rules the debt payment sheet keeps. The browser computes no projection.
 
@@ -821,6 +839,10 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
     saving, and the extra row can be removed. There is no idempotency key anywhere yet.
   - **Goals and debts are both in `AuthorizationEndpoints.protectedEndpoints()`**, taken from
     `GoalIT.everyRoute()` and `DebtIT.everyRoute()`.
+- **The web and phone no longer schedule a plan change for a later month** (#211). The Edit form
+  saves its monthly amount from this month; a future step (*"from September, $165"*) can still be
+  set through the API (`fromPeriod` on `PATCH`, or the plan `PUT`), and one already set is shown and
+  kept until a new amount is saved.
 - **Nothing records who logged a contribution or changed the plan.** This is the same gap bills,
   transfers, occurrences and debt payments have. The column can be added later without losing
   anything that exists.
@@ -959,10 +981,10 @@ answer. Each is the smallest change that fixed it, and each is tested.
     (three-way), each optional, beside `monthlyAmount`. The spec gives it `monthlyAmount` only, but
     says the **Edit** dialog shows the server's preview, and an edit changes those three. Absent
     fields keep the goal's own values, so `{"monthlyAmount": …}` behaves exactly as specified.
-14. **The plan is changed from this month or next month, not from an arbitrary month**, in the UI.
-    The API accepts any month from the current one on. The plan dialog's live preview projects a
-    plan from this month, which is what the goal-bound preview computes, and says in words that
-    this month is unchanged when "from next month" is chosen.
+14. **The plan is changed from this month, in the UI**, through the Edit form's monthly amount
+    (#211, superseding "this month or next month" in a separate plan dialog). The API accepts any
+    month from the current one on, on `PATCH` (`fromPeriod`) and on the plan `PUT`. The Edit form's
+    live preview projects a plan from this month, which is what the goal-bound preview computes.
 15. **A plan `PUT` that changes nothing writes nothing** and does not bump the goal's `version`. A
     step equal to the amount already in force is not stored either. Replaying the same instruction
     with the current version is then a no-op, which is what "idempotent" can mean for a request

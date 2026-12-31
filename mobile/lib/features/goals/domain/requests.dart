@@ -63,18 +63,34 @@ Map<String, Object?> goalPatch(Goal goal, GoalForm form) {
   if (!sameAmount(start, goal.startingAmount)) patch['startingAmount'] = start;
   if (form.targetMonth != goal.targetMonth) patch['targetMonth'] = form.targetMonth;
   if (form.accountId != goal.accountId) patch['accountId'] = form.accountId;
+  // The plan, from this month, in the same write (#211). Sent only when it changed, so an edit of
+  // the name alone leaves a later step standing.
+  if (monthlyChanged(goal, form)) patch['monthlyContribution'] = _editedMonthly(form);
   return patch;
 }
 
+/// The edit sheet's monthly amount, where an emptied field is zero: a paused plan.
+String _editedMonthly(GoalForm form) {
+  final monthly = form.monthlyContribution.trim();
+  return monthly.isEmpty ? '0' : monthly;
+}
+
+/// Whether the edit sheet's monthly amount differs from the one in force.
+bool monthlyChanged(Goal goal, GoalForm form) =>
+    !sameAmount(_editedMonthly(form), goal.monthlyContribution);
+
 bool patchIsEmpty(Map<String, Object?> patch) => patch.keys.every((k) => k == 'version');
 
-/// What the edit sheet asks the server to project: the goal with the typed target, month and
-/// start substituted. Null while an amount is half-typed — a question the server would refuse.
+/// What the edit sheet asks the server to project: the goal with the typed target, month, start
+/// and monthly amount substituted. Null while an amount is half-typed — a question the server
+/// would refuse.
 Map<String, Object?>? editPreviewBody(Goal goal, GoalForm form) {
   final target = form.targetAmount.trim();
   final start = form.startingAmount.trim().isEmpty ? '0' : form.startingAmount.trim();
-  if (!isTypedAmount(target) || !isTypedAmount(start)) return null;
+  final monthly = _editedMonthly(form);
+  if (!isTypedAmount(target) || !isTypedAmount(start) || !isTypedAmount(monthly)) return null;
   return {
+    if (!sameAmount(monthly, goal.monthlyContribution)) 'monthlyAmount': monthly,
     if (!sameAmount(target, goal.targetAmount)) 'targetAmount': target,
     if (!sameAmount(start, goal.startingAmount)) 'startingAmount': start,
     if (form.targetMonth != goal.targetMonth) 'targetMonth': form.targetMonth,
@@ -127,13 +143,6 @@ Map<String, Object?> contributionBody({
   // "Into": a withdrawal only (the server refuses it on a deposit).
   if (direction == ContributionDirection.out && intoAccountId.isNotEmpty)
     'intoAccountId': intoAccountId,
-};
-
-/// `PUT /api/goals/{id}/contribution-plan/{fromPeriod}`: from that month on, this amount. Uses the
-/// goal's version.
-Map<String, Object?> planBody({required String monthlyAmount, required int version}) => {
-  'monthlyAmount': monthlyAmount.trim(),
-  'version': version,
 };
 
 /// Whether the projected month comes from one amount throughout (`oneAmount`), or from a plan that
@@ -240,9 +249,6 @@ List<Said> projectionSaid(
   }
   return said;
 }
-
-/// The month after [period], for "from next month".
-String nextMonth(String period) => YearMonth.parse(period).shift(1).wire;
 
 /// The magnitude of a negative wire amount, by dropping its sign — string surgery, as the web
 /// does it to say how far over a reached goal is.

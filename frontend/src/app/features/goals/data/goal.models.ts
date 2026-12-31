@@ -149,11 +149,9 @@ export interface UpdateGoalRequest {
   targetMonth?: string | null;
   startingAmount?: string;
   accountId?: string | null;
-  version: number;
-}
-
-export interface SetPlanRequest {
-  monthlyAmount: string;
+  /** The plan from `fromPeriod` (default: this month) on, in the same write (#211). */
+  monthlyContribution?: string;
+  fromPeriod?: string;
   version: number;
 }
 

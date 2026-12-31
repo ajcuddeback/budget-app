@@ -17975,14 +17975,20 @@ abstract class AppLocalizations {
   /// Web en.json "goals.field.monthly".
   ///
   /// In en, this message translates to:
-  /// **'Each month (optional)'**
+  /// **'Monthly amount (optional)'**
   String get goals_field_monthly;
 
   /// Web en.json "goals.field.monthlyHint".
   ///
   /// In en, this message translates to:
-  /// **'What you plan to set aside monthly. It comes off what\'s left to spend.'**
+  /// **'Planned each month. It comes off what\'s left to spend. No money moves.'**
   String get goals_field_monthlyHint;
+
+  /// Web en.json "goals.field.monthlyLater".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {month} is planned. A new amount here replaces it.'**
+  String goals_field_monthlyLater(String amount, String month);
 
   /// Web en.json "goals.field.name".
   ///
@@ -18056,65 +18062,11 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get goals_overdueTag;
 
-  /// Web en.json "goals.plan.amount".
-  ///
-  /// In en, this message translates to:
-  /// **'Each month'**
-  String get goals_plan_amount;
-
-  /// Web en.json "goals.plan.amountHint".
-  ///
-  /// In en, this message translates to:
-  /// **'Zero pauses the goal.'**
-  String get goals_plan_amountHint;
-
   /// Web en.json "goals.plan.change".
   ///
   /// In en, this message translates to:
   /// **'Change'**
   String get goals_plan_change;
-
-  /// Web en.json "goals.plan.from".
-  ///
-  /// In en, this message translates to:
-  /// **'Starting'**
-  String get goals_plan_from;
-
-  /// Web en.json "goals.plan.fromNext".
-  ///
-  /// In en, this message translates to:
-  /// **'Next month, {month}'**
-  String goals_plan_fromNext(String month);
-
-  /// Web en.json "goals.plan.fromThis".
-  ///
-  /// In en, this message translates to:
-  /// **'This month, {month}'**
-  String goals_plan_fromThis(String month);
-
-  /// Web en.json "goals.plan.save".
-  ///
-  /// In en, this message translates to:
-  /// **'Save the plan'**
-  String get goals_plan_save;
-
-  /// Web en.json "goals.plan.saved".
-  ///
-  /// In en, this message translates to:
-  /// **'The plan is changed from {month}.'**
-  String goals_plan_saved(String month);
-
-  /// Web en.json "goals.plan.thisMonthUnchanged".
-  ///
-  /// In en, this message translates to:
-  /// **'{month} stays as it is. The new amount applies from the month after.'**
-  String goals_plan_thisMonthUnchanged(String month);
-
-  /// Web en.json "goals.plan.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Change the plan for {name}'**
-  String goals_plan_title(String name);
 
   /// Web en.json "goals.previewUnavailable".
   ///

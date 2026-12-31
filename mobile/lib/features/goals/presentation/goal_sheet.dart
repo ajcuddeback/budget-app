@@ -6,6 +6,7 @@ import 'package:nightjar/core/cache/cached_resource.dart';
 import 'package:nightjar/core/config/environment.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/goals/data/goals_repository.dart';
@@ -26,12 +27,18 @@ import 'package:nightjar/shared/year_month.dart';
 ///   began, never a contribution dated today (which would come off this month's left-over figure).
 /// - **A linked account owns the currency**: the currency field is offered only when adding and no
 ///   account is chosen, because a goal's currency is fixed at creation.
+/// - **The monthly amount is edited here too** (#211), prefilled with the amount in force and saved
+///   from this month in the same `PATCH`. It is the one place the plan changes: the goal page's
+///   **Change** opens this sheet on the field. A later step is named under it, because a new
+///   amount from this month replaces it.
 class GoalSheet extends ConsumerStatefulWidget {
   const GoalSheet({
     required this.accounts,
     required this.baseCurrency,
     this.goal,
     this.planShape = PlanShape.oneAmount,
+    this.laterStep,
+    this.focusMonthly = false,
     super.key,
   });
 
@@ -39,8 +46,14 @@ class GoalSheet extends ConsumerStatefulWidget {
   final List<Account> accounts;
   final String baseCurrency;
 
-  /// The stored plan's shape, for an edit's preview sentence: an edit keeps the plan's steps.
+  /// The stored plan's shape, for an edit's preview sentence while the monthly amount is as it was.
   final PlanShape planShape;
+
+  /// The plan's first step after this month, if any: a new amount from this month replaces it.
+  final PlanStep? laterStep;
+
+  /// Opened from the plan's **Change**: the monthly amount takes focus, not the name.
+  final bool focusMonthly;
 
   @override
   ConsumerState<GoalSheet> createState() => _GoalSheetState();
@@ -55,7 +68,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
   late final _start = TextEditingController(
     text: widget.goal == null ? '' : trimAmount(widget.goal!.startingAmount),
   );
-  final _monthly = TextEditingController();
+  late final _monthly = TextEditingController(
+    text: widget.goal == null ? '' : trimAmount(widget.goal!.monthlyContribution),
+  );
   final _currency = TextEditingController();
   late String? _month = widget.goal?.targetMonth;
   late String? _accountId = widget.goal?.accountId;
@@ -64,6 +79,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
   bool _busy = false;
 
   bool get _adding => widget.goal == null;
+
+  /// An archived goal takes no plan change, so its edit offers none.
+  bool get _planEditable => widget.goal?.archived != true;
 
   @override
   void initState() {
@@ -89,7 +107,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
     targetAmount: _target.text,
     targetMonth: _month,
     startingAmount: _start.text,
-    monthlyContribution: _adding ? _monthly.text : '',
+    monthlyContribution: _monthly.text,
     currency: _adding && _accountId == null ? _currency.text : '',
     accountId: _accountId,
   );
@@ -116,7 +134,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
         _preview.ask(
           this,
           body == null ? null : () => writer.preview(goal, body, targetMonth: form.targetMonth),
-          widget.planShape,
+          // A new monthly amount replaces every later step: one amount throughout.
+          monthlyChanged(goal, form) ? PlanShape.oneAmount : widget.planShape,
         ),
       );
     }
@@ -174,6 +193,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
         )
         .toList();
     final month = _month;
+    final later = widget.laterStep;
     return SheetFrame(
       title: _adding ? l.goals_dialog_addTitle : l.goals_dialog_editTitle,
       busy: _busy,
@@ -222,17 +242,21 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
           ),
           validator: (value) => amountProblem(context, value, required: false),
         ),
-        if (_adding) ...[
+        if (_planEditable) ...[
           fieldGap,
           TextFormField(
             controller: _monthly,
+            autofocus: widget.focusMonthly,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autocorrect: false,
             enableSuggestions: false,
             decoration: InputDecoration(
               labelText: l.goals_field_monthly,
-              helperText: l.goals_field_monthlyHint,
-              helperMaxLines: 3,
+              helperText: later == null
+                  ? l.goals_field_monthlyHint
+                  : '${l.goals_field_monthlyHint}\n'
+                        '${l.goals_field_monthlyLater(context.money(Money.fromWire(later.monthlyAmount, later.currency)), monthText(later.fromPeriod, context.localeName))}',
+              helperMaxLines: 5,
             ),
             validator: (value) => amountProblem(context, value, required: false),
           ),

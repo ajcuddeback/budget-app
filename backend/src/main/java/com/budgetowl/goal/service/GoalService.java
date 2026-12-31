@@ -363,15 +363,45 @@ public class GoalService {
      * A partial update. Three-way on {@code targetMonth} and {@code accountId}: absent is unchanged
      * and {@code null} clears. The currency never changes.
      *
-     * @throws ConflictException {@code stale-version}, {@code goal-name-taken}
+     * <p>With a {@code monthlyContribution} (#211) the plan is set too, exactly as {@link #setPlan}
+     * sets it, from {@code fromPeriod} or the current month, in this one transaction: a refusal of
+     * either half saves neither. Without one the plan is untouched.
+     *
+     * @throws ConflictException {@code stale-version}, {@code goal-name-taken}, and with a plan
+     *     {@code goal-archived}
      * @throws InvalidRequestException {@code goal-currency-mismatch} ({@code 422}) on linking an
-     *     account in another currency
+     *     account in another currency; {@code goal-plan-period-past} ({@code 422}) for a plan from
+     *     a past month
      */
     @Transactional
     public GoalView update(UUID actorId, UUID goalId, GoalChanges changes) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireCurrentVersion(goal.version(), changes.version(), "goal");
+
+        if (changes.monthlyContribution() != null) {
+            requireNotArchived(goal);
+            YearMonth fromPeriod =
+                    changes.fromPeriod() == null ? currentPeriod() : changes.fromPeriod();
+            requirePlanPeriod(fromPeriod);
+            Money monthly =
+                    amount(
+                            changes.monthlyContribution(),
+                            goal.currency(),
+                            AmountText.Sign.NOT_NEGATIVE,
+                            "monthlyContribution");
+            // Before the fields change, so the plan's reads see the goal as it was stored.
+            if (writePlan(household.id(), goal, fromPeriod, monthly)) {
+                log.info(
+                        "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
+                        household.id(),
+                        goalId,
+                        actorId,
+                        fromPeriod);
+            }
+        } else if (changes.fromPeriod() != null) {
+            throw invalid("a plan month needs a monthly contribution", "fromPeriod");
+        }
 
         apply(goal, changes.name(), changes.targetAmount(), changes.startingAmount());
         switch (changes.targetMonth()) {
@@ -453,6 +483,28 @@ public class GoalService {
         Goal goal = require(goalId, household.id());
         requireCurrentVersion(goal.version(), version, "goal");
         requireNotArchived(goal);
+        requirePlanPeriod(fromPeriod);
+        Money amount = planAmount(monthlyAmount, goal.currency());
+
+        if (writePlan(household.id(), goal, fromPeriod, amount)) {
+            goal = goals.saveAndFlush(goal);
+        }
+        log.info(
+                "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
+                household.id(),
+                goalId,
+                actorId,
+                fromPeriod);
+        return view(household.id(), goal);
+    }
+
+    /**
+     * A plan may change from the current month up to {@link #MAXIMUM_PLAN_LEAD_MONTHS} ahead.
+     *
+     * @throws InvalidRequestException {@code goal-plan-period-past} or {@code
+     *     goal-plan-period-too-far} ({@code 422}), naming {@code fromPeriod}
+     */
+    private void requirePlanPeriod(YearMonth fromPeriod) {
         CalendarRange.within(fromPeriod, "fromPeriod");
         if (fromPeriod.isBefore(currentPeriod())) {
             throw new InvalidRequestException(
@@ -469,34 +521,36 @@ public class GoalService {
                             + " months ahead of the current month",
                     Map.of("field", "fromPeriod"));
         }
-        Money amount = planAmount(monthlyAmount, goal.currency());
+    }
 
-        GoalLedger ledger = ledgers(household.id(), List.of(goal)).get(goal.id());
+    /**
+     * Replaces every step at or after {@code fromPeriod} with this amount, and marks the goal so
+     * its version moves when the caller saves it. The one plan writer {@link #setPlan} and {@link
+     * #update} share.
+     *
+     * @return whether the plan changed; when it did not, nothing was written
+     * @throws ConflictException {@code goal-limit-reached} past the step cap
+     */
+    private boolean writePlan(UUID householdId, Goal goal, YearMonth fromPeriod, Money amount) {
+        GoalLedger ledger = ledgers(householdId, List.of(goal)).get(goal.id());
         List<PlanStep> planned = ledger.stepsWith(fromPeriod, amount);
-        if (!planned.equals(ledger.steps())) {
-            if (planned.size() > MAXIMUM_PLAN_STEPS_PER_GOAL) {
-                throw new ConflictException(
-                        ErrorCode.GOAL_LIMIT_REACHED,
-                        "a goal's plan is limited to " + MAXIMUM_PLAN_STEPS_PER_GOAL + " steps");
-            }
-            steps.deleteFrom(household.id(), goal.id(), fromPeriod.atDay(1));
-            for (PlanStep step : planned) {
-                if (!step.fromPeriod().isBefore(fromPeriod)) {
-                    steps.saveAndFlush(
-                            GoalContributionStep.from(
-                                    goal, step.fromPeriod(), step.monthlyAmount()));
-                }
-            }
-            goal.planChanged(Instant.now(clock));
-            goal = goals.saveAndFlush(goal);
+        if (planned.equals(ledger.steps())) {
+            return false;
         }
-        log.info(
-                "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
-                household.id(),
-                goalId,
-                actorId,
-                fromPeriod);
-        return view(household.id(), goal);
+        if (planned.size() > MAXIMUM_PLAN_STEPS_PER_GOAL) {
+            throw new ConflictException(
+                    ErrorCode.GOAL_LIMIT_REACHED,
+                    "a goal's plan is limited to " + MAXIMUM_PLAN_STEPS_PER_GOAL + " steps");
+        }
+        steps.deleteFrom(householdId, goal.id(), fromPeriod.atDay(1));
+        for (PlanStep step : planned) {
+            if (!step.fromPeriod().isBefore(fromPeriod)) {
+                steps.saveAndFlush(
+                        GoalContributionStep.from(goal, step.fromPeriod(), step.monthlyAmount()));
+            }
+        }
+        goal.planChanged(Instant.now(clock));
+        return true;
     }
 
     /**

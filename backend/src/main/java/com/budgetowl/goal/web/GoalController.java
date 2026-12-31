@@ -134,6 +134,8 @@ public class GoalController {
                                 body.targetMonthChange(),
                                 body.startingAmount(),
                                 body.accountIdChange(),
+                                body.monthlyContribution(),
+                                body.fromPeriod(),
                                 body.version())));
     }
 

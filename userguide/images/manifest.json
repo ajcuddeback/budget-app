@@ -961,18 +961,9 @@
     "name": "change-what-you-set-aside--dialog",
     "file": "userguide/images/change-what-you-set-aside--dialog.png",
     "guide": "change-what-you-set-aside",
-    "caption": "The Change the plan window with $165 a month starting this month, and the answer underneath saying when that reaches the target.",
-    "capturedAt": "2026-12-30",
-    "commit": "8628a344",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "change-what-you-set-aside--next-month",
-    "file": "userguide/images/change-what-you-set-aside--next-month.png",
-    "guide": "change-what-you-set-aside",
-    "caption": "The same window with Next month, September 2026, chosen, and the sentence saying August stays as it is.",
-    "capturedAt": "2026-12-30",
-    "commit": "8628a344",
+    "caption": "The Edit goal window with $165 in Monthly amount, the line saying $165.00 from September 2026 is planned, and when $165 a month reaches the target.",
+    "capturedAt": "2026-12-31",
+    "commit": "1e99c749",
     "viewport": "1280x720"
   },
   {
@@ -4656,8 +4647,8 @@
     "file": "userguide/images/save-towards-a-goal--add-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.",
-    "capturedAt": "2026-12-30",
-    "commit": "8628a344",
+    "capturedAt": "2026-12-31",
+    "commit": "1e99c749",
     "viewport": "1280x720"
   },
   {

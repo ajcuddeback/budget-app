@@ -84,7 +84,7 @@ account to seeing your first month's budget.
 | [Confirm what you owe](features/confirm-what-you-owe.md)                        | When a balance is an estimate, how to put the statement figure in, and what happens after a year                 |
 | [See where your money went](features/see-where-your-money-went.md)             | Income against spending month by month, what you kept, where last month went by category, and downloading the figures |
 | [Save towards a goal](features/save-towards-a-goal.md)                          | Add a goal, set money aside or take it out, and why your savings account and the goal can differ                 |
-| [Change what you set aside each month](features/change-what-you-set-aside.md)   | Put more or less towards a goal from this month or next, and what that does to what's left                       |
+| [Change what you set aside each month](features/change-what-you-set-aside.md)   | Put more or less towards a goal from this month, and what that does to what's left                               |
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
 | [See your metals over time](features/see-your-metals-over-time.md) | The Precious metals group: a card for each holding, a chart for each metal in its own colour, and the range and table |
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | Open a thing's Value history from its card, see its value over time, add a past value or delete one |

@@ -134,7 +134,8 @@ final class GoalsWriter {
   Future<void> create(GoalForm form) =>
       _send('POST', '/api/goals', createGoalBody(form), bump: true);
 
-  /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
+  /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent. A changed
+  /// monthly amount rides in it, from this month (#211).
   Future<bool> update(Goal goal, GoalForm form) async {
     final patch = goalPatch(goal, form);
     if (patchIsEmpty(patch)) return false;
@@ -156,14 +157,6 @@ final class GoalsWriter {
 
   Future<void> unarchive(Goal goal) =>
       _send('POST', '${_goal(goal.id)}/unarchive', const {}, bump: true);
-
-  /// From [fromPeriod] on, the plan is this amount. Never a past month: the server refuses it.
-  Future<void> setPlan(Goal goal, String fromPeriod, String monthlyAmount) => _send(
-    'PUT',
-    '${_goal(goal.id)}/contribution-plan/${Uri.encodeComponent(fromPeriod)}',
-    planBody(monthlyAmount: monthlyAmount, version: goal.version),
-    bump: true,
-  );
 
   /// Writes no transaction and moves no account balance (ADR-0035).
   Future<void> contribute(Goal goal, Map<String, Object?> body) =>

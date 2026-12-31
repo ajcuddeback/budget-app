@@ -16831,13 +16831,25 @@
   "@goals_field_monthHint": {
     "description": "Web en.json \"goals.field.monthHint\"."
   },
-  "goals_field_monthly": "Each month (optional)",
+  "goals_field_monthly": "Monthly amount (optional)",
   "@goals_field_monthly": {
     "description": "Web en.json \"goals.field.monthly\"."
   },
-  "goals_field_monthlyHint": "What you plan to set aside monthly. It comes off what's left to spend.",
+  "goals_field_monthlyHint": "Planned each month. It comes off what's left to spend. No money moves.",
   "@goals_field_monthlyHint": {
     "description": "Web en.json \"goals.field.monthlyHint\"."
+  },
+  "goals_field_monthlyLater": "{amount} from {month} is planned. A new amount here replaces it.",
+  "@goals_field_monthlyLater": {
+    "description": "Web en.json \"goals.field.monthlyLater\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "goals_field_name": "What it is for",
   "@goals_field_name": {
@@ -16892,70 +16904,9 @@
   "@goals_overdueTag": {
     "description": "Web en.json \"goals.overdueTag\"."
   },
-  "goals_plan_amount": "Each month",
-  "@goals_plan_amount": {
-    "description": "Web en.json \"goals.plan.amount\"."
-  },
-  "goals_plan_amountHint": "Zero pauses the goal.",
-  "@goals_plan_amountHint": {
-    "description": "Web en.json \"goals.plan.amountHint\"."
-  },
   "goals_plan_change": "Change",
   "@goals_plan_change": {
     "description": "Web en.json \"goals.plan.change\"."
-  },
-  "goals_plan_from": "Starting",
-  "@goals_plan_from": {
-    "description": "Web en.json \"goals.plan.from\"."
-  },
-  "goals_plan_fromNext": "Next month, {month}",
-  "@goals_plan_fromNext": {
-    "description": "Web en.json \"goals.plan.fromNext\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "goals_plan_fromThis": "This month, {month}",
-  "@goals_plan_fromThis": {
-    "description": "Web en.json \"goals.plan.fromThis\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "goals_plan_save": "Save the plan",
-  "@goals_plan_save": {
-    "description": "Web en.json \"goals.plan.save\"."
-  },
-  "goals_plan_saved": "The plan is changed from {month}.",
-  "@goals_plan_saved": {
-    "description": "Web en.json \"goals.plan.saved\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "goals_plan_thisMonthUnchanged": "{month} stays as it is. The new amount applies from the month after.",
-  "@goals_plan_thisMonthUnchanged": {
-    "description": "Web en.json \"goals.plan.thisMonthUnchanged\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "goals_plan_title": "Change the plan for {name}",
-  "@goals_plan_title": {
-    "description": "Web en.json \"goals.plan.title\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "goals_previewUnavailable": "The figures could not be worked out just now. You can still save.",
   "@goals_previewUnavailable": {
