@@ -48,7 +48,7 @@ every goal and every figure, but can't change anything.
    It counts towards the goal. It is never taken off any month's left-over figure, because it was
    saved before.
 
-6. Enter what you plan to put aside every month in **Each month (optional)**.
+6. Enter what you plan to put aside every month in **Monthly amount (optional)**.
 
    ![The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.](../images/save-towards-a-goal--add-dialog.png)
 

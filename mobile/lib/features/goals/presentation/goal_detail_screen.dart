@@ -19,7 +19,6 @@ import 'package:nightjar/features/goals/domain/goal.dart';
 import 'package:nightjar/features/goals/domain/requests.dart';
 import 'package:nightjar/features/goals/presentation/contribution_sheet.dart';
 import 'package:nightjar/features/goals/presentation/goal_sheet.dart';
-import 'package:nightjar/features/goals/presentation/plan_sheet.dart';
 import 'package:nightjar/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:nightjar/shared/figures.dart';
@@ -259,6 +258,15 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
               .where((s) => YearMonth.parse(s.fromPeriod) > YearMonth.parse(g.thisPeriod.period))
               .toList();
           final shape = future.isEmpty ? PlanShape.oneAmount : PlanShape.mayChange;
+          // Edit, or — from the plan's Change — the same sheet on its monthly amount (#211).
+          GoalSheet edit({required bool onMonthly}) => GoalSheet(
+            goal: g,
+            accounts: accounts,
+            baseCurrency: base,
+            planShape: shape,
+            laterStep: future.isEmpty ? null : future.first,
+            focusMonthly: onMonthly,
+          );
           final said = projectionSaid(
             g.facts,
             money: f.money,
@@ -318,14 +326,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         ),
                       ],
                       OutlinedButton(
-                        onPressed: () => _sheet(
-                          GoalSheet(
-                            goal: g,
-                            accounts: accounts,
-                            baseCurrency: base,
-                            planShape: shape,
-                          ),
-                        ),
+                        onPressed: () => _sheet(edit(onMonthly: false)),
                         child: Text(l.common_edit),
                       ),
                     ],
@@ -363,7 +364,8 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                 title: l.goals_detail_plan,
                 action: canWrite && !g.archived
                     ? OutlinedButton(
-                        onPressed: () => _sheet(PlanSheet(goal: g)),
+                        // The one place the plan changes is the edit sheet, on its monthly amount.
+                        onPressed: () => _sheet(edit(onMonthly: true)),
                         child: Text(l.goals_plan_change),
                       )
                     : null,

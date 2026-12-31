@@ -47,6 +47,11 @@ void main() {
     return p;
   }
 
+  bool focused(WidgetTester tester, Finder field) => tester
+      .widget<EditableText>(find.descendant(of: field, matching: find.byType(EditableText)))
+      .focusNode
+      .hasFocus;
+
   Future<void> type(WidgetTester tester, String label, String text) async {
     final field = find.widgetWithText(TextFormField, label);
     await revealIn(tester, field);
@@ -409,6 +414,9 @@ void main() {
 
       await p.tap('Edit');
       await settlePreview(tester);
+      final monthly = find.widgetWithText(TextFormField, 'Monthly amount (optional)');
+      expect(tester.widget<TextFormField>(monthly).controller!.text, '110', reason: 'prefilled');
+      expect(focused(tester, monthly), isFalse, reason: 'Edit itself opens on the name');
       await type(tester, 'How much it needs', '4000');
       await settlePreview(tester);
       await p.tap('Save');
@@ -418,18 +426,47 @@ void main() {
       expect(find.text('The goal is updated.'), findsOneWidget);
     });
 
-    testWidgets('the plan changes from this month', (tester) async {
+    testWidgets("the plan's Change opens Edit on the monthly amount, and saves it in the PATCH", (
+      tester,
+    ) async {
       final p = await goalPage(tester, 'Japan', state: 'goal-edited');
 
       await p.tap('Change');
       await settlePreview(tester);
-      await type(tester, 'Each month', '165');
-      await settlePreview(tester);
-      await p.tap('Save the plan');
 
-      expect(p.writes.last, 'PUT /api/goals/gol-0001/contribution-plan/2026-08');
+      expect(find.text('Edit goal'), findsOneWidget);
+      final monthly = find.widgetWithText(TextFormField, 'Monthly amount (optional)');
+      expect(tester.widget<TextFormField>(monthly).controller!.text, '110');
+      expect(focused(tester, monthly), isTrue, reason: 'opened on the monthly amount');
+      // The later step is named, because a new amount from this month replaces it.
+      expect(
+        find.textContaining(r'$165.00 from September 2026 is planned.', skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.text('Save the plan', skipOffstage: false), findsNothing);
+
+      await type(tester, 'Monthly amount (optional)', '165');
+      await settlePreview(tester);
+      await p.tap('Save');
+
+      expect(p.writes.where((w) => !w.contains('preview')), ['PATCH /api/goals/gol-0001']);
       expect(p.server.state, 'plan-changed');
-      expect(find.text('The plan is changed from August 2026.'), findsOneWidget);
+      expect(find.text('The goal is updated.'), findsOneWidget);
+    });
+
+    testWidgets('an archived goal is edited without a monthly amount', (tester) async {
+      await goals(tester);
+      await tapVisible(tester, find.text('Show 1 finished goal'));
+      await tapVisible(tester, openGoal('Wedding gift'));
+
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Edit'));
+      await settlePreview(tester);
+
+      expect(find.text('Edit goal'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'Monthly amount (optional)', skipOffstage: false),
+        findsNothing,
+      );
     });
 
     testWidgets('removing a contribution asks first', (tester) async {

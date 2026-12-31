@@ -83,7 +83,7 @@ test.describe('goals, as an owner', () => {
     await expect(dialog.getByText('No monthly amount set.')).toBeVisible();
     await dialog.getByLabel('Month you want it by (optional)').fill('2027-06');
     await expect(dialog.getByText(/a month gets you there by June 2027/)).toBeVisible();
-    await dialog.getByLabel('Each month (optional)').fill('75');
+    await dialog.getByLabel('Monthly amount (optional)').fill('75');
     await expect(dialog.getByText(/At \$75\.00 a month you reach it in/)).toBeVisible();
 
     await ui.shot('goals-add-dialog');
@@ -194,23 +194,25 @@ test.describe('goals, as an owner', () => {
     ui.noErrors();
   });
 
-  test('changes the plan with the server’s preview, from this month or the next', async ({
+  test('changes the monthly amount in the edit dialog, opened on it by the plan’s Change', async ({
     page,
     ui,
   }) => {
     await page.goto('/goals/gol-0001');
     await page.getByRole('button', { name: 'Change' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Change the plan for Japan' });
+    const dialog = page.getByRole('dialog', { name: 'Edit goal' });
+    const monthly = dialog.getByLabel('Monthly amount (optional)');
 
-    await expect(dialog.getByLabel('Each month')).toHaveValue('110');
-    await expect(dialog.getByText(/At \$110\.00 a month you reach it in/)).toBeVisible();
-    await dialog.getByLabel('Each month').fill('165');
+    await expect(monthly).toHaveValue('110');
+    await expect(monthly).toBeFocused();
+    // The later step is named, since a new amount from this month replaces it.
+    await expect(
+      dialog.getByText('$165.00 from September 2026 is planned.', { exact: false }),
+    ).toBeVisible();
+    await monthly.fill('165');
     await expect(dialog.getByText(/At \$165\.00 a month you reach it in/)).toBeVisible();
-    await ui.shot('goal-plan-dialog');
-    expect(await ui.a11y('goals, change the plan')).toBe(0);
-
-    await dialog.getByLabel(/Next month/).check();
-    await expect(dialog.getByText(/stays as it is/)).toBeVisible();
+    await ui.shot('goal-edit-monthly');
+    expect(await ui.a11y('goals, edit the monthly amount')).toBe(0);
     ui.noErrors();
   });
 

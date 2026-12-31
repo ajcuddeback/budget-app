@@ -901,6 +901,30 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void cannotSetAnotherHouseholdsPlanThroughAGoalEdit() {
+        seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        TheirGoal theirGoal = seedTheirGoal(theirs);
+
+        ApiResponse response =
+                signIn(OWNER_EMAIL, OWNER_SECRET)
+                        .patch(
+                                "/api/goals/" + theirGoal.goal(),
+                                "{\"monthlyContribution\":\"1\",\"version\":0}");
+
+        assertThat(response.status()).isEqualTo(404);
+        assertThat(response.body()).doesNotContain(THEIR_GOAL);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT monthly_amount::text FROM goal_contribution_steps"
+                                        + " WHERE goal_id = ?",
+                                String.class,
+                                theirGoal.goal()))
+                .as("their plan, exactly as it was")
+                .isEqualTo("150.0000");
+    }
+
+    @Test
     void answers404ForAnotherHouseholdsContributionUnderOneOfOurGoals() {
         Household household = seedHousehold();
         Theirs theirs = seedASecondHousehold();

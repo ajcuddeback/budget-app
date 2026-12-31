@@ -102,7 +102,6 @@ describe('GoalDetailPage', () => {
     contribute: vi.fn(),
     removeContribution: vi.fn(),
     update: vi.fn(),
-    setPlan: vi.fn(),
     archive: vi.fn(),
     unarchive: vi.fn(),
     remove: vi.fn(),
@@ -292,26 +291,83 @@ describe('GoalDetailPage', () => {
     );
   });
 
-  it('changes the plan from next month with the goal’s version', async () => {
+  it('opens Edit on the monthly amount from the plan’s Change, prefilled with the amount in force', async () => {
     const fixture = await render();
     goalsService.preview.mockReturnValue(of(FUND));
-    goalsService.setPlan.mockReturnValue(of(FUND));
 
     buttonNamed(root(fixture), 'Change').click();
     await settle(fixture);
-    type(root(fixture), '#plan-amount', '300');
-    root(fixture).querySelector<HTMLInputElement>('input[value="next"]')?.click();
+
+    const dialog = root(fixture).querySelector('dialog');
+    expect(dialog?.textContent).toContain('Edit goal');
+    const monthly = dialog?.querySelector<HTMLInputElement>('#goal-monthly');
+    expect(monthly?.value).toBe('200');
+    expect(monthly?.hasAttribute('autofocus')).toBe(true);
+    // The later step is named under the field, since a new amount from this month replaces it.
+    expect(dialog?.querySelector('#goal-monthly-later')?.textContent).toContain(
+      '£250.00 from September 2026',
+    );
+    expect(root(fixture).querySelectorAll('dialog')).toHaveLength(1);
+  });
+
+  it('opens Edit itself on the name, not the monthly amount', async () => {
+    const fixture = await render();
+    goalsService.preview.mockReturnValue(of(FUND));
+
+    buttonNamed(root(fixture), 'Edit').click();
     await settle(fixture);
+
+    const monthly = root(fixture).querySelector<HTMLInputElement>('dialog #goal-monthly');
+    expect(monthly?.value).toBe('200');
+    expect(monthly?.hasAttribute('autofocus')).toBe(false);
+  });
+
+  it('saves a changed monthly amount in the edit’s one PATCH, with the goal’s version', async () => {
+    const fixture = await render();
+    goalsService.preview.mockReturnValue(of(FUND));
+    goalsService.update.mockReturnValue(of(FUND));
+
+    buttonNamed(root(fixture), 'Change').click();
+    await settle(fixture);
+    type(root(fixture), '#goal-monthly', '300');
     root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();
     await settle(fixture);
 
-    expect(goalsService.setPlan).toHaveBeenCalledWith('gol-0002', '2026-09', {
-      monthlyAmount: '300',
+    expect(goalsService.update).toHaveBeenCalledWith('gol-0002', {
+      monthlyContribution: '300',
       version: 7,
     });
   });
 
-  it('drops a plan preview that arrives after a newer one', async () => {
+  it('sends no monthly amount when only the name changed', async () => {
+    const fixture = await render();
+    goalsService.preview.mockReturnValue(of(FUND));
+    goalsService.update.mockReturnValue(of(FUND));
+
+    buttonNamed(root(fixture), 'Edit').click();
+    await settle(fixture);
+    type(root(fixture), '#goal-name', 'Rainy day');
+    root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();
+    await settle(fixture);
+
+    expect(goalsService.update).toHaveBeenCalledWith('gol-0002', {
+      name: 'Rainy day',
+      version: 7,
+    });
+  });
+
+  it('offers no monthly amount when editing an archived goal', async () => {
+    const fixture = await render({ goal: { ...FUND, archived: true } });
+    goalsService.preview.mockReturnValue(of(FUND));
+
+    buttonNamed(root(fixture), 'Edit').click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('dialog #goal-name')).not.toBeNull();
+    expect(root(fixture).querySelector('dialog #goal-monthly')).toBeNull();
+  });
+
+  it('drops an edit preview that arrives after a newer one', async () => {
     const fixture = await render();
     const slow = new Subject<unknown>();
     const quick = new Subject<unknown>();
@@ -319,7 +375,7 @@ describe('GoalDetailPage', () => {
 
     buttonNamed(root(fixture), 'Change').click();
     await settle(fixture);
-    type(root(fixture), '#plan-amount', '400');
+    type(root(fixture), '#goal-monthly', '400');
     await new Promise((resolve) => setTimeout(resolve, 400));
 
     quick.next({ ...FUND, projection: { ...FUND.projection, projectedMonth: '2027-05' } });
@@ -328,6 +384,7 @@ describe('GoalDetailPage', () => {
     slow.complete();
     await settle(fixture);
 
+    expect(goalsService.preview).toHaveBeenLastCalledWith('gol-0002', { monthlyAmount: '400' });
     const status = root(fixture).querySelector('dialog [role="status"]')?.textContent ?? '';
     expect(status).toContain('May 2027');
     expect(status).not.toContain('January 2031');

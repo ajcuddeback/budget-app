@@ -374,7 +374,7 @@ A trip, a new laptop, an emergency fund: a goal is money you're putting aside fo
 2. Fill in **What it is for** and **How much it needs**, and a **Month you want it by** if you have
    one.
 
-3. Enter what you plan to put aside in **Each month**.
+3. Enter what you plan to put aside in **Monthly amount**.
 
    As you type, the window works out when that gets you there.
 

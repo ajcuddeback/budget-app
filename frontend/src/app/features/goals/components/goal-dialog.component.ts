@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs/operators';
 import { ApiError } from '../../../core/api-error';
+import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { trimAmount } from '../../../core/money';
@@ -21,7 +22,7 @@ import { FieldErrorComponent } from '../../../shared/components/field-error.comp
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
-import { Goal } from '../data/goal.models';
+import { Goal, PlanStep } from '../data/goal.models';
 import { GoalFormValue, Said } from '../data/goal-patch';
 
 /** Unsigned, at most four places. Mirrors `GoalRequests.AMOUNT`; the server checks the scale. */
@@ -44,12 +45,18 @@ const PREVIEW_SETTLES_AFTER_MS = 350;
  *   month's left-over figure.
  * - **A linked account owns the currency**, so the currency field is offered only when no account
  *   is chosen, and only when adding: a goal's currency is fixed at creation.
+ * - **The monthly amount is edited here too** (#211), prefilled with the amount in force, and saved
+ *   from this month in the same `PATCH`. It is the one place the plan changes: the goal page's
+ *   **Change** opens this dialog on the field. A later step is named under it, because a new
+ *   amount from this month replaces it.
  */
 @Component({
   selector: 'app-goal-dialog',
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    MoneyPipe,
+    PeriodPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -78,6 +85,10 @@ export class GoalDialogComponent {
   readonly previewUnavailable = input(false);
   /** Bumped by the page to refill the form — never on a re-read (docs/memory/gotchas.md). */
   readonly resetKey = input(0);
+  /** The plan's first step after this month, if any: a new amount from this month replaces it. */
+  readonly laterStep = input<PlanStep | null>(null);
+  /** Opened from the plan's **Change**: the monthly amount takes focus, not the name. */
+  readonly focusMonthly = input(false);
 
   readonly submitted = output<GoalFormValue>();
   readonly previewRequested = output<GoalFormValue>();
@@ -94,6 +105,9 @@ export class GoalDialogComponent {
   });
 
   protected readonly adding = computed(() => this.goal() === null);
+
+  /** An archived goal takes no plan change, so its edit offers none. */
+  protected readonly planEditable = computed(() => this.goal()?.archived !== true);
 
   protected readonly submitLabel = computed<MessageKey>(() =>
     this.busy() ? 'common.saving' : this.adding() ? 'goals.add' : 'common.save',
@@ -133,7 +147,7 @@ export class GoalDialogComponent {
               targetAmount: trimAmount(goal.targetAmount),
               targetMonth: goal.targetMonth ?? '',
               startingAmount: trimAmount(goal.startingAmount),
-              monthlyContribution: '',
+              monthlyContribution: trimAmount(goal.monthlyContribution),
               currency: goal.currency,
               accountId: goal.accountId ?? '',
             },

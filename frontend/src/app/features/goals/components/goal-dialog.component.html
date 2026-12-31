@@ -75,9 +75,10 @@
       <app-field-error [control]="form.controls.startingAmount" errorId="goal-start-error" />
     </div>
 
-    @if (adding()) {
+    @if (planEditable()) {
       <div class="field">
         <label for="goal-monthly">{{ 'goals.field.monthly' | t }}</label>
+        <!-- autofocus: showModal() puts focus here when the plan's Change opened the dialog. -->
         <input
           id="goal-monthly"
           class="input"
@@ -85,7 +86,8 @@
           inputmode="decimal"
           autocomplete="off"
           formControlName="monthlyContribution"
-          aria-describedby="goal-monthly-hint goal-monthly-error"
+          [attr.autofocus]="focusMonthly() ? '' : null"
+          aria-describedby="goal-monthly-hint goal-monthly-later goal-monthly-error"
           [attr.aria-invalid]="
             form.controls.monthlyContribution.invalid && form.controls.monthlyContribution.touched
               ? 'true'
@@ -93,6 +95,18 @@
           "
         />
         <p class="field-hint" id="goal-monthly-hint">{{ 'goals.field.monthlyHint' | t }}</p>
+        @if (laterStep(); as step) {
+          <p class="field-hint" id="goal-monthly-later">
+            {{
+              'goals.field.monthlyLater'
+                | t
+                  : {
+                      amount: step.monthlyAmount | money: step.currency,
+                      month: step.fromPeriod | period,
+                    }
+            }}
+          </p>
+        }
         <app-field-error
           [control]="form.controls.monthlyContribution"
           errorId="goal-monthly-error"

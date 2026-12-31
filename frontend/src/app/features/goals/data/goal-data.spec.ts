@@ -10,8 +10,8 @@ import {
   buildDraftPreview,
   buildEditPreview,
   buildGoalPatch,
+  monthlyChanged,
   monthsBetween,
-  nextMonth,
   patchIsEmpty,
   projectionSaid,
 } from './goal-patch';
@@ -54,7 +54,8 @@ const FORM: GoalFormValue = {
   targetAmount: '3500',
   targetMonth: '2027-11',
   startingAmount: '0',
-  monthlyContribution: '',
+  // An edit form opens with the amount in force filled in.
+  monthlyContribution: '110',
   currency: '',
   accountId: 'acc-0002',
 };
@@ -189,7 +190,30 @@ describe('goal requests', () => {
   it('counts months by the calendar', () => {
     expect(monthsBetween('2027-11', '2028-07')).toBe(8);
     expect(monthsBetween('2027-11', 'not a month')).toBeNull();
-    expect(nextMonth('2026-12')).toBe('2027-01');
+  });
+
+  it('sends the monthly amount in a PATCH only when it changed (#211)', () => {
+    expect(buildGoalPatch(JAPAN, { ...FORM, monthlyContribution: '110.00' })).toEqual({
+      version: 4,
+    });
+    expect(buildGoalPatch(JAPAN, { ...FORM, monthlyContribution: ' 165 ' })).toEqual({
+      monthlyContribution: '165',
+      version: 4,
+    });
+    // An emptied field pauses the plan, as an emptied "already saved" is zero.
+    expect(buildGoalPatch(JAPAN, { ...FORM, monthlyContribution: '' })).toEqual({
+      monthlyContribution: '0',
+      version: 4,
+    });
+    expect(monthlyChanged(JAPAN, FORM)).toBe(false);
+    expect(monthlyChanged(JAPAN, { ...FORM, monthlyContribution: '165' })).toBe(true);
+  });
+
+  it('previews an edited monthly amount from this month, and asks nothing while it is half-typed', () => {
+    expect(buildEditPreview(JAPAN, { ...FORM, monthlyContribution: '165' })).toEqual({
+      monthlyAmount: '165',
+    });
+    expect(buildEditPreview(JAPAN, { ...FORM, monthlyContribution: '16.' })).toBeNull();
   });
 });
 
@@ -323,12 +347,13 @@ describe('GoalsService', () => {
     draft.flush({});
   });
 
-  it('puts the plan’s month in the path and its amount in the body', () => {
-    service.setPlan('gol-0001', '2026-09', { monthlyAmount: '165', version: 4 }).subscribe();
+  it('sends a monthly amount in the PATCH body, never in the URL', () => {
+    service.update('gol-0001', { monthlyContribution: '165', version: 4 }).subscribe();
 
-    const request = http.expectOne('/api/goals/gol-0001/contribution-plan/2026-09');
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ monthlyAmount: '165', version: 4 });
+    const request = http.expectOne('/api/goals/gol-0001');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.urlWithParams).not.toContain('165');
+    expect(request.request.body).toEqual({ monthlyContribution: '165', version: 4 });
     request.flush(JAPAN);
   });
 });
