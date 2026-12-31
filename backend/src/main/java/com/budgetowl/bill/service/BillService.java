@@ -266,8 +266,7 @@ public class BillService {
     public BillView update(UUID actorId, UUID billId, BillChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        // Locked, as a debt's link to it is, so Save up for it and a debt never both pass (D4).
-        Bill bill = requireLocked(billId, household.id());
+        Bill bill = require(billId, household.id());
         Currency currency = household.baseCurrency();
 
         requireCurrentVersion(bill.version(), changes.version(), "bill");

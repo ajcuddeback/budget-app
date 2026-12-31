@@ -117,10 +117,6 @@ budgetowl:
       permitted-failures: 5
       initial-delay: 2s
       maximum-delay: 15m
-  # Save up for a bill (#212, ADR-0093). Off until every path in the design is built: while off,
-  # a request that switches it on is refused (save-up-unavailable) and the clients hide the switch.
-  save-up:
-    enabled: false
   invitations:
     # Default 7 days. The link is a credential, so its lifetime is a security setting.
     time-to-live: 7d

@@ -103,6 +103,8 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/accounts/{id}/balance-corrections` | a balance correction, a ledger row (#133, ADR-0065) |
 | `POST /api/bank-matches/{id}/answer` | the answer to "Same one?", which may write a bank row (ADR-0066) |
 | `POST /api/assets/{id}/moves` | Add money or Take money out of an investment, and the account's row (#161, ADR-0079) |
+| `POST /api/bills/{id}/set-asides` | a set-aside for a bill saving up and its transfer into savings (#212, ADR-0093) |
+| `POST /api/bills/{id}/occurrences/{dueDate}/move-from-savings` | the move back from savings after a bill's payment (#212, ADR-0093) |
 
 The last four record no payment, but a repeat duplicates a row a person then has to find and remove,
 and an account's opening balance is money in the ledger.

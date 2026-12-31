@@ -2092,7 +2092,9 @@ public final class MoneyMovements {
         its.put("IncomeService#undo", "IncomePaycheckIT");
         its.put("IncomeService#on", "RecordedRowFollowsIT");
         its.put("GoalService#correct", "GoalIT");
-        its.put("GoalService#removeContribution", "GoalIT, GoalWithdrawalRecordedIT");
+        its.put(
+                "GoalService#removeContribution(UUID, UUID, UUID)",
+                "GoalIT, GoalWithdrawalRecordedIT");
         its.put("GoalService#on", "RecordedRowFollowsIT: a withdrawal's deposit follows its row");
         its.put("EnvelopeService#logEntry", "EnvelopeIT");
         its.put("EnvelopeService#recordInto", "EnvelopeIT");

@@ -54,8 +54,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p><b>Lock order</b> (L3): accounts in id order, then transaction rows, then the bill, then its
  * fund. Every writer here takes them in that order.
  *
- * <p>Behind {@code budgetowl.save-up.enabled} until every path in the design is built: off, a
- * request that switches it on is refused and nothing else here is reachable, since no fund exists.
+ * <p>Behind {@code budgetowl.save-up.enabled} (default false, deliberately not in {@code
+ * application.yml}: no self-hoster should turn on a half-built feature) until every path in the
+ * design is built. Off, a request that switches it on is refused and nothing else here is
+ * reachable, since no fund exists.
  */
 @Service
 public class BillSaveUpService {
@@ -188,6 +190,9 @@ public class BillSaveUpService {
             return;
         }
         requireEnabled();
+        // Locked, as a debt's link to it is, so Save up for it and a debt never both pass (D4).
+        // Only here: an edit that pays off a debt takes the debt and then the bill.
+        bills.findByIdAndHouseholdIdForUpdate(bill.id(), household.id());
         SaveUpRequest wanted = change.get();
         if (!savesUp(bill.recurrence())) {
             throw new InvalidRequestException(
@@ -227,7 +232,7 @@ public class BillSaveUpService {
                 funds.reopen(household.id(), bill.id(), fundId);
                 funds.change(household.id(), bill.id(), fundId, account.id(), alreadySaved);
             } else {
-                Money target = Money.of(bill.expectedAmount(), currency);
+                Money target = amountOn(bill, currency);
                 fundId =
                         funds.open(
                                         household,
@@ -268,7 +273,7 @@ public class BillSaveUpService {
     private void requireAlreadySavedAllowed(
             Household household, Bill bill, UUID fundId, Account account, Money alreadySaved) {
         Currency currency = household.baseCurrency();
-        Money target = Money.of(bill.expectedAmount(), currency);
+        Money target = amountOn(bill, currency);
         Money unclaimed = unclaimed(household, account.id(), fundId, bill.id());
         if (alreadySaved.amount().compareTo(target.amount()) > 0
                 || alreadySaved.amount().compareTo(unclaimed.amount().max(BigDecimal.ZERO)) > 0) {
@@ -660,6 +665,11 @@ public class BillSaveUpService {
                 .filter(fund -> fund.fundId().equals(fundId))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("no such fund"));
+    }
+
+    /** The bill's amount in force today, from its terms (ADR-0056). */
+    private Money amountOn(Bill bill, Currency currency) {
+        return Money.of(terms(bill).inForce(bill.id(), today()).expectedAmount(), currency);
     }
 
     private BillTermRow.History terms(Bill bill) {
