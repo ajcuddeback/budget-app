@@ -384,6 +384,9 @@ describe('GoalDetailPage', () => {
     slow.complete();
     await settle(fixture);
 
+    // Untouched, the preview is the stored plan with its later step, which is what saving keeps;
+    // retyped, the new amount replaces that step from this month, as saving does.
+    expect(goalsService.preview).toHaveBeenNthCalledWith(1, 'gol-0002', {});
     expect(goalsService.preview).toHaveBeenLastCalledWith('gol-0002', { monthlyAmount: '400' });
     const status = root(fixture).querySelector('dialog [role="status"]')?.textContent ?? '';
     expect(status).toContain('May 2027');
