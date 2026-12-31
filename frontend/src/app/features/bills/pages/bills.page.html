@@ -260,6 +260,58 @@
                     }
                   </ul>
                 }
+                @if (noDateList().length > 0) {
+                  <!-- Irregular bills (#210): listed here so they are never out of sight, and
+                       counted in no figure until paid. Mark paid asks for the date. -->
+                  <ul class="rows bill-rows" data-testid="no-date-bills">
+                    @for (item of noDateList(); track item.bill.id) {
+                      <li
+                        class="bill-row"
+                        [id]="'bill-' + item.bill.id"
+                        [class.is-busy]="busyId() === item.bill.id"
+                      >
+                        <span class="row-main">
+                          <span class="row-title" dir="auto">{{ item.bill.name }}</span>
+                          <span class="row-sub">{{ item.meta }}</span>
+                          @if (item.bill.payAtUrl) {
+                            <span class="row-sub">
+                              <app-pay-link
+                                [url]="item.bill.payAtUrl"
+                                [host]="item.bill.payAtHost"
+                              />
+                            </span>
+                          }
+                        </span>
+                        <span class="row-end">
+                          @if (item.showsAmount) {
+                            <span class="row-amount">{{
+                              item.bill.expectedAmount | money: item.bill.currency
+                            }}</span>
+                          }
+                          @if (canWrite()) {
+                            <span class="row-actions occurrence-actions">
+                              <button
+                                type="button"
+                                class="btn btn-primary btn-small"
+                                [disabled]="busyId() === item.bill.id"
+                                (click)="openPayment(item.bill, null)"
+                              >
+                                {{ 'bills.markPaid' | t }}
+                                <span class="visually-hidden" dir="auto">{{ item.bill.name }}</span>
+                              </button>
+                            </span>
+                          }
+                        </span>
+                        <ng-container
+                          *ngTemplateOutlet="
+                            billMore;
+                            context: { $implicit: item.bill, occurrence: null }
+                          "
+                        />
+                      </li>
+                    }
+                  </ul>
+                }
                 <!-- Needs you's bill questions (kind 1) about a bill still to pay, under the list.
                      The same card and answers as Needs you; the rest stay on Needs you. -->
                 @if (billAsks().length > 0) {
@@ -723,19 +775,6 @@
                         <span class="row-amount">{{
                           item.bill.expectedAmount | money: item.bill.currency
                         }}</span>
-                        @if (canWrite() && item.noSetDate) {
-                          <!-- No date to fall on, so recording against a date is what brings
-                               the occurrence into being (ADR-0032). -->
-                          <button
-                            type="button"
-                            class="btn btn-primary btn-small"
-                            [disabled]="busyId() === item.bill.id"
-                            (click)="openPayment(item.bill, null)"
-                          >
-                            {{ 'bills.recordPayment' | t }}
-                            <span class="visually-hidden" dir="auto">{{ item.bill.name }}</span>
-                          </button>
-                        }
                       </span>
                       <ng-container
                         *ngTemplateOutlet="

@@ -319,6 +319,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
         ScheduleFields(
           heading: l.bills_income_schedule,
           value: _schedule,
+          income: true,
           onChanged: (next) => setState(() {
             _schedule = next;
             if (next.kind == ScheduleKind.oneTime) _hourly = false;

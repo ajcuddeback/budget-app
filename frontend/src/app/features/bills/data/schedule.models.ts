@@ -10,6 +10,8 @@ import { MessageKey } from '../../../core/i18n/messages';
 export const SCHEDULE_KINDS = [
   'MONTHLY',
   'YEARLY',
+  // Every 2–11 months from a first due date (#210). Shown after Every year in the picker.
+  'EVERY_N_MONTHS',
   'WEEKLY',
   'FORTNIGHTLY',
   'IRREGULAR',
@@ -43,6 +45,7 @@ const KIND_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
   FORTNIGHTLY: 'bills.kind.FORTNIGHTLY',
   IRREGULAR: 'bills.kind.IRREGULAR',
   ONE_TIME: 'bills.kind.ONE_TIME',
+  EVERY_N_MONTHS: 'bills.kind.EVERY_N_MONTHS',
 };
 
 const SAID_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
@@ -52,6 +55,7 @@ const SAID_KEY: Readonly<Record<ScheduleKind, MessageKey>> = {
   FORTNIGHTLY: 'bills.said.FORTNIGHTLY',
   IRREGULAR: 'bills.said.IRREGULAR',
   ONE_TIME: 'bills.said.ONE_TIME',
+  EVERY_N_MONTHS: 'bills.said.EVERY_N_MONTHS',
 };
 
 export function isScheduleKind(value: string): value is ScheduleKind {
@@ -111,9 +115,48 @@ export const SCHEDULE_PARAMETERS: Readonly<Record<ScheduleKind, readonly Schedul
   IRREGULAR: [],
   // The date is the item's own: one anchorDate, and no repeating parameter.
   ONE_TIME: ['anchorDate'],
+  // How many months, and the first due date they count from.
+  EVERY_N_MONTHS: ['everyMonths', 'anchorDate'],
 };
 
-export type ScheduleParameter = 'dayOfMonth' | 'month' | 'dayOfWeek' | 'anchorDate';
+export type ScheduleParameter = 'dayOfMonth' | 'month' | 'dayOfWeek' | 'anchorDate' | 'everyMonths';
+
+/** The month counts Every few months offers: one is Every month and twelve Every year. */
+export const EVERY_MONTHS_MIN = 2;
+export const EVERY_MONTHS_MAX = 11;
+/** What the month count starts at when Every few months is chosen: a quarter. */
+export const EVERY_MONTHS_DEFAULT = 3;
+
+/**
+ * The next due date of a schedule every `everyMonths` months from `anchorDate`, on or after
+ * `today`: the anchor's day in every N-th month, clamped to the month's end as the server does, so
+ * a 31 January bill every three months falls on 30 April and then 31 July. The anchor itself when
+ * it has not come yet. `null` when the inputs are not dates.
+ */
+export function nextEveryFewMonths(
+  anchorDate: string,
+  everyMonths: number,
+  today: string,
+): string | null {
+  const anchor = /^(\d{4})-(\d{2})-(\d{2})$/.exec(anchorDate);
+  if (anchor === null || !/^\d{4}-\d{2}-\d{2}$/.test(today) || everyMonths < 1) {
+    return null;
+  }
+  const start = Number(anchor[1]) * 12 + Number(anchor[2]) - 1;
+  const day = Number(anchor[3]);
+  const now = Number(today.slice(0, 4)) * 12 + Number(today.slice(5, 7)) - 1;
+  const dateAt = (step: number): string => {
+    const index = start + step * everyMonths;
+    const year = Math.floor(index / 12);
+    const month = index % 12;
+    const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return `${year}-${`${month + 1}`.padStart(2, '0')}-${`${Math.min(day, last)}`.padStart(2, '0')}`;
+  };
+  // The first step whose month is today's or later; one more when that date has already gone.
+  const step = Math.max(0, Math.ceil((now - start) / everyMonths));
+  const date = dateAt(step);
+  return date >= today ? date : dateAt(step + 1);
+}
 
 export function usesParameter(kind: ScheduleKind, parameter: ScheduleParameter): boolean {
   return SCHEDULE_PARAMETERS[kind].includes(parameter);
@@ -125,8 +168,13 @@ export interface Schedule {
   dayOfMonth: number | null;
   month: number | null;
   dayOfWeek: DayOfWeek | null;
-  /** `YYYY-MM-DD`. The date a fortnightly schedule counts from, or a one-time item's own date. */
+  /**
+   * `YYYY-MM-DD`. The date a fortnightly schedule counts from, a one-time item's own date, or the
+   * first due date of one every few months.
+   */
   anchorDate: string | null;
+  /** 2–11 for `EVERY_N_MONTHS` (#210); absent from an older server, null for every other kind. */
+  everyMonths?: number | null;
 }
 
 /**
@@ -141,4 +189,5 @@ export interface ScheduleRequest {
   month?: number;
   dayOfWeek?: DayOfWeek;
   anchorDate?: string;
+  everyMonths?: number;
 }

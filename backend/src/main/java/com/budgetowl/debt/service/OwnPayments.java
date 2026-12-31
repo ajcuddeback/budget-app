@@ -136,7 +136,7 @@ public record OwnPayments(
                         case FORTNIGHTLY -> 3;
                         case WEEKLY -> 5;
                         // No cadence is built for these; bound them as generously as weekly.
-                        case YEARLY, IRREGULAR, ONE_TIME -> 5;
+                        case YEARLY, IRREGULAR, ONE_TIME, EVERY_N_MONTHS -> 5;
                     };
             base = split.towardTheLoan().times(most);
             if (billEndDate != null && minimum.compareTo(base) > 0) {
@@ -201,7 +201,9 @@ public record OwnPayments(
                 case MONTHLY -> 12;
                 case FORTNIGHTLY -> 26;
                 case WEEKLY -> 52;
-                case YEARLY, IRREGULAR, ONE_TIME -> 0;
+                // Every few months is a yearly bill's case (#210): a debt's minimum is monthly, so
+                // a bill that skips months cannot carry it and the debt pays its own.
+                case YEARLY, IRREGULAR, ONE_TIME, EVERY_N_MONTHS -> 0;
             };
         }
 

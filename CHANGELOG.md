@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Bills can repeat every few months**, like every 3 or 6, and irregular bills show in your list until you pay them.
+
 ## [0.11.0] - 2026-12-30
 
 ### What's new

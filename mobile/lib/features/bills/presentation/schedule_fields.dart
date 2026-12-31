@@ -15,7 +15,10 @@ import 'package:nightjar/l10n/gen/app_localizations.dart';
 ///
 /// One translated sentence with named parameters, never fragments joined: a language that puts the
 /// weekday last has one string to change. The weekday, the month and the date come from intl.
-String scheduleSaid(AppLocalizations l, Schedule schedule, String locale) {
+///
+/// Every few months says the next date from [today] ("Every 3 months · next Mar 4"), or the first
+/// due date when no today is given or it has not come yet.
+String scheduleSaid(AppLocalizations l, Schedule schedule, String locale, {CalendarDate? today}) {
   final numbers = NumberFormat.decimalPattern(locale);
   switch (schedule.kind) {
     case ScheduleKind.monthly:
@@ -40,6 +43,13 @@ String scheduleSaid(AppLocalizations l, Schedule schedule, String locale) {
     case ScheduleKind.oneTime:
       final date = schedule.anchorDate;
       return l.bills_said_ONE_TIME(date == null ? '' : date.medium(locale));
+    case ScheduleKind.everyNMonths:
+      final anchor = schedule.anchorDate;
+      final months = schedule.everyMonths ?? 0;
+      final next = anchor == null || today == null || months < 1
+          ? anchor
+          : nextEveryFewMonths(anchor, months, today);
+      return l.bills_said_EVERY_N_MONTHS(numbers.format(months), next?.short(locale) ?? '');
     case ScheduleKind.unknown:
       return l.bills_kind_unknown;
   }
@@ -71,6 +81,7 @@ class ScheduleFields extends ConsumerWidget {
     required this.value,
     required this.onChanged,
     this.firstPayment = false,
+    this.income = false,
     super.key,
   });
 
@@ -81,6 +92,10 @@ class ScheduleFields extends ConsumerWidget {
   /// A bill's fortnightly date is its **first payment**, and it also sets the weekday. Income's is
   /// only the date it counts from.
   final bool firstPayment;
+
+  /// Income counts every few months from its **First payday**, and an irregular source is marked
+  /// received rather than paid.
+  final bool income;
 
   Future<void> _pickAnchor(BuildContext context, WidgetRef ref) async {
     final picked = await showDatePicker(
@@ -104,8 +119,10 @@ class ScheduleFields extends ConsumerWidget {
     final locale = context.localeName;
     final uses = value.kind.parameters;
     final oneTime = value.kind == ScheduleKind.oneTime;
+    final everyFewMonths = value.kind == ScheduleKind.everyNMonths;
     final offered = ScheduleKind.offered(
       oneTime: ref.watch(oneTimeOfferedProvider),
+      everyFewMonths: ref.watch(everyFewMonthsOfferedProvider),
       current: value.kind,
     );
     String? required<T>(T? chosen) => chosen == null ? l.validation_required : null;
@@ -187,6 +204,14 @@ class ScheduleFields extends ConsumerWidget {
             validator: required,
           ),
         ],
+        if (uses.contains(ScheduleParameter.everyMonths)) ...[
+          gap,
+          _EveryMonthsRow(
+            key: ValueKey('every-months-${value.kind.name}'),
+            months: value.everyMonths,
+            onChanged: (months) => onChanged(value.copyWith(everyMonths: () => months)),
+          ),
+        ],
         if (uses.contains(ScheduleParameter.anchorDate)) ...[
           gap,
           FormField<CalendarDate>(
@@ -199,11 +224,16 @@ class ScheduleFields extends ConsumerWidget {
                 decoration: InputDecoration(
                   labelText: oneTime
                       ? l.bills_oneTime_date
+                      : everyFewMonths
+                      ? (income ? l.bills_everyMonths_firstPayday : l.bills_everyMonths_firstDue)
                       : firstPayment
                       ? l.bills_firstPayment
                       : l.bills_anchorDate,
+                  // Every few months says nothing more: the row above already says it.
                   helperText: oneTime
                       ? l.bills_oneTime_dateHint
+                      : everyFewMonths
+                      ? null
                       : firstPayment
                       ? l.bills_firstPaymentHint
                       : l.bills_anchorDateHint,
@@ -220,8 +250,83 @@ class ScheduleFields extends ConsumerWidget {
         ],
         if (uses.isEmpty) ...[
           const SizedBox(height: SpaceTokens.s2),
-          Text(l.bills_irregularHint, style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            income ? l.bills_income_irregularHint : l.bills_irregularHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
+      ],
+    );
+  }
+}
+
+/// "Every [3] months": one row, the number between its two words (#210). A whole number of 2–11;
+/// anything else is refused under the field, and the sheet does not save.
+class _EveryMonthsRow extends StatefulWidget {
+  const _EveryMonthsRow({required this.months, required this.onChanged, super.key});
+
+  final int? months;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  State<_EveryMonthsRow> createState() => _EveryMonthsRowState();
+}
+
+class _EveryMonthsRowState extends State<_EveryMonthsRow> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.months == null ? '' : '${widget.months}',
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final style = Theme.of(context).textTheme.bodyLarge;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s4),
+          child: Text(l.bills_everyMonths_before, style: style),
+        ),
+        const SizedBox(width: SpaceTokens.s2),
+        SizedBox(
+          // Wide enough for two digits and the field's own padding.
+          width: SpaceTokens.s14 + SpaceTokens.s4,
+          // The field has no label of its own: the two words around it are its label.
+          child: Semantics(
+            label: l.bills_kind_EVERY_N_MONTHS,
+            child: TextFormField(
+              key: const ValueKey('every-months-field'),
+              controller: _text,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 2,
+              decoration: const InputDecoration(
+                counterText: '',
+                semanticCounterText: '',
+                hintText: '$everyMonthsDefault',
+              ),
+              onChanged: (text) => widget.onChanged(int.tryParse(text.trim())),
+              validator: (text) {
+                final months = int.tryParse((text ?? '').trim());
+                return months == null || months < everyMonthsMin || months > everyMonthsMax
+                    ? l.bills_everyMonths_invalid
+                    : null;
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: SpaceTokens.s2),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s4),
+          child: Text(l.bills_everyMonths_after, style: style),
+        ),
       ],
     );
   }

@@ -58,7 +58,21 @@ List<Bill> notDueBills(Iterable<Bill> bills) => [
     if (bill.occurrences.isEmpty) bill,
 ];
 
-/// A bill with no date to fall on: it is recorded when it happens (*Record a payment*).
+/// *Still to pay*'s bills with no set date (#210): an irregular bill with nothing recorded this
+/// month. Listed with the month's bills, so it is never out of sight, but counted in no figure until
+/// it is paid; once paid it is a *Paid* row like any other.
+List<Bill> noSetDateBills(Iterable<Bill> bills) => [
+  for (final bill in notDueBills(bills))
+    if (hasNoSetDate(bill)) bill,
+];
+
+/// *Not due this month*: the bills with nothing this month that do have a date to fall on.
+List<Bill> notDueDatedBills(Iterable<Bill> bills) => [
+  for (final bill in notDueBills(bills))
+    if (!hasNoSetDate(bill)) bill,
+];
+
+/// A bill with no date to fall on: it is recorded when it happens (*Mark paid*).
 bool hasNoSetDate(Bill bill) =>
     bill.schedule.kind == ScheduleKind.irregular ||
     (bill.schedule.kind == ScheduleKind.oneTime && bill.schedule.anchorDate == null);

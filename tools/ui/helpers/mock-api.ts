@@ -313,6 +313,7 @@ function datesIn(
     month: number | null;
     dayOfWeek: string | null;
     anchorDate: string | null;
+    everyMonths?: number | null;
   },
   period: string,
 ): string[] {
@@ -351,11 +352,39 @@ function datesIn(
     case 'ONE_TIME':
       // Its own month and no other (#104).
       return (schedule.anchorDate ?? '').startsWith(`${period}-`) ? [schedule.anchorDate!] : [];
+    case 'EVERY_N_MONTHS': {
+      // Every N months from the first due date, clamped from its own day; none before it (#210).
+      const [fromYear, fromMonth, fromDay] = (schedule.anchorDate ?? '').split('-').map(Number);
+      const steps = year * 12 + month - (fromYear * 12 + fromMonth);
+      const every = schedule.everyMonths ?? 0;
+      return every > 0 && steps >= 0 && steps % every === 0 ? [on(Math.min(fromDay, lastDay))] : [];
+    }
     default:
       // IRREGULAR projects nothing. Recording against a date is what creates its occurrence.
       return [];
   }
 }
+
+/** A water bill every three months, first due 4 July 2026 (#210): nothing in August, due in October. */
+const quarterlyBill = () =>
+  ({
+    ...DEMO_BILLS[0],
+    id: 'bil-2100',
+    name: 'Water',
+    categoryId: null,
+    categoryName: null,
+    categoryParentName: null,
+    expectedAmount: '120.0000',
+    schedule: {
+      kind: 'EVERY_N_MONTHS',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: '2026-07-04',
+      everyMonths: 3,
+    },
+    occurrences: [],
+  }) as unknown as (typeof DEMO_BILLS)[number];
 
 /** A one-time bill and income source for the #104 checks: built for whichever month is asked, as the server lists one only in its own. */
 const oneTimeBill = (period: string) =>
@@ -785,6 +814,8 @@ export type MockOptions = {
   oneTime?: boolean | 'check-in';
   /** Two one-time income sources both called "Bonus" (#129), on different dates. */
   twoBonuses?: boolean;
+  /** Adds a water bill every three months (#210), first due 4 July 2026. */
+  everyFewMonths?: boolean;
   /** Every income source has no account, so a receipt can only link a deposit (#115). */
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
@@ -3406,7 +3437,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
           : listed;
       const withOneTime = options.oneTime ? [...withCardBill, oneTimeBill(period)] : withCardBill;
-      const rows = withOneTime.map((bill) => ({
+      const withQuarterly = options.everyFewMonths ? [...withOneTime, quarterlyBill()] : withOneTime;
+      const rows = withQuarterly.map((bill) => ({
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));

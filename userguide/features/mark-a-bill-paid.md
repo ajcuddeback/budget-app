@@ -381,13 +381,14 @@ you paid it.
 
 ## A bill with no set date
 
-An irregular bill — the vet, the dentist — has no dates of its own, so there's nothing to tick
-off. It's listed under **Not due this month**, with **No set date. Record it when it happens.** You
-record a payment when one happens, and that's what brings the date into being.
+An irregular bill — the vet, the dentist — has no dates of its own. It's listed under **Still to
+pay** with your other bills, saying **No set date · Not counted until paid**. It isn't in your bills
+total or in what's left until you pay it. You mark it paid when it happens, and that's what brings
+the date into being.
 
-11. Select **Record a payment** on the bill's row.
+11. Select **Mark paid** on the bill's row.
 
-    ![The Vet bill, Irregular — no set date, with its Record a payment button circled.](../images/mark-a-bill-paid--irregular.png)
+    ![The Vet bill under Still to pay, No set date · Not counted until paid, with its Mark paid button circled.](../images/mark-a-bill-paid--irregular.png)
 
 12. Set **Date it was due**.
 
@@ -400,8 +401,9 @@ record a payment when one happens, and that's what brings the date into being.
 
 14. Select **Record it**.
 
-    A row for that date appears under **Paid**. To record another payment the same month, select
-    **More** on that row, then **Record a payment**.
+    A row for that date appears under **Paid**, and the amount now counts in your bills and in
+    what's left. The money leaves the account you chose. To record another payment the same month,
+    select **More** on that row, then **Record a payment**.
 
 ## Things that can go wrong
 

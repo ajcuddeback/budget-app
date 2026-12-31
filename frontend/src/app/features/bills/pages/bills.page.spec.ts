@@ -2436,12 +2436,14 @@ describe('BillsPage', () => {
 
       const notDue = section(fixture, 'not-due-heading');
       expect(notDue?.querySelector('h2')?.textContent).toContain('Not due this month');
-      expect(titles(notDue)).toEqual(['Car tax', 'Vet']);
+      expect(titles(notDue)).toEqual(['Car tax']);
       expect(notDue?.textContent).toContain('Every year on 30 April');
-      expect(notDue?.textContent).toContain('No set date. Record it when it happens.');
-      expect(buttonNamedOrNull(notDue!, /Record a payment/)).not.toBeNull();
-      // Neither is a row to pay.
-      expect(titles(section(fixture, 'due-heading'))).toEqual(['Rent']);
+      // An irregular bill is listed with the bills to pay, so it is never out of sight (#210).
+      const toPay = section(fixture, 'due-heading');
+      expect(titles(toPay)).toEqual(['Rent']);
+      const noDate = toPay?.querySelector<HTMLElement>('[data-testid="no-date-bills"]') ?? null;
+      expect(noDate?.querySelector('.row-title')?.textContent?.trim()).toBe('Vet');
+      expect(noDate?.textContent).toContain('No set date · Not counted until paid');
     });
 
     it('lists a skipped occurrence under Not due, chipped Skipped, and not under Paid', async () => {
@@ -2653,19 +2655,47 @@ describe('BillsPage', () => {
   it('lists an irregular bill that has no occurrence, and explains why', async () => {
     const fixture = await render({ bills: [VET] });
 
-    // A bill nobody can predict is still a bill they want listed.
-    expect(text(fixture)).toContain('Vet');
-    expect(text(fixture)).toContain('no set date');
+    // A bill nobody can predict is still a bill they want listed, with the bills to pay (#210).
+    const toPay = root(fixture).querySelector('[data-testid="no-date-bills"]');
+    expect(toPay?.textContent).toContain('Vet');
+    expect(toPay?.textContent).toContain('No set date · Not counted until paid');
     expect(occurrenceRows(fixture)).toHaveLength(0);
-    // Recording against a date is what brings its occurrence into being.
-    expect(buttonNamedOrNull(root(fixture), /Record a payment/)).not.toBeNull();
+    // Not a row the month counts: nothing to pay, and no count beside the heading.
+    expect(text(fixture)).not.toContain('1 bill');
+    // Marking it paid on the date chosen is what brings its occurrence into being.
+    expect(buttonNamedOrNull(toPay as HTMLElement, /Mark paid/)).not.toBeNull();
+    expect(root(fixture).querySelector('section[aria-labelledby="not-due-heading"]')).toBeNull();
+  });
+
+  it('lists an irregular bill paid this month under Paid and no longer with the bills to pay', async () => {
+    const fixture = await render({
+      bills: [
+        {
+          ...VET,
+          occurrences: [
+            due({
+              billId: VET.id,
+              dueDate: '2026-08-09',
+              status: 'PAID',
+              actualAmount: '96.4000',
+              paidDate: '2026-08-09',
+              recorded: true,
+            }),
+          ],
+        },
+      ],
+    });
+
+    const paid = root(fixture).querySelector('section[aria-labelledby="paid-heading"]');
+    expect(paid?.textContent).toContain('Vet');
+    expect(root(fixture).querySelector('[data-testid="no-date-bills"]')).toBeNull();
   });
 
   it('records an irregular payment against the date somebody chose', async () => {
     const fixture = await render({ bills: [VET], accounts: [CURRENT] });
     bills.record.mockReturnValue(of(due({ billId: 'b3', dueDate: '2026-08-09' })));
 
-    buttonNamed(root(fixture), /Record a payment/).click();
+    buttonNamed(root(fixture), /Mark paid/).click();
     await settle(fixture);
 
     const dueDate = root(fixture).querySelector<HTMLInputElement>('#record-due-date')!;

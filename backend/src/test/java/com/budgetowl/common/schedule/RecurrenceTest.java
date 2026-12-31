@@ -163,4 +163,83 @@ class RecurrenceTest {
         assertThat(bonus.datesIn(YearMonth.of(2027, 12))).isEmpty();
         assertThatNullPointerException().isThrownBy(() -> Recurrence.oneTime(null));
     }
+
+    // ---------------------------------------------------------------- every few months (#210)
+
+    @Test
+    void everyThreeMonthsFromThe31stFallsOnTheMonthsLastDayWhenItIsShorterAndNeverDrifts() {
+        Recurrence quarterly = Recurrence.everyFewMonths(3, LocalDate.of(2027, 1, 31));
+
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 1)))
+                .containsExactly(LocalDate.of(2027, 1, 31));
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 4)))
+                .containsExactly(LocalDate.of(2027, 4, 30));
+        // Back to the 31st: each date is clamped from the anchor's day, not from the last date.
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 7)))
+                .containsExactly(LocalDate.of(2027, 7, 31));
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 10)))
+                .containsExactly(LocalDate.of(2027, 10, 31));
+        assertThat(quarterly.datesIn(YearMonth.of(2028, 1)))
+                .containsExactly(LocalDate.of(2028, 1, 31));
+        for (int month : new int[] {2, 3, 5, 6, 8, 9, 11, 12}) {
+            assertThat(quarterly.datesIn(YearMonth.of(2027, month)))
+                    .as("month %d", month)
+                    .isEmpty();
+        }
+    }
+
+    @Test
+    void everyThreeMonthsThroughFebruaryClampsToThe28thAndToThe29thInALeapYear() {
+        Recurrence quarterly = Recurrence.everyFewMonths(3, LocalDate.of(2026, 11, 30));
+
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 2)))
+                .containsExactly(LocalDate.of(2027, 2, 28));
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 5)))
+                .containsExactly(LocalDate.of(2027, 5, 30));
+        assertThat(quarterly.datesIn(YearMonth.of(2028, 2)))
+                .containsExactly(LocalDate.of(2028, 2, 29));
+    }
+
+    @Test
+    void everySixMonthsFromThe31stOfAugustFallsOnTheLastDayOfFebruary() {
+        Recurrence twiceAYear = Recurrence.everyFewMonths(6, LocalDate.of(2027, 8, 31));
+
+        assertThat(twiceAYear.datesIn(YearMonth.of(2027, 8)))
+                .containsExactly(LocalDate.of(2027, 8, 31));
+        assertThat(twiceAYear.datesIn(YearMonth.of(2028, 2)))
+                .containsExactly(LocalDate.of(2028, 2, 29));
+        assertThat(twiceAYear.datesIn(YearMonth.of(2028, 8)))
+                .containsExactly(LocalDate.of(2028, 8, 31));
+        assertThat(twiceAYear.datesIn(YearMonth.of(2029, 2)))
+                .containsExactly(LocalDate.of(2029, 2, 28));
+        assertThat(twiceAYear.datesIn(YearMonth.of(2027, 11))).isEmpty();
+        assertThat(twiceAYear.datesIn(YearMonth.of(2028, 5))).isEmpty();
+    }
+
+    @Test
+    void everyFewMonthsProjectsNothingBeforeItsFirstDueDate() {
+        Recurrence quarterly = Recurrence.everyFewMonths(3, LocalDate.of(2027, 3, 4));
+
+        // December is three months before March: a whole step, but before the first.
+        assertThat(quarterly.datesIn(YearMonth.of(2026, 12))).isEmpty();
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 3)))
+                .containsExactly(LocalDate.of(2027, 3, 4));
+        assertThat(quarterly.datesIn(YearMonth.of(2027, 6)))
+                .containsExactly(LocalDate.of(2027, 6, 4));
+    }
+
+    @Test
+    void everyFewMonthsTakesTwoToElevenMonthsAndAFirstDueDate() {
+        assertThat(Recurrence.everyFewMonths(2, LocalDate.of(2027, 1, 4)).everyMonths())
+                .isEqualTo(2);
+        assertThat(Recurrence.everyFewMonths(11, LocalDate.of(2027, 1, 4)).everyMonths())
+                .isEqualTo(11);
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Recurrence.everyFewMonths(1, LocalDate.of(2027, 1, 4)));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Recurrence.everyFewMonths(12, LocalDate.of(2027, 1, 4)));
+        assertThatNullPointerException().isThrownBy(() -> Recurrence.everyFewMonths(3, null));
+        // Every other kind carries no count.
+        assertThat(Recurrence.monthly(4).everyMonths()).isNull();
+    }
 }

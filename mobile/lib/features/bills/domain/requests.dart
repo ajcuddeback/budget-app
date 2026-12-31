@@ -21,6 +21,7 @@ final class ScheduleForm {
     this.month,
     this.dayOfWeek,
     this.anchorDate,
+    this.everyMonths,
   });
 
   /// The server's schedule, for an edit.
@@ -30,6 +31,7 @@ final class ScheduleForm {
     month: schedule.month,
     dayOfWeek: schedule.dayOfWeek,
     anchorDate: schedule.anchorDate,
+    everyMonths: schedule.everyMonths,
   );
 
   final ScheduleKind kind;
@@ -37,6 +39,9 @@ final class ScheduleForm {
   final int? month;
   final DayOfWeek? dayOfWeek;
   final CalendarDate? anchorDate;
+
+  /// Every few months: how many (#210). Null for every other kind.
+  final int? everyMonths;
 
   /// The same form pointed at [next], with **the parameters [next] does not use cleared**: a weekly
   /// bill does not have a day of the month that is merely hidden.
@@ -46,6 +51,10 @@ final class ScheduleForm {
     month: next.parameters.contains(ScheduleParameter.month) ? month : null,
     dayOfWeek: next.parameters.contains(ScheduleParameter.dayOfWeek) ? dayOfWeek : null,
     anchorDate: next.parameters.contains(ScheduleParameter.anchorDate) ? anchorDate : null,
+    // A quarter to start from, so the row reads "Every 3 months" the moment it is chosen.
+    everyMonths: next.parameters.contains(ScheduleParameter.everyMonths)
+        ? everyMonths ?? everyMonthsDefault
+        : null,
   );
 
   ScheduleForm copyWith({
@@ -53,12 +62,14 @@ final class ScheduleForm {
     int? Function()? month,
     DayOfWeek? Function()? dayOfWeek,
     CalendarDate? Function()? anchorDate,
+    int? Function()? everyMonths,
   }) => ScheduleForm(
     kind: kind,
     dayOfMonth: dayOfMonth == null ? this.dayOfMonth : dayOfMonth(),
     month: month == null ? this.month : month(),
     dayOfWeek: dayOfWeek == null ? this.dayOfWeek : dayOfWeek(),
     anchorDate: anchorDate == null ? this.anchorDate : anchorDate(),
+    everyMonths: everyMonths == null ? this.everyMonths : everyMonths(),
   );
 
   /// The parameters the kind needs and the form does not have yet. Empty when it can be sent.
@@ -69,6 +80,8 @@ final class ScheduleForm {
         ScheduleParameter.month => month == null,
         ScheduleParameter.dayOfWeek => dayOfWeek == null,
         ScheduleParameter.anchorDate => anchorDate == null,
+        ScheduleParameter.everyMonths =>
+          everyMonths == null || everyMonths! < everyMonthsMin || everyMonths! > everyMonthsMax,
       })
         p,
   };
@@ -87,6 +100,8 @@ Map<String, Object?> scheduleBody(ScheduleForm form) {
       'dayOfWeek': form.dayOfWeek!.wire,
     if (uses.contains(ScheduleParameter.anchorDate) && form.anchorDate != null)
       'anchorDate': form.anchorDate!.iso,
+    if (uses.contains(ScheduleParameter.everyMonths) && form.everyMonths != null)
+      'everyMonths': form.everyMonths,
   };
 }
 
@@ -96,7 +111,8 @@ bool sameSchedule(Schedule schedule, Map<String, Object?> body) =>
     schedule.dayOfMonth == body['dayOfMonth'] &&
     schedule.month == body['month'] &&
     schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
-    schedule.anchorDate?.iso == body['anchorDate'];
+    schedule.anchorDate?.iso == body['anchorDate'] &&
+    schedule.everyMonths == body['everyMonths'];
 
 /// What the bill sheet holds. Amounts are the text typed, already checked.
 final class BillForm {
@@ -148,7 +164,7 @@ final class BillForm {
   final CalendarDate? startDate;
 
   bool get startsOnItsOwn =>
-      schedule.kind != ScheduleKind.fortnightly && schedule.kind != ScheduleKind.oneTime;
+      !schedule.kind.firstDateIsStart && schedule.kind != ScheduleKind.oneTime;
 }
 
 /// "This bill pays off a debt": link one by [debtId], or create one from the bill with the type,

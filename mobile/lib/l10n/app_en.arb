@@ -6742,6 +6742,26 @@
   "@bills_envelopes_open": {
     "description": "Web en.json \"bills.envelopes.open\"."
   },
+  "bills_everyMonths_after": "months",
+  "@bills_everyMonths_after": {
+    "description": "Web en.json \"bills.everyMonths.after\"."
+  },
+  "bills_everyMonths_before": "Every",
+  "@bills_everyMonths_before": {
+    "description": "Web en.json \"bills.everyMonths.before\"."
+  },
+  "bills_everyMonths_firstDue": "First due",
+  "@bills_everyMonths_firstDue": {
+    "description": "Web en.json \"bills.everyMonths.firstDue\"."
+  },
+  "bills_everyMonths_firstPayday": "First payday",
+  "@bills_everyMonths_firstPayday": {
+    "description": "Web en.json \"bills.everyMonths.firstPayday\"."
+  },
+  "bills_everyMonths_invalid": "Enter 2 to 11 months.",
+  "@bills_everyMonths_invalid": {
+    "description": "Web en.json \"bills.everyMonths.invalid\"."
+  },
   "bills_expectedAmount": "Amount",
   "@bills_expectedAmount": {
     "description": "Web en.json \"bills.expectedAmount\"."
@@ -6995,6 +7015,10 @@
       }
     }
   },
+  "bills_income_irregularHint": "No set date. Mark it received when it comes.",
+  "@bills_income_irregularHint": {
+    "description": "Web en.json \"bills.income.irregularHint\"."
+  },
   "bills_income_keepsLinkedNote": "The linked transaction isn't changed. Only this paycheck's figure is.",
   "@bills_income_keepsLinkedNote": {
     "description": "Web en.json \"bills.income.keepsLinkedNote\"."
@@ -7199,9 +7223,13 @@
   "@bills_income_useDeposit": {
     "description": "Web en.json \"bills.income.useDeposit\"."
   },
-  "bills_irregularHint": "Irregular bills have no set date. Record each payment as it happens.",
+  "bills_irregularHint": "No set date. Mark it paid when it comes.",
   "@bills_irregularHint": {
     "description": "Web en.json \"bills.irregularHint\"."
+  },
+  "bills_kind_EVERY_N_MONTHS": "Every few months",
+  "@bills_kind_EVERY_N_MONTHS": {
+    "description": "Web en.json \"bills.kind.EVERY_N_MONTHS\"."
   },
   "bills_kind_FORTNIGHTLY": "Every other week",
   "@bills_kind_FORTNIGHTLY": {
@@ -7696,6 +7724,18 @@
   "@bills_retiredNote": {
     "description": "Web en.json \"bills.retiredNote\"."
   },
+  "bills_said_EVERY_N_MONTHS": "Every {months} months · next {date}",
+  "@bills_said_EVERY_N_MONTHS": {
+    "description": "Web en.json \"bills.said.EVERY_N_MONTHS\".",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_said_FORTNIGHTLY": "Every other {weekday}, counting from {from}",
   "@bills_said_FORTNIGHTLY": {
     "description": "Web en.json \"bills.said.FORTNIGHTLY\".",
@@ -8072,9 +8112,13 @@
       }
     }
   },
-  "bills_tab_noSetDate": "No set date. Record it when it happens.",
+  "bills_tab_noSetDate": "No set date",
   "@bills_tab_noSetDate": {
     "description": "Web en.json \"bills.tab.noSetDate\"."
+  },
+  "bills_tab_notCountedUntilPaid": "Not counted until paid",
+  "@bills_tab_notCountedUntilPaid": {
+    "description": "Web en.json \"bills.tab.notCountedUntilPaid\"."
   },
   "bills_tab_notDueHeading": "Not due this month",
   "@bills_tab_notDueHeading": {

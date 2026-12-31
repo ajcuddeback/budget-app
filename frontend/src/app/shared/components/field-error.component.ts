@@ -88,6 +88,9 @@ export class FieldErrorComponent {
     if (errors['yearlyRate']) {
       return message('assets.vehicle.invalidRate');
     }
+    if (errors['everyMonths']) {
+      return message('bills.everyMonths.invalid');
+    }
     if (errors['minlength']) {
       return message('validation.minLength', { min: Number(errors['minlength'].requiredLength) });
     }

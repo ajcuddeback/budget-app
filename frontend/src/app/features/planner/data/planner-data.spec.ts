@@ -301,6 +301,7 @@ describe('starting an edit', () => {
       month: null,
       dayOfWeek: 'FRIDAY',
       anchorDate: null,
+      everyMonths: null,
     });
   });
 });

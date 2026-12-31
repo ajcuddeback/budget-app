@@ -26,17 +26,39 @@ import java.util.Objects;
  * @param dayOfWeek for {@code WEEKLY} and {@code FORTNIGHTLY}
  * @param anchorDate for {@code FORTNIGHTLY}: the date the every-other-week count starts from.
  *     Without it, "every other Wednesday" names two different sets of Wednesdays and nothing says
- *     which
+ *     which. For {@code ONE_TIME} its one date, and for {@code EVERY_N_MONTHS} its first due date
+ * @param everyMonths 2–11 for {@code EVERY_N_MONTHS}, null for every other kind (#210)
  */
 public record Recurrence(
         ScheduleKind kind,
         Integer dayOfMonth,
         Integer month,
         DayOfWeek dayOfWeek,
-        LocalDate anchorDate) {
+        LocalDate anchorDate,
+        Integer everyMonths) {
+
+    /** The fewest months {@code EVERY_N_MONTHS} takes: one is {@code MONTHLY}. */
+    public static final int EVERY_MONTHS_MIN = 2;
+
+    /** The most months {@code EVERY_N_MONTHS} takes: twelve is {@code YEARLY}. */
+    public static final int EVERY_MONTHS_MAX = 11;
 
     public Recurrence {
         Objects.requireNonNull(kind, "kind");
+        if (kind == ScheduleKind.EVERY_N_MONTHS) {
+            Objects.requireNonNull(anchorDate, "anchorDate");
+            requireEveryMonths(everyMonths);
+        }
+    }
+
+    /** Every kind but {@code EVERY_N_MONTHS}, which is the only one with a month count. */
+    public Recurrence(
+            ScheduleKind kind,
+            Integer dayOfMonth,
+            Integer month,
+            DayOfWeek dayOfWeek,
+            LocalDate anchorDate) {
+        this(kind, dayOfMonth, month, dayOfWeek, anchorDate, null);
     }
 
     /** One date a month, clamped to the month's last day — the 31st of February is the 28th. */
@@ -78,11 +100,26 @@ public record Recurrence(
     }
 
     /**
+     * Every {@code everyMonths} months from {@code firstDue}, on its day of the month (#210).
+     *
+     * @throws IllegalArgumentException for a count outside 2–11
+     */
+    public static Recurrence everyFewMonths(int everyMonths, LocalDate firstDue) {
+        return new Recurrence(
+                ScheduleKind.EVERY_N_MONTHS,
+                null,
+                null,
+                null,
+                Objects.requireNonNull(firstDue, "firstDue"),
+                everyMonths);
+    }
+
+    /**
      * The dates this falls on in {@code period}, in order.
      *
      * <p>Empty for {@link ScheduleKind#IRREGULAR}, for a {@code ONE_TIME} one outside its month,
-     * and for a {@code YEARLY} recurrence in any month but its own. Never null, and never depends
-     * on today.
+     * for a {@code YEARLY} recurrence in any month but its own, and for an {@code EVERY_N_MONTHS}
+     * one in a month it skips or before its first. Never null, and never depends on today.
      */
     public List<LocalDate> datesIn(YearMonth period) {
         Objects.requireNonNull(period, "period");
@@ -99,7 +136,26 @@ public record Recurrence(
                             : List.of();
             case WEEKLY -> weekdaysIn(period);
             case FORTNIGHTLY -> everyOtherWeekdayIn(period);
+            case EVERY_N_MONTHS -> everyFewMonthsIn(period);
         };
+    }
+
+    /**
+     * The anchor's day in {@code period} when {@code period} is a whole number of steps on from the
+     * anchor's month; nothing in the months between, and nothing before the first.
+     *
+     * <p>Counted in whole months from the anchor's month and clamped each time from the anchor's
+     * own day, never from the date before it: stepping from a clamped 30 April would leave the bill
+     * on the 30th for good.
+     */
+    private List<LocalDate> everyFewMonthsIn(YearMonth period) {
+        YearMonth first = YearMonth.from(anchorDate);
+        long months = ChronoUnit.MONTHS.between(first, period);
+        if (months < 0 || months % everyMonths != 0) {
+            return List.of();
+        }
+        int day = anchorDate.getDayOfMonth();
+        return List.of(period.atDay(Math.min(day, period.lengthOfMonth())));
     }
 
     private List<LocalDate> weekdaysIn(YearMonth period) {
@@ -151,6 +207,14 @@ public record Recurrence(
 
     private LocalDate firstMatchingWeekday(YearMonth period) {
         return period.atDay(1).with(TemporalAdjusters.nextOrSame(dayOfWeek));
+    }
+
+    private static void requireEveryMonths(Integer everyMonths) {
+        if (everyMonths == null
+                || everyMonths < EVERY_MONTHS_MIN
+                || everyMonths > EVERY_MONTHS_MAX) {
+            throw new IllegalArgumentException("every few months must be 2–11 months");
+        }
     }
 
     private static void requireDayOfMonth(int dayOfMonth) {

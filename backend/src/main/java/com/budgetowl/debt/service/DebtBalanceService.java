@@ -928,9 +928,9 @@ public class DebtBalanceService {
      *
      * <p>Two months is enough for every schedule that projects anything: the longest gap between
      * two occurrences of a {@code MONTHLY}, {@code WEEKLY} or {@code FORTNIGHTLY} bill is under a
-     * month, and a {@code YEARLY} one outside its month — like an {@code IRREGULAR} one, which
-     * projects nothing at all — falls through to the payment-date rule rather than making this scan
-     * twelve months to find out.
+     * month, and a {@code YEARLY} or {@code EVERY_N_MONTHS} one outside its month — like an {@code
+     * IRREGULAR} one, which projects nothing at all — falls through to the payment-date rule rather
+     * than making this scan twelve months to find out.
      */
     private static Optional<LocalDate> nextOccurrence(Bill bill, LocalDate today) {
         if (!bill.isActive()) {

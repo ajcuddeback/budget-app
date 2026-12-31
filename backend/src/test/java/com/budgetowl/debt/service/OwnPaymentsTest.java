@@ -82,6 +82,8 @@ class OwnPaymentsTest {
                 .isEqualTo(usd("1346.68"));
         assertThat(OwnPayments.BillSplit.paymentsPerYear(ScheduleKind.YEARLY)).isZero();
         assertThat(OwnPayments.BillSplit.paymentsPerYear(ScheduleKind.IRREGULAR)).isZero();
+        // A bill every few months cannot carry a monthly minimum: the debt pays its own (#210).
+        assertThat(OwnPayments.BillSplit.paymentsPerYear(ScheduleKind.EVERY_N_MONTHS)).isZero();
     }
 
     @Test

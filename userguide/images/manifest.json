@@ -27,6 +27,15 @@
     "viewport": "1280x720"
   },
   {
+    "name": "add-a-bill--every-few-months",
+    "file": "userguide/images/add-a-bill--every-few-months.png",
+    "guide": "add-a-bill",
+    "caption": "When it is due set to Every few months: Every 6 months, First due 4 March 2027.",
+    "capturedAt": "2026-12-31",
+    "commit": "7db863d4",
+    "viewport": "1280x720"
+  },
+  {
     "name": "add-a-bill--form",
     "file": "userguide/images/add-a-bill--form.png",
     "guide": "add-a-bill",
@@ -48,9 +57,9 @@
     "name": "add-a-bill--irregular",
     "file": "userguide/images/add-a-bill--irregular.png",
     "guide": "add-a-bill",
-    "caption": "When it is due set to Irregular, with a note that it has no set date and you record each payment as it happens.",
-    "capturedAt": "2026-12-29",
-    "commit": "282d8190",
+    "caption": "When it is due set to Irregular, with the line: No set date. Mark it paid when it comes.",
+    "capturedAt": "2026-12-31",
+    "commit": "7db863d4",
     "viewport": "1280x720"
   },
   {
@@ -3359,9 +3368,9 @@
     "name": "mark-a-bill-paid--irregular",
     "file": "userguide/images/mark-a-bill-paid--irregular.png",
     "guide": "mark-a-bill-paid",
-    "caption": "The Vet bill, with no dates of its own and a Record a payment button.",
-    "capturedAt": "2026-12-29",
-    "commit": "282d8190",
+    "caption": "The Vet bill under Still to pay: No set date · Not counted until paid, and its Mark paid button.",
+    "capturedAt": "2026-12-31",
+    "commit": "7db863d4",
     "viewport": "1280x720"
   },
   {
@@ -3369,8 +3378,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular-form.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Record a payment for Vet window, asking for the date it was due, the amount paid and the date paid.",
-    "capturedAt": "2026-12-29",
-    "commit": "282d8190",
+    "capturedAt": "2026-12-31",
+    "commit": "7db863d4",
     "viewport": "1280x720"
   },
   {

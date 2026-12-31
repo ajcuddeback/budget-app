@@ -95,9 +95,16 @@ export class ChangeDialogComponent {
   /** A goal's plan changes from a month, which is picked (#136). */
   protected readonly hasMonth = computed(() => this.targetType() === 'GOAL');
   protected readonly hasAmount = computed(() => !this.isRemove());
-  /** A fortnightly schedule starts on its first payment, so it has no separate start. */
+  /**
+   * A fortnightly schedule starts on its first payment, and one every few months on its first due
+   * date, so neither has a separate start.
+   */
   protected readonly hasStart = computed(
-    () => this.hasSchedule() && this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
+    () =>
+      this.hasSchedule() &&
+      this.kindNow() !== 'FORTNIGHTLY' &&
+      this.kindNow() !== 'EVERY_N_MONTHS' &&
+      this.kindNow() !== 'ONE_TIME',
   );
   /**
    * An income or bill amount takes effect from a date (ADR-0044, ADR-0056); retiring an income
@@ -132,6 +139,12 @@ export class ChangeDialogComponent {
   /** Money leaving is "due"; money arriving is not (the real income dialog says the same). */
   protected readonly scheduleLegendKey = computed<MessageKey>(() =>
     this.targetType() === 'INCOME' ? 'bills.income.schedule' : 'bills.schedule',
+  );
+  protected readonly firstDueLabelKey = computed<MessageKey>(() =>
+    this.targetType() === 'INCOME' ? 'bills.everyMonths.firstPayday' : 'bills.everyMonths.firstDue',
+  );
+  protected readonly irregularHintKey = computed<MessageKey>(() =>
+    this.targetType() === 'INCOME' ? 'bills.income.irregularHint' : 'bills.irregularHint',
   );
 
   protected readonly amountLabelKey = computed<MessageKey>(() =>

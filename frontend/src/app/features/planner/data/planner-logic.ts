@@ -201,6 +201,7 @@ export function requestAsSchedule(request: ScheduleRequest): Schedule {
     month: request.month ?? null,
     dayOfWeek: request.dayOfWeek ?? null,
     anchorDate: request.anchorDate ?? null,
+    everyMonths: request.everyMonths ?? null,
   };
 }
 

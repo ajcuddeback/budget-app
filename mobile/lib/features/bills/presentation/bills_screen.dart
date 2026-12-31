@@ -89,6 +89,9 @@ class BillsScreen extends ConsumerStatefulWidget {
 const int _paidShown = 3;
 
 class _BillsScreenState extends ConsumerState<BillsScreen> {
+  /// The household's today, by this device's clock: what "next" means in a schedule's words.
+  CalendarDate get _today => CalendarDate.of(ref.read(clockProvider)());
+
   late YearMonth _period = currentPeriod(ref.read(clockProvider)());
   String? _notice;
   AppError? _actionError;
@@ -602,7 +605,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final due = stillToPay(shown);
     final paid = paidRows(shown);
     final skipped = skippedRows(shown);
-    final notDue = notDueBills(shown);
+    final notDue = notDueDatedBills(shown);
+    final noDate = noSetDateBills(shown);
     final ended = page.ended;
     final retired = page.retired;
     final today = CalendarDate.of(ref.read(clockProvider)());
@@ -633,6 +637,26 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         busy: _busy == id,
       );
     }
+
+    Widget noDateRow(Bill bill) => MonthRow(
+      key: ValueKey('no-date-${bill.id}'),
+      title: bill.name,
+      meta: '${l.bills_tab_noSetDate} · ${l.bills_tab_notCountedUntilPaid}',
+      below: [PayLink(url: bill.payAtUrl, host: bill.payAtHost)],
+      figure: bill.money(bill.expectedAmount).amount.sign == 0
+          ? const SizedBox.shrink()
+          : AmountText(bill.money(bill.expectedAmount)),
+      action: canWrite
+          ? RowAction(
+              label: l.bills_markPaid,
+              name: bill.name,
+              onPressed: _busy == bill.id ? null : () => _openSheet(RecordPaymentSheet(bill: bill)),
+            )
+          : null,
+      onMore: () => more(bill, null),
+      moreLabel: l.bills_tab_moreFor(bill.name),
+      busy: _busy == bill.id,
+    );
 
     Widget paidRow(BillRow row) {
       final (:bill, :occurrence) = row;
@@ -714,6 +738,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             CardNote(l.bills_tab_nothingToPay(month))
           else
             ...dividedRows(context, [for (final row in due) dueRow(row)]),
+          // Irregular bills (#210): listed here so they are never out of sight, and counted in no
+          // figure until paid. Mark paid asks for the date, which brings the occurrence into being.
+          if (noDate.isNotEmpty)
+            ...dividedRows(context, [for (final bill in noDate) noDateRow(bill)]),
           // Needs you's bill questions (kind 1) about a bill still to pay, under the list: the same
           // card and answers as Needs you. The rest stay on Needs you.
           if (due.isNotEmpty)
@@ -777,19 +805,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       for (final bill in notDue)
         MonthRow(
           title: bill.name,
-          meta: hasNoSetDate(bill) ? l.bills_tab_noSetDate : scheduleSaid(l, bill.schedule, locale),
+          meta: scheduleSaid(l, bill.schedule, locale, today: today),
           below: [PayLink(url: bill.payAtUrl, host: bill.payAtHost)],
           figure: AmountText(bill.money(bill.expectedAmount)),
-          // No date to fall on, so recording against a date brings the occurrence into being.
-          action: canWrite && hasNoSetDate(bill)
-              ? RowAction(
-                  label: l.bills_recordPayment,
-                  name: bill.name,
-                  onPressed: _busy == bill.id
-                      ? null
-                      : () => _openSheet(RecordPaymentSheet(bill: bill)),
-                )
-              : null,
           onMore: () => more(bill, null),
           moreLabel: l.bills_tab_moreFor(bill.name),
           busy: _busy == bill.id,
@@ -825,7 +843,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 quietRow(
                   bill,
                   [
-                    scheduleSaid(l, bill.schedule, locale),
+                    scheduleSaid(l, bill.schedule, locale, today: _today),
                     if (bill.endDate != null) l.bills_endedLine(context.date(bill.endDate!)),
                   ],
                   [
@@ -856,7 +874,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 quietRow(
                   bill,
                   [
-                    scheduleSaid(l, bill.schedule, locale),
+                    scheduleSaid(l, bill.schedule, locale, today: _today),
                     if (bill.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
                   ],
                   [
@@ -983,7 +1001,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               for (final source in quiet)
                 MonthRow(
                   title: incomeLabel(context, source),
-                  meta: scheduleSaid(l, source.schedule, locale),
+                  meta: scheduleSaid(l, source.schedule, locale, today: _today),
                   figure: AmountText(Money.fromWire(source.amount, source.currency)),
                   onMore: () => more(source, null),
                   moreLabel: l.bills_tab_moreFor(incomeLabel(context, source)),
@@ -1001,7 +1019,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   title: incomeLabel(context, source),
                   muted: true,
                   meta: [
-                    scheduleSaid(l, source.schedule, locale),
+                    scheduleSaid(l, source.schedule, locale, today: _today),
                     // Its paychecks up to here still count, so a past month reads as it was.
                     if (source.endDate != null)
                       l.bills_income_endedOn(context.date(source.endDate!)),
@@ -1049,7 +1067,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     }
     // "Every Friday" for a weekly bill; the kind alone otherwise, as the date says the rest.
     final schedule = bill.schedule.kind == ScheduleKind.weekly
-        ? scheduleSaid(l, bill.schedule, context.localeName)
+        ? scheduleSaid(l, bill.schedule, context.localeName, today: _today)
         : context.message(bill.schedule.kind.messageKey);
     return l.bills_tab_dueWhen(schedule, _when(context, occurrence.dueDate, today));
   }
@@ -1114,7 +1132,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final o = occurrence;
     final picker = ref.read(planLinkSupportProvider).billPicker;
     final facts = <String>[
-      scheduleSaid(l, bill.schedule, locale),
+      scheduleSaid(l, bill.schedule, locale, today: _today),
       if (bill.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       if (o != null) ...[
         // A figure somebody asserted is never shown as one the app inferred.
@@ -1337,7 +1355,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       if (paycheck != null) '${l.bills_income_plannedLabel} ${money(paycheck.plannedAmount)}',
       if (paycheck?.receivedAmount case final received?)
         '${l.bills_income_receivedLabel} ${money(received)}',
-      scheduleSaid(l, source.schedule, locale),
+      scheduleSaid(l, source.schedule, locale, today: _today),
       if (source.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       // A fortnightly wage lands two or three times: that is the month the household has.
       if (source.dates.length == 1)

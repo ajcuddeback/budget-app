@@ -1640,6 +1640,75 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
   once the next release is cut, and the release notes must keep listing released versions.
   The server upgrades first.
 
+### Every few months (#210, 0.12.0)
+
+*"Once every 6 months. Once every 3."* A schedule value, **`EVERY_N_MONTHS`**, for a bill or an
+income source that falls every 2 to 11 months: a quarterly water bill, a six-monthly insurance
+premium, a dividend. One month is Every month and twelve is Every year, which stay as they are.
+
+- **The schedule.** `schedule.kind` is `EVERY_N_MONTHS`, `schedule.everyMonths` is 2–11, and
+  `schedule.anchorDate` is the **first due date** (reused, as `ONE_TIME` reuses it). `dayOfMonth`,
+  `month` and `dayOfWeek` are refused, and `everyMonths` is refused on every other kind
+  (`400 validation-failed`, naming the field). `everyMonths` outside 2–11 is a `400` too.
+- **Projection.** `Recurrence.datesIn` gives the anchor's day in every N-th month counted from the
+  anchor's month, clamped to the month's last day as `MONTHLY` is, and always from the anchor's
+  own day: first due 31 January every 3 months falls on 30 April, then 31 July. Nothing before
+  the first due date. Everything that projects reads that, so it counts in its months' bills total,
+  `left`, the check-in, Home's Coming up, card reminders, the Planner and plan-link candidates, and
+  in no other month. Mark paid and Mark received take only a projected date (`404` otherwise).
+- **Start date.** The first due date is the start: the forms show no **Starts on**, and the server
+  keeps a bill's start no earlier than it, as for a fortnightly bill. An end date works as for any
+  bill.
+- **Monthly shares.** Where a paycheck is worked out from hours, one every N months covers
+  `52 × N ÷ 12` weeks (`IncomeTerms.hourlyPaycheck`, `BigDecimal`). A debt paid by such a bill
+  pays its own minimum each month, as with a yearly bill (`OwnPayments.paymentsPerYear` is 0); in a
+  month the bill falls in, the bill carries the minimum, and in the others the minimum counts on its
+  own.
+- **Forms (web and phone).** **Every few months** follows Every year in the schedule picker,
+  including the Planner's Add a bill and Add income. Choosing it shows one row, **Every [3]
+  months** (a number field, 3 to start, 2–11, *"Enter 2 to 11 months."* otherwise), and the date
+  field labelled **First due** (income: **First payday**). The row's summary reads *"Every 3 months
+  · next Mar 4"*, the next date from today.
+- **API (grows only).** Requests take an optional `schedule.everyMonths`; a client that never
+  sends it behaves as before. Responses carry `everyMonths` only on an `EVERY_N_MONTHS` schedule
+  and leave it out of every other, so every earlier response reads byte for byte as it did.
+- **An older phone** parses the kind as `unknown` (`ScheduleKind.parse` never throws), lists the
+  item with the neutral *"On a schedule"* and the dates and amounts the server projected, and can
+  Mark paid, Mark received and Undo. It cannot edit the schedule (no picker value). A phone built
+  from this change offers the kind only when the server's release notes show a release after
+  `0.11.0` (`everyFewMonthsOfferedProvider`), as One time is gated. The server upgrades first.
+- **Upgrade (`V102`).** Adds the nullable `every_months` column to `bills` and `income_sources`,
+  re-adds the two schedule CHECKs on each with the six existing cases copied unchanged plus the new
+  one, and adds `ck_*_every_months` tying the count to the kind and holding it to 2–11. No row is
+  updated; an existing install sees nothing different until somebody chooses Every few months
+  (`EveryFewMonthsUpgradeIT`, on the demo household).
+- **Moves no money.** A schedule is a plan; Mark paid records the payment as for any bill (rule 13).
+
+### An irregular bill is listed until it is paid (#210, 0.12.0)
+
+An irregular bill projects no date, so it was listed only under *Not due this month*, and an owner
+who made one could not find it. It is now listed with the month's bills under **Still to pay**, on
+web and phone, in one line, *"No set date · Not counted until paid"*, with **Mark paid**, which asks
+for the date and the account (recording on any date within the start and end dates, as before).
+
+- **It counts nothing until paid**: not the bills total, `outstanding`, `left`, nor the "N bills"
+  count beside the heading. Once paid that month it is a *Paid* row like any other and counts what
+  was paid. A planning figure that moves no money says so on screen (rule 13).
+- **Mark paid records the payment** from the chosen account (`requireTransaction`), so the account's
+  balance moves and Undo takes back only that (ADR-0045). `EveryFewMonthsIT` and the money matrix
+  (*"Mark paid on an irregular bill, Paid from checking"*) assert the balance.
+- **The picker's Irregular option** says one line under the field: *"No set date. Mark it paid
+  when it comes."* (income: *"… Mark it received when it comes."*).
+- **Irregular income** was already listed: an active source with no paycheck this month is under
+  *No paycheck this month*, on both clients, so the list had no gap and only the picker's line
+  changed. Neither client offers a Received for a source with no paycheck yet; one is received by
+  matching its bank deposit (0.10.2). Known gap, below.
+- **As built.** Server: nothing changed; `GET /api/bills?period=` always listed an active irregular
+  bill. Web: `noSetDateBills` / `notDueDatedBills` (`bills-month.ts`), the `no-date-bills` list in
+  `bills.page.html`. Phone: the same two in `bills_month.dart`, `noDateRow` in `bills_screen.dart`.
+  Goldens: `bills-irregular`, `bill-add-every-few-months`. UI spec:
+  `tools/ui/specs/app/every-few-months.spec.ts`.
+
 ## Data model
 
 `recurring_dismissals` (`V82`, #98): household, payee (`ON DELETE CASCADE`), who, when; unique per
@@ -1649,7 +1718,8 @@ payee.
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
   `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`), `paidFromAccountId`
-  (nullable, `V31`), `endDate` (nullable, `V71`, #85; `ck_bills_end_after_start`).
+  (nullable, `V31`), `endDate` (nullable, `V71`, #85; `ck_bills_end_after_start`), `everyMonths`
+  (nullable, `V102`, #210; `ck_bills_every_months`). `income_sources` has `everyMonths` too.
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
@@ -1848,6 +1918,11 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   (non-negotiable #9), so this is a later, opt-in decision.
 
 ## Known gaps
+
+- **Receiving an irregular paycheck from the list (#210).** An irregular income source is listed,
+  and the server takes a receipt on any date in its range, but neither client offers Received for
+  one with no paycheck yet; it is received by matching its deposit. A date picker like the
+  irregular bill's Mark paid would close it.
 
 - **A paycheck's deposit is not linked on its own yet (#176, AG1).** A synced or typed deposit is
   linked to its paycheck by hand (the paycheck's suggestion). Statement names on income, linking

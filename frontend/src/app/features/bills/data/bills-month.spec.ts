@@ -6,7 +6,9 @@ import {
   hasNoSetDate,
   isZeroAmount,
   nearDay,
+  noSetDateBills,
   notDueBills,
+  notDueDatedBills,
   paidRows,
   paycheckCounts,
   paycheckRows,
@@ -99,6 +101,23 @@ describe('the month as rows (bills-and-income.md, Redesign A)', () => {
     expect(notDueBills(bills).map((one) => one.name)).toEqual(['Vet']);
     expect(hasNoSetDate(bills[2])).toBe(true);
     expect(hasNoSetDate(bills[0])).toBe(false);
+  });
+
+  it('lists an irregular bill with the bills to pay until it is paid, and the rest as not due (#210)', () => {
+    const bills = [
+      bill('Insurance', [], 'YEARLY'),
+      bill('Vet', [], 'IRREGULAR'),
+      bill('Dentist', [occurrence({ status: 'PAID', dueDate: '2026-08-03' })], 'IRREGULAR'),
+      bill('Water', [], 'EVERY_N_MONTHS'),
+    ];
+
+    expect(noSetDateBills(bills).map((one) => one.name)).toEqual(['Vet']);
+    expect(notDueDatedBills(bills).map((one) => one.name)).toEqual(['Insurance', 'Water']);
+    // Paid this month: a Paid row like any other, and never also waiting to be paid.
+    expect(paidRows(bills).map((row) => row.bill.name)).toEqual(['Dentist']);
+    // Still to pay's rows and count are the dated ones alone: an irregular bill counts nothing.
+    expect(stillToPay(bills)).toEqual([]);
+    expect(billCounts(bills)).toEqual({ paid: 1, count: 1 });
   });
 
   it('counts paychecks received over every source, and lists them by date', () => {

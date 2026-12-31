@@ -1030,6 +1030,13 @@ A scenario `ADD` change on a bill or income source carries a full `schedule`, so
 projects in that month only and applies as a real one-time item. No new change type. See
 `bills-and-income.md`, "One-time income and bills (#104)".
 
+## Every few months (#210)
+
+The same `schedule` may be `EVERY_N_MONTHS` with `everyMonths` and its first due date in
+`anchorDate`: a scenario's Add a bill or Add income offers **Every few months** like the real forms,
+with no start date. It projects in its own months only. See `bills-and-income.md`, "Every few
+months".
+
 ## Redesign (A), 0.9.0
 
 Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x), the third tab of the **Plans**

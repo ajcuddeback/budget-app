@@ -330,8 +330,8 @@ it always was.
 
 **A debt linked to a bill is paid what the bill pays toward the loan, when the bill pays it.** The
 bill has a cadence when it is active, in the debt's currency, and `MONTHLY`, `FORTNIGHTLY` or
-`WEEKLY`. A `YEARLY` or `IRREGULAR` bill, a retired one, or one in another currency has none, and
-the debt is paid its minimum every month. With a cadence:
+`WEEKLY`. A `YEARLY`, `EVERY_N_MONTHS` (#210) or `IRREGULAR` bill, a retired one, or one in another
+currency has none, and the debt is paid its minimum every month. With a cadence:
 
 | Figure | Rule |
 |---|---|
