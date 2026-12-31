@@ -186,7 +186,8 @@ public class DebtBalanceService {
                         // (#210): what it pays goes to the loan, as it did before it had a cadence.
                         debt.billSplitConfirmed()
                                 || OwnPayments.isSparse(bill.recurrence().kind()));
-        if (OwnPayments.isSparse(bill.recurrence().kind()) && !split.coversItsMonths()) {
+        if (OwnPayments.isSparse(bill.recurrence().kind())
+                && !coversThroughout(split, bill, billTerms, splitDay, debt.currency())) {
             // A yearly or every-few-months bill below the minimum it stands for (a card's annual
             // fee linked to the card): followed, it would raise `left` by more than it pays. The
             // debt pays its minimum every month, exactly as before such a bill had a cadence.
@@ -224,6 +225,36 @@ public class DebtBalanceService {
                 laterChange,
                 bill.endDate().orElse(null),
                 bill.startDate().orElse(null));
+    }
+
+    /**
+     * Whether a yearly or every-few-months bill covers the months it stands for on its split's day
+     * and under every later amount row a projection can reach (ADR-0056): a bill lowered from a
+     * future date would otherwise keep those months skipping after it stopped covering them, and
+     * overstate `left` (#210). The minimum's own dated rows are each resolved with their own
+     * minimum, so a raised minimum is judged in its own months.
+     */
+    private static boolean coversThroughout(
+            OwnPayments.BillSplit split,
+            Bill bill,
+            BillTermsTimeline billTerms,
+            LocalDate splitDay,
+            Currency currency) {
+        if (!split.coversItsMonths()) {
+            return false;
+        }
+        LocalDate reach = splitDay.plusMonths(PayoffLadder.MAX_MONTHS);
+        for (var row : billTerms.rowsOf(bill.id())) {
+            LocalDate from = row.effectiveFrom().orElse(null);
+            if (from == null || !from.isAfter(splitDay) || from.isAfter(reach)) {
+                continue;
+            }
+            Money amount = Money.of(billTerms.inForce(bill.id(), from).expectedAmount(), currency);
+            if (!split.withBillAmount(amount).coversItsMonths()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private Currency baseCurrencyOf(UUID householdId) {
