@@ -1640,6 +1640,22 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
   once the next release is cut, and the release notes must keep listing released versions.
   The server upgrades first.
 
+### Saving up for a bill (0.12.0, #212)
+
+**Designed, not built.** ADR-0093; the full design is [save-up-bills.md](save-up-bills.md).
+
+- A bill paid every 2 months or more (*Every few months*, *Every year*, a dated *One time*) has a
+  **Save up for it** switch and a savings account. Underneath is a fund on the goal engine that the
+  bill owns; it is not in Goals.
+- **`bills` counts the share every month** of the cycle: `max(planned, set aside)`, the plan capped
+  at what the cycle still needs, plus in the due month what the fund cannot cover. The occurrence's
+  own amount is not counted, so $600 every 6 months reads $100 a month, June included.
+- **Set aside** records a transfer into the savings account (or links one); paying from Savings
+  draws from the fund, derived and never stored. Paying from another account can move the money
+  back in the same save.
+- Funds are outside `goalsSetAside` and `goalWithdrawals`, so nothing counts twice and the check-in
+  surplus can only read low. Reports spread it by set-aside.
+
 ## Data model
 
 `recurring_dismissals` (`V82`, #98): household, payee (`ON DELETE CASCADE`), who, when; unique per

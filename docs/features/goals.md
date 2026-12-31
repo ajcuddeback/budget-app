@@ -316,6 +316,13 @@ and `n` is the number of months from `C` to `T` inclusive.
 do it. "£53 a month short" is a subtraction of two amounts and the client may not, so the server
 returns `requiredMonthly` and `monthlyContribution` and the screen states both.
 
+### A bill's fund (0.12.0, #212, designed)
+
+A goal with `bill_id` set is a bill's fund for *Save up for it* (ADR-0093,
+[save-up-bills.md](save-up-bills.md)). It is not a goal the household sees: every goal read,
+`goalsSetAside` and `goalWithdrawals` filter `bill_id IS NULL`, and `/api/goals/{id}` is `404` for
+it. Its contributions, transfers, undo and steps are this engine's; its figure is in `bills`.
+
 ### Reached (decision 7)
 
 - `reached` is `saved ≥ targetAmount`, **derived and never stored**. A stored flag would need
