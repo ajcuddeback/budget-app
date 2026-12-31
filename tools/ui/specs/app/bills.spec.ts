@@ -336,10 +336,12 @@ test.describe('bills and income, as an owner', () => {
     await page.goto('/bills');
 
     // An irregular bill projects nothing by definition, and a yearly one is simply elsewhere.
-    // Both are still bills the household has, so hiding them would read as having lost them.
-    const vet = rowsOf(page, 'Not due this month', 'Vet');
-    await expect(vet).toContainText('No set date. Record it when it happens.');
-    await expect(vet.getByRole('button', { name: /Record a payment/ })).toBeVisible();
+    // Both are still bills the household has, so hiding them would read as having lost them. The
+    // irregular one is listed with the bills to pay, counted only once paid (#210).
+    const vet = rowsOf(page, 'Still to pay', 'Vet');
+    await expect(vet).toContainText('No set date · Not counted until paid');
+    await expect(vet.getByRole('button', { name: /Mark paid/ })).toBeVisible();
+    await expect(rowsOf(page, 'Not due this month', 'Vet')).toHaveCount(0);
     await expect(rowsOf(page, 'Not due this month', 'Car insurance')).toContainText(
       'Every year on April 30',
     );
