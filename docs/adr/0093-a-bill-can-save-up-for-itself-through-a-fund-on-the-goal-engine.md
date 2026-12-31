@@ -20,17 +20,23 @@ in June. *"It will appear as though I am spending more and not saving more month
 1. **A bill paid every 2 months or more has a *Save up for it* switch and a savings account.**
    (`EVERY_N_MONTHS`, `YEARLY`, a dated `ONE_TIME`; not a bill that pays a debt.)
 2. **The fund is a goal the bill owns** (`goals.bill_id`, V103): contributions, set-aside transfers,
-   ownership, undo and effective-dated steps are the goal engine's. It is not in Goals; every goal
-   read filters it out.
+   ownership, undo and effective-dated steps are the goal engine's. It is reached only through its
+   bill: goal-id lookups filter it out, the engine's methods are package-private behind one facade,
+   and an architecture test holds the line. Transaction-keyed paths still see it, so ownership holds.
 3. **`bills` counts the bill's share every month of its cycle**, `max(planned, set aside)` with the
    plan capped at what the cycle still needs, **plus, in the due month only, what the fund cannot
    cover.** The occurrence's own amount is not counted. Funds are outside `goalsSetAside`.
-4. **The payment draws from the fund, derived and never stored.** No withdrawal row, so nothing
-   offsets other spending in `notInPlan` and nothing has to follow an edited payment.
+4. **The fund covers only money actually in it** (`covered`), derived and never stored. No
+   withdrawal row, so nothing offsets other spending in `notInPlan`. Once a cycle's bill is paid, that
+   cycle is closed to set-asides and to edits that would change `covered`.
 5. **Money moves as ledger rows (rule 13).** A set-aside records a transfer into the savings
-   account or links one; a payment from another account can move the money back in the same save.
-   The draw itself moves no money.
-6. **Reports spread it by set-aside:** each set-aside is the bill's spending in its month, a payment
+   account, or links a money-in row in it, unowned, at that row's amount. **This link rule is the
+   shared engine's, so it applies to every goal from 0.12.0** (new links only), and no link can take
+   spending out of `notInPlan`. A payment from another account moves `covered` back in the same save
+   (not for a card).
+6. **The check-in offers only the share still to set aside, at exactly that amount**, unticked,
+   re-checked under lock at completion, so it never moves money the surplus counted.
+7. **Reports spread it by set-aside:** each set-aside is the bill's spending in its month, a payment
    counts only what the fund did not cover. Balances and net worth stay real.
 
 The owner confirmed on 2026-12-31: a month not set aside still counts the share; *Also move from
@@ -55,7 +61,12 @@ The rules, formula and worked example are in
 **Good:** the owner's six months read the same: $100 saving, no crater. One switch, one place.
 
 **Bad / costs:** a month not set aside counts twice (committed, then needed), so What's left reads
-low, never high. Reports no longer sum the ledger alone for these bills, and `kept` equals the
+low, never high. A goal link a person could make before 0.12.0 can now be refused, and links made
+before it are not re-checked. Reports no longer sum the ledger alone for these bills, and `kept` equals the
 balance change only once a fund is empty. Every goal query carries `bill_id IS NULL`.
+
+**Revised** the same day after the security review of 7a282e53 (two High, six Medium, five Low):
+`covered`, the shared link rule, the check-in rule, the fund boundary, closed cycles, caps and
+locks. The owner's three answers are unchanged.
 
 **Follow-ups:** build #212 on web, phone and server together; the user guide from the running UI.

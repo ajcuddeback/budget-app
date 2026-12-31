@@ -273,8 +273,10 @@ spending.
 
 The one exception to *the ledger, and only the ledger* (ADR-0093, [save-up-bills.md](save-up-bills.md),
 "Reports"): a set-aside into a saving-up bill's fund is that bill's spending in its month, and the
-bill's payment counts only what the fund did not cover. `kept` uses the same spending, so its
-identity holds; balances and net worth stay real.
+bill's payment counts only what the fund did not cover, in the month it is dated. Switching off
+reports what the fund held as a negative line in its last month, so no past month changes. `kept`
+uses the same spending, so its identity holds, and the server also checks it against the ledger's
+net movement plus the spread; balances and net worth stay real.
 
 ### Computed on request, not cached
 

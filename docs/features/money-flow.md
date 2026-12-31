@@ -79,6 +79,12 @@ person tries again and no debt changes without its lock (#176 review, F4). Shoul
 meet in opposite orders, PostgreSQL's deadlock detection ends one of them, which is answered `409
 record-busy` and writes nothing: the backstop, not the plan.
 
+**Saving up for a bill (#212, designed).** Accounts in id order, then transaction rows, then the
+bill, then its fund: **Set aside** (the from and savings accounts, a linked row, the bill, the fund),
+**Mark paid with a move from Savings** (the paid-from and savings accounts, the rows it replaces, the
+bill, the fund), and a **ledger edit** of a set-aside or move-back leg (the row, the bill, the fund).
+A saving-up bill pays no debt, so none of these takes a debt ([save-up-bills.md](save-up-bills.md)).
+
 **Held bank payments (#176, the review of 993b8a2f).** **Deleting, un-claiming or correcting a
 payment logged by hand** takes the rows of the held bill dates it claims or may claim, then the
 debt (the automatic mark's order), so the bank's payment can be recorded under the same locks; it

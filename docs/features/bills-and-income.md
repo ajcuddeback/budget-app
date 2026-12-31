@@ -1647,14 +1647,15 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
 - A bill paid every 2 months or more (*Every few months*, *Every year*, a dated *One time*) has a
   **Save up for it** switch and a savings account. Underneath is a fund on the goal engine that the
   bill owns; it is not in Goals.
+- A schedule edit that leaves those kinds, or a debt link to the bill, is `409` while it saves up.
 - **`bills` counts the share every month** of the cycle: `max(planned, set aside)`, the plan capped
   at what the cycle still needs, plus in the due month what the fund cannot cover. The occurrence's
   own amount is not counted, so $600 every 6 months reads $100 a month, June included.
-- **Set aside** records a transfer into the savings account (or links one); paying from Savings
-  draws from the fund, derived and never stored. Paying from another account can move the money
-  back in the same save.
-- Funds are outside `goalsSetAside` and `goalWithdrawals`, so nothing counts twice and the check-in
-  surplus can only read low. Reports spread it by set-aside.
+- **Set aside** records a transfer into the savings account (or links a money-in row in it). The
+  fund covers only money actually in it (`covered`, derived, never stored); paying from another
+  account moves `covered` back in the same save. Once paid, that cycle is closed.
+- Funds are outside `goalsSetAside` and `goalWithdrawals`, and a link must be money in, so nothing
+  counts twice and no link hides spending. Reports spread it by set-aside.
 
 ## Data model
 
