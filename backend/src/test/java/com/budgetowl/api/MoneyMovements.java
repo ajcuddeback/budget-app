@@ -1935,6 +1935,16 @@ public final class MoneyMovements {
         Map<String, String> its = new LinkedHashMap<>();
         // The weekly check-in's completion: a multi-step wizard.
         its.put("BillService#recordFromCheckIn", "CheckInMarkPaidIT");
+        // #212: saving up for a bill. Each asserts both accounts' balances and the undo.
+        its.put(
+                "BillSaveUpService#setAside",
+                "BillSaveUpIT: a transfer into savings, an earmark capped, a link");
+        its.put(
+                "BillSaveUpService#removeSetAside",
+                "BillSaveUpIT: removing a set-aside removes the transfer it recorded");
+        its.put(
+                "BillSaveUpService#moveLater",
+                "BillSaveUpIT: Move from Savings after the payment, or the bank's transfer linked");
         its.put("DebtPaymentService#logFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
         its.put(
                 "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",
