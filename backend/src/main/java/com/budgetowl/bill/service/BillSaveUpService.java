@@ -838,21 +838,47 @@ public class BillSaveUpService {
                 }
             }
         }
+        // Each payment's covered amount over its category lines, in proportion; the last line
+        // takes the rounding, so the lines add up to it exactly (N5).
+        Map<UUID, List<com.budgetowl.bill.persistence.CoveredPayment>> byPayment =
+                new java.util.LinkedHashMap<>();
         for (com.budgetowl.bill.persistence.CoveredPayment paid :
                 occurrences.findCoveredPayments(
                         household.id(), from.atDay(1), to.plusMonths(1).atDay(1))) {
-            Bill bill = billsById.get(paid.billId());
-            if (bill == null) {
+            byPayment.computeIfAbsent(paid.occurrenceId(), id -> new ArrayList<>()).add(paid);
+        }
+        int scale = Math.max(0, currency.getDefaultFractionDigits());
+        for (List<com.budgetowl.bill.persistence.CoveredPayment> lines : byPayment.values()) {
+            com.budgetowl.bill.persistence.CoveredPayment first = lines.getFirst();
+            Bill bill = billsById.get(first.billId());
+            if (bill == null || first.rowAmount().signum() == 0) {
                 continue;
             }
-            spread.add(
-                    new SaveUpSpread(
-                            YearMonth.from(paid.date()),
-                            bill.id(),
-                            bill.name(),
-                            paid.categoryId(),
-                            SaveUpSpread.Kind.COVERED,
-                            Money.of(paid.covered().negate(), currency)));
+            BigDecimal left = first.covered();
+            for (int i = 0; i < lines.size(); i++) {
+                com.budgetowl.bill.persistence.CoveredPayment line = lines.get(i);
+                BigDecimal share =
+                        i == lines.size() - 1
+                                ? left
+                                : first.covered()
+                                        .multiply(line.lineAmount())
+                                        .divide(
+                                                first.rowAmount(),
+                                                scale,
+                                                java.math.RoundingMode.HALF_EVEN);
+                left = left.subtract(share);
+                if (share.signum() == 0) {
+                    continue;
+                }
+                spread.add(
+                        new SaveUpSpread(
+                                YearMonth.from(line.date()),
+                                bill.id(),
+                                bill.name(),
+                                line.categoryId(),
+                                SaveUpSpread.Kind.COVERED,
+                                Money.of(share.negate(), currency)));
+            }
         }
         return List.copyOf(spread);
     }

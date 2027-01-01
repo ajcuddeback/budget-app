@@ -95,21 +95,26 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("fromPeriod") LocalDate fromPeriod);
 
     /**
-     * What saving-up bills' funds covered of payments dated in {@code [from, to)}, with the payment
-     * row's date and category: Reports take it off that month's spending (D11).
+     * What saving-up bills' funds covered of payments dated in {@code [from, to)}, one row per
+     * category line of the payment (a split row has several), with the line's and the row's
+     * amounts: Reports take it off that month's spending in proportion (D11, N5).
      */
     @Query(
             """
             select new com.budgetowl.bill.persistence.CoveredPayment(
-                       o.billId, o.fundCovered, t.date, t.categoryId)
-            from BillOccurrence o, com.budgetowl.transaction.domain.Transaction t
+                       o.id, o.billId, o.fundCovered, t.date, l.categoryId, l.amount, t.amount)
+            from BillOccurrence o, com.budgetowl.transaction.domain.Transaction t,
+                 com.budgetowl.transaction.domain.TransactionCategoryLine l
             where o.householdId = :householdId
               and t.householdId = :householdId
+              and l.householdId = :householdId
               and t.id = o.transactionId
+              and l.transactionId = t.id
               and o.fundCovered is not null
               and o.fundCovered > 0
               and o.status = com.budgetowl.bill.domain.OccurrenceStatus.PAID
               and t.date >= :from and t.date < :to
+            order by o.id asc, l.id asc
             """)
     List<CoveredPayment> findCoveredPayments(
             @Param("householdId") UUID householdId,

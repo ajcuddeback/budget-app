@@ -111,6 +111,64 @@ class SaveUpReportsIT extends PlannerTestBase {
                 .isEqualByComparingTo(savings.subtract(new BigDecimal("600")));
     }
 
+    private static BigDecimal spendingOn(ApiClient owner, String name) {
+        JsonNode report =
+                ok(
+                        owner.get(
+                                "/api/reports/spending-by-category?from="
+                                        + month()
+                                        + "&to="
+                                        + month()));
+        for (JsonNode category : report.get("currencies").get(0).get("categories")) {
+            if (name.equals(category.get("name").asString())) {
+                return new BigDecimal(category.get("spending").asString());
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
+    @Test
+    void a_covered_payment_on_a_split_row_comes_off_each_line_in_proportion() {
+        Setup s = saving();
+        UUID other = createCategory(s.owner(), "Car costs", "EXPENSE", null);
+        UUID insurance =
+                jdbc.queryForObject(
+                        "SELECT category_id FROM bills WHERE id = ?", UUID.class, s.bill());
+        created(
+                s.owner()
+                        .post(
+                                "/api/bills/" + s.bill() + "/set-asides",
+                                "{\"date\":\"%s\",\"amount\":\"120.00\",\"fromAccountId\":\"%s\"}"
+                                        .formatted(today(), s.checking())),
+                "a set-aside");
+        JsonNode paid =
+                ok(
+                        s.owner()
+                                .put(
+                                        "/api/bills/" + s.bill() + "/occurrences/" + today(),
+                                        "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}"
+                                                .formatted(s.savings())));
+        String row = paid.get("transactionId").asString();
+        long version = s.owner().get("/api/transactions/" + row).numberField("version");
+        ApiResponse split =
+                s.owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                """
+                                {"version":%d,"splits":[{"amount":"-400.00","categoryId":"%s"},
+                                                        {"amount":"-200.00","categoryId":"%s"}]}
+                                """
+                                        .formatted(version, insurance, other));
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+
+        // 120 covered: 80 off the 400 line and 40 off the 200 line; the 120 set aside counts
+        // under the bill's own category. The month still spends 600 in all.
+        assertThat(spendingOn(s.owner(), "Insurance")).isEqualByComparingTo("440");
+        assertThat(spendingOn(s.owner(), "Car costs")).isEqualByComparingTo("160");
+        assertThat(new BigDecimal(thisMonth(s.owner()).get("spending").asString()))
+                .isEqualByComparingTo("600");
+    }
+
     @Test
     void switching_off_returns_what_the_fund_held_in_its_last_month() {
         Setup s = saving();
