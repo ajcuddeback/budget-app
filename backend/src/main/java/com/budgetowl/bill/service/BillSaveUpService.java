@@ -402,6 +402,79 @@ public class BillSaveUpService {
         return saved;
     }
 
+    /**
+     * The weekly check-in's Set aside (D14), at completion, inside its transaction: the accounts
+     * are already locked (the check-in takes every account it writes to first); here the bill, then
+     * the fund. The remainder of this month's share is recomputed under those locks and recorded
+     * only if still above zero, at the new remainder, never more. Nothing is recorded, and empty is
+     * returned, when the month is no longer {@code month}, the bill no longer saves up, the savings
+     * account or the one named is archived or not usable, or an earmark from savings would pass its
+     * unclaimed balance. Provenance {@code USER_LOGGED}: it counts inside {@code max(planned,
+     * setAside)}, never on top.
+     *
+     * @param today the household's day at completion
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Money> setAsideFromCheckIn(
+            UUID actorId,
+            Household household,
+            UUID billId,
+            YearMonth month,
+            UUID fromAccountId,
+            LocalDate today) {
+        if (!enabled || !YearMonth.from(today).equals(month)) {
+            return Optional.empty();
+        }
+        Currency currency = household.baseCurrency();
+        Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
+        if (bill == null || !bill.isActive()) {
+            return Optional.empty();
+        }
+        Optional<BillFunds.Fund> open = funds.openFor(household.id(), bill.id());
+        if (open.isEmpty()) {
+            return Optional.empty();
+        }
+        BillFunds.Fund fund = funds.lockFund(household.id(), bill.id(), open.get().fundId());
+        Account savings =
+                accounts.findByIdAndHouseholdId(fund.accountId(), household.id()).orElse(null);
+        Account from = accounts.findByIdAndHouseholdId(fromAccountId, household.id()).orElse(null);
+        if (savings == null
+                || savings.isArchived()
+                || from == null
+                || from.isArchived()
+                || from.isCard()
+                || !from.currency().equals(currency)) {
+            return Optional.empty();
+        }
+        SaveUpPlan.Fund plan = planOf(household.id(), bill.id(), fund.fundId(), currency);
+        Money remainder =
+                SaveUpPlan.figures(BillRow.of(bill), terms(bill), currency, plan, month)
+                        .toSetAside();
+        if (!remainder.isPositive()) {
+            return Optional.empty();
+        }
+        if (from.id().equals(savings.id())
+                && remainder
+                                .amount()
+                                .compareTo(
+                                        unclaimed(household, savings.id(), fund.fundId(), bill.id())
+                                                .amount())
+                        > 0) {
+            return Optional.empty();
+        }
+        BillFunds.SetAside saved =
+                funds.setAside(
+                        actorId, household, bill.id(), fund.fundId(), today, remainder, from.id());
+        log.info(
+                "bill set-aside recorded from a check-in householdId={} billId={} setAsideId={}"
+                        + " byUserId={}",
+                household.id(),
+                bill.id(),
+                saved.id(),
+                actorId);
+        return Optional.of(saved.amount());
+    }
+
     /** Removes a set-aside of this bill and what it recorded. Another bill's is a {@code 404}. */
     @Transactional
     public void removeSetAside(UUID actorId, UUID billId, UUID setAsideId) {

@@ -1,6 +1,7 @@
 package com.budgetowl.checkin.domain;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,8 +9,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The five shapes an item key takes, issued by the server in every read and <b>parsed strictly</b>
- * (threat model, attack 10): at most 100 characters, one of five fixed patterns, a canonical
+ * The six shapes an item key takes, issued by the server in every read and <b>parsed strictly</b>
+ * (threat model, attack 10): at most 100 characters, one of six fixed patterns, a canonical
  * lower-case UUID and a real date. Anything else is not a key.
  *
  * <p>Parsing a key says nothing about whether the item exists. The service looks a parsed key up
@@ -31,7 +32,15 @@ public final class ItemKeys {
     private static final Pattern OCCURRENCE_KEY =
             Pattern.compile("^bill\\." + UUID_SHAPE + "\\.(\\d{4}-\\d{2}-\\d{2})$");
 
+    private static final Pattern SAVE_UP_KEY =
+            Pattern.compile("^save\\." + UUID_SHAPE + "\\.(\\d{4}-\\d{2})$");
+
     private ItemKeys() {}
+
+    /** A bill saving up, for one month's share (#212): {@code save.<billId>.<yyyy-mm>}. */
+    public static String saveUp(UUID billId, YearMonth month) {
+        return "save." + billId + "." + month;
+    }
 
     public static String unusual(UUID transactionId) {
         return "odd." + transactionId;
@@ -78,6 +87,20 @@ public final class ItemKeys {
                                 UUID.fromString(occurrence.group(1)),
                                 date));
             } catch (DateTimeParseException notADate) {
+                return Optional.empty();
+            }
+        }
+        Matcher saveUp = SAVE_UP_KEY.matcher(key);
+        if (saveUp.matches()) {
+            try {
+                YearMonth month = YearMonth.parse(saveUp.group(2));
+                return Optional.of(
+                        new Parsed(
+                                ItemKind.SAVE_UP,
+                                null,
+                                UUID.fromString(saveUp.group(1)),
+                                month.atDay(1)));
+            } catch (DateTimeParseException notAMonth) {
                 return Optional.empty();
             }
         }

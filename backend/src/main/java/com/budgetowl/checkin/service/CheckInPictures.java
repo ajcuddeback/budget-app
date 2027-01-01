@@ -35,6 +35,8 @@ import com.budgetowl.checkin.service.CheckInViews.OccurrenceLine;
 import com.budgetowl.checkin.service.CheckInViews.Person;
 import com.budgetowl.checkin.service.CheckInViews.PreAnswer;
 import com.budgetowl.checkin.service.CheckInViews.RuleCounts;
+import com.budgetowl.checkin.service.CheckInViews.SaveUpAnswer;
+import com.budgetowl.checkin.service.CheckInViews.SaveUpLine;
 import com.budgetowl.checkin.service.CheckInViews.Step;
 import com.budgetowl.checkin.service.CheckInViews.StepView;
 import com.budgetowl.checkin.service.CheckInViews.StreakView;
@@ -202,6 +204,12 @@ public class CheckInPictures {
         private final List<Item> charges = new ArrayList<>();
         private final Map<String, Set<Target>> attachTargets = new HashMap<>();
 
+        /** Bills saving up with part of this month's share still to set aside (#212, D14). */
+        private final List<Item> saveUps = new ArrayList<>();
+
+        /** The month the saving-up items are for: the household's, now. */
+        private final YearMonth saveMonth;
+
         Derivation(
                 UUID actorId,
                 Household household,
@@ -220,6 +228,7 @@ public class CheckInPictures {
             this.base = household.baseCurrency();
             this.code = base.getCurrencyCode();
             this.endMonth = YearMonth.from(to);
+            this.saveMonth = YearMonth.from(today);
             for (CheckInAnswer answer : answers) {
                 this.answers.put(answer.itemKey(), answer);
             }
@@ -250,6 +259,7 @@ public class CheckInPictures {
                             householdId, code, from, to, PageRequest.of(0, ITEMS_PER_STEP));
             deriveCharges(outflows);
             deriveOverdue();
+            deriveSaveUps();
             long uncategorisedTotal = ledger.countUncategorised(householdId, code, from, to);
             deriveCategorize(
                     ledger.uncategorised(
@@ -262,7 +272,7 @@ public class CheckInPictures {
 
             Figures figures = figures();
             Map<String, Item> all = new LinkedHashMap<>();
-            for (List<Item> step : List.of(overdue, unusual, categorize, charges)) {
+            for (List<Item> step : List.of(overdue, unusual, categorize, charges, saveUps)) {
                 for (Item item : step) {
                     all.put(item.key(), item);
                 }
@@ -291,7 +301,7 @@ public class CheckInPictures {
             // Not part of the basis and not stored: a card to ask about is a question that comes
             // back next week if it still applies, and answering it is paying the card elsewhere.
             List<CardDue> cardsDue = sources.cardsDue(actorId, today);
-            if (hasQuestion(charges) || !cardsDue.isEmpty()) {
+            if (hasQuestion(charges) || !cardsDue.isEmpty() || !saveUps.isEmpty()) {
                 steps.add(billsStep(names, cardsDue));
             }
             steps.add(nextWeekStep(figures, names));
@@ -391,6 +401,7 @@ public class CheckInPictures {
             LocalDate nextMonday = week.monday().plusDays(7);
             months.add(YearMonth.from(nextMonday));
             months.add(YearMonth.from(nextMonday.plusDays(6)));
+            months.add(saveMonth);
             for (YearMonth month : months) {
                 BillsForPeriod bills = sources.bills(actorId, month);
                 billsByMonth.put(month, bills);
@@ -1201,6 +1212,85 @@ public class CheckInPictures {
                     null);
         }
 
+        /**
+         * Step 3's saving-up items (D14): a bill saving up whose share is still partly to set aside
+         * this month, offered at exactly that remainder. Not questions, so a week with one is never
+         * incomplete, and not in the basis: completion recomputes the remainder under the bill's
+         * and the fund's locks, so a share set aside from Budget meanwhile is not offered twice and
+         * never makes the draft stale.
+         */
+        private void deriveSaveUps() {
+            BillsForPeriod month = billsByMonth.get(saveMonth);
+            if (month == null) {
+                return;
+            }
+            for (BillView bill : month.bills()) {
+                BillView.SaveUp saving = bill.saveUp();
+                if (saving == null
+                        || !saving.open()
+                        || saving.accountArchived()
+                        || !bill.active()
+                        || !saving.figures().toSetAside().isPositive()) {
+                    continue;
+                }
+                saveUps.add(
+                        new Item(
+                                ItemKeys.saveUp(bill.id(), saveMonth),
+                                ItemKind.SAVE_UP,
+                                false,
+                                null,
+                                bill.id(),
+                                bill.name(),
+                                saveMonth.atDay(1),
+                                saving.figures().toSetAside(),
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                false));
+            }
+        }
+
+        private List<SaveUpLine> saveUpLines() {
+            List<SaveUpLine> lines = new ArrayList<>(saveUps.size());
+            BillsForPeriod month = billsByMonth.get(saveMonth);
+            for (Item item : saveUps) {
+                BillView bill =
+                        month.bills().stream()
+                                .filter(each -> each.id().equals(item.billId()))
+                                .findFirst()
+                                .orElseThrow();
+                BillView.SaveUp saving = bill.saveUp();
+                BillView.PaidFrom paidFrom = bill.paidFrom();
+                boolean suggest =
+                        paidFrom != null
+                                && !paidFrom.card()
+                                && !paidFrom.archived()
+                                && !paidFrom.accountId().equals(saving.accountId());
+                CheckInAnswer answer = answers.get(item.key());
+                lines.add(
+                        new SaveUpLine(
+                                item.key(),
+                                bill.id(),
+                                bill.name(),
+                                item.expected(),
+                                saving.accountId(),
+                                saving.accountName(),
+                                suggest ? paidFrom.accountId() : null,
+                                suggest ? paidFrom.accountName() : null,
+                                answer == null
+                                        ? null
+                                        : new SaveUpAnswer(
+                                                answer.choice(), answer.accountId().orElse(null))));
+            }
+            return lines;
+        }
+
         private StepView billsStep(Map<UUID, String> names, List<CardDue> cardsDue) {
             StepView items = step(Step.BILLS, charges, names, null, null, null);
             List<OccurrenceLine> table = new ArrayList<>();
@@ -1264,7 +1354,8 @@ public class CheckInPictures {
                     null,
                     null,
                     cardsDue,
-                    null);
+                    null,
+                    saveUps.isEmpty() ? null : saveUpLines());
         }
 
         private StepView nextWeekStep(Figures figures, Map<UUID, String> names) {
