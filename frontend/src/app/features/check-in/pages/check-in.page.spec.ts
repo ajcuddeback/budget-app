@@ -1310,6 +1310,29 @@ describe('CheckInPage', () => {
       );
     });
 
+    it('gives a week that went over its number, not a green tick', async () => {
+      const over = step('NEXT_WEEK', {
+        ...NEXT_WEEK,
+        answered: true,
+        figures: { ...NEXT_WEEK.figures!, surplus: usd('-40.0000') },
+      });
+      const fixture = await render({ week: { ...THREE, steps: [THREE.steps[0], over] } });
+      const page = root(fixture);
+
+      const pill = [...page.querySelectorAll('.step-pill')][1];
+      expect(pill.textContent?.replace(/\s+/g, ' ').trim()).toBe('2 Next week done');
+      expect(pill.querySelector('app-icon')).toBeNull();
+      expect(pill.classList).not.toContain('is-done');
+      const marker = page.querySelectorAll('section.step .step-number')[1];
+      expect(marker.textContent?.trim()).toBe('2');
+      expect(marker.classList).not.toContain('is-done');
+      expect(page.querySelectorAll('section.step h2')[1].textContent).toContain('over');
+      // A done step that is good news keeps its tick.
+      expect(
+        page.querySelectorAll('section.step .step-number')[0].querySelector('app-icon'),
+      ).not.toBeNull();
+    });
+
     it('heads each step with a message built from its parameters', async () => {
       const fixture = await render({ week: THREE });
       const headings = [...root(fixture).querySelectorAll('section.step h2')].map((h) =>

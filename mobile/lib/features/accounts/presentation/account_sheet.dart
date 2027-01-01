@@ -10,6 +10,7 @@ import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/accounts/domain/requests.dart';
 import 'package:nightjar/features/accounts/presentation/balance_field.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -244,6 +245,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               TextFormField(
                 controller: _name,
                 maxLength: 80,
+                buildCounter: nearLimitCounter,
                 autocorrect: false,
                 onChanged: (_) => _edited('name'),
                 decoration: InputDecoration(
@@ -260,6 +262,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               TextFormField(
                 controller: _lastFour,
                 maxLength: 4,
+                buildCounter: nearLimitCounter,
                 keyboardType: TextInputType.number,
                 autocorrect: false,
                 enableSuggestions: false,
@@ -303,6 +306,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                 controller: _currency,
                 enabled: !locked,
                 maxLength: 3,
+                buildCounter: nearLimitCounter,
                 textCapitalization: TextCapitalization.characters,
                 autocorrect: false,
                 enableSuggestions: false,

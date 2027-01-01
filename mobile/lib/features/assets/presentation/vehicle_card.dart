@@ -12,6 +12,7 @@ import 'package:nightjar/features/assets/domain/asset.dart';
 import 'package:nightjar/features/assets/domain/vehicle.dart';
 import 'package:nightjar/features/assets/presentation/asset_text.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
@@ -219,6 +220,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
         TextFormField(
           controller: _vin,
           maxLength: 40,
+          buildCounter: nearLimitCounter,
           autocorrect: false,
           enableSuggestions: false,
           textCapitalization: TextCapitalization.characters,
@@ -254,6 +256,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
         TextFormField(
           controller: _year,
           maxLength: 4,
+          buildCounter: nearLimitCounter,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(labelText: l.assets_vehicle_field_modelYear),
           validator: (typed) => isModelYear(typed ?? '') ? null : l.assets_vehicle_invalidYear,
@@ -262,18 +265,21 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
         TextFormField(
           controller: _make,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.assets_vehicle_field_make),
         ),
         fieldGap,
         TextFormField(
           controller: _model,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.assets_vehicle_field_model),
         ),
         fieldGap,
         TextFormField(
           controller: _trim,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.assets_vehicle_field_trim),
         ),
         fieldGap,
@@ -332,6 +338,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
           TextFormField(
             controller: _rate,
             maxLength: 4,
+            buildCounter: nearLimitCounter,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: l.assets_vehicle_field_yearlyRate,

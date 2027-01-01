@@ -9,6 +9,7 @@ import 'package:nightjar/features/envelopes/data/envelopes.dart';
 import 'package:nightjar/features/envelopes/domain/envelope.dart';
 import 'package:nightjar/features/envelopes/domain/requests.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -135,6 +136,7 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
     final nameField = TextFormField(
       controller: _name,
       maxLength: 60,
+      buildCounter: nearLimitCounter,
       decoration: InputDecoration(
         labelText: l.envelopes_name,
         helperText: l.envelopes_nameHint,

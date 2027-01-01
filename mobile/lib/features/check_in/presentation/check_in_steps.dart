@@ -151,7 +151,7 @@ class StepSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              StepMark(number: number, done: step.answered),
+              StepMark(number: number, done: step.doneWell),
               const SizedBox(width: SpaceTokens.s3),
               Expanded(
                 child: Semantics(

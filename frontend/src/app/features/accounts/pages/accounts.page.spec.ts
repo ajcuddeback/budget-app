@@ -686,13 +686,14 @@ describe('AccountsPage', () => {
       Array.from(row.querySelectorAll('.row-menu-item')).map((item) =>
         item.textContent?.replace(/\s+/g, ' ').trim(),
       );
+    // Savings already shows Update the balance, so the menu does not offer the same form again.
     expect(labels(savings)).toEqual([
       'Import Savings',
       'Edit Savings',
-      'Correct balance Savings',
       'Archive Savings',
       'Delete Savings',
     ]);
+    expect(labels(northbank)).toContain('Correct balance Northbank');
     const danger = northbank.querySelector('.row-menu-item.is-danger');
     expect(danger?.textContent).toContain('Delete');
 
@@ -715,6 +716,17 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [NORTHBANK, SAVINGS], totalElements: 3 });
 
     expect(text(fixture)).toContain('1 more account is not shown');
+  });
+
+  it('puts Save first and Cancel after it in the account dialog, as every other dialog does', async () => {
+    const fixture = await render({ accounts: [] });
+    buttonNamed(root(fixture), 'Add an account').click();
+    await settle(fixture);
+
+    const order = Array.from(dialog(fixture).querySelectorAll('.dialog-actions button')).map(
+      (button) => button.textContent?.trim(),
+    );
+    expect(order).toEqual(['Save account', 'Cancel']);
   });
 
   it('adds an account, sending every amount as a string', async () => {
@@ -1135,8 +1147,9 @@ describe('AccountsPage', () => {
       await settle(fixture);
     };
 
+    // A hand-kept savings or cash row shows Update the balance; any other keeps it in More actions.
     async function open(fixture: ComponentFixture<AccountsPage>): Promise<void> {
-      buttonNamed(root(fixture), 'Correct balance').click();
+      buttonNamed(root(fixture), /Update the balance|Correct balance/).click();
       await settle(fixture);
     }
 
@@ -1146,14 +1159,19 @@ describe('AccountsPage', () => {
       await wait(fixture);
     }
 
-    it('is offered beside Edit on an active account, to a writer', async () => {
+    it('is offered once on an active account, to a writer', async () => {
       const fixture = await render({ accounts: [SAVINGS, CLOSED] });
 
       const names = rows(fixture).map((row) => row.textContent);
       expect(names).toHaveLength(1);
-      expect(names[0]).toContain('Correct balance');
-      expect(names[0]).toContain('Savings');
-      expect(buttonNamed(root(fixture), 'Correct balance').textContent).toContain('Savings');
+      expect(names[0]).toContain('Update the balance');
+      expect(names[0]).not.toContain('Correct balance');
+      expect(buttonNamed(root(fixture), 'Update the balance').textContent).toContain('Savings');
+    });
+
+    it('stays in More actions on an account with no Update the balance', async () => {
+      const fixture = await render({ accounts: [NORTHBANK] });
+      expect(buttonNamed(root(fixture), 'Correct balance').textContent).toContain('Northbank');
     });
 
     it('is not offered to a viewer', async () => {

@@ -189,17 +189,20 @@
                     <span class="visually-hidden">{{ account.name }}</span>
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    class="row-menu-item"
-                    [disabled]="busyId() === account.id"
-                    (click)="choose(menu, correctBalanceRequested, account)"
-                  >
-                    {{ 'accounts.correctBalance' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                </li>
+                <!-- A hand-kept row already shows "Update the balance", which opens the same form. -->
+                @if (shown !== 'hand' || !actionsOf(account.type).updateBalance) {
+                  <li>
+                    <button
+                      type="button"
+                      class="row-menu-item"
+                      [disabled]="busyId() === account.id"
+                      (click)="choose(menu, correctBalanceRequested, account)"
+                    >
+                      {{ 'accounts.correctBalance' | t }}
+                      <span class="visually-hidden">{{ account.name }}</span>
+                    </button>
+                  </li>
+                }
                 <li>
                   <button
                     type="button"

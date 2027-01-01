@@ -12,6 +12,7 @@ import 'package:nightjar/features/transactions/data/plan_link_repository.dart' s
 import 'package:nightjar/features/transactions/domain/requests.dart' show maxTagLength;
 import 'package:nightjar/features/transactions/domain/transaction.dart' show LedgerQuery;
 import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/grouped_row.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -254,6 +255,7 @@ class _RenameDialogState extends State<_RenameDialog> {
         autofocus: true,
         autocorrect: false,
         maxLength: maxTagLength,
+        buildCounter: nearLimitCounter,
         decoration: InputDecoration(labelText: l.tags_name),
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),

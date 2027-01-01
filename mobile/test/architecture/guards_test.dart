@@ -29,6 +29,22 @@ void main() {
     );
   });
 
+  test('every field with a maxLength counts only near the limit, or draws no counter', () {
+    // A bare maxLength draws "0/80" under the field from the first keystroke (nearLimitCounter).
+    final bare = <String>[
+      for (final entry in sources.entries)
+        for (final field in RegExp(r'\bmaxLength\s*:[^\n]*\n').allMatches(entry.value))
+          if (!RegExp(r'buildCounter\s*:|counterText\s*:').hasMatch(
+            entry.value.substring(
+              (field.start - 600).clamp(0, entry.value.length),
+              (field.end + 600).clamp(0, entry.value.length),
+            ),
+          ))
+            '${entry.key}:${field.start}',
+    ];
+    expect(bare, isEmpty, reason: 'pass buildCounter: nearLimitCounter');
+  });
+
   test("the token's storage key appears only in TokenStore", () {
     expect(offending(RegExp('bearer_token'), except: {'lib/core/auth/token_store.dart'}), isEmpty);
   });

@@ -17,6 +17,7 @@ import 'package:nightjar/features/goals/domain/goal.dart';
 import 'package:nightjar/features/transactions/data/transactions_repository.dart';
 import 'package:nightjar/features/transactions/domain/requests.dart';
 import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
 
@@ -324,6 +325,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
               TextFormField(
                 controller: _note,
                 maxLength: 500,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(
                   labelText: l.transfers_note,
                   helperText: l.transfers_noteHint,

@@ -11,6 +11,7 @@ import 'package:nightjar/features/connect/presentation/back_to_connect.dart';
 import 'package:nightjar/features/household/domain/currencies.dart';
 import 'package:nightjar/features/household/presentation/section_card.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
@@ -212,6 +213,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         autocorrect: false,
         textCapitalization: TextCapitalization.characters,
         maxLength: 3,
+        buildCounter: nearLimitCounter,
         decoration: InputDecoration(
           labelText: l.setup_baseCurrency,
           helperText: l.setup_baseCurrencyHint,

@@ -25,6 +25,7 @@ import 'package:nightjar/features/assets/presentation/money_moved_section.dart';
 import 'package:nightjar/features/assets/presentation/value_history_card.dart';
 import 'package:nightjar/features/bank/presentation/bank_check_text.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -843,6 +844,7 @@ class _AddHoldingSheetState extends ConsumerState<_AddHoldingSheet> {
           TextFormField(
             controller: _name,
             maxLength: 100,
+            buildCounter: nearLimitCounter,
             decoration: InputDecoration(labelText: l.assets_invest_name),
           ),
         ],

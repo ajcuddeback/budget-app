@@ -744,7 +744,9 @@ the sections above differently, and why:
   accounts and the connections. When every one is held it is disabled with the first reason, as
   Banks words it.
 - **The rarer row actions stay in the row's *More actions* menu**: Edit, Correct balance, Archive,
-  Delete, and Import for a type whose row has no *Import a statement* pill. *Pay this card* opens the
+  Delete, and Import for a type whose row has no *Import a statement* pill. Correct balance is left
+  out of the menu where the row already shows *Update the balance* (a hand-kept savings or cash
+  account), since both open the same form; web and phone alike. *Pay this card* opens the
   card's page with Pay from open (`?pay=` with the card's own id, so no source is preselected).
 - **A card's usage bar and the household's cards-with-a-limit line (#64) stay**, under the card's
   row and under the groups. The per-type and per-currency subtotals are gone: the currency card is

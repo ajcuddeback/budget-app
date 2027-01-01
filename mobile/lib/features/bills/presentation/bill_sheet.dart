@@ -21,6 +21,7 @@ import 'package:nightjar/features/debt/data/debt_repository.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
 import 'package:nightjar/features/debt/presentation/debt_formats.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/pay_link.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -533,6 +534,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         TextFormField(
           controller: _debtName,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.debt_field_name),
         ),
         fieldGap,
@@ -742,6 +744,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         TextFormField(
           controller: _name,
           maxLength: 80,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.bills_name, helperText: l.bills_nameHint),
           validator: (value) => (value ?? '').trim().isEmpty ? l.validation_required : null,
         ),

@@ -88,6 +88,11 @@ Semantics labels on every interactive widget. Respect the platform text scale â€
 large type must still be able to read their balance, so no fixed-height rows that clip. Contrast
 meets WCAG AA, same as the web client. Tap targets at least 48dp.
 
+A field with a `maxLength` passes `buildCounter: nearLimitCounter` (`shared/widgets/field_counter.dart`):
+the limit is still enforced, but the *"78/80"* counter appears only within ten characters of it, and
+never on a field of ten or fewer (a currency code, the last four digits). A bare `maxLength` draws
+*"0/80"* under every field; `test/architecture/guards_test.dart` refuses one.
+
 ## Testing
 
 - `flutter_test` for widgets and providers; `mocktail` for doubles; `integration_test` for the

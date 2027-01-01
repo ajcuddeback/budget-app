@@ -143,6 +143,23 @@ describe('PayACardComponent', () => {
     expect(submitted[0]?.cards).toEqual([{ accountId: 'citi', amount: '120.25' }]);
   });
 
+  it('says Card once for a single card, and numbers the rows once there are more', async () => {
+    const { root, fixture } = await render();
+
+    expect(root.querySelector('.pay-row > legend')).toBeNull();
+    expect(root.querySelector('label[for="pay-a-card-card-0"]')?.textContent?.trim()).toBe('Card');
+
+    Array.from(root.querySelectorAll('button'))
+      .find((b) => /Add another card/.test(b.textContent ?? ''))!
+      .click();
+    fixture.detectChanges();
+
+    const legends = Array.from(root.querySelectorAll('.pay-row > legend')).map((one) =>
+      one.textContent?.trim(),
+    );
+    expect(legends).toEqual(['Card 1', 'Card 2']);
+  });
+
   it('pays a lump sum: up to five rows, one source, one date, and shows the total', async () => {
     const { root, fixture, submitted } = await render();
 

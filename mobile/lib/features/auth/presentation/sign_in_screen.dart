@@ -10,6 +10,7 @@ import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/connect/data/setup_status.dart';
 import 'package:nightjar/features/connect/presentation/auth_card.dart';
 import 'package:nightjar/features/connect/presentation/back_to_connect.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
 /// Email, password, and a name for this phone (authentication-and-households.md, Sign in), in the
@@ -136,6 +137,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               TextField(
                 controller: _label,
                 maxLength: maximumDeviceLabelLength,
+                buildCounter: nearLimitCounter,
                 maxLengthEnforcement: MaxLengthEnforcement.enforced,
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(

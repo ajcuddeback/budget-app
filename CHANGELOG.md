@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tidier screens**: buttons in the same order, no doubled labels, and no green tick when you went over.
+
 ## [0.12.0] - 2027-01-01
 
 ### What's new

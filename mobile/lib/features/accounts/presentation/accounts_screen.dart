@@ -200,7 +200,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           RowAction(_Action.unarchive, Icons.unarchive_outlined, l.accounts_unarchive)
         else ...[
           RowAction(_Action.edit, Icons.edit_outlined, l.accounts_edit),
-          RowAction(_Action.correctBalance, Icons.balance, l.accounts_correctBalance),
+          // A hand-kept savings or cash row already shows Update the balance, the same sheet.
+          if (account.bank != null || !handActions(account.type).updateBalance)
+            RowAction(_Action.correctBalance, Icons.balance, l.accounts_correctBalance),
           RowAction(_Action.archive, Icons.archive_outlined, l.accounts_archive),
         ],
         if (deletable)

@@ -194,14 +194,14 @@
       </div>
     }
 
-    <div class="dialog-actions">
-      <button type="button" class="btn btn-secondary" (click)="closed.emit()">
-        {{ 'common.cancel' | t }}
-      </button>
+    <div class="cluster dialog-actions">
       <!-- While a conflict is unresolved this would send the version the server has already
            rejected. The two choices in the alert above are the way forward, so this is not it. -->
       <button type="submit" class="btn btn-primary" [disabled]="busy() || conflict() !== null">
         {{ (busy() ? 'common.saving' : 'accounts.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
       </button>
     </div>
   </form>

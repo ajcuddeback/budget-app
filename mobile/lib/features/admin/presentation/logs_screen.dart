@@ -13,6 +13,7 @@ import 'package:nightjar/features/admin/data/logs_repository.dart';
 import 'package:nightjar/features/admin/domain/logs.dart';
 import 'package:nightjar/features/household/presentation/section_card.dart';
 import 'package:nightjar/features/insights/data/csv_export.dart' show ShareOutcome;
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
@@ -409,6 +410,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 child: TextField(
                   controller: _search,
                   maxLength: logSearchMaxLength,
+                  buildCounter: nearLimitCounter,
                   autocorrect: false,
                   enableSuggestions: false,
                   textInputAction: TextInputAction.search,

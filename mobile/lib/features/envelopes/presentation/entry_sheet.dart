@@ -15,6 +15,7 @@ import 'package:nightjar/features/accounts/presentation/account_choice.dart';
 import 'package:nightjar/features/envelopes/data/envelopes.dart';
 import 'package:nightjar/features/envelopes/domain/envelope.dart';
 import 'package:nightjar/features/envelopes/domain/requests.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -221,6 +222,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
               TextFormField(
                 controller: _payee,
                 maxLength: 80,
+                buildCounter: nearLimitCounter,
                 autocorrect: false,
                 decoration: InputDecoration(
                   labelText: l.envelopes_payee,
@@ -242,6 +244,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
               TextFormField(
                 controller: _note,
                 maxLength: 500,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(
                   labelText: l.envelopes_note,
                   helperText: l.envelopes_optional,

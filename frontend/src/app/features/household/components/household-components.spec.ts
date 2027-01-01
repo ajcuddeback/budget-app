@@ -257,6 +257,16 @@ describe('InviteDialogComponent', () => {
     expect(root.textContent).toContain("can see the household's money, but not change it");
   });
 
+  it('puts Create the link first and Cancel after it, as every other dialog does', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const order = Array.from(root.querySelectorAll('.dialog-actions button')).map((button) =>
+      button.getAttribute('type'),
+    );
+    expect(order).toEqual(['submit', 'button']);
+  });
+
   it('refuses a bad email, and otherwise emits a trimmed request with the chosen role', async () => {
     const fixture = await render();
     const root = fixture.nativeElement as HTMLElement;

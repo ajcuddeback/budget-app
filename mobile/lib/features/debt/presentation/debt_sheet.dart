@@ -16,6 +16,7 @@ import 'package:nightjar/features/debt/domain/requests.dart';
 import 'package:nightjar/features/debt/domain/terms.dart';
 import 'package:nightjar/features/debt/presentation/debt_formats.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/month_picker.dart';
 import 'package:nightjar/shared/widgets/pay_link.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
@@ -306,6 +307,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         TextFormField(
           controller: _name,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(
             labelText: l.debt_field_name,
             helperText: l.debt_field_nameHint,
@@ -331,6 +333,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         TextFormField(
           controller: _servicer,
           maxLength: 80,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(
             labelText: l.debt_field_servicer,
             helperText: l.debt_field_servicerHint,
@@ -484,6 +487,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           TextFormField(
             controller: _currency,
             maxLength: 3,
+            buildCounter: nearLimitCounter,
             textCapitalization: TextCapitalization.characters,
             autocorrect: false,
             decoration: InputDecoration(

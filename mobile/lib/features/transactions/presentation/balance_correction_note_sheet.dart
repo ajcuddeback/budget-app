@@ -4,6 +4,7 @@ import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
 import 'package:nightjar/features/transactions/data/transactions_repository.dart';
 import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
@@ -61,6 +62,7 @@ class _NoteSheetState extends ConsumerState<BalanceCorrectionNoteSheet> {
         TextFormField(
           controller: _note,
           maxLength: 500,
+          buildCounter: nearLimitCounter,
           maxLines: null,
           decoration: InputDecoration(labelText: l.transactions_note),
         ),

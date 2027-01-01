@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/errors/error_text.dart';
 import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/features/check_in/data/check_in_repository.dart';
 import 'package:nightjar/features/check_in/domain/check_in.dart';
 import 'package:nightjar/features/check_in/domain/requests.dart';
@@ -377,15 +378,40 @@ void main() {
 
       expect(find.textContaining("Step 1 of 4 · What's new · "), findsOneWidget);
       final marks = tester.widgetList<StepMark>(find.byType(StepMark)).toList();
-      // Four pills, then the open step's own mark.
-      expect(marks.take(4).map((m) => m.done), [true, false, false, true]);
+      // Four pills, then the open step's own mark. Next week is answered but went $8.99 over, so
+      // it keeps its number rather than a green tick, and is still said to be done.
+      expect(marks.take(4).map((m) => m.done), [true, false, false, false]);
       expect(marks.take(4).map((m) => m.current), [true, false, false, false]);
       expect(find.bySemanticsLabel("What's new, done"), findsOneWidget);
+      expect(find.bySemanticsLabel('Next week, done'), findsOneWidget);
 
       await tapVisible(tester, find.text('Categorize').first);
 
       expect(find.textContaining('Step 2 of 4 · Categorize · '), findsOneWidget);
       expect(find.text('3 charges need a category'), findsOneWidget);
+    });
+
+    test('a done week is ticked only when it did not go over', () {
+      CheckInStep next(String? surplus, {bool answered = true}) => CheckInStep(
+        step: StepName.nextWeek,
+        answered: answered,
+        questions: 0,
+        answeredCount: 0,
+        items: const [],
+        figures: Figures(
+          weekSpending: Money.fromWire('100.0000', 'USD'),
+          base: Money.fromWire('500.0000', 'USD'),
+          basePerDay: Money.fromWire('71.4300', 'USD'),
+          surplusAllocatable: true,
+          soFar: false,
+          surplus: surplus == null ? null : Money.fromWire(surplus, 'USD'),
+        ),
+      );
+      expect(next('63.0000').doneWell, isTrue);
+      expect(next('0.0000').doneWell, isTrue);
+      expect(next(null).doneWell, isTrue);
+      expect(next('-40.0000').doneWell, isFalse);
+      expect(next('63.0000', answered: false).doneWell, isFalse);
     });
 
     testWidgets("step 1's card says what its answer does, and then what was said", (tester) async {
