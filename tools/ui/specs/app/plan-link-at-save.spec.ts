@@ -20,7 +20,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  *   charge rule or the payee's name, never by amount alone. On Add spending a suggestion is one
  *   line, "Pays the … bill · Suggested", with Change; Change opens the field, which says why under
  *   it. The person's own choice, "Not linked" too, is never changed for them.
- * - **Mark paid and Received offer a transaction already recorded first** when the server points
+ * - **Mark paid and Mark received offer a transaction already recorded first** when the server points
  *   at one, so a payment typed in or imported is not recorded twice.
  * - **A bill and an envelope rule each other out**, and a link is sent on the save, with no amount
  *   of its own.
@@ -377,7 +377,7 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.noOverflow();
 
       await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
-      await dialog.getByRole('button', { name: 'Record it' }).click();
+      await dialog.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Marked paid' })).toBeVisible();
       const put = calls.find(
         (call) => call.method === 'PUT' && call.path.includes('/occurrences/'),
@@ -402,7 +402,7 @@ for (const theme of ['light', 'dark'] as const) {
         .click();
       const first = page.getByRole('dialog');
       await first.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
-      await first.getByRole('button', { name: 'Record it' }).click();
+      await first.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Marked paid' })).toBeVisible();
 
       await cleanerRow(page)
@@ -417,7 +417,7 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.shot(`bills-mark-paid-last-used-${theme}`);
       expect(await ui.a11y(`mark paid, last used chosen, ${theme}`)).toBe(0);
       await ui.noOverflow();
-      await dialog.getByRole('button', { name: 'Record it' }).click();
+      await dialog.getByRole('button', { name: 'Save' }).click();
       await expect.poll(() => puts().length).toBe(2);
       ui.noErrors();
     });
@@ -448,7 +448,7 @@ for (const theme of ['light', 'dark'] as const) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText('Add an account to record this payment');
       await expect(dialog.getByRole('link', { name: 'Add an account' })).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Record it' })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Save' })).toHaveCount(0);
       await ui.shot(`bills-mark-paid-no-account-${theme}`);
       expect(await ui.a11y(`mark paid, no account, ${theme}`)).toBe(0);
       ui.noErrors();
@@ -478,7 +478,7 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.shot(`bills-mark-paid-recorded-new-${theme}`);
       await kept.check();
 
-      await dialog.getByRole('button', { name: 'Mark bill paid' }).click();
+      await dialog.getByRole('button', { name: 'Save' }).click();
       await expect(
         page.getByRole('status').filter({ hasText: 'Linked. The bill is marked paid.' }),
       ).toBeVisible();
@@ -644,7 +644,7 @@ test.describe('the weekly check-in, an overdue bill', () => {
       await ui.noOverflow();
 
       await panel.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
-      await panel.getByRole('button', { name: 'Record it' }).click();
+      await panel.getByRole('button', { name: 'Save' }).click();
 
       await expect(page.getByText('Paid from Everyday Checking.')).toBeVisible();
       expect(sent[0]).toMatchObject({

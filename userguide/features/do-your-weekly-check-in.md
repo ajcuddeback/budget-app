@@ -47,7 +47,7 @@ a goal, you still make that payment or move that money at your bank.
 
    A bill that's past its date and hasn't been marked paid is asked about too, under **Not marked
    paid**, with **Mark paid**, **Skip this month** and **Leave it**. **Mark paid** asks how it was
-   paid, the same as on **Budget**: choose the account in **Paid from** and select **Record it**, or
+   paid, the same as on **Budget**: choose the account in **Paid from** and select **Save**, or
    select **Use a transaction already recorded** and pick the payment. If you have no accounts, it
    says **Add an account to record this payment.** Like your other answers, it's kept as you go and takes effect when you finish the check-in.
 
@@ -58,7 +58,7 @@ a goal, you still make that payment or move that money at your bank.
    ![Step 1, What's new: the Council tax bill under Not marked paid, after Mark paid was selected, with a Paid from list showing Choose an account, a dimmed Record it button and a Use a transaction already recorded button.](../images/do-your-weekly-check-in--overdue-mark-paid.png)
 
    **For your information** lists the paychecks due this week. There's nothing to answer there. Each one you haven't marked received
-   yet has a **Mark received** button. It's the same as **Received** on **Budget**: enter
+   yet has a **Mark received** button. It's the same as **Mark received** on **Budget**: enter
    what arrived, and it counts straight away, without waiting for you to finish. When a deposit
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
    received just says so.
@@ -77,7 +77,7 @@ a goal, you still make that payment or move that money at your bank.
    says **In Everyday Checking**. To take the money back out, select **Undo** on **Budget**.
 
    Paychecks you marked received before this update didn't add money. On **Budget**, select
-   **Undo**, then mark them **Received** again.
+   **Undo**, then select **Mark received** again.
 
 4. In **Categorize**, choose a category for each charge.
 

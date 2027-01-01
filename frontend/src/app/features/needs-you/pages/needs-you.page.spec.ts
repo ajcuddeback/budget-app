@@ -264,7 +264,7 @@ describe('NeedsYouPage', () => {
       await settle(fixture);
 
       expect(writes(http).map((one) => one.request.url)).toEqual(['/api/bank-matches/q1/answer']);
-      expect(button(root, "It's paid").disabled).toBe(true);
+      expect(button(root, 'Mark paid').disabled).toBe(true);
     });
   });
 
@@ -691,7 +691,7 @@ describe('NeedsYouPage', () => {
       open('MEMBER', needsYouRoutes({ '/api/bills': billsPage(bills), ...over }));
 
     async function markGymPaid(made: Awaited<ReturnType<typeof kept>>) {
-      button(made.root, "It's paid").click();
+      button(made.root, 'Mark paid').click();
       await serve(made.fixture, made.http, { [GYM_CANDIDATES]: candidates() });
       made.http.expectOne({ method: 'PUT', url: GYM_OCCURRENCE }).flush(PAID);
       await serve(made.fixture, made.http, needsYouRoutes());
@@ -716,10 +716,10 @@ describe('NeedsYouPage', () => {
       expect(text(root)).toContain("Your bank can't see this loan. Was due Nov 2, 2026.");
     });
 
-    it("It's paid records it as Bills' Mark paid does, from the account the bill names (rule 13)", async () => {
+    it("Mark paid records it as Bills' Mark paid does, from the account the bill names (rule 13)", async () => {
       const { fixture, http, root } = await kept();
 
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       const looked = await serve(fixture, http, { [GYM_CANDIDATES]: candidates() });
       expect(looked).toEqual([GYM_CANDIDATES]);
       const write = http.expectOne({ method: 'PUT', url: GYM_OCCURRENCE });
@@ -739,14 +739,14 @@ describe('NeedsYouPage', () => {
       expect(text(root)).not.toContain('Kept by hand · Gym');
     });
 
-    it("It's paid on a debt's bill opens Mark paid, so the debt is the person's to say", async () => {
+    it("Mark paid on a debt's bill opens Mark paid, so the debt is the person's to say", async () => {
       const loan = keptBill('gym', 'Car loan', [due('2026-11-22')], {
         debtId: 'deb-car',
         debtName: 'Car',
       });
       const { fixture, http, root } = await kept([loan]);
 
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       // The sheet reads what it offers, as it does on Bills.
       await serve(fixture, http, needsYouRoutes({ [GYM_CANDIDATES]: candidates() }));
 
@@ -764,7 +764,7 @@ describe('NeedsYouPage', () => {
         debtName: 'Car',
       });
       const { fixture, http, root } = await kept([loan]);
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       await serve(fixture, http, needsYouRoutes({ [GYM_CANDIDATES]: candidates() }));
 
       root.querySelector<HTMLButtonElement>('dialog button[type=submit]')!.click();
@@ -779,7 +779,7 @@ describe('NeedsYouPage', () => {
       expect(text(root)).not.toContain('Car loan marked paid.');
     });
 
-    it("It's paid with no account to record from opens Mark paid and writes nothing", async () => {
+    it('Mark paid with no account to record from opens Mark paid and writes nothing', async () => {
       const { fixture, http, root } = await kept([
         keptBill('gym', 'Gym', [due('2026-11-22')], {
           paidFromAccountId: null,
@@ -787,7 +787,7 @@ describe('NeedsYouPage', () => {
         }),
       ]);
 
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       // The sheet reads what it offers, as it does on Bills.
       await serve(fixture, http, needsYouRoutes({ [GYM_CANDIDATES]: candidates() }));
 
@@ -796,7 +796,7 @@ describe('NeedsYouPage', () => {
       expect(writes(http)).toEqual([]);
     });
 
-    it("It's paid with the payment already recorded offers that row, and writes nothing", async () => {
+    it('Mark paid with the payment already recorded offers that row, and writes nothing', async () => {
       const { fixture, http, root } = await kept();
       const row = {
         id: 'tx-gym',
@@ -810,7 +810,7 @@ describe('NeedsYouPage', () => {
         suggestedBy: { kind: 'PAYEE' },
       };
 
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       await serve(fixture, http, needsYouRoutes({ [GYM_CANDIDATES]: candidates([row as never]) }));
 
       expect(root.querySelector('dialog')).not.toBeNull();
@@ -857,7 +857,7 @@ describe('NeedsYouPage', () => {
     it("shows the server's refusal and reads the bills again", async () => {
       const { fixture, http, root } = await kept();
 
-      button(root, "It's paid").click();
+      button(root, 'Mark paid').click();
       await serve(fixture, http, { [GYM_CANDIDATES]: candidates() });
       reply(http.expectOne({ method: 'PUT', url: GYM_OCCURRENCE }), refuse(409, 'conflict'));
       const reads = await serve(fixture, http, needsYouRoutes({ '/api/bills': billsPage([GYM]) }));
@@ -1069,8 +1069,8 @@ describe('NeedsYouPage', () => {
       [
         'kept by hand',
         { '/api/bills': billsPage([GYM]) },
-        "It's paid",
-        "'It's paid' takes £45.00 from Current.",
+        'Mark paid',
+        "'Mark paid' takes £45.00 from Current.",
       ],
       [
         'kept by hand paying a debt',
@@ -1079,8 +1079,8 @@ describe('NeedsYouPage', () => {
             keptBill('loan', 'Car loan', [due('2026-11-22')], { debtId: 'd', debtName: 'Car' }),
           ]),
         },
-        "It's paid",
-        "'It's paid' opens Mark paid, so you can say whether it pays down Car.",
+        'Mark paid',
+        "'Mark paid' opens the form, so you can say whether it pays down Car.",
       ],
       [
         'kept by hand with no account',
@@ -1089,7 +1089,7 @@ describe('NeedsYouPage', () => {
             keptBill('gym', 'Gym', [due('2026-11-22')], { paidFromAccountId: null }),
           ]),
         },
-        "It's paid",
+        'Mark paid',
         "You'll choose the account it came from.",
       ],
       [
@@ -1218,7 +1218,7 @@ describe('NeedsYouPage', () => {
       const { root } = await open('VIEWER', everything());
 
       expect(text(root)).not.toContain('No new money is recorded.');
-      expect(text(root)).not.toContain("'It's paid' takes");
+      expect(text(root)).not.toContain("'Mark paid' takes");
     });
 
     it('still has the link to sort the rows, and nothing was written', async () => {

@@ -4,7 +4,7 @@ A bonus, a tax refund, a gift, car registration, a vet visit: money that arrives
 on one date. Add it as **One time** and it counts in that month and no other.
 
 Like every income source and bill, a one-time item is a **plan**. Adding it moves no money. Money
-moves when you mark it **Received** or **Paid**, [below](#when-it-arrives-or-you-pay-it).
+moves when you select **Mark received** or **Mark paid**, [below](#when-it-arrives-or-you-pay-it).
 
 ## Before you start
 
@@ -37,7 +37,7 @@ add or change one.
 
 7. Choose the account it lands in, in **Account it lands in**.
 
-   Optional. With an account chosen, marking the income **Received** can add the money to it.
+   Optional. With an account chosen, marking the income received can add the money to it.
 
    ![The Add an income source window with Tax refund, 840 and How often set to One time. One Date box replaces the day boxes, and there is no Hourly choice.](../images/add-a-one-time-income-or-bill--income-form.png)
 
@@ -107,11 +107,11 @@ Two sources that repeat, such as two paychecks, can't share a name. Give them di
 
 ## When it arrives or you pay it
 
-**Received** and **Mark paid** work as they do for any other item.
+**Mark received** and **Mark paid** work as they do for any other item.
 
 For income:
 
-1. Select **Received** on the item's row.
+1. Select **Mark received** on the item's row.
 
    ![The Tax refund with its Received button.](../images/add-a-one-time-income-or-bill--mark-received.png)
 
@@ -126,7 +126,7 @@ For income:
 
    ![The Tax refund window: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and 840 in Amount that arrived.](../images/add-a-one-time-income-or-bill--received-dialog.png)
 
-4. Select **Received**.
+4. Select **Mark received**.
 
    The row says **Received** and the date, and the account's balance goes up by the amount. Its
    **More** says **In Everyday Checking**, and has **Undo**, which puts the paycheck back to the plan
@@ -164,7 +164,7 @@ The **Add an income source** and **Add a bill** screens have the same **How ofte
 
 ![The Add a bill screen in the app with How often set to One time and a single Date.](../images/add-a-one-time-income-or-bill--phone-bill-form.png)
 
-On the **Budget** tab, the item has the **One time** tag, and **Received** or **Mark paid** below it.
+On the **Budget** tab, the item has the **One time** tag, and **Mark received** or **Mark paid** below it.
 
 ![The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.](../images/add-a-one-time-income-or-bill--phone-budget.png)
 

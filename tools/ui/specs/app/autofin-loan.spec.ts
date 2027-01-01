@@ -102,7 +102,7 @@ test.describe('the AutoFin loan (0.8.2)', () => {
     await panel.getByRole('button', { name: 'Another date' }).click();
     await expect(panel.getByRole('radio')).toHaveCount(3);
     await panel.getByRole('button', { name: 'Only the nearest dates' }).click();
-    await panel.getByRole('button', { name: 'Mark bill paid' }).click();
+    await panel.getByRole('button', { name: 'Mark paid' }).click();
 
     const link = calls.find((call) => call.path === '/api/transactions/txn-0010/plan-link');
     expect(link?.body).toEqual({
@@ -181,7 +181,7 @@ test.describe('a payment that may already be on the loan (0.8.3)', () => {
     expect(await ui.a11y('the link card, may already be on the loan')).toBe(0);
     await ui.noOverflow();
 
-    await panel.getByRole('button', { name: 'Mark bill paid' }).click();
+    await panel.getByRole('button', { name: 'Mark paid' }).click();
 
     await expect(page.getByText("We'll ask you in Needs you about the loan.")).toBeVisible();
     expect(sent).toEqual([

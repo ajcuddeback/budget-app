@@ -50,7 +50,7 @@ const billNamed = (page: Page, name: string) =>
 
 /**
  * Salary's paycheck still to come in, under Coming in (Redesign A): rows are ordered by date
- * across every source now, so the source is named rather than taken as the first. Received is
+ * across every source now, so the source is named rather than taken as the first. Mark received is
  * the paycheck row's one control in the open; everything else is under its More.
  */
 const firstPaycheck = (page: Page) =>
@@ -58,7 +58,7 @@ const firstPaycheck = (page: Page) =>
     .getByRole('region', { name: 'Coming in', exact: true })
     .getByRole('listitem')
     .filter({ has: page.getByText('Salary', { exact: true }) })
-    .filter({ has: page.getByRole('button', { name: /^Received/ }) })
+    .filter({ has: page.getByRole('button', { name: /^Mark received/ }) })
     .first();
 
 async function markPaid(page: Page, ui: Ui, tag: string) {
@@ -71,7 +71,7 @@ async function markPaid(page: Page, ui: Ui, tag: string) {
   await sheet(page).getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
   await expect(offer(page)).toContainText('from the bank on');
   await check(page, ui, `bank-row-mark-paid-${tag}`);
-  await sheet(page).getByRole('button', { name: 'Record it' }).click();
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
   expect(await written(calls, /\/occurrences\//)).toMatchObject({
     status: 'PAID',
     paidFromAccountId: 'acc-0001',
@@ -84,10 +84,10 @@ async function markPaid(page: Page, ui: Ui, tag: string) {
 async function paycheck(page: Page, ui: Ui, tag: string) {
   const { calls } = await start(page);
   await page.goto('/bills');
-  await firstPaycheck(page).getByRole('button', { name: /^Received/ }).click();
+  await firstPaycheck(page).getByRole('button', { name: /^Mark received/ }).click();
   await expect(offer(page)).toContainText('DEPOSIT 8841');
   await check(page, ui, `bank-row-paycheck-${tag}`);
-  await sheet(page).getByRole('button', { name: 'Received' }).click();
+  await sheet(page).getByRole('button', { name: 'Mark received' }).click();
   expect(await written(calls, /\/paychecks\//)).toEqual({
     receivedAmount: '3200',
     bankMatchToken: 'match-0',
@@ -231,7 +231,7 @@ test.describe('bank rows, the other ways', () => {
       expect(calls.filter((call) => call.method === 'PUT')).toEqual([]);
       // Recording a new one is still a choice.
       await sheet(page).getByLabel('Record a new one').check();
-      await sheet(page).getByRole('button', { name: 'Record it' }).click();
+      await sheet(page).getByRole('button', { name: 'Save' }).click();
       const body = await written(calls, /\/occurrences\//);
       expect(body['bankMatchToken']).toBeUndefined();
       expect(body['bankRowsDeclined']).toBe(true);
@@ -249,9 +249,9 @@ test.describe('bank rows, the other ways', () => {
       }),
     );
     await page.goto('/bills');
-    await firstPaycheck(page).getByRole('button', { name: /^Received/ }).click();
+    await firstPaycheck(page).getByRole('button', { name: /^Mark received/ }).click();
     await expect(offer(page)).toContainText('DEPOSIT 8841');
-    await sheet(page).getByRole('button', { name: 'Received' }).click();
+    await sheet(page).getByRole('button', { name: 'Mark received' }).click();
     await expect(sheet(page).getByRole('alert')).toContainText('The bank rows changed.');
     await expect
       .poll(() => bank.filter((call) => call.path === '/api/bank-candidates').length)

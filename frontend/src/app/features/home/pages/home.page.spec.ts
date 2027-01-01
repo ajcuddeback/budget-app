@@ -484,7 +484,7 @@ describe('HomePage', () => {
       });
       const { fixture, http, root } = await render('OWNER', routes);
 
-      buttonNamed(root, "It's paid")!.click();
+      buttonNamed(root, 'Mark paid')!.click();
       await serve(fixture, http, routes);
       const write = http.expectOne({ method: 'PUT', url: '/api/bills/gym/occurrences/2026-11-30' });
       expect(write.request.body).toEqual({

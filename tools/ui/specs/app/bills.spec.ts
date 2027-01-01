@@ -387,7 +387,7 @@ test.describe('bills and income, as an owner', () => {
     await ui.shot('bills-mark-paid-choice');
     expect(await ui.a11y('the Mark paid choice')).toBe(0);
     await choice.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
-    await choice.getByRole('button', { name: 'Record it' }).click();
+    await choice.getByRole('button', { name: 'Save' }).click();
 
     await expect
       .poll(() =>
@@ -438,7 +438,7 @@ test.describe('bills and income, as an owner', () => {
     await page.goto('/bills');
 
     const paycheck = incomeNamed(page, 'Salary').first();
-    await paycheck.getByRole('button', { name: /^Received/ }).click();
+    await paycheck.getByRole('button', { name: /^Mark received/ }).click();
 
     // Pre-filled with the plan figure: the number somebody is confirming or correcting.
     const dialog = page.getByRole('dialog');
@@ -447,7 +447,7 @@ test.describe('bills and income, as an owner', () => {
     await amount.fill('3150.00');
     await ui.shot('bills-paycheck-received-dialog');
     expect(await ui.a11y('the received dialog')).toBe(0);
-    await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Mark received', exact: true }).click();
 
     await expect
       .poll(() => calls.some((call) => call.method === 'PUT' && call.path.includes('/paychecks/')))
@@ -556,11 +556,11 @@ test.describe('bills and income, as an owner', () => {
     // The amount alone, so the server refuses to turn later hourly pay fixed.
     expect(patch).not.toHaveProperty('payKind');
 
-    // Received: what arrived, opened on what was recorded rather than on the plan.
-    await paycheck.getByRole('button', { name: /^Received/ }).click();
+    // Mark received: what arrived, opened on what was recorded rather than on the plan.
+    await paycheck.getByRole('button', { name: /^Mark received/ }).click();
     const receive = page.getByRole('dialog');
     await receive.getByLabel('Amount that arrived').fill('3150.00');
-    await receive.getByRole('button', { name: 'Received', exact: true }).click();
+    await receive.getByRole('button', { name: 'Mark received', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // The row's More may still be open from before; open it only if it is not.
     const more = paycheck.locator('details.row-more');
@@ -577,7 +577,7 @@ test.describe('bills and income, as an owner', () => {
     expect(await ui.a11y('the change received dialog')).toBe(0);
     // The amount alone: the deposit it recorded is amended where it is, never recorded again.
     await again.getByLabel('Amount that arrived').fill('3160.00');
-    await again.getByRole('button', { name: 'Received', exact: true }).click();
+    await again.getByRole('button', { name: 'Mark received', exact: true }).click();
     await expect.poll(() => calls.filter((call) => call.method === 'PUT').length).toBe(2);
     expect(calls.filter((call) => call.method === 'PUT')[1].body).toEqual({
       receivedAmount: '3160.00',
@@ -671,7 +671,7 @@ test.describe('bills and income, as a viewer', () => {
     await expect(page.locator('body')).toContainText('$25.90');
     await expect(page.getByRole('button', { name: /Mark paid/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Add a bill/ })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Add a paycheck|^Received/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Add a paycheck|^Mark received/ })).toHaveCount(0);
     // Owed is a balance and reads the same for everybody; it is not part of the subtraction.
     await expect(page.getByRole('region', { name: 'Owed' })).toContainText('$26,480.00');
 

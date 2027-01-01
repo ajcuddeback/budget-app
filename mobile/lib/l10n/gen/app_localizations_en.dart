@@ -4706,7 +4706,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bills_income_receive => 'Received';
+  String get bills_income_receive => 'Mark received';
 
   @override
   String get bills_income_receiveNoAccount =>
@@ -5071,14 +5071,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_phone_useDepositNone => 'No unlinked deposits near this date.';
 
   @override
-  String get bills_recordIt => 'Record it';
+  String get bills_recordIt => 'Save';
 
   @override
-  String get bills_recordPayment => 'Record a payment';
+  String get bills_recordPayment => 'Mark paid';
 
   @override
   String bills_recordTitle(String name) {
-    return 'Record a payment for $name';
+    return 'Mark $name paid';
   }
 
   @override
@@ -14162,7 +14162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsYou_kept_notYet => 'Not yet';
 
   @override
-  String get needsYou_kept_paid => 'It\'s paid';
+  String get needsYou_kept_paid => 'Mark paid';
 
   @override
   String needsYou_kept_title(String amount) {
@@ -14218,12 +14218,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String needsYou_note_keptDebt(String debt) {
-    return '\'It\'s paid\' opens Mark paid, so you can say whether it pays down $debt.';
+    return '\'Mark paid\' opens the form, so you can say whether it pays down $debt.';
   }
 
   @override
   String needsYou_note_keptPaid(String amount, String account) {
-    return '\'It\'s paid\' takes $amount from $account.';
+    return '\'Mark paid\' takes $amount from $account.';
   }
 
   @override
@@ -14832,10 +14832,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planLink_linkBill => 'Mark bill paid';
+  String get planLink_linkBill => 'Mark paid';
 
   @override
-  String get planLink_linkIncome => 'Mark paycheck received';
+  String get planLink_linkIncome => 'Mark received';
 
   @override
   String planLink_linkedBill(String name, String date) {

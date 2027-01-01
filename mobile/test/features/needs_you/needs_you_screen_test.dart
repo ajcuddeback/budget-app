@@ -194,7 +194,8 @@ void main() {
       final shape = MatchShape(inbox(marked: false));
       await open(tester, bills: shape);
 
-      await tapVisible(tester, find.text('Mark paid'));
+      // The bank's question comes before the bill kept by hand, whose answer has the same name.
+      await tapVisible(tester, find.text('Mark paid').first);
       expect(shape.writes.single.$1, 'POST /api/bill-matches/q-1/mark-paid');
       expect(shape.writes.single.$2, {'billId': 'bil-0002', 'dueDate': '2026-08-01'});
     });
@@ -282,7 +283,7 @@ void main() {
   });
 
   group('kept by hand', () {
-    testWidgets("It's paid records from the bill's account, and that account's balance moves", (
+    testWidgets("Mark paid records from the bill's account, and that account's balance moves", (
       tester,
     ) async {
       var paid = false;
@@ -307,12 +308,12 @@ void main() {
         ),
       );
 
-      expect(find.text(r"'It's paid' takes $120.00 from Everyday Checking."), findsOneWidget);
+      expect(find.text(r"'Mark paid' takes $120.00 from Everyday Checking."), findsOneWidget);
       await tapVisible(
         tester,
         find.descendant(
           of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
-          matching: find.text("It's paid"),
+          matching: find.text("Mark paid"),
         ),
       );
 
@@ -331,7 +332,7 @@ void main() {
       expect(find.text(r'$2,220.00'), findsOneWidget);
     });
 
-    testWidgets("It's paid records nothing when the check for a payment already recorded fails", (
+    testWidgets("Mark paid records nothing when the check for a payment already recorded fails", (
       tester,
     ) async {
       final writes = <String>[];
@@ -348,7 +349,7 @@ void main() {
         transform: electricityByHand,
       );
 
-      await tapVisible(tester, keptAnswer("It's paid"));
+      await tapVisible(tester, keptAnswer("Mark paid"));
 
       expect(writes, isEmpty);
       expect(find.text('Electricity marked paid.'), findsNothing);
@@ -388,7 +389,7 @@ void main() {
         tester,
         find.descendant(
           of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
-          matching: find.text("It's paid"),
+          matching: find.text("Mark paid"),
         ),
       );
       await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
@@ -448,7 +449,7 @@ void main() {
           transform: (path, body) => electricityByHand(path, body, paid: paid),
         );
 
-        await tapVisible(tester, keptAnswer("It's paid"));
+        await tapVisible(tester, keptAnswer("Mark paid"));
         await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
 
         expect(writes, isEmpty);
@@ -484,7 +485,7 @@ void main() {
         transform: (path, body) => electricityByHand(path, body, paid: paid),
       );
 
-      await tapVisible(tester, keptAnswer("It's paid"));
+      await tapVisible(tester, keptAnswer("Mark paid"));
       await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
       expect(writes, isEmpty);
       expect(find.text('Electricity marked paid.'), findsOneWidget);
@@ -502,7 +503,7 @@ void main() {
           electricityByHand(path, body, extra: {'currency': 'EUR'}),
     };
     for (final MapEntry(key: name, value: transform) in notOneTap.entries) {
-      testWidgets("It's paid opens Mark paid and records nothing when $name", (tester) async {
+      testWidgets("Mark paid opens Mark paid and records nothing when $name", (tester) async {
         final writes = <String>[];
         await open(
           tester,
@@ -513,7 +514,7 @@ void main() {
           transform: transform,
         );
 
-        await tapVisible(tester, keptAnswer("It's paid"));
+        await tapVisible(tester, keptAnswer("Mark paid"));
         expect(find.text('How was Electricity paid?'), findsOneWidget);
         expect(writes, isEmpty);
       });
@@ -537,13 +538,13 @@ void main() {
       FilledButton button(Finder f) =>
           tester.widget<FilledButton>(find.ancestor(of: f, matching: find.byType(FilledButton)));
       expect(button(find.text('Same one')).onPressed, isNull);
-      await revealIn(tester, keptAnswer("It's paid"));
-      expect(button(keptAnswer("It's paid")).onPressed, isNull);
+      await revealIn(tester, keptAnswer("Mark paid"));
+      expect(button(keptAnswer("Mark paid")).onPressed, isNull);
       expect(writes, isEmpty);
 
       answering.end();
       await settle(tester);
-      expect(button(keptAnswer("It's paid")).onPressed, isNotNull);
+      expect(button(keptAnswer("Mark paid")).onPressed, isNotNull);
     });
 
     testWidgets("a debt's bill always opens Mark paid, and records nothing by itself", (
@@ -564,14 +565,14 @@ void main() {
       );
 
       expect(
-        find.text("'It's paid' opens Mark paid, so you can say whether it pays down Car loan."),
+        find.text("'Mark paid' opens the form, so you can say whether it pays down Car loan."),
         findsOneWidget,
       );
       await tapVisible(
         tester,
         find.descendant(
           of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
-          matching: find.text("It's paid"),
+          matching: find.text("Mark paid"),
         ),
       );
       expect(find.text('How was Electricity paid?'), findsOneWidget);
@@ -595,7 +596,7 @@ void main() {
         tester,
         find.descendant(
           of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
-          matching: find.text("It's paid"),
+          matching: find.text("Mark paid"),
         ),
       );
 
@@ -717,7 +718,7 @@ void main() {
 
       expect(find.text("Some questions couldn't be loaded."), findsOneWidget);
       expect(find.text('SQ *BLUE BOTTLE'), findsOneWidget);
-      expect(find.text("It's paid"), findsWidgets);
+      expect(find.text("Mark paid"), findsWidgets);
     });
   });
 
@@ -755,7 +756,7 @@ void main() {
       'Mark paid',
       'Same one',
       'Skip for good',
-      "It's paid",
+      "Mark paid",
       'Not yet',
       'Add as a bill',
       "It's a bill I have",

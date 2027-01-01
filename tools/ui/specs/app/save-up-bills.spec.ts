@@ -107,7 +107,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the Mark paid window linking the bank's transfer, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Record it' }).click();
+      await dialog.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const put = calls.find((call) => call.method === 'PUT' && call.path.includes('/bil-0007/'));
       expect(put?.path).toBe('/api/bills/bil-0007/occurrences/2026-08-30');

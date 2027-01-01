@@ -7103,7 +7103,7 @@
       }
     }
   },
-  "bills_income_receive": "Received",
+  "bills_income_receive": "Mark received",
   "@bills_income_receive": {
     "description": "Web en.json \"bills.income.receive\"."
   },
@@ -7661,15 +7661,15 @@
   "@bills_phone_useDepositNone": {
     "description": "Mobile only (l10n/mobile.en.json \"bills.phone.useDepositNone\")."
   },
-  "bills_recordIt": "Record it",
+  "bills_recordIt": "Save",
   "@bills_recordIt": {
     "description": "Web en.json \"bills.recordIt\"."
   },
-  "bills_recordPayment": "Record a payment",
+  "bills_recordPayment": "Mark paid",
   "@bills_recordPayment": {
     "description": "Web en.json \"bills.recordPayment\"."
   },
-  "bills_recordTitle": "Record a payment for {name}",
+  "bills_recordTitle": "Mark {name} paid",
   "@bills_recordTitle": {
     "description": "Web en.json \"bills.recordTitle\".",
     "placeholders": {
@@ -21701,7 +21701,7 @@
   "@needsYou_kept_notYet": {
     "description": "Web en.json \"needsYou.kept.notYet\"."
   },
-  "needsYou_kept_paid": "It's paid",
+  "needsYou_kept_paid": "Mark paid",
   "@needsYou_kept_paid": {
     "description": "Web en.json \"needsYou.kept.paid\"."
   },
@@ -21788,7 +21788,7 @@
   "@needsYou_note_keptChoose": {
     "description": "Web en.json \"needsYou.note.keptChoose\"."
   },
-  "needsYou_note_keptDebt": "'It's paid' opens Mark paid, so you can say whether it pays down {debt}.",
+  "needsYou_note_keptDebt": "'Mark paid' opens the form, so you can say whether it pays down {debt}.",
   "@needsYou_note_keptDebt": {
     "description": "Web en.json \"needsYou.note.keptDebt\".",
     "placeholders": {
@@ -21797,7 +21797,7 @@
       }
     }
   },
-  "needsYou_note_keptPaid": "'It's paid' takes {amount} from {account}.",
+  "needsYou_note_keptPaid": "'Mark paid' takes {amount} from {account}.",
   "@needsYou_note_keptPaid": {
     "description": "Web en.json \"needsYou.note.keptPaid\".",
     "placeholders": {
@@ -22760,11 +22760,11 @@
       }
     }
   },
-  "planLink_linkBill": "Mark bill paid",
+  "planLink_linkBill": "Mark paid",
   "@planLink_linkBill": {
     "description": "Web en.json \"planLink.linkBill\"."
   },
-  "planLink_linkIncome": "Mark paycheck received",
+  "planLink_linkIncome": "Mark received",
   "@planLink_linkIncome": {
     "description": "Web en.json \"planLink.linkIncome\"."
   },

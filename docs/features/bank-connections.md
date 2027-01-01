@@ -1385,14 +1385,14 @@ uncategorised rows need no bank.
 | 2 | *Same one?* (rules 23, 28a) | `GET /api/bank-matches` | *Same one, or a new one?* · two compact boxes, *From your bank* and *You typed*, each payee · date · amount; the changed-amount line (rule 22a) when present | **Same one** · **New one** · *Skip for good* as a text button, which asks first (`POST /api/bank-matches/{id}/answer`) | *'Same one' keeps your row and adds the bank's details. Nothing is counted twice.* |
 | 3 | *Which account paid this?* (rule 28c) | `GET /api/bank-pairs` `questions` | the question · *$500.00 on Nov 5 in Visa* | **Choose the account** (opens the candidates) · **None of these** (`POST …/rows/{id}/answer`) | *Pairing makes it one transfer. No money is added.* |
 | 4 | *Paid from an account Nightjar Budget doesn't track?* (rule 28c) | `GET /api/bank-pairs` `waiting` past `askFrom` | the question · *$1,400.00 payment to Visa on Aug 2* | **Yes, mark it** · **No** | *Card charges stay unpaid.* (the existing words) |
-| 5 | **Kept by hand** (recommendation 1, owner can veto) | `GET /api/bills?period={M}` and `GET /api/accounts` | chip *Kept by hand · Student loan*; *Record this month's $118.00 payment?* · *Your bank can't see this loan. Due Aug 25.* | **It's paid** (`PUT /api/bills/{id}/occurrences/{dueDate}`, paid from the bill's account) · **Not yet** | *'It's paid' takes $118.00 from Everyday Checking.* |
+| 5 | **Kept by hand** (recommendation 1, owner can veto) | `GET /api/bills?period={M}` and `GET /api/accounts` | chip *Kept by hand · Student loan*; *Record this month's $118.00 payment?* · *Your bank can't see this loan. Due Aug 25.* | **Mark paid** (`PUT /api/bills/{id}/occurrences/{dueDate}`, paid from the bill's account) · **Not yet** | *'Mark paid' takes $118.00 from Everyday Checking.* |
 | 6 | *Looks like a bill* (#98) | `GET /api/bill-suggestions` | *Streambox looks like a monthly bill* · *$15.99 · next about Sep 15 · seen 3 times* (`payeeName`, `cadence`, `amount`, `nextDate`, `occurrences`) | **Add as a bill** (the bill form, filled in) · **It's a bill I have** (`POST …/links`) · *Not a bill* as a text button (`POST …/dismissals`, with Undo) | *Adding it plans $15.99 a month. No money moves.* |
 | 7 | Needs a category | `GET /api/transactions?uncategorised=true&size=3` | *3 charges need a category* · the three payees | **Sort them** (opens Transactions on that filter) | — |
 
 - **Kind 5, kept by hand**, is a bill occurrence that is due (overdue, or due in the next 7 days),
   not paid, whose `paidFromAccountId` names an account with no `bank` link (or names none). The bank
   will never bring its row, so statement matching cannot settle it. A bill that pays a debt says
-  *"Your bank can't see this loan."*; any other, *"Your bank can't see {account}."* **It's paid**
+  *"Your bank can't see this loan."*; any other, *"Your bank can't see {account}."* **Mark paid**
   records the payment and its transaction as *Mark paid* does (ADR-0045); with no paid-from account
   it opens the *Mark paid* sheet instead, and the note reads *"You'll choose the account it came
   from."* **Not yet** hides it on this device until the next day. No endpoint is added: the bills and
@@ -1493,7 +1493,7 @@ with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-you
 - **Skip is "Skip for good"** and asks once more (*"Skip this for good?"* → *Yes, skip it*), because
   it keeps the bank row out for good.
 - **Kept by hand** lists due bills paid from an account with no bank link, overdue or due within
-  seven days. **It's paid** records the payment into the bill's own account, as Mark paid does, and
+  seven days. **Mark paid** records the payment into the bill's own account, as Mark paid does, and
   says so under the button. A bill with no account, or with a recorded row that may already be the
   payment, opens the Mark paid sheet instead. So does a debt's bill, as on Bills (#127): whether it
   pays the debt down is the person's to say, and a debt paid through a card is offered *Pay a card*.

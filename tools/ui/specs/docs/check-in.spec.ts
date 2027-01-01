@@ -191,7 +191,7 @@ test('@doc an overdue bill in the weekly check-in asks how it was paid', async (
   await expect(whatsNew.getByLabel('Paid from')).toBeVisible();
   await doc.capture(
     'overdue-mark-paid',
-    'Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.',
+    'Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Save button and a Use a transaction already recorded button.',
     { focus: whatsNew },
   );
 });

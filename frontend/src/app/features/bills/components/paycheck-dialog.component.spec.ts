@@ -88,7 +88,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(fixture.nativeElement.querySelector('#paycheck-amount')).toBeNull();
   });
 
-  it('disables Received and says what to do when there is no account and no deposit to link', async () => {
+  it('disables Mark received and says what to do when there is no account and no deposit to link', async () => {
     const fixture = await render();
     fixture.componentInstance.account.set(null);
     fixture.detectChanges();
@@ -268,7 +268,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(radio(el, 'record')?.checked).toBe(true);
   });
 
-  it('holds Received while the deposits are still being read', async () => {
+  it('holds Mark received while the deposits are still being read', async () => {
     const fixture = await render();
     fixture.componentInstance.loading.set(true);
     fixture.detectChanges();

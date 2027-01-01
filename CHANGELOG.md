@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **One name for marking a bill paid**: Mark paid, everywhere.
+
 ## [0.12.0] - 2027-01-01
 
 ### What's new

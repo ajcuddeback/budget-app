@@ -69,7 +69,7 @@ That one step did three things:
 
 You don't need to: step 7 did it. If you'd rather start from the bill, that works too. On
 **Budget**, select **Mark paid** on the bill, choose **Everyday Checking** in **Paid from**, leave
-**Also record this against Car loan** ticked, and select **Record it**. See
+**Also record this against Car loan** ticked, and select **Save**. See
 [Mark a bill paid](mark-a-bill-paid.md#if-the-bill-pays-a-debt).
 
 ![The Mark Car payment paid window with Everyday Checking chosen in Paid from, and the box Also record this against Car loan ticked.](../images/mark-a-bill-paid--debt-box.png)
@@ -197,7 +197,7 @@ bill date stops being paid, so:
 
 5. Untick **Also record this against Car loan**.
 
-6. Select **Record it**.
+6. Select **Save**.
 
    The bill is paid again, and the loan doesn't move.
 

@@ -182,7 +182,7 @@ void main() {
 
       await tapText(tester, 'Mark received');
       expect(find.text('2620'), findsOneWidget, reason: 'the sheet opens on the plan');
-      await tapText(tester, 'Received');
+      await tapText(tester, 'Mark received');
 
       expect(writes(server).last, 'PUT /api/income/income-northwind-systems/paychecks/2026-08-20');
       expect(server.state, 'received');
@@ -200,7 +200,7 @@ void main() {
       await tapText(tester, 'Mark received');
       expect(find.text('The deposit is recorded in Everyday Checking.'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
-      await tapText(tester, 'Received');
+      await tapText(tester, 'Mark received');
 
       expect(server.handBodies.last, {
         'receivedAmount': '2620',
@@ -217,7 +217,7 @@ void main() {
       expect(find.byType(CheckboxListTile), findsNothing);
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
       expect(
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Mark received')).onPressed,
         isNull,
       );
       expect(writes(server), isEmpty);
@@ -232,7 +232,7 @@ void main() {
       await tapText(tester, 'Mark received');
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
       expect(
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Mark received')).onPressed,
         isNull,
       );
       expect(writes(server), isEmpty);

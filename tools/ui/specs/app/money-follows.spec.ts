@@ -269,7 +269,7 @@ for (const theme of ['light', 'dark'] as const) {
         ),
       ).toBeVisible();
       await expect(dialog.getByLabel('Paid from')).toHaveCount(0);
-      await expect(dialog.getByRole('button', { name: 'Record it' })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Save' })).toHaveCount(0);
       await expect(dialog.getByText('Also record this against')).toHaveCount(0);
       // Linking a transaction already recorded still marks it paid without recording money.
       await expect(

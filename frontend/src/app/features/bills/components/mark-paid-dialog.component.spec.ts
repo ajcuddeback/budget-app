@@ -69,7 +69,7 @@ describe('MarkPaidDialogComponent, a bill a card pays (#176)', () => {
     );
     expect(root.querySelector('#mark-paid-account')).toBeNull();
     expect(root.textContent).not.toContain('Records the payment in that account.');
-    expect(buttons(root)).not.toContain('Record it');
+    expect(buttons(root)).not.toContain('Save');
     // Linking a transaction already recorded still marks it paid, recording no money.
     expect(buttons(root)).toContain('Use a transaction already recorded');
 
@@ -86,7 +86,7 @@ describe('MarkPaidDialogComponent, a bill a card pays (#176)', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelector('#mark-paid-account')).not.toBeNull();
-    expect(buttons(root)).toContain('Record it');
+    expect(buttons(root)).toContain('Save');
     expect(buttons(root)).not.toContain('Pay a card');
   });
 });

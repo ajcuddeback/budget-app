@@ -946,7 +946,7 @@ chosen, never recording silently into an account the bill does not name (the pho
 Before any of that, Mark paid reads `transaction-candidates` for the occurrence; a row marked
 `suggestedBy` opens the dialog with **Already recorded?** at its top, *$40.00 to Cleaner on Dec 17,
 2026, already recorded* chosen and *Record a new one* beside it (the bank row offer's look, and only
-the bank's offer when it is that same row). Chosen, it hides Paid from and **Mark bill paid** links it
+the bank's offer when it is that same row). Chosen, it hides Paid from and **Save** links it
 through the picker's own path; it works with no account at all. No suggestion, a failed read or an
 older server: exactly as before. Every way into the dialog, "Paid from another account…" included,
 reads it, alongside the bank check rather than after it; an answer that lands after another dialog
@@ -959,7 +959,7 @@ account it says "Add an account to record this payment" and links to Accounts. A
 "Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
 transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
 row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
-A source with no account and no deposit to link disables **Received** and says "Record the deposit in
+A source with no account and no deposit to link disables **Mark received** and says "Record the deposit in
 Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** and always
 sends `requireDeposit: true`. The deposits come from `deposit-candidates`, read as the dialog opens
 (the check-in's Received shares it); a row marked `suggestedBy` is pre-selected, with *Use a deposit
@@ -1027,7 +1027,7 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   the choice not to record it is gone. **Use a deposit already recorded** lists money in within 14
   days of the pay date (read from the ledger, as no route lists them: unowned, not a transfer, in
   the paycheck's currency, nearest first) and sends `{transactionId, requireDeposit: true}` alone. A
-  source with no account can only link: **Received** stays, off, and when no deposit is there to
+  source with no account can only link: **Mark received** stays, off, and when no deposit is there to
   link either, the picker says *Record the deposit in Transactions first, then come back and link
   it* with **Open Transactions** (#115 polish).
 - **A deposit already recorded (0.8.0).** *Received* reads `deposit-candidates` (with the source's
@@ -1848,7 +1848,7 @@ picker (previous / next) that every block follows at once:
 2. **Income** — sources and the month's total. A source shows what arrives each time (a range for
    hourly pay), the month's figure, and **one row per paycheck**: a fortnightly wage lands two or
    three times, and that is the month the household has rather than a figure averaged flat. Each
-   row shows its date and plan figure with **Received**, which asks for the amount pre-filled
+   row shows its date and plan figure with **Mark received**, which asks for the amount pre-filled
    with the plan figure; a received row shows what arrived, labelled, with **Undo**. The income
    dialog chooses **Fixed amount** or **Hourly** ("Take-home per hour", "Hours per week" from–to),
    takes an optional start date, and, when the pay changes, asks **from when** — the next
@@ -1863,7 +1863,7 @@ picker (previous / next) that every block follows at once:
    **Correct this** disclosure: **Paid a different amount…**, **Skip**, **Mark as due**,
    **Forget** (only on a `recorded` occurrence, with a confirmation that says it is not the same
    as marking it due), and **Mark paid** when the row is skipped. An `IRREGULAR` bill gets
-   **Record a payment**, which chooses the date, because recording against one is what brings its
+   **Mark paid**, which chooses the date, because recording against one is what brings its
    occurrence into being — and its amount field opens empty with a hint that says so, rather than
    promising a budgeted figure it has not got. **Paid from** in the payment sheet, and one-tap
    **Mark paid**, preselect the account this person last paid a bill from (one tap only when the bill
@@ -2172,13 +2172,13 @@ block, `name`, *"Matched from your bank · Aug 3 · Everyday Checking"* when `st
 ### Not due this month
 
 Bills with no occurrence in `{M}`: *"Every year on April 30"* from `schedule`; a one-time bill not
-yet dated, *"No set date. Record it when it happens."* with **Record a payment**.
+yet dated, *"No set date. Record it when it happens."* with **Mark paid**.
 
 ### Coming in
 
 `h2` *"Coming in"* and **Add**. A row per paycheck of `GET /api/income?period={M}`: the source `name`,
 *"Received Aug 7"* (`received`, `receivedAmount` as the figure) or *"Expected tomorrow · Everyday
-Checking"* (`plannedAmount`, `accountName`) with **Received** (the existing Mark received sheet). The
+Checking"* (`plannedAmount`, `accountName`) with **Mark received** (the existing Mark received sheet). The
 mockup's *"When the deposit arrives from your bank, it's ticked for you."* is cut: deposits are not
 matched by name.
 
@@ -2213,7 +2213,7 @@ Where it reads the sections above differently, and why:
 - **Every correction moves into the row's *More***: Paid a different amount, Paid from another
   account, Use a transaction already recorded, Skip, Mark as due, Forget, Link a transaction, Edit,
   Retire, Delete, Amount history, the check-in mappings, and the bill's facts (schedule, starts and
-  ends, paid from, category, *"Changes from…"*). Only **Mark paid**, **Received** and a bill's **Pay**
+  ends, paid from, category, *"Changes from…"*). Only **Mark paid**, **Mark received** and a bill's **Pay**
   link sit in the open. Each endpoint and request body is unchanged.
 - **A source's *"Expected this month"* is a line in its paycheck's *More*.** Sources with no paycheck
   this month are listed under *"No paycheck this month"*; retired sources sit collapsed.
