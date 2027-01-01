@@ -7295,6 +7295,27 @@
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
   },
+  "bills_markPaid_linkFromSavings": "Link the bank's transfer from {account}",
+  "@bills_markPaid_linkFromSavings": {
+    "description": "Web en.json \"bills.markPaid.linkFromSavings\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_markPaid_moveFromSavings": "Also move {amount} from {account}",
+  "@bills_markPaid_moveFromSavings": {
+    "description": "Web en.json \"bills.markPaid.moveFromSavings\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markPaid_paysCard": "This bill pays {card}. Use Pay a card, so its purchases are settled.",
   "@bills_markPaid_paysCard": {
     "description": "Web en.json \"bills.markPaid.paysCard\".",
@@ -7788,9 +7809,181 @@
       }
     }
   },
+  "bills_saveUp_alreadySaved": "Already saved",
+  "@bills_saveUp_alreadySaved": {
+    "description": "Web en.json \"bills.saveUp.alreadySaved\"."
+  },
+  "bills_saveUp_behind": "{amount} behind",
+  "@bills_saveUp_behind": {
+    "description": "Web en.json \"bills.saveUp.behind\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_choose": "Choose a savings account",
+  "@bills_saveUp_choose": {
+    "description": "Web en.json \"bills.saveUp.choose\"."
+  },
+  "bills_saveUp_due": "Due {date}",
+  "@bills_saveUp_due": {
+    "description": "Web en.json \"bills.saveUp.due\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_heading": "Saving up",
+  "@bills_saveUp_heading": {
+    "description": "Web en.json \"bills.saveUp.heading\"."
+  },
+  "bills_saveUp_hint": "A share counts each month, so the month it's due isn't hit.",
+  "@bills_saveUp_hint": {
+    "description": "Web en.json \"bills.saveUp.hint\"."
+  },
+  "bills_saveUp_into": "Into",
+  "@bills_saveUp_into": {
+    "description": "Web en.json \"bills.saveUp.into\"."
+  },
+  "bills_saveUp_linkLater": "Link the bank's transfer",
+  "@bills_saveUp_linkLater": {
+    "description": "Web en.json \"bills.saveUp.linkLater\"."
+  },
+  "bills_saveUp_linked": "Linked the bank's transfer from savings.",
+  "@bills_saveUp_linked": {
+    "description": "Web en.json \"bills.saveUp.linked\"."
+  },
+  "bills_saveUp_moveLater": "Move {amount} from {account}",
+  "@bills_saveUp_moveLater": {
+    "description": "Web en.json \"bills.saveUp.moveLater\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_moved": "Moved back from savings.",
+  "@bills_saveUp_moved": {
+    "description": "Web en.json \"bills.saveUp.moved\"."
+  },
+  "bills_saveUp_offStays": "{amount} stays in {account}.",
+  "@bills_saveUp_offStays": {
+    "description": "Web en.json \"bills.saveUp.offStays\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_paid": "Paid · saving again from {month}",
+  "@bills_saveUp_paid": {
+    "description": "Web en.json \"bills.saveUp.paid\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_plan": "{amount} a month until {date}.",
+  "@bills_saveUp_plan": {
+    "description": "Web en.json \"bills.saveUp.plan\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_row": "Saving {monthly}/mo · {saved} of {target}",
+  "@bills_saveUp_row": {
+    "description": "Web en.json \"bills.saveUp.row\".",
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_saveUp_setAside": "Set aside",
+  "@bills_saveUp_setAside": {
+    "description": "Web en.json \"bills.saveUp.setAside\"."
+  },
+  "bills_saveUp_setAsideDone": "Set aside",
+  "@bills_saveUp_setAsideDone": {
+    "description": "Web en.json \"bills.saveUp.setAsideDone\"."
+  },
+  "bills_saveUp_switch": "Save up for it",
+  "@bills_saveUp_switch": {
+    "description": "Web en.json \"bills.saveUp.switch\"."
+  },
   "bills_schedule": "When it is due",
   "@bills_schedule": {
     "description": "Web en.json \"bills.schedule\"."
+  },
+  "bills_setAside_amount": "Amount",
+  "@bills_setAside_amount": {
+    "description": "Web en.json \"bills.setAside.amount\"."
+  },
+  "bills_setAside_date": "Date",
+  "@bills_setAside_date": {
+    "description": "Web en.json \"bills.setAside.date\"."
+  },
+  "bills_setAside_done": "Set aside.",
+  "@bills_setAside_done": {
+    "description": "Web en.json \"bills.setAside.done\"."
+  },
+  "bills_setAside_from": "From",
+  "@bills_setAside_from": {
+    "description": "Web en.json \"bills.setAside.from\"."
+  },
+  "bills_setAside_link": "Link it",
+  "@bills_setAside_link": {
+    "description": "Web en.json \"bills.setAside.link\"."
+  },
+  "bills_setAside_linkIt": "Already moved it? Link it",
+  "@bills_setAside_linkIt": {
+    "description": "Web en.json \"bills.setAside.linkIt\"."
+  },
+  "bills_setAside_noRows": "Nothing new in {account} to link.",
+  "@bills_setAside_noRows": {
+    "description": "Web en.json \"bills.setAside.noRows\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_setAside_recordIt": "Record a new one",
+  "@bills_setAside_recordIt": {
+    "description": "Web en.json \"bills.setAside.recordIt\"."
+  },
+  "bills_setAside_title": "Set aside for {name}",
+  "@bills_setAside_title": {
+    "description": "Web en.json \"bills.setAside.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_setAside_which": "Which one?",
+  "@bills_setAside_which": {
+    "description": "Web en.json \"bills.setAside.which\"."
   },
   "bills_short": "short this month",
   "@bills_short": {
@@ -15436,6 +15629,10 @@
   "@error_account_not_empty": {
     "description": "Web en.json \"error.account-not-empty\"."
   },
+  "error_account_saves_for_a_bill": "A bill saves up in this account. Switch that off first.",
+  "@error_account_saves_for_a_bill": {
+    "description": "Web en.json \"error.account-saves-for-a-bill\"."
+  },
   "error_asset_already_sold": "This is already sold. Undo the sale first.",
   "@error_asset_already_sold": {
     "description": "Web en.json \"error.asset-already-sold\"."
@@ -15496,6 +15693,10 @@
   "@error_bank_connections_off": {
     "description": "Web en.json \"error.bank-connections-off\"."
   },
+  "error_bill_fund_moved": "Undo the move from savings first.",
+  "@error_bill_fund_moved": {
+    "description": "Web en.json \"error.bill-fund-moved\"."
+  },
   "error_bill_inactive": "This bill is retired. Restore it to record anything new; what's recorded is kept.",
   "@error_bill_inactive": {
     "description": "Web en.json \"error.bill-inactive\"."
@@ -15503,6 +15704,14 @@
   "error_bill_name_taken": "You already have a bill with that name.",
   "@error_bill_name_taken": {
     "description": "Web en.json \"error.bill-name-taken\"."
+  },
+  "error_bill_not_saving_up": "This bill isn't saving up.",
+  "@error_bill_not_saving_up": {
+    "description": "Web en.json \"error.bill-not-saving-up\"."
+  },
+  "error_bill_paid_from_savings": "It was paid from savings, so nothing needs moving.",
+  "@error_bill_paid_from_savings": {
+    "description": "Web en.json \"error.bill-paid-from-savings\"."
   },
   "error_bill_paid_needs_transaction": "Marking a bill paid needs a payment. Pick an account or a transaction.",
   "@error_bill_paid_needs_transaction": {
@@ -16104,6 +16313,18 @@
   "@error_rule_limit_reached": {
     "description": "Web en.json \"error.rule-limit-reached\"."
   },
+  "error_save_up_limit": "No more bills can save up.",
+  "@error_save_up_limit": {
+    "description": "Web en.json \"error.save-up-limit\"."
+  },
+  "error_save_up_pays_a_debt": "A bill that saves up can't pay off a debt.",
+  "@error_save_up_pays_a_debt": {
+    "description": "Web en.json \"error.save-up-pays-a-debt\"."
+  },
+  "error_save_up_schedule": "This bill saves up. Switch that off to change how often it's due.",
+  "@error_save_up_schedule": {
+    "description": "Web en.json \"error.save-up-schedule\"."
+  },
   "error_scenario_change_exists": "This item already has a change. Edit that one.",
   "@error_scenario_change_exists": {
     "description": "Web en.json \"error.scenario-change-exists\"."
@@ -16179,6 +16400,10 @@
   "error_transaction_recorded_by_bill": "A bill payment recorded this, so it can't also go in an envelope.",
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."
+  },
+  "error_transaction_recorded_by_bill_bill_fund_move": "This moved a bill's savings back. Undo the bill's payment instead.",
+  "@error_transaction_recorded_by_bill_bill_fund_move": {
+    "description": "Web en.json \"error.transaction-recorded-by-bill.bill-fund-move\"."
   },
   "error_transaction_recorded_by_debt_payment": "A debt payment recorded this transaction, so it can't be linked to anything else.",
   "@error_transaction_recorded_by_debt_payment": {
@@ -16260,6 +16485,18 @@
   "@error_validation_failed_limit_on_card": {
     "description": "Web en.json \"error.validation-failed.limit-on-card\"."
   },
+  "error_validation_failed_link_amount": "Link a row of exactly that amount.",
+  "@error_validation_failed_link_amount": {
+    "description": "Web en.json \"error.validation-failed.link-amount\"."
+  },
+  "error_validation_failed_link_is_spending": "That's spending, not money saved. Pick a transfer into savings.",
+  "@error_validation_failed_link_is_spending": {
+    "description": "Web en.json \"error.validation-failed.link-is-spending\"."
+  },
+  "error_validation_failed_more_than_unclaimed": "That's more than the account has free.",
+  "@error_validation_failed_more_than_unclaimed": {
+    "description": "Web en.json \"error.validation-failed.more-than-unclaimed\"."
+  },
   "error_validation_failed_needs_paid_from": "Choose the account it was paid from first.",
   "@error_validation_failed_needs_paid_from": {
     "description": "Web en.json \"error.validation-failed.needs-paid-from\"."
@@ -16284,6 +16521,10 @@
   "@error_validation_failed_not_revolving": {
     "description": "Web en.json \"error.validation-failed.not-revolving\"."
   },
+  "error_validation_failed_not_the_move": "Pick the bank's transfer of that amount from savings.",
+  "@error_validation_failed_not_the_move": {
+    "description": "Web en.json \"error.validation-failed.not-the-move\"."
+  },
   "error_validation_failed_one_or_the_other": "Add the deposit or link a transaction, not both.",
   "@error_validation_failed_one_or_the_other": {
     "description": "Web en.json \"error.validation-failed.one-or-the-other\"."
@@ -16307,6 +16548,22 @@
   "error_validation_failed_same_account": "A card can't be paid from itself.",
   "@error_validation_failed_same_account": {
     "description": "Web en.json \"error.validation-failed.same-account\"."
+  },
+  "error_validation_failed_save_up_account": "Pick an open account in your currency, not a card.",
+  "@error_validation_failed_save_up_account": {
+    "description": "Web en.json \"error.validation-failed.save-up-account\"."
+  },
+  "error_validation_failed_save_up_schedule": "Only bills due every 2 months or more can save up.",
+  "@error_validation_failed_save_up_schedule": {
+    "description": "Web en.json \"error.validation-failed.save-up-schedule\"."
+  },
+  "error_validation_failed_save_up_unavailable": "This server can't save up for bills yet.",
+  "@error_validation_failed_save_up_unavailable": {
+    "description": "Web en.json \"error.validation-failed.save-up-unavailable\"."
+  },
+  "error_validation_failed_set_aside_month": "Pick a date this month.",
+  "@error_validation_failed_set_aside_month": {
+    "description": "Web en.json \"error.validation-failed.set-aside-month\"."
   },
   "error_validation_failed_source_is_card": "A card can't be paid from a card. Choose a bank or cash account.",
   "@error_validation_failed_source_is_card": {
@@ -26135,6 +26392,15 @@
       }
     }
   },
+  "transactions_chip_savedFor": "Saved for {name}",
+  "@transactions_chip_savedFor": {
+    "description": "Web en.json \"transactions.chip.savedFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_chip_setAside": "Set aside for {name}",
   "@transactions_chip_setAside": {
     "description": "Web en.json \"transactions.chip.setAside\".",
@@ -26221,6 +26487,18 @@
   "@transactions_dayTotal": {
     "description": "Web en.json \"transactions.dayTotal\"."
   },
+  "transactions_deleteAlsoMove": "This also removes the {amount} move from {account}.",
+  "@transactions_deleteAlsoMove": {
+    "description": "Web en.json \"transactions.deleteAlsoMove\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_deleteHeading": "Delete this transaction?",
   "@transactions_deleteHeading": {
     "description": "Web en.json \"transactions.deleteHeading\"."
@@ -26228,6 +26506,15 @@
   "transactions_deleteMessage": "Your account balance goes back to what it was. This can't be undone.",
   "@transactions_deleteMessage": {
     "description": "Web en.json \"transactions.deleteMessage\"."
+  },
+  "transactions_deleteUnlinksMove": "This unlinks the bank's transfer from {account}.",
+  "@transactions_deleteUnlinksMove": {
+    "description": "Web en.json \"transactions.deleteUnlinksMove\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "transactions_deleted": "Transaction deleted.",
   "@transactions_deleted": {

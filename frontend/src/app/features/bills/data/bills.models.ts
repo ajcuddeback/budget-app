@@ -110,8 +110,90 @@ export interface BillOccurrence {
   debtPaymentRecorded?: boolean;
   /** On a link's answer (0.8.2): the loan already had this payment, so none was logged. */
   debtPaymentSkipped?: 'ALREADY_LOGGED' | 'ASKED' | null;
+  /**
+   * A saving-up bill's payment (#212): what its fund paid of it, stored at payment. Absent from an
+   * older server and from every other occurrence.
+   */
+  fundCovered?: string | null;
+  /** The move back from savings this payment recorded or linked (#212). Absent: none. */
+  fundMoveTransactionId?: string | null;
+  /**
+   * With a move: `true` when it was recorded here (deleting the payment removes it), `false` for
+   * the bank's transfer linked (it is only unlinked). Absent with no move; a server a release
+   * behind sends a move without it, which reads as recorded.
+   */
+  fundMoveRecorded?: boolean;
+  /**
+   * On a read of a saving-up bill's date (#212, N8): the bank's transfer from savings that Mark
+   * paid or Move later would link instead of recording a move. For a date still due it assumes the
+   * bill's own Paid from, the budgeted amount and today, so it is a hint. Absent when there is none.
+   */
+  bankTransferToLink?: BankTransferToLink | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
+}
+
+/** The bank's transfer from savings a move back would link (#212, N8): its arriving leg. */
+export interface BankTransferToLink {
+  transactionId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  /** What it moved, as the fund would cover it. */
+  amount: string;
+}
+
+/**
+ * A bill saving up (#212, ADR-0093): the savings account and this month's figures, all worked out
+ * by the server. Money as strings. Absent or `null` from an older server and on every other bill.
+ */
+export interface SaveUp {
+  accountId: string;
+  accountName: string;
+  accountArchived: boolean;
+  /** The plan's figure: "$100/mo". */
+  monthly: string;
+  /** Set aside this month. */
+  setAside: string;
+  /** Still to set aside this month: Set aside's amount. */
+  toSetAside: string;
+  /** What the fund holds now: "$300 of $600". */
+  saved: string;
+  /** The cycle's amount. */
+  target: string;
+  /** `YYYY-MM-DD`: the cycle's due date. */
+  dueOn: string;
+  /** Planned earlier in the cycle and not set aside: "$45 behind". */
+  behind: string;
+  /** The cycle's payment is made: "Paid · saving again from Jul". */
+  paidThisCycle: boolean;
+  dueThisMonth: boolean;
+  /** What this month's bills count for it. */
+  counts: string;
+  /** What the fund pays of the due payment: Mark paid's "Also move $600". */
+  covered: string;
+  /** False for one switched off that still counts this month. */
+  open: boolean;
+}
+
+/** "Save up for it" as a request: the savings account and what is already in it for this bill. */
+export interface SaveUpRequest {
+  accountId: string;
+  alreadySaved?: string;
+}
+
+/** `POST /api/bills/{id}/set-asides`: record it, or link the bank's money-in row. */
+export type SetAsideRequest =
+  | { date: string; amount: string; fromAccountId: string; today?: string }
+  | { date: string; transactionId: string; today?: string };
+
+export interface SetAside {
+  id: string;
+  date: string;
+  month: string;
+  amount: string;
+  currency: string;
+  transactionId: string | null;
+  recordedTransaction: boolean;
 }
 
 /** One bill, exactly as `BillResponse` sends it. */
@@ -180,6 +262,8 @@ export interface Bill {
    * a server a release behind, which reads as none (ADR-0056). The amount above is today's.
    */
   nextTermsChange?: string | null;
+  /** Saving up for it (#212), this month's figures; `null` or absent when it is not. */
+  saveUp?: SaveUp | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -206,6 +290,8 @@ export interface BillsPage {
   currency: string;
   /** The bills each account pays, and what they come to this month. Absent from an older server. */
   byAccount?: AccountBills[];
+  /** Whether this server offers "Save up for it" (#212). Absent from an older server: not offered. */
+  saveUpOffered?: boolean;
 }
 
 /** "On CITI: Netflix, Spotify, Phone · $187.00 this month". */
@@ -232,6 +318,8 @@ export interface CreateBillRequest {
   paidFromAccountId?: string;
   paysOffDebt?: PaysOffDebtRequest;
   payUrl?: string;
+  /** "Save up for it" (#212). Sent only when switched on, and only to a server that offers it. */
+  saveUp?: SaveUpRequest;
 }
 
 /** "This bill pays off a debt": link one, or create one from the bill. Exactly one. */
@@ -274,6 +362,8 @@ export interface UpdateBillRequest {
   paysOffDebt?: PaysOffDebtRequest;
   /** Three-way, as `categoryId` is. */
   payUrl?: string | null;
+  /** "Save up for it" (#212), three-way: absent leaves it, `null` switches it off. */
+  saveUp?: SaveUpRequest | null;
   /**
    * `YYYY-MM-DD`: the first due date a change to the amount applies to (ADR-0056). Sent only with
    * an amount change beside it — the server answers `400` to a date with nothing to date. Absent
@@ -335,6 +425,8 @@ export interface RecordStatusRequest {
   bankMatchToken?: string;
   /** Bank rows were offered and a new one is recorded instead (rule 28a). */
   bankRowsDeclined?: boolean;
+  /** "Also move $600 from Savings" (#212): what the fund covered, back in the same save. */
+  moveFromSavings?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */

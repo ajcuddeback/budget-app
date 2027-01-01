@@ -25,6 +25,7 @@ import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
 import 'package:nightjar/features/transactions/data/transactions_repository.dart';
 import 'package:nightjar/features/transactions/domain/requests.dart';
 import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/presentation/delete_message.dart';
 import 'package:nightjar/features/transactions/presentation/duplicate_dialog.dart';
 import 'package:nightjar/features/transactions/presentation/plan_link_field.dart';
 import 'package:nightjar/features/transactions/presentation/split_editor.dart';
@@ -138,10 +139,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
 
   Future<void> _delete(Transaction row) async {
     final l = context.l10n;
+    final message = await deleteMessageFor(context, ref, row);
+    if (!mounted) return;
     final confirmed = await confirmAction(
       context,
       heading: l.transactions_deleteHeading,
-      message: l.transactions_deleteMessage,
+      message: message,
       action: l.common_delete,
       destructive: true,
     );

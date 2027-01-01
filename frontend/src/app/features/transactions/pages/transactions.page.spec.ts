@@ -615,6 +615,81 @@ describe('TransactionsPage', () => {
     });
   });
 
+  describe('deleting a payment with a move from savings (#212)', () => {
+    const paid: Transaction = {
+      ...SHOP,
+      payeeName: 'Northbank Insurance',
+      amount: '-600.0000',
+      bill: { billId: 'b9', name: 'Car insurance', dueDate: '2026-11-15' },
+    };
+
+    /** Opens the delete confirmation and answers the bill's month with this occurrence. */
+    async function confirmation(occurrence: Record<string, unknown>): Promise<string> {
+      const fixture = await render({ transactions: [paid] });
+      await openEdit(fixture, 'Northbank Insurance');
+      buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+      await settle(fixture);
+      const http = TestBed.inject(HttpTestingController);
+      const month = http.expectOne((one) => one.url === '/api/bills');
+      expect(month.request.params.get('period')).toBe('2026-11');
+      month.flush({
+        content: [
+          {
+            id: 'b9',
+            name: 'Car insurance',
+            saveUp: { accountId: 'a2', accountName: 'Savings' },
+            occurrences: [{ dueDate: '2026-11-15', status: 'PAID', ...occurrence }],
+          },
+        ],
+      });
+      await settle(fixture);
+      return root(fixture).querySelector('app-confirm-dialog')?.textContent ?? '';
+    }
+
+    it('says the move goes too when the payment recorded it', async () => {
+      const text = await confirmation({
+        fundCovered: '600.0000',
+        fundMoveTransactionId: 't8',
+        fundMoveRecorded: true,
+      });
+      expect(text).toContain('This also removes the £600.00 move from Savings.');
+      expect(text).not.toContain('unlinks');
+    });
+
+    it('says the bank’s transfer is only unlinked when the payment linked it', async () => {
+      const text = await confirmation({
+        fundCovered: '600.0000',
+        fundMoveTransactionId: 't8',
+        fundMoveRecorded: false,
+      });
+      expect(text).toContain("This unlinks the bank's transfer from Savings.");
+      expect(text).not.toContain('removes the');
+    });
+
+    it('says the move goes too on a server a release behind, which sends no fundMoveRecorded', async () => {
+      const text = await confirmation({ fundCovered: '600.0000', fundMoveTransactionId: 't8' });
+      expect(text).toContain('This also removes the £600.00 move from Savings.');
+    });
+
+    it('says nothing more when the payment has no move', async () => {
+      const text = await confirmation({ fundCovered: '600.0000' });
+      expect(text).not.toContain('Savings');
+      expect(text).toContain('Your account balance goes back to what it was.');
+    });
+  });
+
+  it('reads as before when the payment moved nothing back (#212)', async () => {
+    const fixture = await render();
+    await openEdit(fixture, 'Tesco');
+    buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+    await settle(fixture);
+    // Tesco pays no bill: nothing more is read, and the confirmation reads as before.
+    TestBed.inject(HttpTestingController).expectNone((one) => one.url === '/api/bills');
+    expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).not.toContain(
+      'move from',
+    );
+  });
+
   it('keeps the list and explains itself when a delete is refused', async () => {
     const fixture = await render();
     service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));

@@ -17,10 +17,10 @@ import { pageAction } from '../../../core/shell/page-action';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
-import { amountFraction, sameAmount, trimAmount } from '../../../core/money';
+import { amountFraction, compareAmounts, sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
-import { currentPeriod, isPeriod } from '../../../core/period';
+import { currentPeriod, isPeriod, shiftDate, shiftPeriod } from '../../../core/period';
 import { ChipComponent } from '../../../shared/components/chip.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -68,6 +68,9 @@ import {
   receiveRequest,
 } from '../components/paycheck-dialog.component';
 import { MarkPaidDialogComponent, RecordedOffer } from '../components/mark-paid-dialog.component';
+import { SetAsideDialogComponent } from '../components/set-aside-dialog.component';
+import { TransactionsService } from '../../transactions/data/transactions.service';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import { UseTransactionComponent } from '../components/use-transaction.component';
@@ -97,6 +100,8 @@ import {
   IncomeSource,
   Paycheck,
   PeriodSummary,
+  SaveUp,
+  SetAsideRequest,
   isNegative,
   occurrenceStatusKey,
   sourceOfTruthKey,
@@ -162,6 +167,15 @@ interface UseTarget {
 interface PaymentTarget {
   bill: Bill;
   occurrence: BillOccurrence | null;
+}
+
+/** A paid row's move back from savings (#212): recorded, or the bank's transfer linked (N8). */
+interface MoveOffer {
+  amount: string;
+  account: string;
+  /** The bank's transfer the server would link; `null` records the move. */
+  link: string | null;
+  label: MessageKey;
 }
 
 type PendingAction =
@@ -239,6 +253,7 @@ const SUGGESTIONS_SHOWN = 3;
     PaycheckDialogComponent,
     RecordPaymentComponent,
     MarkPaidDialogComponent,
+    SetAsideDialogComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
     UseTransactionComponent,
@@ -263,6 +278,7 @@ export class BillsPage {
   private readonly statementNames = inject(StatementNamesService);
   private readonly bankService = inject(BankService);
   private readonly planLinks = inject(PlanLinkService);
+  private readonly transactions = inject(TransactionsService);
   private readonly income = inject(IncomeService);
   private readonly summaries = inject(PeriodSummaryService);
   private readonly adviceService = inject(AdviceService);
@@ -296,6 +312,8 @@ export class BillsPage {
   private askedSuggestion = inject(ActivatedRoute).snapshot.queryParamMap.get('suggest');
 
   private readonly allBills = signal<readonly Bill[]>([]);
+  /** Whether this server offers "Save up for it" (#212). An older server never says so. */
+  protected readonly saveUpOffered = signal(false);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
   protected readonly summary = signal<PeriodSummary | null>(null);
   /**
@@ -586,6 +604,7 @@ export class BillsPage {
     if (bills.status === 'fulfilled') {
       this.billsError.set(null);
       this.allBills.set(bills.value.content);
+      this.saveUpOffered.set(bills.value.saveUpOffered === true);
       this.byAccount.set(bills.value.byAccount ?? []);
       this.billTotals.set({
         total: bills.value.total,
@@ -1046,7 +1065,9 @@ export class BillsPage {
     // record it there is ticked, and one tap would decide that without showing it.
     const own = bill.paidFromAccountId ?? '';
     const account = this.payableAccounts().some((one) => one.id === own) ? own : '';
-    if (account === '' || bill.debtId) {
+    // A bill saving up asks too (#212): "Also move from Savings" is ticked, and one tap would
+    // decide that without showing it.
+    if (account === '' || bill.debtId || bill.saveUp) {
       await this.openMarkPaid(bill, occurrence);
       return;
     }
@@ -1156,6 +1177,151 @@ export class BillsPage {
     }
   }
 
+  // ------------------------------------------------------------------ Saving up (#212, ADR-0093)
+
+  /**
+   * *Saving up*: each bill saving up, one short line each, all figures the server's. Empty on an
+   * older server, which sends no `saveUp`, so the page reads exactly as before.
+   */
+  protected readonly savingUpList = computed(() =>
+    this.shownBills()
+      .filter((bill): bill is Bill & { saveUp: SaveUp } => !!bill.saveUp)
+      .map((bill) => {
+        const saveUp = bill.saveUp;
+        const money = (amount: string) => this.i18n.formatMoney(amount, bill.currency);
+        const owed = compareAmounts(saveUp.toSetAside, '0') === 1;
+        const month = shiftPeriod(saveUp.dueOn.slice(0, 7), 1);
+        return {
+          bill,
+          saveUp,
+          line: saveUp.paidThisCycle
+            ? this.i18n.t('bills.saveUp.paid', {
+                month: this.i18n.formatMonthName(Number(month.slice(5, 7))),
+              })
+            : this.i18n.t('bills.saveUp.row', {
+                monthly: money(saveUp.monthly),
+                saved: money(saveUp.saved),
+                target: money(saveUp.target),
+              }),
+          due: this.i18n.t('bills.saveUp.due', { date: this.i18n.formatDate(saveUp.dueOn) }),
+          behind:
+            compareAmounts(saveUp.behind, '0') === 1
+              ? this.i18n.t('bills.saveUp.behind', { amount: money(saveUp.behind) })
+              : null,
+          // Set aside while part of this month's share is still to move and the switch is on.
+          canSetAside: owed && saveUp.open && !saveUp.accountArchived,
+          done: !owed && compareAmounts(saveUp.setAside, '0') === 1,
+        };
+      }),
+  );
+
+  protected readonly setAsideDialog = signal<{ bill: Bill; saveUp: SaveUp } | null>(null);
+  /** What *Link it* offers: money into the savings account lately, `null` while it is read. */
+  protected readonly setAsideRows = signal<readonly Transaction[] | null>(null);
+
+  protected openSetAside(bill: Bill): void {
+    if (!bill.saveUp) {
+      return;
+    }
+    this.resetDialogState();
+    this.setAsideRows.set(null);
+    this.setAsideDialog.set({ bill, saveUp: bill.saveUp });
+  }
+
+  protected closeSetAside(): void {
+    this.setAsideDialog.set(null);
+    this.resetDialogState();
+  }
+
+  /**
+   * The rows *Link it* may offer (D9): money that came into the savings account this month or in
+   * the 7 days before it, that nothing else has taken. Spending is never offered; the server checks.
+   */
+  protected async loadSetAsideRows(): Promise<void> {
+    const target = this.setAsideDialog();
+    if (!target) {
+      return;
+    }
+    const today = this.today();
+    try {
+      const found = await firstValueFrom(
+        this.transactions.list({
+          accountId: target.saveUp.accountId,
+          from: shiftDate(`${today.slice(0, 7)}-01`, -7),
+          to: today,
+        }),
+      );
+      this.setAsideRows.set(found.content.filter(linkableIntoSavings));
+    } catch {
+      this.setAsideRows.set([]);
+    }
+  }
+
+  protected async submitSetAside(request: SetAsideRequest): Promise<void> {
+    const target = this.setAsideDialog();
+    if (!target) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(this.bills.setAside(target.bill.id, request));
+      this.setAsideDialog.set(null);
+      this.notice.set('bills.setAside.done');
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /**
+   * *Move $600 from Savings*, later (D10, N8): a payment made from another account that is not a
+   * card, whose fund covered something, and that moved nothing back. `null` for every other row.
+   * When the server found the bank's transfer it would link (`bankTransferToLink`), the action is
+   * *Link the bank's transfer*, and it links that one.
+   */
+  protected moveOffer(bill: Bill, occurrence: BillOccurrence): MoveOffer | null {
+    const saveUp = bill.saveUp;
+    const covered = occurrence.fundCovered ?? null;
+    if (
+      !saveUp ||
+      covered === null ||
+      compareAmounts(covered, '0') !== 1 ||
+      occurrence.status !== 'PAID' ||
+      occurrence.fundMoveTransactionId ||
+      !occurrence.paidFromAccountId ||
+      occurrence.paidFromAccountId === saveUp.accountId ||
+      saveUp.accountArchived
+    ) {
+      return null;
+    }
+    const paidFrom = this.accounts().find((one) => one.id === occurrence.paidFromAccountId);
+    if (!paidFrom || paidFrom.type === 'CREDIT_CARD') {
+      return null;
+    }
+    const link = occurrence.bankTransferToLink?.transactionId ?? null;
+    return {
+      amount: covered,
+      account: saveUp.accountName,
+      link,
+      label: link ? 'bills.saveUp.linkLater' : 'bills.saveUp.moveLater',
+    };
+  }
+
+  protected moveLater(bill: Bill, occurrence: BillOccurrence, move: MoveOffer): void {
+    void this.run(
+      occurrenceId(occurrence),
+      bill.name,
+      () =>
+        move.link
+          ? this.bills.moveFromSavings(bill.id, occurrence.dueDate, move.link)
+          : this.bills.moveFromSavings(bill.id, occurrence.dueDate),
+      move.link ? 'bills.saveUp.linked' : 'bills.saveUp.moved',
+    );
+  }
+
   // ------------------------------------------------------------- Mark paid, with no account (#115)
 
   protected readonly markPaidDialog = signal<
@@ -1208,8 +1374,10 @@ export class BillsPage {
     recordDebtPayment: boolean;
     bankMatchToken?: string;
     bankRowsDeclined?: boolean;
+    moveFromSavings?: boolean;
   }): Promise<void> {
-    const { accountId, recordDebtPayment, bankMatchToken, bankRowsDeclined } = pick;
+    const { accountId, recordDebtPayment, bankMatchToken, bankRowsDeclined, moveFromSavings } =
+      pick;
     const target = this.markPaidDialog();
     if (!target) {
       return;
@@ -1225,6 +1393,7 @@ export class BillsPage {
             ? { bankMatchToken, actualAmount: target.occurrence.expectedAmount }
             : {}),
           ...(bankRowsDeclined ? { bankRowsDeclined } : {}),
+          ...(moveFromSavings ? { moveFromSavings } : {}),
         }),
       );
       this.lastAccount.remember('bill-payment', accountId);
@@ -1403,7 +1572,8 @@ export class BillsPage {
   );
   /** Bills with a date to fall on and nothing in this month, each with its schedule. */
   protected readonly notDueList = computed(() =>
-    notDueDatedBills(this.shownBills()).map((bill) => ({
+    // A bill saving up is in *Saving up* instead, so it is listed once (#212).
+    notDueDatedBills(this.shownBills().filter((bill) => !bill.saveUp)).map((bill) => ({
       bill,
       meta: this.said(bill.schedule),
     })),
@@ -2207,4 +2377,22 @@ function paycheckId(paycheck: Paycheck): string {
 /** An occurrence is identified by its bill and its due date — it usually has no row at all. */
 function occurrenceId(occurrence: BillOccurrence): string {
   return `${occurrence.billId}:${occurrence.dueDate}`;
+}
+
+/**
+ * Whether *Link it* may offer a row (#212, D9): money in, and taken by nothing else. A transfer's
+ * arriving leg qualifies; spending never does, so a purchase cannot hide in a bill's savings.
+ */
+function linkableIntoSavings(row: Transaction): boolean {
+  return (
+    !row.amount.startsWith('-') &&
+    !row.goal &&
+    !row.savedFor &&
+    !row.bill &&
+    !row.income &&
+    !row.envelope &&
+    !row.debtPayment &&
+    !row.investment &&
+    row.balanceCorrection !== true
+  );
 }

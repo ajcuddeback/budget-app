@@ -303,6 +303,7 @@ final class PlanLinkApi {
               row.bill == null &&
               row.income == null &&
               row.goalName == null &&
+              row.savedForName == null &&
               row.amount.currency == currency)
             TransactionCandidate(
               id: row.id,

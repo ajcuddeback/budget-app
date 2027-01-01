@@ -15,6 +15,31 @@ describe('errorMessage', () => {
     i18n = TestBed.inject(I18nService);
   });
 
+  it('words the link rule and the save-up refusals, never the raw code (#212)', () => {
+    const spending = apiError(400, 'validation-failed', {
+      field: 'transactionId',
+      reason: 'link-is-spending',
+    });
+    expect(errorMessage(i18n, spending)).toBe(
+      "That's spending, not money saved. Pick a transfer into savings.",
+    );
+    for (const [code, params] of [
+      ['validation-failed', { reason: 'save-up-schedule' }],
+      ['validation-failed', { reason: 'save-up-unavailable' }],
+      ['validation-failed', { reason: 'save-up-account' }],
+      ['validation-failed', { reason: 'more-than-unclaimed' }],
+      ['save-up-schedule', {}],
+      ['save-up-pays-a-debt', {}],
+      ['save-up-limit', {}],
+      ['bill-fund-moved', {}],
+      ['bill-paid-from-savings', {}],
+    ] as const) {
+      const text = errorMessage(i18n, apiError(409, code, params));
+      expect(text).not.toBe(i18n.t('error.generic'));
+      expect(text.length).toBeLessThanOrEqual(90);
+    }
+  });
+
   it('names the date a metal entry would take the holding below zero', () => {
     const text = errorMessage(
       i18n,

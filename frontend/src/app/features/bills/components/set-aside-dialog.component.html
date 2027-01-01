@@ -1,0 +1,95 @@
+<dialog appModal class="dialog" aria-labelledby="set-aside-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="set-aside-title">
+      {{ 'bills.setAside.title' | t: { name: name() } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    @if (!linking()) {
+      <div class="field">
+        <label for="set-aside-amount">{{ 'bills.setAside.amount' | t }}</label>
+        <input
+          id="set-aside-amount"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="amount"
+          aria-describedby="set-aside-amount-error"
+        />
+        <app-field-error [control]="form.controls.amount" errorId="set-aside-amount-error" />
+      </div>
+      <div class="field">
+        <label for="set-aside-from">{{ 'bills.setAside.from' | t }}</label>
+        <select
+          id="set-aside-from"
+          class="input"
+          formControlName="fromAccountId"
+          aria-describedby="set-aside-from-error"
+        >
+          @for (account of fromAccounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <app-field-error [control]="form.controls.fromAccountId" errorId="set-aside-from-error" />
+      </div>
+      <div class="field">
+        <label for="set-aside-date">{{ 'bills.setAside.date' | t }}</label>
+        <input
+          id="set-aside-date"
+          class="input"
+          type="date"
+          [min]="firstOfMonth()"
+          [max]="today()"
+          formControlName="date"
+          aria-describedby="set-aside-date-error"
+        />
+        <app-field-error [control]="form.controls.date" errorId="set-aside-date-error" />
+      </div>
+      <button type="button" class="btn btn-ghost btn-small" (click)="showLink(true)">
+        {{ 'bills.setAside.linkIt' | t }}
+      </button>
+    } @else {
+      <fieldset class="stack-tight">
+        <legend class="field-label">{{ 'bills.setAside.which' | t }}</legend>
+        @if (linkRows(); as rows) {
+          @if (rows.length === 0) {
+            <p class="field-hint">
+              {{ 'bills.setAside.noRows' | t: { account: saveUp().accountName } }}
+            </p>
+          }
+          @for (row of rows; track row.id) {
+            <label class="checkbox">
+              <input
+                type="radio"
+                name="set-aside-row"
+                [value]="row.id"
+                [checked]="picked() === row.id"
+                (change)="picked.set(row.id)"
+              />
+              <span>
+                <bdi dir="auto">{{ row.payeeName ?? row.accountName }}</bdi>
+                · {{ row.amount | money: row.currency }} · {{ row.date | dateOnly }}
+              </span>
+            </label>
+          }
+        } @else {
+          <p role="status">{{ 'common.loading' | t }}</p>
+        }
+      </fieldset>
+      <button type="button" class="btn btn-ghost btn-small" (click)="showLink(false)">
+        {{ 'bills.setAside.recordIt' | t }}
+      </button>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="held()">
+        {{ submitKey() | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

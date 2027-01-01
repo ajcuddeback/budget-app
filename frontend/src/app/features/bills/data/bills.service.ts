@@ -10,6 +10,8 @@ import {
   BillsPage,
   CreateBillRequest,
   RecordStatusRequest,
+  SetAside,
+  SetAsideRequest,
   UpdateBillRequest,
 } from './bills.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
@@ -111,6 +113,26 @@ export class BillsService {
    */
   termsHistory(id: string): Observable<BillTermsRow[]> {
     return this.http.get<BillTermsRow[]>(`${BASE}/${encodeURIComponent(id)}/terms`);
+  }
+
+  /**
+   * "Set aside" for a bill saving up (#212): records a transfer into its savings account, or links
+   * the bank's money-in row there. `409 bill-not-saving-up` for a bill that is not.
+   */
+  setAside(id: string, request: SetAsideRequest): Observable<SetAside> {
+    return this.writes.post<SetAside>(`${BASE}/${encodeURIComponent(id)}/set-asides`, request);
+  }
+
+  /**
+   * "Move $600 from Savings", later (#212): for a payment made from another account and not moved.
+   * The server links the bank's transfer when there is one, else records the move. With the
+   * `transactionId` it was offered (`bankTransferToLink`), it links that one or refuses.
+   */
+  moveFromSavings(id: string, dueDate: string, transactionId?: string): Observable<BillOccurrence> {
+    return this.writes.post<BillOccurrence>(
+      `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}/move-from-savings`,
+      transactionId ? { transactionId } : {},
+    );
   }
 
   /** Removes a row; the amount falls back to the row before it. The first row stays (`409`). */

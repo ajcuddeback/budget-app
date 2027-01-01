@@ -4778,6 +4778,33 @@
     "viewport": "1280x720"
   },
   {
+    "name": "save-up-for-a-bill--bill-form",
+    "file": "userguide/images/save-up-for-a-bill--bill-form.png",
+    "guide": "save-up-for-a-bill",
+    "caption": "The Add a bill window for Car insurance, 480, every year, with Save up for it switched on, Into set to Emergency Fund and an Already saved box.",
+    "capturedAt": "2027-01-01",
+    "commit": "9bdf1dc8",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "save-up-for-a-bill--saving-up-card",
+    "file": "userguide/images/save-up-for-a-bill--saving-up-card.png",
+    "guide": "save-up-for-a-bill",
+    "caption": "The Saving up card: Car insurance, Saving $40.00/mo · $120.00 of $480.00, due Apr 30, 2027, with a Set aside button.",
+    "capturedAt": "2027-01-01",
+    "commit": "9bdf1dc8",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "save-up-for-a-bill--set-aside",
+    "file": "userguide/images/save-up-for-a-bill--set-aside.png",
+    "guide": "save-up-for-a-bill",
+    "caption": "The Set aside for Car insurance window: Amount 40, From Everyday Checking, today’s date, and Already moved it? Link it.",
+    "capturedAt": "2027-01-01",
+    "commit": "9bdf1dc8",
+    "viewport": "1280x900"
+  },
+  {
     "name": "see-and-change-your-rules--ask-again",
     "file": "userguide/images/see-and-change-your-rules--ask-again.png",
     "guide": "see-and-change-your-rules",

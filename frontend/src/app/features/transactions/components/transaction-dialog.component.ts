@@ -191,6 +191,7 @@ export class TransactionDialogComponent {
       !row.bill &&
       !row.debtPayment &&
       !row.goal &&
+      !row.savedFor &&
       !row.envelope &&
       !row.income &&
       !row.investment &&

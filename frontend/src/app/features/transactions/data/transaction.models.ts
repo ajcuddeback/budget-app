@@ -112,6 +112,11 @@ export interface Transaction {
   version: number;
   /** The goal contribution this row is linked to. Absent from an older server. */
   goal?: GoalChip | null;
+  /**
+   * A set-aside into a bill's fund (#212): "Saved for Car insurance", linking to the bill. Never a
+   * goal chip. Absent from an older server and from every other row.
+   */
+  savedFor?: SavedForChip | null;
   /** Money moved to or from an investment (#161). Absent from an older server. */
   investment?: InvestmentChip | null;
   /** The debt payment this row is the money of (#170). Absent from an older server. */
@@ -208,6 +213,13 @@ export interface DebtChip {
 }
 
 /** The goal a transaction counts toward. */
+/** A set-aside into a bill's fund (#212, ADR-0093). */
+export interface SavedForChip {
+  billId: string;
+  name: string;
+  setAsideId: string;
+}
+
 export interface GoalChip {
   goalId: string;
   name: string;

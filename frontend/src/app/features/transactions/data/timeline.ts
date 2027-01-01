@@ -166,6 +166,15 @@ function fulfilsChip(row: Transaction): RowChip | null {
       icon: 'check',
     };
   }
+  if (row.savedFor) {
+    // A set-aside into a bill's fund (#212): named after the bill, never a goal.
+    return {
+      key: 'transactions.chip.savedFor',
+      params: { name: row.savedFor.name },
+      tone: 'brand',
+      icon: 'target',
+    };
+  }
   if (row.goal) {
     return {
       key: 'transactions.chip.setAside',

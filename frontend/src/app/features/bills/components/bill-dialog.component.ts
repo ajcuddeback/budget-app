@@ -29,7 +29,7 @@ import { TermsHistoryRow } from '../../../shared/terms-history';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
-import { Account } from '../../accounts/data/account.models';
+import { Account, isCard } from '../../accounts/data/account.models';
 import { DEBT_TYPES, Debt, debtTypeKey } from '../../debt/data/debt.models';
 import {
   BillDebtFormValue,
@@ -37,6 +37,7 @@ import {
   buildBillPatch,
   firstDateIsStart,
   looksLikePayUrl,
+  saveUpAllowed,
 } from '../data/bill-patch';
 import { billPatchChangesAmount } from '../data/bill-terms';
 import { Bill, BillDraft } from '../data/bills.models';
@@ -51,6 +52,7 @@ import {
 import { ScheduleKind, weekdayOf } from '../data/schedule.models';
 import { ScheduleFieldsComponent } from './schedule-fields.component';
 import { trimAmount } from '../../../core/money';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 
 const NAME_MAX_LENGTH = 80;
 
@@ -120,9 +122,13 @@ const RATE = /^\d{1,3}(\.\d{1,3})?$/;
     RouterLink,
     TermsHistoryComponent,
     StatementNamesFieldComponent,
+    MoneyPipe,
+    DateOnlyPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
+  // "Save up for it" is a fieldset for its legend, not a box: no browser border (#212).
+  styles: ['.save-up { border: 0; padding: 0; margin: 0; min-width: 0; }'],
 })
 export class BillDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -152,6 +158,12 @@ export class BillDialogComponent {
    * will save). An edit reads the bill's own.
    */
   readonly statementDraft = input<readonly StatementNameDraft[] | null>(null);
+
+  /**
+   * Whether the server offers "Save up for it" (#212): `saveUpOffered` on the bills list. Off, the
+   * switch is not shown and the form sends exactly what it sent before.
+   */
+  readonly saveUpOffered = input(false);
 
   readonly submitted = output<BillFormValue>();
   readonly closed = output<void>();
@@ -185,6 +197,12 @@ export class BillDialogComponent {
     payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
     // "From when?" (ADR-0056): required, and a real date, only while a dated field has changed.
     effectiveFrom: [''],
+    // "Save up for it" (#212): the account is required only while the switch is on.
+    saveUp: this.fb.group({
+      on: [false],
+      accountId: [''],
+      alreadySaved: ['', [Validators.pattern(AMOUNT)]],
+    }),
     debt: this.fb.group({
       mode: this.fb.control<BillDebtFormValue['mode']>('none'),
       debtId: [''],
@@ -225,6 +243,34 @@ export class BillDialogComponent {
         !debt.archived,
     ),
   );
+  /** Where a bill may save up (D5): the household's open accounts, never a card. */
+  protected readonly savingsAccounts = computed(() =>
+    this.accounts().filter((account) => !isCard(account)),
+  );
+  private readonly saveUpOnNow = signal(false);
+  private readonly anchorNow = signal('');
+  /**
+   * The switch is shown when the server offers it, the schedule allows it (D3) and the bill pays
+   * off no debt (D4). A bill already saving up shows it whatever the server says, so it can be off.
+   */
+  protected readonly offersSaveUp = computed(
+    () =>
+      (this.saveUpOffered() || this.bill()?.saveUp?.open === true) &&
+      saveUpAllowed(this.kindNow(), this.anchorNow()) &&
+      !this.bill()?.debtId &&
+      this.debtMode() === 'none',
+  );
+  protected readonly savingUp = computed(() => this.offersSaveUp() && this.saveUpOnNow());
+  /** The bill's own figures while it saves up and the switch stays on: "$100 a month until Jun 15". */
+  protected readonly saveUpPlan = computed(() => {
+    const own = this.bill()?.saveUp;
+    return own?.open && this.savingUp() ? own : null;
+  });
+  /** Switched off while saving: "$300 stays in Savings." */
+  protected readonly saveUpStays = computed(() => {
+    const own = this.bill()?.saveUp;
+    return own?.open && !this.savingUp() ? own : null;
+  });
   protected readonly debtTypes = DEBT_TYPES;
   protected readonly debtTypeKey = debtTypeKey;
   private readonly debtModeNow = signal<BillDebtFormValue['mode']>('none');
@@ -284,6 +330,21 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((mode) => this.applyDebtMode(mode));
 
+    this.form.controls.saveUp.controls.on.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((on) => this.saveUpOnNow.set(on));
+    schedule.anchorDate.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((date) => this.anchorNow.set(date));
+    effect(() => {
+      const required = this.savingUp();
+      const account = this.form.controls.saveUp.controls.accountId;
+      untracked(() => {
+        account.setValidators(required ? [Validators.required] : []);
+        account.updateValueAndValidity({ emitEvent: false });
+      });
+    });
+
     // The statement names follow the bill being edited, read once per bill (#163).
     effect(() => {
       const bill = this.bill();
@@ -334,6 +395,13 @@ export class BillDialogComponent {
         { emitEvent: false },
       );
       this.applyDebtMode('none');
+      const saving = bill?.saveUp?.open === true;
+      this.form.controls.saveUp.reset(
+        { on: saving, accountId: saving ? (bill?.saveUp?.accountId ?? '') : '', alreadySaved: '' },
+        { emitEvent: false },
+      );
+      this.saveUpOnNow.set(saving);
+      this.anchorNow.set(this.form.controls.schedule.controls.anchorDate.value);
       this.formNow.set(this.form.getRawValue());
     });
 
@@ -359,8 +427,13 @@ export class BillDialogComponent {
       .map((one) => ({ ...one, matchText: one.matchText.trim() }))
       .filter((one) => one.matchText !== '');
     const before = this.statementNamesBefore();
+    const { saveUp, ...value } = this.form.getRawValue();
     this.submitted.emit({
-      ...this.form.getRawValue(),
+      ...value,
+      // Only when the switch could be shown: a server that does not offer it is sent nothing new.
+      ...(this.offersSaveUp() || this.bill()?.saveUp?.open
+        ? { saveUp: { ...saveUp, on: this.savingUp() } }
+        : {}),
       // Null when unchanged, or when the bill's own could not be read: nothing is sent then.
       statementNames: before === null || sameNames(before, names) ? null : names,
     });

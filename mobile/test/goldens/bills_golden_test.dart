@@ -6,6 +6,7 @@ import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/one_time_shape.dart';
 import '../support/rules_shape.dart';
+import '../support/save_up_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -361,6 +362,67 @@ final List<Scenario> scenarios = [
 
   // An irregular bill with the bills to pay (#210): "No set date · Not counted until paid", and
   // Mark paid, under the dated rows.
+  // #212: Saving up, one short line per bill with Set aside, behind, and done.
+  Scenario('bills-saving-up', everyWay, (tester, v) async {
+    final phone = await _savingPhone(tester, v);
+    await scrollTo(tester, 'Saving up');
+    return phone;
+  }),
+
+  Scenario('bills-saving-up-behind', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, figures: {'behind': '40.0000'});
+    await scrollTo(tester, 'Saving up');
+    return phone;
+  }),
+
+  Scenario('bills-set-aside', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v);
+    await revealIn(tester, find.text('Saving up'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Set aside'));
+    return phone;
+  }),
+
+  Scenario('bills-mark-paid-move', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, due: true);
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Car insurance'));
+    await revealIn(tester, find.textContaining('Also move'));
+    return phone;
+  }),
+
+  // N8: the bank's transfer from savings the move back would link, on Mark paid and a paid row.
+  Scenario('bills-mark-paid-link', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, due: true, transfer: bankTransfer());
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Car insurance'));
+    await revealIn(tester, find.textContaining("Link the bank's transfer"));
+    return phone;
+  }),
+
+  Scenario('bills-paid-link', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, paid: true, transfer: bankTransfer());
+    await revealIn(tester, find.widgetWithText(OutlinedButton, "Link the bank's transfer"));
+    // The row the action belongs to, above it, in view too.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 200));
+    await settle(tester);
+    return phone;
+  }),
+
+  Scenario('bills-save-up-switch', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v);
+    await tapVisible(tester, more('Car insurance'));
+    await tapVisible(tester, find.text('Edit').last);
+    await tester.scrollUntilVisible(
+      find.text('Save up for it'),
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+      maxScrolls: 30,
+    );
+    await tester.drag(find.text('Save up for it'), const Offset(0, -200));
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('bills-irregular', [light, dark], (tester, v) async {
     final phone = await billsPhone(tester, v);
     await revealIn(tester, find.text('Window cleaner').first);
@@ -369,6 +431,24 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 ];
+
+/// A server that offers Save up for it, with Car insurance saving into Emergency Fund (#212).
+Future<TestPhone> _savingPhone(
+  WidgetTester tester,
+  Variant v, {
+  Map<String, Object?> figures = const {},
+  bool due = false,
+  bool paid = false,
+  Map<String, Object?>? transfer,
+}) async {
+  final phone = TestPhone(
+    server: FixtureServer.load('bills', state: 'plans')
+      ..transform = withSavingUp(figures: figures, due: due, paid: paid, transfer: transfer),
+  )..signedIn('owner');
+  await pumpPhone(tester, v, phone);
+  await _openBills(tester);
+  return phone;
+}
 
 /// A server that has One time: its release notes say so, and the month lists one of each.
 Future<TestPhone> _oneTimePhone(WidgetTester tester, Variant v) async {
