@@ -760,6 +760,12 @@
                         </span>
                       }
                     </span>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        billMore;
+                        context: { $implicit: item.bill, occurrence: null }
+                      "
+                    />
                   </li>
                 }
               </ul>

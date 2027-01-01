@@ -252,6 +252,8 @@ final class BillOccurrence {
     this.afterEnd = false,
     this.paidByCardPayment,
     this.paidWithoutTransaction = false,
+    this.fundCovered,
+    this.fundMoveTransactionId,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -279,8 +281,17 @@ final class BillOccurrence {
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
       // Absent from a server a release behind (#115): read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
+      // #212: a saving-up bill's payment only; absent from an older server and every other one.
+      fundCovered: json.amountOrNull('fundCovered'),
+      fundMoveTransactionId: json.stringOrNull('fundMoveTransactionId'),
     );
   }
+
+  /// What a saving-up bill's fund paid of this payment, stored at payment (#212). Null otherwise.
+  final String? fundCovered;
+
+  /// The move back from savings this payment recorded or linked (#212). Null: none.
+  final String? fundMoveTransactionId;
 
   /// Skipped before the bill started: one plain chip says all of it (0.8.2).
   bool get skippedBeforeStart => status == OccurrenceStatus.skipped && beforeStart;
@@ -406,6 +417,7 @@ final class Bill {
     this.payAtUrl,
     this.payAtHost,
     this.nextTermsChange,
+    this.saveUp,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -458,8 +470,16 @@ final class Bill {
           ? const []
           : [for (final m in json.objects('mappings')) BillMapping.fromJson(m)],
       version: json.integer('version'),
+      // #212: absent or null from an older server and on every bill that is not saving up.
+      saveUp: switch (json.objectOrNull('saveUp')) {
+        final JsonMap found => SaveUp.fromJson(found),
+        null => null,
+      },
     );
   }
+
+  /// Saving up for it (#212, ADR-0093): this month's figures, all the server's. Null when not.
+  final SaveUp? saveUp;
 
   final String id;
   final String name;
@@ -544,6 +564,7 @@ final class BillsPage {
     required this.overdue,
     required this.currency,
     this.byAccount = const [],
+    this.saveUpOffered = false,
   });
 
   factory BillsPage.fromJson(JsonMap json) => BillsPage(
@@ -556,7 +577,12 @@ final class BillsPage {
     byAccount: json['byAccount'] == null
         ? const []
         : [for (final g in json.objects('byAccount')) AccountBills.fromJson(g)],
+    // #212: absent from an older server, which never offers Save up for it.
+    saveUpOffered: json.booleanOr('saveUpOffered', fallback: false),
   );
+
+  /// Whether this server offers "Save up for it" (#212): the bill sheet shows the switch only then.
+  final bool saveUpOffered;
 
   final List<Bill> content;
   final String total;
@@ -1119,3 +1145,88 @@ final class NotCountedItem {
   /// An envelope that repeats every month from this later month, `YYYY-MM`; else null.
   final String? repeatsFrom;
 }
+
+/// A bill saving up (#212, ADR-0093): the savings account and this month's figures, worked out by
+/// the server. Money stays the server's string (ADR-0006).
+final class SaveUp {
+  const SaveUp({
+    required this.accountId,
+    required this.accountName,
+    required this.accountArchived,
+    required this.monthly,
+    required this.setAside,
+    required this.toSetAside,
+    required this.saved,
+    required this.target,
+    required this.dueOn,
+    required this.behind,
+    required this.paidThisCycle,
+    required this.dueThisMonth,
+    required this.counts,
+    required this.covered,
+    required this.open,
+  });
+
+  factory SaveUp.fromJson(JsonMap json) => SaveUp(
+    accountId: json.string('accountId'),
+    accountName: json.string('accountName'),
+    accountArchived: json.booleanOr('accountArchived', fallback: false),
+    monthly: json.amount('monthly'),
+    setAside: json.amount('setAside'),
+    toSetAside: json.amount('toSetAside'),
+    saved: json.amount('saved'),
+    target: json.amount('target'),
+    dueOn: CalendarDate.parse(json.string('dueOn')),
+    behind: json.amount('behind'),
+    paidThisCycle: json.booleanOr('paidThisCycle', fallback: false),
+    dueThisMonth: json.booleanOr('dueThisMonth', fallback: false),
+    counts: json.amount('counts'),
+    covered: json.amount('covered'),
+    open: json.booleanOr('open', fallback: true),
+  );
+
+  final String accountId;
+  final String accountName;
+  final bool accountArchived;
+
+  /// The plan's figure: "$100/mo".
+  final String monthly;
+
+  /// Set aside this month.
+  final String setAside;
+
+  /// Still to set aside this month: Set aside's amount.
+  final String toSetAside;
+
+  /// What the fund holds now: "$300 of $600".
+  final String saved;
+
+  /// The cycle's amount.
+  final String target;
+
+  /// The cycle's due date.
+  final CalendarDate dueOn;
+
+  /// Planned earlier in the cycle and not set aside: "$45 behind".
+  final String behind;
+
+  /// The cycle's payment is made: "Paid · saving again from July".
+  final bool paidThisCycle;
+  final bool dueThisMonth;
+
+  /// What this month's bills count for it.
+  final String counts;
+
+  /// What the fund pays of the due payment: Mark paid's "Also move $600".
+  final String covered;
+
+  /// False for one switched off that still counts this month.
+  final bool open;
+}
+
+/// The schedules a bill may save up on (D3): every few months, yearly, a dated one-time bill.
+bool saveUpAllowed(ScheduleKind kind, {required bool hasDate}) => switch (kind) {
+  ScheduleKind.everyNMonths || ScheduleKind.yearly => true,
+  ScheduleKind.oneTime => hasDate,
+  _ => false,
+};

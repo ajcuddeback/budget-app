@@ -7,6 +7,7 @@ import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/http/api_client.dart';
 import 'package:nightjar/core/http/reachability.dart';
 import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/core/session/session.dart';
 import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/bills/domain/requests.dart';
@@ -90,6 +91,31 @@ Future<IncomeSource?> readIncomeSource(ApiClient? api, String id, YearMonth peri
       query: {'period': period.wire},
     );
     return IncomeSource.fromJson(json);
+  } on Object {
+    return null;
+  }
+}
+
+/// The move back from savings a bill's payment recorded (#212): deleting the payment removes it
+/// too, so the confirmation says so. Read from the bill's month; null for a payment that moved
+/// nothing, or when it cannot be read (offline, an older server), which leaves the words as before.
+Future<({Money amount, String account})?> readPaymentMove(
+  ApiClient? api,
+  String billId,
+  CalendarDate dueDate,
+) async {
+  if (api == null) return null;
+  try {
+    final json = await api.getJson(
+      '/api/bills',
+      query: {'period': YearMonth.of(dueDate).wire, 'includeInactive': 'false'},
+    );
+    final bill = BillsPage.fromJson(json).content.where((b) => b.id == billId).firstOrNull;
+    final saveUp = bill?.saveUp;
+    final paid = bill?.occurrences.where((o) => o.dueDate == dueDate).firstOrNull;
+    final covered = paid?.fundCovered;
+    if (saveUp == null || paid?.fundMoveTransactionId == null || covered == null) return null;
+    return (amount: bill!.money(covered), account: saveUp.accountName);
   } on Object {
     return null;
   }
@@ -204,6 +230,7 @@ final class BillsWriter {
     String? bankMatchToken,
     String? actualAmount,
     bool bankRowsDeclined = false,
+    bool moveFromSavings = false,
   }) => record(
     billId,
     dueDate,
@@ -214,6 +241,7 @@ final class BillsWriter {
       bankMatchToken: bankMatchToken,
       actualAmount: actualAmount,
       bankRowsDeclined: bankRowsDeclined,
+      moveFromSavings: moveFromSavings,
     ),
   );
 
@@ -365,6 +393,15 @@ final class BillsWriter {
   /// Undo: the paycheck counts its plan figure again.
   Future<void> undoReceipt(String sourceId, CalendarDate payDate) =>
       _write('DELETE', _paycheck(sourceId, payDate));
+
+  /// "Set aside" for a bill saving up (#212): records a transfer into its savings account, or links
+  /// the bank's money-in row there. Records money, so it carries an Idempotency-Key.
+  Future<void> setAside(String billId, Map<String, Object?> body) =>
+      _write('POST', '${_bill(billId)}/set-asides', body, true);
+
+  /// "Move $600 from Savings", later (#212): the server links the bank's transfer when there is one.
+  Future<void> moveFromSavings(String billId, CalendarDate dueDate) =>
+      _write('POST', '${_occurrence(billId, dueDate)}/move-from-savings', const {}, true);
 
   /// Removes a mapping a weekly check-in remembered. What was recorded stays recorded.
   Future<void> unmap(BillMapping mapping) =>

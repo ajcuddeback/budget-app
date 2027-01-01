@@ -60,6 +60,7 @@ final class Transaction {
     this.bill,
     this.income,
     this.goalName,
+    this.savedForName,
     this.balanceCorrection = false,
     this.synced = false,
     this.newFromBank = false,
@@ -104,6 +105,8 @@ final class Transaction {
       },
       // Absent from a server older than money-flow step 3.
       goalName: json.objectOrNull('goal')?.string('name'),
+      // #212: a set-aside into a bill's fund names the bill; absent from an older server.
+      savedForName: json.objectOrNull('savedFor')?.string('name'),
       version: json.integer('version'),
       // Absent from a server older than #133: an ordinary row.
       balanceCorrection: json.booleanOr('balanceCorrection', fallback: false),
@@ -162,6 +165,9 @@ final class Transaction {
 
   /// The goal a contribution linked to this row counts toward, for the row's chip.
   final String? goalName;
+
+  /// The bill a set-aside into its savings is for (#212): "Saved for Car insurance". Never a goal.
+  final String? savedForName;
   final int version;
 
   /// A balance correction (#133): the difference between the books and the bank, with no payee

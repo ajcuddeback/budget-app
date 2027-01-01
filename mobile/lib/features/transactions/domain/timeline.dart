@@ -93,6 +93,9 @@ enum ChipKind {
   received,
   paidDebt,
   setAside,
+
+  /// A set-aside into a bill's savings (#212): "Saved for Car insurance".
+  savedFor,
   split,
   movedTo,
   cameFrom;
@@ -102,7 +105,7 @@ enum ChipKind {
     needsCategory => BoIcons.tag,
     envelope => BoIcons.jar,
     split => BoIcons.split,
-    setAside || movedTo || cameFrom => BoIcons.target,
+    setAside || savedFor || movedTo || cameFrom => BoIcons.target,
     _ => null,
   };
 
@@ -110,7 +113,7 @@ enum ChipKind {
     isItBill || whichBill || alreadyTyped || whichAccount || needsCategory => ChipTone.accent,
     waiting || waitingForCard => ChipTone.warning,
     paidBill || received || paidDebt => ChipTone.positive,
-    envelope || setAside || split || movedTo || cameFrom => ChipTone.brand,
+    envelope || setAside || savedFor || split || movedTo || cameFrom => ChipTone.brand,
   };
 }
 
@@ -158,6 +161,7 @@ RowChip? rowChip(Transaction row, RowSignals signals) {
     return RowChip(ChipKind.received, name: paycheck.name);
   }
   if (row.debtPayment case final DebtChip debt) return RowChip(ChipKind.paidDebt, name: debt.name);
+  if (row.savedForName case final String bill) return RowChip(ChipKind.savedFor, name: bill);
   if (row.goalName case final String goal) return RowChip(ChipKind.setAside, name: goal);
   if (row.isSplit) {
     final names = <String>[];
