@@ -782,7 +782,7 @@ public class BillSaveUpService {
         if (all.isEmpty()) {
             return List.of();
         }
-        java.util.Map<UUID, Bill> billsById = new java.util.HashMap<>();
+        Map<UUID, Bill> billsById = new java.util.HashMap<>();
         for (BillFunds.Fund fund : all) {
             billsById.computeIfAbsent(
                     fund.billId(),
@@ -795,7 +795,7 @@ public class BillSaveUpService {
                 continue;
             }
             UUID category = bill.categoryId().orElse(null);
-            for (java.util.Map.Entry<YearMonth, Money> month : fund.setAsides().entrySet()) {
+            for (Map.Entry<YearMonth, Money> month : fund.setAsides().entrySet()) {
                 if (!month.getKey().isBefore(from)
                         && !month.getKey().isAfter(to)
                         && month.getValue().amount().signum() != 0) {
