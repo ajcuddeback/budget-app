@@ -1,12 +1,15 @@
 package com.budgetowl.checkin.service;
 
+import com.budgetowl.checkin.domain.AnswerChoice;
 import com.budgetowl.checkin.domain.CheckIn;
 import com.budgetowl.checkin.domain.CheckInAnswer;
+import com.budgetowl.checkin.domain.ItemKind;
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.checkin.persistence.IdName;
 import com.budgetowl.checkin.persistence.LedgerRow;
 import com.budgetowl.checkin.service.CheckInViews.OutcomeView;
 import com.budgetowl.checkin.service.CheckInViews.RuleCounts;
+import com.budgetowl.checkin.service.CheckInViews.SaveUpOutcome;
 import com.budgetowl.checkin.service.CheckInViews.SnapshotView;
 import com.budgetowl.checkin.service.CheckInViews.WeekView;
 import com.budgetowl.common.Money;
@@ -80,9 +83,15 @@ public class CheckInOutcomes {
         }
 
         List<OutcomeView> outcome = new ArrayList<>(answers.size());
+        List<SaveUpOutcome> savedUp = new ArrayList<>();
         int categorizedByRule = 0;
         int chargesByRule = 0;
         for (CheckInAnswer answer : answers) {
+            if (answer.itemKind() == ItemKind.SAVE_UP) {
+                // Apart from `outcome`: a phone a release behind never meets the kind (#212).
+                savedUp.add(saveUpOutcome(checkIn, answer, billNames, currency));
+                continue;
+            }
             if (answer.isByRule()) {
                 if (answer.transactionId().isPresent() && answer.categoryId().isPresent()) {
                     categorizedByRule++;
@@ -125,7 +134,35 @@ public class CheckInOutcomes {
                 new RuleCounts(categorizedByRule, chargesByRule),
                 List.of(),
                 snapshot(checkIn),
-                outcome);
+                outcome,
+                savedUp);
+    }
+
+    /**
+     * What completing did with a saving-up answer: the amount it set aside, or why nothing was
+     * ("Not set aside: the month changed." when the week completed in another month).
+     */
+    private static SaveUpOutcome saveUpOutcome(
+            CheckIn checkIn, CheckInAnswer answer, Map<UUID, String> billNames, Currency currency) {
+        Money recorded = answer.amount().map(amount -> Money.of(amount, currency)).orElse(null);
+        String notSetAside = null;
+        if (answer.choice() == AnswerChoice.SET_ASIDE && recorded == null) {
+            java.time.YearMonth offered = java.time.YearMonth.from(answer.dueDate().orElseThrow());
+            java.time.YearMonth completed =
+                    checkIn.completedAt()
+                            .map(
+                                    at ->
+                                            java.time.YearMonth.from(
+                                                    at.atZone(java.time.ZoneOffset.UTC)))
+                            .orElse(offered);
+            notSetAside = completed.equals(offered) ? "NOTHING_LEFT" : "MONTH_CHANGED";
+        }
+        return new SaveUpOutcome(
+                answer.billId().orElseThrow(),
+                answer.billId().map(billNames::get).orElse(null),
+                answer.choice(),
+                recorded,
+                notSetAside);
     }
 
     private static Map<UUID, String> names(List<IdName> found) {

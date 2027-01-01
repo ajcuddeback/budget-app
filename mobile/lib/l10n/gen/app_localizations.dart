@@ -16394,6 +16394,12 @@ abstract class AppLocalizations {
   /// **'This account has transactions, so it can\'t be deleted. Archive it instead.'**
   String get error_account_not_empty;
 
+  /// Web en.json "error.account-saves-for-a-bill".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill saves up in this account. Switch that off first.'**
+  String get error_account_saves_for_a_bill;
+
   /// Web en.json "error.asset-already-sold".
   ///
   /// In en, this message translates to:
@@ -17450,6 +17456,12 @@ abstract class AppLocalizations {
   /// **'A bill payment recorded this, so it can\'t also go in an envelope.'**
   String get error_transaction_recorded_by_bill;
 
+  /// Web en.json "error.transaction-recorded-by-bill.bill-fund-move".
+  ///
+  /// In en, this message translates to:
+  /// **'This moved a bill\'s savings back. Undo the bill\'s payment instead.'**
+  String get error_transaction_recorded_by_bill_bill_fund_move;
+
   /// Web en.json "error.transaction-recorded-by-debt-payment".
   ///
   /// In en, this message translates to:
@@ -17569,6 +17581,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This debt is a card\'s. Set its limit on the card.'**
   String get error_validation_failed_limit_on_card;
+
+  /// Web en.json "error.validation-failed.link-amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a row of exactly that amount.'**
+  String get error_validation_failed_link_amount;
 
   /// Web en.json "error.validation-failed.link-is-spending".
   ///

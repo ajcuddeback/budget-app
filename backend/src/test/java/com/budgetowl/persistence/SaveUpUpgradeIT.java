@@ -31,9 +31,12 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * An instance upgrading across {@code V103} (#212, ADR-0093): saving up for a bill adds nullable
- * columns to goals and bill occurrences and re-creates the goal-name index, and changes no row. No
- * goal becomes a fund, no payment gains a fund figure, and every figure is unchanged to the cent.
+ * An instance upgrading across {@code V103} and {@code V104} (#212, ADR-0093): saving up for a bill
+ * adds nullable columns to goals and bill occurrences, re-creates the goal-name index, and widens
+ * the check-in answers' CHECKs, and changes no row. No goal becomes a fund, no payment gains a fund
+ * figure, and every figure is unchanged to the cent, the goals term included: the demo's goal has a
+ * plan and contributions, so the {@code billId is null} filter is proven against figures that are
+ * not zero.
  *
  * <p>The database is migrated to {@code V102}, the release before, and given the demo household's
  * plan as {@code tools/ui/fixtures/demo-data.ts} shapes it: a monthly salary and a fortnightly
@@ -42,7 +45,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * and Flyway applies {@code V102}. August's figures are worked by hand here, not by the code under
  * test: income 2,620 (salary) + 1,600 (the job's 14th and 28th) = 4,220; bills 900 (rent) + 600
  * (insurance) + 84.50 (the vet, paid) + 180 (registration) = 1,764.50. The demo's "Japan trip" goal
- * is kept in no account and counts nothing in August.
+ * is kept in no account, plans $150 a month and had $200 set aside in August, so it counts 200.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -53,6 +56,7 @@ class SaveUpUpgradeIT {
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID VET = UUID.fromString("00000000-0000-0000-0000-0000000000f3");
+    private static final UUID JAPAN = UUID.fromString("00000000-0000-0000-0000-0000000000f4");
     private static final YearMonth AUGUST = YearMonth.of(2026, 8);
     private static final YearMonth SEPTEMBER = YearMonth.of(2026, 9);
 
@@ -88,9 +92,23 @@ class SaveUpUpgradeIT {
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO goals (id, household_id, name, currency, target_amount,"
-                            + " starting_amount) VALUES (gen_random_uuid(), ?, 'Japan trip',"
-                            + " 'USD', 4000, 0)",
+                            + " starting_amount) VALUES (?, ?, 'Japan trip', 'USD', 4000, 0)",
+                    JAPAN,
                     DEMO);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO goal_contribution_steps (id, household_id, goal_id, from_period,"
+                            + " monthly_amount) VALUES (gen_random_uuid(), ?, ?,"
+                            + " DATE '2026-01-01', 150)",
+                    DEMO,
+                    JAPAN);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO goal_contributions (id, household_id, goal_id, contributed_on,"
+                            + " period, amount, provenance) VALUES (gen_random_uuid(), ?, ?,"
+                            + " DATE '2026-08-05', DATE '2026-08-01', 200, 'USER_LOGGED')",
+                    DEMO,
+                    JAPAN);
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V102 database", e);
@@ -126,8 +144,8 @@ class SaveUpUpgradeIT {
         PeriodSummary august = summaries.summarise(OWNER, AUGUST);
         assertThat(august.income().amount()).isEqualByComparingTo("4220.00");
         assertThat(august.bills().amount()).isEqualByComparingTo("1764.50");
-        assertThat(august.goalsSetAside().amount()).isEqualByComparingTo("0");
-        assertThat(august.left().amount()).isEqualByComparingTo("2455.50");
+        assertThat(august.goalsSetAside().amount()).isEqualByComparingTo("200");
+        assertThat(august.left().amount()).isEqualByComparingTo("2255.50");
 
         PeriodSummary september = summaries.summarise(OWNER, SEPTEMBER);
         assertThat(september.income().amount()).isEqualByComparingTo("4220.00");

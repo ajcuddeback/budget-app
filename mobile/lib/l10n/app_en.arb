@@ -15612,6 +15612,10 @@
   "@error_account_not_empty": {
     "description": "Web en.json \"error.account-not-empty\"."
   },
+  "error_account_saves_for_a_bill": "A bill saves up in this account. Switch that off first.",
+  "@error_account_saves_for_a_bill": {
+    "description": "Web en.json \"error.account-saves-for-a-bill\"."
+  },
   "error_asset_already_sold": "This is already sold. Undo the sale first.",
   "@error_asset_already_sold": {
     "description": "Web en.json \"error.asset-already-sold\"."
@@ -16380,6 +16384,10 @@
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."
   },
+  "error_transaction_recorded_by_bill_bill_fund_move": "This moved a bill's savings back. Undo the bill's payment instead.",
+  "@error_transaction_recorded_by_bill_bill_fund_move": {
+    "description": "Web en.json \"error.transaction-recorded-by-bill.bill-fund-move\"."
+  },
   "error_transaction_recorded_by_debt_payment": "A debt payment recorded this transaction, so it can't be linked to anything else.",
   "@error_transaction_recorded_by_debt_payment": {
     "description": "Web en.json \"error.transaction-recorded-by-debt-payment\"."
@@ -16459,6 +16467,10 @@
   "error_validation_failed_limit_on_card": "This debt is a card's. Set its limit on the card.",
   "@error_validation_failed_limit_on_card": {
     "description": "Web en.json \"error.validation-failed.limit-on-card\"."
+  },
+  "error_validation_failed_link_amount": "Link a row of exactly that amount.",
+  "@error_validation_failed_link_amount": {
+    "description": "Web en.json \"error.validation-failed.link-amount\"."
   },
   "error_validation_failed_link_is_spending": "That's spending, not money saved. Pick a transfer into savings.",
   "@error_validation_failed_link_is_spending": {

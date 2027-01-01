@@ -13,6 +13,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -124,7 +125,9 @@ public class CheckInAnswer implements HouseholdOwned {
     /** An answer about a transaction: {@code odd.}, {@code cat.} or {@code chg.}. */
     public static CheckInAnswer aboutTransaction(
             CheckIn checkIn, ItemKind kind, UUID transactionId) {
-        if (kind == ItemKind.OVERDUE_BILL || kind == ItemKind.ALLOCATION) {
+        if (kind == ItemKind.OVERDUE_BILL
+                || kind == ItemKind.ALLOCATION
+                || kind == ItemKind.SAVE_UP) {
             throw new IllegalArgumentException("that kind is not about a transaction");
         }
         CheckInAnswer answer = blank(checkIn, kind);
@@ -137,6 +140,14 @@ public class CheckInAnswer implements HouseholdOwned {
         CheckInAnswer answer = blank(checkIn, ItemKind.OVERDUE_BILL);
         answer.billId = Objects.requireNonNull(billId, "billId");
         answer.dueDate = Objects.requireNonNull(dueDate, "dueDate");
+        return answer;
+    }
+
+    /** An answer about a bill's share to set aside this month: {@code save.<billId>.<yyyy-mm>}. */
+    public static CheckInAnswer aboutSaveUp(CheckIn checkIn, UUID billId, YearMonth month) {
+        CheckInAnswer answer = blank(checkIn, ItemKind.SAVE_UP);
+        answer.billId = Objects.requireNonNull(billId, "billId");
+        answer.dueDate = Objects.requireNonNull(month, "month").atDay(1);
         return answer;
     }
 
@@ -170,7 +181,7 @@ public class CheckInAnswer implements HouseholdOwned {
         shape.requireFits(itemKind, newChoice);
         this.choice = newChoice;
         this.categoryId = shape.categoryId();
-        if (itemKind != ItemKind.OVERDUE_BILL) {
+        if (itemKind != ItemKind.OVERDUE_BILL && itemKind != ItemKind.SAVE_UP) {
             // An overdue item's bill and date are its SUBJECT, fixed at creation. Everywhere else
             // they are the answer's TARGET, and move with it.
             this.billId = shape.billId();
@@ -188,6 +199,20 @@ public class CheckInAnswer implements HouseholdOwned {
         this.answeredBy = by;
     }
 
+    /**
+     * What completing set aside for a saving-up item (#212): the remainder recomputed under the
+     * bill's and the fund's locks. Not called when nothing was set aside.
+     */
+    public void setAsideRecorded(BigDecimal recorded) {
+        if (itemKind != ItemKind.SAVE_UP || choice != AnswerChoice.SET_ASIDE) {
+            throw new IllegalStateException("only a saving-up item's Set aside records an amount");
+        }
+        if (recorded == null || recorded.signum() <= 0) {
+            throw new IllegalArgumentException("a set-aside is more than zero");
+        }
+        this.amount = recorded;
+    }
+
     /** Marks this as a rule's pre-answer, written at completion so the summary can count it. */
     public void suppliedByRule() {
         this.byRule = true;
@@ -201,6 +226,7 @@ public class CheckInAnswer implements HouseholdOwned {
             case CATEGORIZE -> ItemKeys.categorize(transactionId);
             case BILL_CHARGE -> ItemKeys.charge(transactionId);
             case ALLOCATION -> ItemKeys.ALLOCATION;
+            case SAVE_UP -> ItemKeys.saveUp(billId, YearMonth.from(dueDate));
         };
     }
 

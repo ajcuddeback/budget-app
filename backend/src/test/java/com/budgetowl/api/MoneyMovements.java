@@ -1938,13 +1938,15 @@ public final class MoneyMovements {
         // #212: saving up for a bill. Each asserts both accounts' balances and the undo.
         its.put(
                 "BillSaveUpService#setAside",
-                "BillSaveUpIT: a transfer into savings, an earmark capped, a link");
+                "BillSaveUpIT, BillFundPaymentIT: a transfer into savings, an earmark capped, a"
+                        + " link, each with both balances");
         its.put(
                 "BillSaveUpService#removeSetAside",
                 "BillSaveUpIT: removing a set-aside removes the transfer it recorded");
         its.put(
                 "BillSaveUpService#moveLater",
-                "BillSaveUpIT: Move from Savings after the payment, or the bank's transfer linked");
+                "BillFundPaymentIT: Move from Savings after the payment, or the bank's transfer"
+                        + " linked, with both balances");
         its.put("DebtPaymentService#logFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
         its.put(
                 "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",

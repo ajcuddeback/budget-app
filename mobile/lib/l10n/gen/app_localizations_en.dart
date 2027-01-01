@@ -9973,6 +9973,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions, so it can\'t be deleted. Archive it instead.';
 
   @override
+  String get error_account_saves_for_a_bill =>
+      'A bill saves up in this account. Switch that off first.';
+
+  @override
   String get error_asset_already_sold => 'This is already sold. Undo the sale first.';
 
   @override
@@ -10648,6 +10652,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A bill payment recorded this, so it can\'t also go in an envelope.';
 
   @override
+  String get error_transaction_recorded_by_bill_bill_fund_move =>
+      'This moved a bill\'s savings back. Undo the bill\'s payment instead.';
+
+  @override
   String get error_transaction_recorded_by_debt_payment =>
       'A debt payment recorded this transaction, so it can\'t be linked to anything else.';
 
@@ -10723,6 +10731,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_limit_on_card =>
       'This debt is a card\'s. Set its limit on the card.';
+
+  @override
+  String get error_validation_failed_link_amount => 'Link a row of exactly that amount.';
 
   @override
   String get error_validation_failed_link_is_spending =>

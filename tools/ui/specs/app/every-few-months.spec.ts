@@ -15,6 +15,8 @@ for (const theme of ['light', 'dark'] as const) {
   test.describe(`every few months, ${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
+      // The fixtures live in August 2026: the page reads "this month" from the browser's clock.
+      await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
       await mockApi(page, { session: 'owner', everyFewMonths: true });
     });
 

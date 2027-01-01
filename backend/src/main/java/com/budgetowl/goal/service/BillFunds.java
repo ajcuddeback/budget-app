@@ -78,6 +78,7 @@ public class BillFunds {
     /** A set-aside, as the bill's list shows it. */
     public record SetAside(
             UUID id,
+            UUID fundId,
             LocalDate date,
             YearMonth month,
             Money amount,
@@ -102,6 +103,12 @@ public class BillFunds {
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Fund> forBill(UUID householdId, UUID billId) {
         return facts(householdId, funds.findForBill(billId, householdId));
+    }
+
+    /** Every fund of every bill, for Reports' spread (D11). Read-only. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Fund> all(UUID householdId) {
+        return facts(householdId, funds.findAllForHousehold(householdId));
     }
 
     /** The bill's open fund, if the switch is on. */
@@ -234,22 +241,33 @@ public class BillFunds {
         engine.removeContribution(actorId, household, owner, setAsideId);
     }
 
-    /** The bill's set-asides across its funds, newest first. */
+    /** The bill's set-asides across its funds, newest first, paged in the query (L7). */
     @Transactional(propagation = Propagation.MANDATORY)
-    public List<SetAside> history(UUID householdId, UUID billId, int page, int size) {
-        List<SetAside> found = new ArrayList<>();
+    public org.springframework.data.domain.Page<SetAside> history(
+            UUID householdId, UUID billId, int page, int size) {
+        List<Goal> found = funds.findForBill(billId, householdId);
+        if (found.isEmpty()) {
+            return org.springframework.data.domain.Page.empty();
+        }
+        Currency currency = found.getFirst().currency();
+        return engine.fundsHistory(householdId, found, page, size)
+                .map(contribution -> view(contribution, currency));
+    }
+
+    /**
+     * One of the bill's set-asides, through the bill: another bill's, or another household's, is a
+     * {@code 404}.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public SetAside peekSetAside(UUID householdId, UUID billId, UUID setAsideId) {
         for (Goal fund : funds.findForBill(billId, householdId)) {
-            for (GoalContribution contribution :
-                    engine.fundHistory(householdId, fund, 0, 200).getContent()) {
-                found.add(view(contribution, fund.currency()));
+            Optional<GoalContribution> found =
+                    engine.fundContribution(setAsideId, fund, householdId);
+            if (found.isPresent()) {
+                return view(found.get(), fund.currency());
             }
         }
-        found.sort(
-                java.util.Comparator.comparing(SetAside::date)
-                        .thenComparing(SetAside::id)
-                        .reversed());
-        int from = Math.min(found.size(), Math.max(0, page) * size);
-        return List.copyOf(found.subList(from, Math.min(found.size(), from + size)));
+        throw new NotFoundException("no such set-aside");
     }
 
     /**
@@ -287,7 +305,9 @@ public class BillFunds {
                     new Fund(
                             fund.id(),
                             fund.billId().orElseThrow(),
-                            fund.accountId().orElseThrow(),
+                            // Null only if the account went some way other than its delete,
+                            // which refuses one a fund is kept in (the review of 93a31058, H2).
+                            fund.accountId().orElse(null),
                             fund.startingAmount(),
                             fund.savingFrom().orElseThrow(),
                             fund.savingUntil().orElse(null),
@@ -302,6 +322,7 @@ public class BillFunds {
     private static SetAside view(GoalContribution contribution, Currency currency) {
         return new SetAside(
                 contribution.id(),
+                contribution.goalId(),
                 contribution.contributedOn(),
                 contribution.period(),
                 Money.of(contribution.amount(), currency),

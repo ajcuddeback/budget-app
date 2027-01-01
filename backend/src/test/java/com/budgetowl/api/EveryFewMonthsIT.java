@@ -252,7 +252,11 @@ class EveryFewMonthsIT extends PlannerTestBase {
                         "/api/income/" + pension,
                         "{\"version\":%d,\"schedule\":%s}"
                                 .formatted(
-                                        ok(owner.get("/api/income/" + pension))
+                                        ok(owner.get(
+                                                        "/api/income/"
+                                                                + pension
+                                                                + "?period="
+                                                                + first()))
                                                 .get("version")
                                                 .asLong(),
                                         everyMonths(3, from)));
@@ -334,7 +338,11 @@ class EveryFewMonthsIT extends PlannerTestBase {
                         "/api/income/" + dividend,
                         "{\"version\":%d,\"schedule\":%s}"
                                 .formatted(
-                                        ok(owner.get("/api/income/" + dividend))
+                                        ok(owner.get(
+                                                        "/api/income/"
+                                                                + dividend
+                                                                + "?period="
+                                                                + first()))
                                                 .get("version")
                                                 .asLong(),
                                         everyMonths(4, firstDue())));
@@ -360,7 +368,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
         assertThat(created.status()).as(created.body()).isEqualTo(201);
 
         // A month's share of the bill, so three of them are the bill (#210).
-        JsonNode debt = ok(owner.get("/api/debts/" + created.stringField("debtId")));
+        JsonNode debt = ok(owner.get("/api/debts/" + created.stringField("debtId"))).get("debt");
         assertThat(bd(debt.get("minimumPayment").asString())).isEqualByComparingTo("100");
         BigDecimal[] after = quarterOfLeft(owner);
         // The due month: the bill, carrying the minimum. The two months between: nothing, because
@@ -385,7 +393,7 @@ class EveryFewMonthsIT extends PlannerTestBase {
 
         UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
 
-        assertThat(ok(owner.get("/api/debts/" + debt)).get("billId").asString())
+        assertThat(ok(owner.get("/api/debts/" + debt)).get("debt").get("billId").asString())
                 .isEqualTo(bill.toString());
         BigDecimal[] after = quarterOfLeft(owner);
         assertThat(before[0].subtract(after[0])).isEqualByComparingTo("300");
@@ -434,6 +442,65 @@ class EveryFewMonthsIT extends PlannerTestBase {
         assertThat(before[2].subtract(after[2])).isEqualByComparingTo("100");
         assertThat(startMonth.subtract(left(owner, first().plusMonths(3))))
                 .isEqualByComparingTo("300");
+    }
+
+    @Test
+    void a_minimum_raised_from_a_later_month_counts_again_from_that_month() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        YearMonth between = first().plusMonths(1);
+        YearMonth raisedBetween = first().plusMonths(4);
+        BigDecimal betweenBefore = left(owner, between);
+        BigDecimal raisedBefore = left(owner, raisedBetween);
+        UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
+        UUID debt = createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+
+        // From the second quarter the minimum is 150: 450 a quarter, more than the 300 bill.
+        ApiResponse raised =
+                owner.patch(
+                        "/api/debts/" + debt,
+                        "{\"minimumPayment\":\"150.00\",\"effectiveMonth\":\"%s\",\"version\":%d}"
+                                .formatted(
+                                        first().plusMonths(3),
+                                        ok(owner.get("/api/debts/" + debt))
+                                                .get("debt")
+                                                .get("version")
+                                                .asLong()));
+        assertThat(raised.status()).as(raised.body()).isEqualTo(200);
+
+        // Before the raise the bill covers the minimum: the month between asks nothing.
+        assertThat(betweenBefore.subtract(left(owner, between))).isEqualByComparingTo("0");
+        // After it, the bill no longer covers it: the 150 counts, as in the payoff plan.
+        assertThat(raisedBefore.subtract(left(owner, raisedBetween))).isEqualByComparingTo("150");
+    }
+
+    @Test
+    void a_bill_lowered_from_a_later_date_stops_covering_the_minimum() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        YearMonth between = first().plusMonths(1);
+        YearMonth loweredBetween = first().plusMonths(4);
+        BigDecimal betweenBefore = left(owner, between);
+        BigDecimal loweredBefore = left(owner, loweredBetween);
+        UUID bill = bill(owner, "Loan bill", "300.00", quarterly());
+        createDebt(owner, "Loan", "5000.00", "5.000", "100.00", bill);
+
+        // From the second quarter the bill is 200: less than 300 of minimum (ADR-0056).
+        ApiResponse lowered =
+                owner.patch(
+                        "/api/bills/" + bill,
+                        "{\"expectedAmount\":\"200.00\",\"effectiveFrom\":\"%s\",\"version\":%d}"
+                                .formatted(
+                                        first().plusMonths(3).atDay(1),
+                                        ok(owner.get("/api/bills/" + bill + "?period=" + first()))
+                                                .get("version")
+                                                .asLong()));
+        assertThat(lowered.status()).as(lowered.body()).isEqualTo(200);
+
+        // A bill that will not cover the minimum is not how the debt is paid: the minimum counts
+        // in every month between, never the months skipping on a cover that is going away.
+        assertThat(loweredBefore.subtract(left(owner, loweredBetween))).isEqualByComparingTo("100");
+        assertThat(betweenBefore.subtract(left(owner, between))).isEqualByComparingTo("100");
     }
 
     /** What is left in the first due month and the two after it. */

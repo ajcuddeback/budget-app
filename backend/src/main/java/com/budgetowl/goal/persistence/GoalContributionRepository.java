@@ -79,6 +79,29 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
             @Param("goalId") UUID goalId,
             Pageable pageable);
 
+    /**
+     * The set-asides of a bill's funds, newest first, paged in the query (ADR-0093, L7). The ids
+     * are the bill's funds, resolved through the bill by {@code BillFunds}.
+     */
+    @Query(
+            value =
+                    """
+                    select c from GoalContribution c
+                    where c.householdId = :householdId
+                      and c.goalId in :goalIds
+                    order by c.contributedOn desc, c.createdAt desc, c.id desc
+                    """,
+            countQuery =
+                    """
+                    select count(c) from GoalContribution c
+                    where c.householdId = :householdId
+                      and c.goalId in :goalIds
+                    """)
+    Page<GoalContribution> findHistoryOfGoals(
+            @Param("householdId") UUID householdId,
+            @Param("goalIds") Collection<UUID> goalIds,
+            Pageable pageable);
+
     /** For the per-goal cap. */
     long countByHouseholdIdAndGoalId(UUID householdId, UUID goalId);
 

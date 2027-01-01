@@ -86,6 +86,8 @@ public record IncomeAndSpendingReport(
      * @param uncategorisedOut positive: the money that left with no category
      * @param kept signed: negative means more left than arrived
      * @param complete false for the current month and any later one, by the application clock
+     * @param savingFor the bills saving up whose set-asides and covered payments moved this month's
+     *     figures (ADR-0093, D11): "includes saving for Car insurance". Empty for the ledger alone
      */
     public record MonthFigures(
             YearMonth period,
@@ -94,9 +96,31 @@ public record IncomeAndSpendingReport(
             Money uncategorisedIn,
             Money uncategorisedOut,
             Money kept,
-            boolean complete) {
+            boolean complete,
+            List<String> savingFor) {
+
+        /** A month no saving-up bill spreads into: the ledger, and only the ledger. */
+        public MonthFigures(
+                YearMonth period,
+                Money income,
+                Money spending,
+                Money uncategorisedIn,
+                Money uncategorisedOut,
+                Money kept,
+                boolean complete) {
+            this(
+                    period,
+                    income,
+                    spending,
+                    uncategorisedIn,
+                    uncategorisedOut,
+                    kept,
+                    complete,
+                    List.of());
+        }
 
         public MonthFigures {
+            savingFor = savingFor == null ? List.of() : List.copyOf(savingFor);
             Objects.requireNonNull(period, "period");
             Objects.requireNonNull(income, "income");
             Objects.requireNonNull(spending, "spending");

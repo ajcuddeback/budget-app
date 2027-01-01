@@ -40,7 +40,11 @@ public final class CheckInResponses {
             RuleCounts byRule,
             List<StepView> steps,
             SnapshotView snapshot,
-            List<OutcomeView> outcome) {
+            List<OutcomeView> outcome,
+            // #212: what completing set aside for bills saving up; left out when none.
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                    List<com.budgetowl.checkin.service.CheckInViews.SaveUpOutcome> savedUp) {
 
         static WeekResponse of(WeekView view) {
             return new WeekResponse(
@@ -59,7 +63,8 @@ public final class CheckInResponses {
                     view.byRule(),
                     view.steps(),
                     view.snapshot(),
-                    view.outcome());
+                    view.outcome(),
+                    view.savedUp());
         }
 
         /** Redacted: a week is a household's whole weekly position. */

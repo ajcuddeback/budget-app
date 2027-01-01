@@ -124,7 +124,7 @@ public class CheckInController {
                                 body.remember(),
                                 body.recordDebtPayment(),
                                 body.version(),
-                                body.accountId(),
+                                body.account(),
                                 body.paidFromAccountId(),
                                 body.transactionId(),
                                 body.requireTransaction())));

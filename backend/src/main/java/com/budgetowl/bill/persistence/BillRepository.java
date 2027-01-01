@@ -61,16 +61,19 @@ public interface BillRepository extends Repository<Bill, UUID> {
     long countByHouseholdId(UUID householdId);
 
     /**
-     * Whether the bill is saving up (ADR-0093): it has an open fund. Reads the flag, never the
-     * fund, so a debt link can refuse it (D4); allow-listed in {@code
-     * BillFundBoundaryArchitectureTest}.
+     * Whether the bill is saving up (ADR-0093): it has a fund that is open, or switched off but
+     * still counting this month (L6). Reads the flag, never the fund, so a debt link can refuse it
+     * (D4); allow-listed in {@code BillFundBoundaryArchitectureTest}.
      */
     @Query(
             """
             select count(g) > 0 from Goal g
             where g.householdId = :householdId
               and g.billId = :billId
-              and g.savingUntil is null
+              and (g.savingUntil is null or g.savingUntil > :periodStart)
             """)
-    boolean isSavingUp(@Param("billId") UUID billId, @Param("householdId") UUID householdId);
+    boolean isSavingUp(
+            @Param("billId") UUID billId,
+            @Param("householdId") UUID householdId,
+            @Param("periodStart") java.time.LocalDate periodStart);
 }

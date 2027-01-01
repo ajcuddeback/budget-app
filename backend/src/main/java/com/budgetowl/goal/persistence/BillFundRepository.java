@@ -64,6 +64,18 @@ public interface BillFundRepository extends Repository<Goal, UUID> {
     List<Goal> findActiveIn(
             @Param("householdId") UUID householdId, @Param("periodStart") LocalDate periodStart);
 
+    /**
+     * Every fund the household's bills have had, for Reports' spread (D11). Bounded by the caps.
+     */
+    @Query(
+            """
+            select g from Goal g
+            where g.householdId = :householdId
+              and g.billId is not null
+            order by g.billId asc, g.savingFrom asc
+            """)
+    List<Goal> findAllForHousehold(@Param("householdId") UUID householdId);
+
     /** For the household's cap of open funds. */
     @Query(
             """

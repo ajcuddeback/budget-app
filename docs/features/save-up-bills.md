@@ -1,7 +1,8 @@
 # Feature: Saving up for a bill
 
 - **Issue:** #212, for 0.12.0
-- **Status:** **Server and clients built, behind a flag; Home's line, the check-in item and Reports not built.**
+- **Status:** **Server (check-in item and Reports included) and clients built, behind a flag;
+  the clients' Home line, check-in line and Reports drill-down not built.**
   `budgetowl.save-up.enabled` is false by default and deliberately not in `application.yml`, so
   no instance can switch a bill on until the rest ships; see [As built](#as-built-012-server-only).
   The owner's decisions are fixed (below), and D6, D10 and D11 were confirmed by the owner on
@@ -353,7 +354,7 @@ account of `covered` exists within 14 days (the bank's, or legs left by an un-pa
 | Method | Path | Body / notes | Roles |
 |---|---|---|---|
 | `POST` · `PATCH` | `/api/bills[/{id}]` | Optional `saveUp: {accountId, alreadySaved?}`; `PATCH` three-way (absent leaves it, `null` off) | `OWNER`, `MEMBER` |
-| `GET` | `/api/bills?period=` | Each bill adds `saveUp` or `null`: `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `paidThisCycle` | any member |
+| `GET` | `/api/bills?period=` | Each bill saving up adds `saveUp` (left out otherwise): `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `paidThisCycle` | any member |
 | `POST` | `/api/bills/{id}/set-asides` | `{date, amount, fromAccountId}` or `{date, transactionId}`; `201`. `409 bill-not-saving-up` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bills/{id}/set-asides` | Paginated, newest first | any member |
 | `DELETE` | `/api/bills/{id}/set-asides/{setAsideId}` | `204`; removes what it recorded | `OWNER`, `MEMBER` |
@@ -513,7 +514,9 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   (`BillService` saves through one hook). `moveFromSavings` on the occurrence `PUT` and `POST
   .../move-from-savings` link the bank's unowned transfer of `covered` within 14 days when there is
   one, else record one (N8); never for a card, `409 bill-paid-from-savings`. Un-pay (`DUE`,
-  `SKIPPED`, forget, detach, deleting the payment row) removes the move it recorded. D13: `409
+  `SKIPPED`, forget, detach, deleting the payment row, undoing the import that matched it) removes
+  the move it recorded, through the transfer service, with the move's accounts locked before the
+  bill. D13: `409
   bill-fund-moved`. The move's legs are owned (M2): `RecordedTransactionGuard` and
   `TransferService` refuses an amount or date edit and a split (a leg is never paired again: it is
   already half of a transfer). A debt link to a saving-up bill is `409
@@ -521,6 +524,51 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
 - **Tests.** `BillSaveUpIT` (the worked example on a settable clock, `left` asserted every month;
   refusals; set-asides with both balances; Also move and un-pay; D13; the fund on every goal path;
   the link rule; `VIEWER`, CSRF, bearer). ITs compile here and run in CI (no Docker locally).
+
+**The flag is a kill switch** (the review of 93a31058, L1). Off, switching a bill on, Set aside,
+Also move from Savings and Move later are refused (`save-up-unavailable`), and so is the check-in's
+Set aside (it records nothing). What is already there keeps working, on purpose: a fund switched on
+while the flag was on keeps counting its share in the summary (which reads low, never high), and
+un-paying, removing a set-aside and switching it off stay open, so nothing is stranded.
+
+**Deleting a move back from savings is refused** (`409 transaction-recorded-by-bill`, reason
+`bill-fund-move`, M2, N3): undo the payment instead, which takes the move with it. So are splitting
+it and editing its amount or date. An import's undo that reaches a bank transfer linked as a move
+stops with the same refusal, rather than unlinking it, which would offer again a move the person
+already made. An account a fund is kept in cannot change currency (`409
+account-saves-for-a-bill`).
+Deleting the account a fund is kept in, while the fund is open or still counts this month, is `409
+account-saves-for-a-bill`. A debt link to a bill whose fund still counts this month is `409
+save-up-pays-a-debt`, switched off this month included (L6).
+
+**Refusal reasons the clients word** (`error.validation-failed.<reason>`, under `params.reason`):
+`link-is-spending`, `link-amount` (a linked withdrawal is its row's amount, M1), `save-up-schedule`,
+`save-up-account`, `more-than-unclaimed`, `set-aside-month`, `not-the-move`, `save-up-unavailable`;
+and the codes `save-up-schedule`, `save-up-pays-a-debt`, `save-up-limit`, `bill-not-saving-up`,
+`bill-paid-from-savings`, `bill-fund-moved`, `account-saves-for-a-bill`.
+
+**The check-in item (D14), as built.** V104 widens `check_in_answers` for `item_kind = SAVE_UP`
+(`SET_ASIDE` with the from-account, or `LEAVE`; the bill and the first of the month as its
+subject; `amount` written only by completion). The Bills step carries `saveUps` lines
+(`save.<billId>.<yyyy-mm>`, the remainder, the savings account, a suggested from-account: the
+bill's Paid from when it is not a card or the savings account), **apart from `items`**, so a phone
+a release behind never sees one; they are never questions and not in the basis. The answer `PUT`
+takes `fromAccountId` (or `accountId`) and no amount. Completion locks the from and savings
+accounts with the week's other accounts, then, after the debts, the bill and its fund; recomputes
+the remainder; and records it only if still above zero, only when the household's day is still in
+the item's month, and an earmark only within the unclaimed balance. The completed week reports
+each in `savedUp` (`recorded`, or `notSetAside`: `MONTH_CHANGED`, "Not set aside: the month
+changed.", or `NOTHING_LEFT`), apart from `outcome`. `CheckInSaveUpIT`.
+
+**Reports (D11), as built.** `BillSaveUpService.spreadIn` and `ReportService`: set-asides by label
+month under the bill's category (uncategorised without one), each payment's stored
+`fund_covered` off the payment row's category in the row's month, and a switched-off fund's
+remaining set-aside money (what it held, less its *Already saved*, at least 0) as a negative line in
+its last month. Base currency only, never under a tag filter. The ledger's identity is checked,
+then `kept + spread = net`. Months carry `savingFor`; the income-and-spending CSV gains a `note`
+column, *"includes saving for Car insurance"*, only when some month has one. What a fund covered of
+a split payment row comes off each of its category lines in proportion, the last line taking the
+rounding (N5). `SaveUpSpreadTest`, `SaveUpReportsIT`.
 
 ### As built: the clients (`claude/save-up-clients`)
 
@@ -561,18 +609,18 @@ no save-up field and both clients read exactly as before (tested on each).
 
 **Not built yet** (before the flag is turned on):
 
-- Home's *Coming up* line *"Set aside $100 · Car insurance"* (both clients).
-- *"Link the bank's transfer from Savings"* on Mark paid: the server links an unowned transfer when
-  it finds one, but no field says so beforehand, so the sheet always says *Also move*. Needs a
-  field on the bill or occurrence (for example `saveUp.bankTransferToLink`).
-- The delete line cannot tell a recorded move from a linked bank transfer (which is unlinked, not
-  removed): the clients read an optional `fundMoveRecorded` the server does not send yet.
-- The check-in's step-3 `save.{billId}.{yyyy-mm}` item (D14), client and server.
-- Reports spreading by set-aside (D11), the switch-off return line, both `kept` checks, CSV marks.
-- `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
-  `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their
-  cases are in `BillSaveUpIT`).
-- The CHANGELOG line, when the flag is turned on.
+- Clients: Home's *Coming up* line *"Set aside $100 · Car insurance"*, the check-in's step-3 line
+  (`saveUps`, `savedUp`), and the Reports *"Saved for …"* drill-down; the CHANGELOG line.
+- *"Link the bank's transfer from Savings"* on Mark paid, and the delete line only for a recorded
+  move: waiting on the server's `saveUp.bankTransferToLink` and the occurrence's
+  `fundMoveRecorded`. Until then the sheet always says *Also move* (the server still links the
+  bank's transfer when it finds one), and the delete line shows for any move unless
+  `fundMoveRecorded` is `false`.
+- `MoneyMovementMatrixIT` rows for the six movements: not written, because each row states every
+  consumer's figure and none of them can be run here (no Docker); `BillSaveUpIT`,
+  `BillFundPaymentIT` and `CheckInSaveUpIT` assert both balances and the undo of each movement.
+- An IT for N6 (the check-in's extra month adds no attach choices): it needs a week whose window
+  and today's month differ.
 
 ## Out of scope and known gaps
 

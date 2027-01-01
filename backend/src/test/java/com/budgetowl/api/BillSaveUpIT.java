@@ -9,6 +9,7 @@ import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -24,10 +25,16 @@ import tools.jackson.databind.JsonNode;
  * amount, the fund boundary and the shared link rule. The worked example runs January to June on a
  * settable clock and asserts {@code left} every month.
  *
+ * <p><b>The worked example runs on fixed days, January to June 2026</b>, all before any day CI
+ * runs. The household is seeded at real time and the clock then moves back, never forward: a
+ * session's absolute cap is measured on the app's clock from the real moment it was created, so a
+ * jump forward of more than twelve hours signs everyone out (found on 1 January 2027, when the
+ * example still ran in 2027). The other cases run at real time.
+ *
  * <p>The feature is behind {@code budgetowl.save-up.enabled}; this context turns it on.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@Import(DemoFixtureIT.DemoClock.class)
+@Import(ReportTestBase.ReportClock.class)
 @TestPropertySource(properties = "budgetowl.save-up.enabled=true")
 @CoversMoneyWrites(
         value = {
@@ -38,14 +45,17 @@ import tools.jackson.databind.JsonNode;
         writers = {com.budgetowl.bill.service.BillSaveUpService.class})
 class BillSaveUpIT extends PlannerTestBase {
 
-    private static final YearMonth JAN = YearMonth.of(2027, 1);
-    private static final YearMonth JUN = YearMonth.of(2027, 6);
-    private static final LocalDate DUE = LocalDate.of(2027, 6, 15);
+    private static final YearMonth JAN = YearMonth.of(2026, 1);
+    private static final YearMonth JUN = YearMonth.of(2026, 6);
+    private static final LocalDate DUE = LocalDate.of(2026, 6, 15);
 
-    @Autowired private DemoFixtureIT.SettableClock clock;
+    @Autowired private ReportTestBase.MovableClock clock;
 
+    // The clock is shared with every class that imports ReportClock: each test seeds at real time,
+    // because an invitation's expiry may not come before the database's own now().
     @BeforeEach
-    void followRealTimeUntilTheHouseholdIsSeeded() {
+    @AfterEach
+    void runAtRealTime() {
         clock.moveTo(Instant.now());
     }
 
@@ -67,14 +77,19 @@ class BillSaveUpIT extends PlannerTestBase {
     }
 
     private static UUID savingBill(ApiClient owner, UUID savings, LocalDate firstDue) {
+        return savingBill(owner, "Car insurance", savings, firstDue);
+    }
+
+    /** A bill's name is unique in its household, so a second saving bill needs its own. */
+    private static UUID savingBill(ApiClient owner, String name, UUID savings, LocalDate firstDue) {
         return created(
                 owner.post(
                         "/api/bills",
                         """
-                        {"name":"Car insurance","expectedAmount":"600.00","schedule":%s,
+                        {"name":"%s","expectedAmount":"600.00","schedule":%s,
                          "saveUp":{"accountId":"%s"}}
                         """
-                                .formatted(sixMonthly(firstDue), savings)),
+                                .formatted(name, sixMonthly(firstDue), savings)),
                 "a bill that saves up");
     }
 
@@ -231,9 +246,10 @@ class BillSaveUpIT extends PlannerTestBase {
                                                 .formatted(version(owner, insurance)))
                                 .status())
                 .isEqualTo(200);
-        // Off from next month: this month still counts its share.
-        assertThat(billIn(owner, insurance, now()).get("saveUp").isNull()).isFalse();
-        assertThat(billIn(owner, insurance, now().plusMonths(1)).get("saveUp").isNull()).isTrue();
+        // Off from next month: this month still counts its share. A bill with no fund in the
+        // month leaves saveUp out, so an older client's body is unchanged.
+        assertThat(billIn(owner, insurance, now()).has("saveUp")).isTrue();
+        assertThat(billIn(owner, insurance, now().plusMonths(1)).has("saveUp")).isFalse();
 
         assertThat(
                         owner.patch(
@@ -276,7 +292,7 @@ class BillSaveUpIT extends PlannerTestBase {
                 .isEqualByComparingTo(savingsStart.add(bd("100")));
 
         // Another bill's set-aside is a 404 through this bill.
-        UUID other = savingBill(owner, savings, now().plusMonths(3).atDay(1));
+        UUID other = savingBill(owner, "Home insurance", savings, now().plusMonths(3).atDay(1));
         String id = aside.stringField("id");
         assertThat(owner.delete("/api/bills/" + other + "/set-asides/" + id).status())
                 .isEqualTo(404);

@@ -450,6 +450,9 @@ public class CheckInService {
             case OVERDUE_BILL ->
                     CheckInAnswer.aboutOccurrence(checkIn, item.billId(), item.dueDate());
             case ALLOCATION -> CheckInAnswer.aboutAllocation(checkIn);
+            case SAVE_UP ->
+                    CheckInAnswer.aboutSaveUp(
+                            checkIn, item.billId(), java.time.YearMonth.from(item.dueDate()));
             default -> CheckInAnswer.aboutTransaction(checkIn, item.kind(), item.row().id());
         };
     }
@@ -637,6 +640,33 @@ public class CheckInService {
                                 command.recordsDebtPayment()),
                         picture.versionOf(target));
             }
+            case SAVE_UP -> {
+                // No amount (H2): completion sets aside exactly what is then left of the share.
+                refuseFields(
+                        command,
+                        "categoryId",
+                        "billId",
+                        "dueDate",
+                        "goalId",
+                        "debtId",
+                        "amount",
+                        "remember",
+                        "recordDebtPayment");
+                if (choice == AnswerChoice.LEAVE) {
+                    refuseFields(command, "accountId");
+                    yield new Resolved(AnswerShape.none(), null);
+                }
+                if (command.accountId() == null) {
+                    throw invalid("choose the account the money comes from", "accountId");
+                }
+                yield new Resolved(
+                        AnswerShape.saveUp(
+                                requireSaveUpAccount(
+                                        householdId,
+                                        command.accountId(),
+                                        item.expected().currency())),
+                        null);
+            }
             case ALLOCATION -> {
                 refuseFields(
                         command,
@@ -712,6 +742,24 @@ public class CheckInService {
      * open, and in the surplus's currency. Re-checked, under the account's lock, when the check-in
      * completes — an answer is a statement of intent, never evidence of ownership.
      */
+    /**
+     * The account a saving-up item's set-aside comes from (#212): as a surplus's, and never a card,
+     * where money is not saved from. Re-checked under its lock at completion.
+     */
+    private UUID requireSaveUpAccount(
+            UUID householdId, UUID accountId, java.util.Currency currency) {
+        UUID found = requireSurplusAccount(householdId, accountId, currency);
+        if (accounts.findByIdAndHouseholdId(found, householdId)
+                .map(Account::isCard)
+                .orElse(false)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "money is set aside from an account, not a card",
+                    Map.of("field", "accountId", "reason", "save-up-account"));
+        }
+        return found;
+    }
+
     private UUID requireSurplusAccount(
             UUID householdId, UUID accountId, java.util.Currency currency) {
         Account account =

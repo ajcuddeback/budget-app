@@ -4722,5 +4722,8 @@
   "error.save-up-limit": "No more bills can save up.",
   "error.bill-not-saving-up": "This bill isn't saving up.",
   "error.bill-paid-from-savings": "It was paid from savings, so nothing needs moving.",
-  "error.bill-fund-moved": "Undo the move from savings first."
+  "error.bill-fund-moved": "Undo the move from savings first.",
+  "error.validation-failed.link-amount": "Link a row of exactly that amount.",
+  "error.account-saves-for-a-bill": "A bill saves up in this account. Switch that off first.",
+  "error.transaction-recorded-by-bill.bill-fund-move": "This moved a bill's savings back. Undo the bill's payment instead."
 }
