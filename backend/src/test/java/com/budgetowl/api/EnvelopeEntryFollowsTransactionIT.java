@@ -2,13 +2,16 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -18,8 +21,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>Each case reads the entry from the database, because what matters is where the money is
  * counted, and the refusal case reads the transaction too: a refused save writes nothing.
+ *
+ * <p><b>The household's day is fixed at Monday 21 December 2026, noon UTC</b>: after every date the
+ * cases use, with December this month and November last month. A repeat is never copied into a
+ * month already lived through, so at real time the repeat case failed once December had passed (1
+ * January 2027). Members are invited at real time, then {@link #household} stops the clock.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@Import(ReportTestBase.ReportClock.class)
 @CoversMoneyWrites(
         value = {"EnvelopeService#updateEntry"},
         writers = {com.budgetowl.envelope.service.EnvelopeService.class})
@@ -27,7 +36,18 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
+    private static final Instant MONDAY_21_DECEMBER = Instant.parse("2026-12-21T12:00:00Z");
+
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private ReportTestBase.MovableClock clock;
+
+    // The clock is shared with every class that imports ReportClock: each test seeds at real time,
+    // because an invitation's expiry may not come before the database's own now().
+    @BeforeEach
+    @AfterEach
+    void runAtRealTime() {
+        clock.moveTo(Instant.now());
+    }
 
     @AfterEach
     void restoreTheSingletonIndex() {
@@ -36,9 +56,16 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
     }
 
+    /** A household seeded at real time, then the household's day is 21 December 2026. */
+    private Household household() {
+        Household seeded = seedHousehold();
+        clock.moveTo(MONDAY_21_DECEMBER);
+        return seeded;
+    }
+
     @Test
     void a_new_date_in_the_same_month_reaches_the_entry() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         UUID walmart = createTransaction(household.owner(), current, "2026-12-01", "-210.14", null);
@@ -55,7 +82,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void a_new_amount_reaches_the_entry_in_any_month_and_a_new_payee_follows() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         UUID november = envelope(household.owner(), "Groceries", "2026-11", null, false);
@@ -78,7 +105,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void a_transaction_moving_to_another_month_takes_the_entry_to_the_same_repeat() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID october = envelope(household.owner(), "Groceries", "2026-10", null, true);
         UUID walmart = createTransaction(household.owner(), current, "2026-10-28", "-60.00", null);
@@ -109,7 +136,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void a_transaction_moving_to_another_month_takes_the_entry_to_the_envelope_of_that_name() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID groceries = seededCategoryId("Groceries");
         UUID december = envelope(household.owner(), "Groceries", "2026-12", groceries, false);
@@ -128,7 +155,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void with_no_such_envelope_in_that_month_the_save_is_refused_and_nothing_is_written() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID groceries = seededCategoryId("Groceries");
         UUID dining = seededCategoryId("Eating Out");
@@ -159,7 +186,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void an_entry_dated_on_purpose_keeps_its_date_when_the_transaction_moves_in_its_month() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID november = envelope(household.owner(), "Rent", "2026-11", null, false);
         UUID rent = createTransaction(household.owner(), current, "2026-12-01", "-900.00", null);
@@ -178,7 +205,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void an_entry_filed_in_a_neighbouring_month_stays_there_when_the_transaction_changes_month() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID november = envelope(household.owner(), "Rent", "2026-11", null, false);
         envelope(household.owner(), "Rent", "2026-10", null, false);
@@ -197,7 +224,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void a_linked_transaction_cannot_become_money_arriving() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         UUID walmart = createTransaction(household.owner(), current, "2026-12-01", "-210.14", null);
@@ -211,7 +238,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void a_viewer_cannot_move_a_transaction_and_so_cannot_move_its_entry() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         envelope(household.owner(), "Groceries", "2026-11", null, false);
@@ -232,7 +259,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void an_envelope_in_another_household_is_never_chosen() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         UUID theirs = seedAnotherHouseholdsEnvelope("Groceries", "2026-11");
@@ -253,7 +280,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void editing_a_paid_with_entrys_date_into_another_month_moves_it_the_same_way() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         UUID november = envelope(household.owner(), "Groceries", "2026-11", null, false);
@@ -278,7 +305,7 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     @Test
     void editing_a_paid_with_entrys_date_into_a_month_with_no_envelope_changes_nothing() {
-        Household household = seedHousehold();
+        Household household = household();
         UUID current = createAccount(household.owner(), "Current", null);
         UUID december = envelope(household.owner(), "Groceries", "2026-12", null, false);
         ApiResponse logged = paidWith(household.owner(), december, current);
