@@ -13,7 +13,7 @@ export const KEPT_DAYS_AHEAD = 7;
 export interface KeptByHand {
   bill: Bill;
   occurrence: BillOccurrence;
-  /** The open account in the bill's currency "It's paid" records from; null asks for one. */
+  /** The open account in the bill's currency "Mark paid" records from; null asks for one. */
   account: Account | null;
   /** A debt paid through a card: the sheet offers *Pay a card* in place of *Paid from*. */
   paysCard: PaysCard | null;

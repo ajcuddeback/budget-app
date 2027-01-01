@@ -3,7 +3,7 @@ import { account } from '../../home/testing/home-fixtures';
 import { CURRENT, LINKED, TODAY, due, keptBill } from '../testing/needs-you-fixtures';
 import { keptByHand, keptKey } from './kept-by-hand';
 
-/** Kind 5 (`bank-connections.md`, *Redesign (A)*): which bill dates are asked "It's paid?". */
+/** Kind 5 (`bank-connections.md`, *Redesign (A)*): which bill dates are asked about with Mark paid. */
 
 const names = (items: ReturnType<typeof keptByHand>) =>
   items.map((item) => `${item.bill.name} ${item.occurrence.dueDate}`);

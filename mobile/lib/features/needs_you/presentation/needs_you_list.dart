@@ -161,7 +161,7 @@ mixin _Answering<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 }
 
 /// Kind 5, *Kept by hand* (recommendation 1): a bill due from an account the bank cannot see, so no
-/// statement will settle it. **It's paid** is Bills' one-tap Mark paid from the bill's own account
+/// statement will settle it. **Mark paid** is Bills' one-tap Mark paid from the bill's own account
 /// (ADR-0045); a payment already recorded, no account to record from, or a debt's bill (#127) opens
 /// the Mark paid sheet instead, so money is never recorded into an account the bill does not name.
 /// Undo forgets the payment only while it is still the one recorded. **Not yet** hides it on this
