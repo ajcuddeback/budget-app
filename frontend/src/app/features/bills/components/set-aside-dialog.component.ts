@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
@@ -17,12 +18,12 @@ import { trimAmount } from '../../../core/money';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
-import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { aboveZero, applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account, isCard } from '../../accounts/data/account.models';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { SaveUp, SetAsideRequest } from '../data/bills.models';
 
-/** Unsigned, as every amount typed here is: the direction is "into savings". */
+/** Unsigned, as every amount typed here is: the direction is "into savings". Zero is refused. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
 /**
@@ -86,26 +87,22 @@ export class SetAsideDialogComponent {
   protected readonly held = computed(() => this.busy() || (this.linking() && this.picked() === ''));
 
   readonly form = this.fb.group({
-    amount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
+    amount: ['', [Validators.required, Validators.pattern(AMOUNT), aboveZero]],
     fromAccountId: ['', [Validators.required]],
     date: ['', [Validators.required]],
   });
 
+  /** Whether the amount and date were filled in, and whether From was: each once, never again. */
+  private seeded = false;
+  private fromSeeded = false;
+
   constructor() {
+    // Filled in once, and From once there is an account to name. Never again: a list read again
+    // while the dialog is open must not change what is shown, or move money from an account the
+    // person did not see (review of #212, L3). What is sent is exactly what the form shows.
     effect(() => {
-      const saveUp = this.saveUp();
       const accounts = this.fromAccounts();
-      const wanted = this.defaultAccountId();
-      const others = accounts.filter((account) => account.id !== saveUp.accountId);
-      const from = others.some((account) => account.id === wanted)
-        ? wanted
-        : (others[0]?.id ??
-          (accounts.some((one) => one.id === saveUp.accountId) ? saveUp.accountId : ''));
-      this.form.reset({
-        amount: trimAmount(saveUp.toSetAside),
-        fromAccountId: from,
-        date: this.today(),
-      });
+      untracked(() => this.seed(accounts));
     });
     effect(() => {
       const failure = this.error();
@@ -113,6 +110,28 @@ export class SetAsideDialogComponent {
         applyServerFieldErrors(this.form, failure);
       }
     });
+  }
+
+  private seed(accounts: readonly Account[]): void {
+    if (!this.seeded) {
+      this.seeded = true;
+      this.form.reset({
+        amount: trimAmount(this.saveUp().toSetAside),
+        fromAccountId: '',
+        date: this.today(),
+      });
+    }
+    if (this.fromSeeded || accounts.length === 0) {
+      return;
+    }
+    this.fromSeeded = true;
+    const savings = this.saveUp().accountId;
+    const wanted = this.defaultAccountId();
+    const others = accounts.filter((account) => account.id !== savings);
+    const from = others.some((account) => account.id === wanted)
+      ? wanted
+      : (others[0]?.id ?? (accounts.some((one) => one.id === savings) ? savings : ''));
+    this.form.controls.fromAccountId.setValue(from);
   }
 
   protected showLink(on: boolean): void {
@@ -139,6 +158,13 @@ export class SetAsideDialogComponent {
       return;
     }
     const value = this.form.getRawValue();
+    if (!this.fromAccounts().some((account) => account.id === value.fromAccountId)) {
+      // The account it named has gone from the list since (archived, say): ask again rather than
+      // send one the select no longer shows.
+      this.form.controls.fromAccountId.setValue('');
+      this.form.markAllAsTouched();
+      return;
+    }
     this.submitted.emit({
       date: value.date,
       amount: value.amount.trim(),

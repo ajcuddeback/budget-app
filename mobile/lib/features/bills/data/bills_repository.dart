@@ -45,6 +45,16 @@ final class BillsResource extends CachedResource<BillsPage> {
   final BillsQuery billsQuery;
 
   @override
+  Snapshot<BillsPage> build() {
+    // What every read shows, cached or fresh, is noted for the delete confirmation (#212).
+    listenSelf((_, next) {
+      final page = next.data;
+      if (page != null) ref.read(saveUpSeenProvider).note(page);
+    });
+    return super.build();
+  }
+
+  @override
   String get path => '/api/bills';
 
   @override
@@ -59,6 +69,31 @@ final class BillsResource extends CachedResource<BillsPage> {
 
 final billsProvider = NotifierProvider.autoDispose
     .family<BillsResource, Snapshot<BillsPage>, BillsQuery>(BillsResource.new);
+
+/// What the bills read so far say about saving up (#212): whether the server offers it, and which
+/// bills save up. Home reads this month's on every launch. Only ever widened, and forgotten with
+/// the session: a hint for whether to ask more, never a figure.
+final class SaveUpSeen {
+  bool _offered = false;
+  final Set<String> _saving = {};
+
+  void note(BillsPage page) {
+    _offered = _offered || page.saveUpOffered;
+    for (final bill in page.content) {
+      if (bill.saveUp != null) _saving.add(bill.id);
+    }
+  }
+
+  /// Whether a payment of [billId] may have moved money back from savings: the server offers
+  /// saving up, or that bill saves up. False before any read, and always on a server a release
+  /// behind, which sends neither.
+  bool mayHaveSavings(String billId) => _offered || _saving.contains(billId);
+}
+
+final saveUpSeenProvider = Provider<SaveUpSeen>((ref) {
+  ref.watch(signedInProvider.select((s) => (s?.epoch, s?.membership?.householdId)));
+  return SaveUpSeen();
+});
 
 /// `GET /api/income?period=&includeInactive=true` — the month's sources and what they come to.
 final class IncomeResource extends CachedResource<IncomeList> {
@@ -99,8 +134,9 @@ Future<IncomeSource?> readIncomeSource(ApiClient? api, String id, YearMonth peri
 /// The move back from savings a bill's payment has (#212): one it recorded is removed with it, the
 /// bank's transfer it linked (`fundMoveRecorded` false) is only unlinked, so the confirmation says
 /// which. A move with no flag (a server a release behind) reads as recorded. Read from the bill's
-/// month; null for a payment that moved nothing, or when it cannot be read (offline, an older
-/// server), which leaves the words as before.
+/// month, retired bills included (a retired bill's payment can still have its move); null for a
+/// payment that moved nothing, or when it cannot be read (offline, an older server), which leaves
+/// the words as before.
 Future<({Money amount, String account, bool recorded})?> readPaymentMove(
   ApiClient? api,
   String billId,
@@ -110,7 +146,7 @@ Future<({Money amount, String account, bool recorded})?> readPaymentMove(
   try {
     final json = await api.getJson(
       '/api/bills',
-      query: {'period': YearMonth.of(dueDate).wire, 'includeInactive': 'false'},
+      query: {'period': YearMonth.of(dueDate).wire, 'includeInactive': 'true'},
     );
     final bill = BillsPage.fromJson(json).content.where((b) => b.id == billId).firstOrNull;
     final saveUp = bill?.saveUp;

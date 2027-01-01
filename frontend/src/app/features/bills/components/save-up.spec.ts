@@ -352,7 +352,7 @@ describe('Also move from Savings on Mark paid (#212)', () => {
     currency="USD"
     today="2027-03-10"
     [saveUp]="saveUp"
-    [accounts]="accounts"
+    [accounts]="accounts()"
     [linkRows]="rows()"
     (submitted)="sent = $event"
     (linkWanted)="wanted = true"
@@ -360,7 +360,7 @@ describe('Also move from Savings on Mark paid (#212)', () => {
 })
 class SetAsideHost {
   readonly saveUp = SAVING;
-  readonly accounts = [CHECKING, SAVINGS, CARD];
+  readonly accounts = signal<readonly Account[]>([CHECKING, SAVINGS, CARD]);
   readonly rows = signal<readonly Transaction[] | null>(null);
   sent: SetAsideRequest | null = null;
   wanted = false;
@@ -430,5 +430,89 @@ describe('Set aside (#212)', () => {
       transactionId: 't7',
       today: '2027-03-10',
     });
+  });
+
+  it('refuses an amount of zero, with the words for an amount above zero', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(SetAsideHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    for (const zero of ['0', '0.00']) {
+      type(root, '#set-aside-amount', zero);
+      submit(root);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.sent).toBeNull();
+      expect(root.querySelector('#set-aside-amount-error')?.textContent).toContain(
+        'Enter an amount using digits',
+      );
+    }
+    type(root, '#set-aside-amount', '0.01');
+    submit(root);
+    expect(fixture.componentInstance.sent).toEqual(expect.objectContaining({ amount: '0.01' }));
+  });
+
+  it('keeps what is shown, and sends it, when the accounts are read again while open', async () => {
+    const JOINT = account('a4', 'Joint', 'CHECKING');
+    await setup();
+    const fixture = TestBed.createComponent(SetAsideHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    type(root, '#set-aside-amount', '75');
+    pick(root, '#set-aside-from', 'a2');
+    fixture.detectChanges();
+
+    // The page's list re-emits: reordered, with a new account first.
+    fixture.componentInstance.accounts.set([JOINT, SAVINGS, CHECKING, CARD]);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('#set-aside-amount')!.value).toBe('75');
+    expect(root.querySelector<HTMLSelectElement>('#set-aside-from')!.value).toBe('a2');
+    submit(root);
+    expect(fixture.componentInstance.sent).toEqual(
+      expect.objectContaining({ amount: '75', fromAccountId: 'a2' }),
+    );
+  });
+
+  it('keeps the account it opened on when the list re-emits untouched', async () => {
+    const JOINT = account('a4', 'Joint', 'CHECKING');
+    await setup();
+    const fixture = TestBed.createComponent(SetAsideHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector<HTMLSelectElement>('#set-aside-from')!.value).toBe('a1');
+
+    fixture.componentInstance.accounts.set([JOINT, CHECKING, SAVINGS]);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLSelectElement>('#set-aside-from')!.value).toBe('a1');
+    submit(root);
+    expect(fixture.componentInstance.sent).toEqual(
+      expect.objectContaining({ amount: '100', fromAccountId: 'a1' }),
+    );
+  });
+
+  it('names an account once the list arrives, if it opened before', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(SetAsideHost);
+    fixture.componentInstance.accounts.set([]);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.componentInstance.accounts.set([CHECKING, SAVINGS]);
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLSelectElement>('#set-aside-from')!.value).toBe('a1');
+  });
+
+  it('asks again, sending nothing, when the account it named has left the list', async () => {
+    await setup();
+    const fixture = TestBed.createComponent(SetAsideHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    // Checking archived while the dialog is open.
+    fixture.componentInstance.accounts.set([SAVINGS, CARD]);
+    fixture.detectChanges();
+    submit(root);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sent).toBeNull();
+    expect(root.querySelector('#set-aside-from-error')?.textContent).toContain(
+      'This field is required.',
+    );
   });
 });

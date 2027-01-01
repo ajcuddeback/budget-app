@@ -36,7 +36,12 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SheetWrite {
   late final TextEditingController _amount = TextEditingController(
     text: trimAmount(widget.saveUp.toSetAside),
   );
+
+  /// The account From shows, and exactly the one sent. Chosen once, when the list first has an
+  /// account in it, and after that only by the person: a list read again while the sheet is open
+  /// never changes it, so money never moves from an account they did not see (review of #212, L3).
   String? _from;
+  bool _fromSeeded = false;
   bool _linking = false;
   String? _picked;
 
@@ -55,15 +60,18 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SheetWrite {
       if (account.type != 'CREDIT_CARD') account,
   ];
 
-  /// The person's choice; else the bill's own account, else the first that is not the savings.
-  String? _fromNow(List<Account> accounts) {
-    if (_from case final chosen? when accounts.any((a) => a.id == chosen)) return chosen;
+  /// The account to open on: the bill's own, else the first that is not the savings account.
+  String? _firstFrom(List<Account> accounts) {
     final others = accounts.where((a) => a.id != widget.saveUp.accountId).toList();
     final own = widget.bill.paidFromAccountId;
     if (others.any((a) => a.id == own)) return own;
     return others.firstOrNull?.id ??
         accounts.where((a) => a.id == widget.saveUp.accountId).firstOrNull?.id;
   }
+
+  /// What From shows: [_from] while the list still has it; else nothing, so it is asked again
+  /// (an account archived meanwhile) rather than sent unseen.
+  String? _shown(List<Account> accounts) => accounts.any((a) => a.id == _from) ? _from : null;
 
   /// The first of this month: a set-aside is dated in it (M4).
   CalendarDate get _firstOfMonth => _today.addDays(1 - _today.day);
@@ -86,7 +94,7 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SheetWrite {
       return;
     }
     if (!(_form.currentState?.validate() ?? false)) return;
-    final from = _fromNow(accounts);
+    final from = _shown(accounts);
     if (from == null) return;
     await write(() async {
       await ref
@@ -104,6 +112,10 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SheetWrite {
     final l = context.l10n;
     final online = canWriteNow(ref);
     final accounts = _fromAccounts;
+    if (!_fromSeeded && accounts.isNotEmpty) {
+      _fromSeeded = true;
+      _from = _firstFrom(accounts);
+    }
     return SheetFrame(
       title: l.bills_setAside_title(widget.bill.name),
       busy: busy,
@@ -117,11 +129,11 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SheetWrite {
             autocorrect: false,
             enableSuggestions: false,
             decoration: InputDecoration(labelText: l.bills_setAside_amount),
-            validator: (value) => amountProblem(context, value),
+            validator: (value) => aboveZeroProblem(context, value),
           ),
           fieldGap,
           DropdownButtonFormField<String>(
-            initialValue: _fromNow(accounts),
+            initialValue: _shown(accounts),
             isExpanded: true,
             decoration: InputDecoration(labelText: l.bills_setAside_from),
             items: [

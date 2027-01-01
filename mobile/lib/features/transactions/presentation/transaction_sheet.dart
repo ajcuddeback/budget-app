@@ -139,12 +139,11 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
 
   Future<void> _delete(Transaction row) async {
     final l = context.l10n;
-    final message = await deleteMessageFor(context, ref, row);
-    if (!mounted) return;
     final confirmed = await confirmAction(
       context,
       heading: l.transactions_deleteHeading,
-      message: message,
+      message: l.transactions_deleteMessage,
+      fuller: fullerDeleteMessage(context, ref, row),
       action: l.common_delete,
       destructive: true,
     );
