@@ -282,6 +282,42 @@ void main() {
       expect(inDetail(find.text(l.transactions_pair)), findsOneWidget);
     });
 
+    testWidgets('an ordinary row: Edit and Delete in its box, and Edit opens the edit form', (
+      tester,
+    ) async {
+      await ledger(tester);
+
+      await openRow(tester, 'Greenfield Market');
+
+      expect(inDetail(find.widgetWithText(TextButton, l.common_edit)), findsOneWidget);
+      expect(inDetail(find.widgetWithText(TextButton, l.common_delete)), findsOneWidget);
+      await inSheet(tester, l.common_edit);
+      expect(find.widgetWithText(AppBar, l.transactions_editTitle), findsOneWidget);
+    });
+
+    testWidgets("an ordinary row's Delete asks first, in the same words, then deletes the row", (
+      tester,
+    ) async {
+      final deleted = <String>[];
+      await ledger(
+        tester,
+        prepare: (s) => s.intercept = (method, uri, body) {
+          if (method != 'DELETE') return null;
+          deleted.add(uri.path);
+          return (status: 204, body: null);
+        },
+      );
+
+      await openRow(tester, 'Greenfield Market');
+      await inSheet(tester, l.common_delete);
+
+      expect(find.text(l.transactions_deleteHeading), findsOneWidget);
+      expect(deleted, isEmpty);
+      await tapVisible(tester, find.text(l.common_delete).last);
+
+      expect(deleted, ['/api/transactions/$greenfield']);
+    });
+
     testWidgets('What was it? opens the edit form, and Match opens What did this pay?', (
       tester,
     ) async {

@@ -216,10 +216,12 @@ describe('DetailPanelComponent: an ordinary row', () => {
     expect(root.textContent).toContain('Wednesday 11 Nov · Current •4412');
   });
 
-  it('offers rows 3 to 6 and the transfer pairing, and nothing else', async () => {
+  it('offers Edit and Delete in plain sight, rows 3 to 6 and the transfer pairing, and nothing else', async () => {
     const { buttonNames } = await render(SHOP);
 
     expect(buttonNames()).toEqual([
+      'Edit',
+      'Delete',
       'What was it?',
       'Put in an envelope',
       'Match to a bill or debt',
@@ -234,6 +236,8 @@ describe('DetailPanelComponent: an ordinary row', () => {
     [/Match to a bill or debt/, 'matchRequested'],
     [/Split, tags or a note/, 'editRequested'],
     [/This is a transfer/, 'pairRequested'],
+    [/^\s*Edit\s*$/, 'editRequested'],
+    [/^\s*Delete\s*$/, 'deleteRequested'],
   ] as const)('reports %s as %s, carrying the row', async (name, output) => {
     const { press, emitted } = await render(SHOP);
 
@@ -606,7 +610,8 @@ describe("DetailPanelComponent: What was it? with the payee's earlier categories
   it('offers each as a button, then Other…, and reports the one picked with the row', async () => {
     const { buttonNames, press, emitted } = await render(SHOP, { payeeCategories: EARLIER });
 
-    expect(buttonNames().slice(0, 3)).toEqual(['Household', 'Bills → Utilities', 'Other…']);
+    // After the box's Edit and Delete.
+    expect(buttonNames().slice(2, 5)).toEqual(['Household', 'Bills → Utilities', 'Other…']);
     await press('Household');
     expect(emitted).toEqual([
       { output: 'categoryPicked', value: { transaction: SHOP, categoryId: 'c4' } },

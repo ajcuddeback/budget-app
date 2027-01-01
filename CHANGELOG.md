@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **Edit and Delete are right on a transaction**, not hidden behind Split, tags or a note.
+
 ## [0.12.0] - 2027-01-01
 
 ### What's new
