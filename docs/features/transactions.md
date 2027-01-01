@@ -639,6 +639,10 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
      leaving your bank account syncs. If nothing matches within 5 days, it asks you on {askFrom}."*
      The 5 is `PairMatcher.WINDOW_DAYS`; the date is the server's `askFrom` (row date + 6).
    - not `synced`: `--by-hand-soft`, pencil icon, *"Typed by hand."*
+
+   For a writer the box ends in **Edit** (the edit form, as row 6 opens it) and **Delete** (the
+   same confirmation and `DELETE /api/transactions/{id}` as Edit's footer), as a transfer leg's box
+   does. A `VIEWER` sees neither.
 3. **What was it?** Up to two category chips the payee was filed under before, then **Other…** (the
    category picker). The chips come from `GET /api/transactions?payeeId=<row.payeeId>&size=20`, read when the panel
    opens on the row: the distinct categories of the payee's other rows, newest first, never the
@@ -757,10 +761,10 @@ before the redesign; nothing on the server changed.
   | Add a category                    | panel row *What was it?* → **Other…** (the entry form)               |
   | Put in envelope                   | panel row *Put in an envelope*                                       |
   | Link to a bill / paycheck         | panel row *Match to a bill or debt* → Match                          |
-  | Edit                              | panel row *Split, tags or a note* → Edit                             |
+  | Edit                              | **Edit** in the box under the header; *Split, tags or a note* too    |
   | Mark cleared                      | the *Typed by hand* box, while pending                               |
   | This is a transfer…               | the panel's foot                                                     |
-  | Delete                            | Edit's footer (confirms first)                                       |
+  | Delete                            | **Delete** in that box; Edit's footer too (both confirm first)       |
   | Transfer leg: Edit, Split, Delete | the panel's transfer box; a correction's Edit and Delete in its box |
 
   Moved to an investment / *Not a move* stay as panel rows on the phone, as before.

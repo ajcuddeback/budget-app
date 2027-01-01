@@ -768,6 +768,62 @@ describe('TransactionsPage', () => {
     expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
   });
 
+  describe("the panel's own Edit and Delete", () => {
+    it('opens the edit form on the row from Edit', async () => {
+      const fixture = await render();
+      const panel = await openRow(fixture, 'Tesco');
+
+      buttonNamed(panel, /^\s*Edit\s*$/).click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('app-transaction-dialog');
+      expect(dialog).not.toBeNull();
+      expect(dialog?.querySelector<HTMLInputElement>('#transaction-payee')?.value).toBe('Tesco');
+    });
+
+    it('asks first from Delete, in the same words, and sends the same request', async () => {
+      const fixture = await render();
+      service.remove.mockReturnValue(of(undefined));
+      const panel = await openRow(fixture, 'Tesco');
+
+      buttonNamed(panel, /^\s*Delete\s*$/).click();
+      await settle(fixture);
+
+      const confirm = root(fixture).querySelector('app-confirm-dialog');
+      expect(confirm?.textContent).toContain('Delete this transaction?');
+      expect(confirm?.textContent).toContain('Your account balance goes back to what it was.');
+      expect(service.remove).not.toHaveBeenCalled();
+      expect(root(fixture).querySelector('app-transaction-dialog')).toBeNull();
+
+      buttonNamed(confirm as HTMLElement, /^\s*Delete\s*$/).click();
+      await settle(fixture);
+
+      expect(service.remove).toHaveBeenCalledWith('t1');
+    });
+
+    it('offers a viewer neither', async () => {
+      const fixture = await render({ role: 'VIEWER' });
+      const panel = await openRow(fixture, 'Tesco');
+
+      expect(() => buttonNamed(panel, /^\s*Edit\s*$/)).toThrow();
+      expect(() => buttonNamed(panel, /^\s*Delete\s*$/)).toThrow();
+    });
+  });
+
+  it('keeps the list when a delete from the panel is refused', async () => {
+    const fixture = await render();
+    service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+
+    buttonNamed(await openRow(fixture, 'Tesco'), /^\s*Delete\s*$/).click();
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('app-confirm-dialog')!, /^\s*Delete\s*$/).click();
+    await settle(fixture);
+
+    expect(service.remove).toHaveBeenCalledWith('t1');
+    expect(rowNamed(fixture, 'Tesco')).toBeTruthy();
+    expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+  });
+
   it('says which envelope has no copy in the month a date was moved to, and keeps the old date', async () => {
     const fixture = await render({ transactions: [SHOP] });
     service.update.mockReturnValue(

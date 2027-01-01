@@ -244,6 +244,15 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
             ),
         ],
       ],
+      // Edit and Delete in plain sight, as on a transfer; Delete confirms first.
+      if (_ordinary && write)
+        Wrap(
+          spacing: SpaceTokens.s2,
+          children: [
+            action(l.common_edit, RowAction.edit),
+            action(l.common_delete, RowAction.delete, danger: true),
+          ],
+        ),
     ];
 
     return SafeArea(

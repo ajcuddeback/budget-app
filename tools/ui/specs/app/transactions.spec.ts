@@ -257,6 +257,9 @@ test.describe('the ledger, as an owner', () => {
     await expect(panel.getByRole('heading', { name: 'Greenfield Market' })).toBeVisible();
     await expect(panel.getByText('-$92.15')).toBeVisible();
     await expect(panel.getByText('Typed by hand.')).toBeVisible();
+    // Edit and Delete in plain sight, in the box under the header, as on a transfer.
+    await expect(panel.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
     // Greenfield Market was filed under Groceries before: one tap, then Other… for the rest.
     const whatWasIt = panel.getByRole('group', { name: 'What was it?' });
     await expect(whatWasIt).toContainText('Needs a category');
@@ -426,6 +429,39 @@ test.describe('the ledger, as an owner', () => {
     ui.noErrors();
   });
 
+  test("the panel's own Edit opens the form, and its Delete asks first and deletes", async ({
+    page,
+    ui,
+  }) => {
+    await openLedger(page);
+
+    await (
+      await openRow(page, PENDING_GROCERIES)
+    )
+      .getByRole('button', { name: 'Edit', exact: true })
+      .click();
+    const dialog = formDialog(page);
+    await expect(dialog.getByRole('heading', { name: 'Edit transaction' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // The panel stays open on the row behind the form.
+    const panel = detailPanel(page);
+    await panel.getByRole('button', { name: 'Delete', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete this transaction?' });
+    await expect(confirm.getByText(/account balance goes back/)).toBeVisible();
+    expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
+
+    await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Transaction deleted.' }),
+    ).toBeVisible();
+    expect(
+      calls.some((call) => call.method === 'DELETE' && call.path === '/api/transactions/txn-0010'),
+    ).toBe(true);
+    ui.noErrors();
+  });
+
   test("a day header says the server's total for the day", async ({ page, ui }) => {
     await openLedger(page);
 
@@ -502,6 +538,7 @@ test.describe('the ledger, as an owner', () => {
     // Below 64rem the panel is a sheet from the bottom; it still holds every row.
     const panel = await openRow(page, PENDING_GROCERIES);
     await expect(panelRow(panel, 'What was it?')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
     await ui.shot('transactions-detail-sheet-phone');
     await ui.noOverflow();
     expect(await ui.a11y('detail sheet on a phone')).toBe(0);
