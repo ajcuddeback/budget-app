@@ -105,6 +105,12 @@ public class BillFunds {
         return facts(householdId, funds.findForBill(billId, householdId));
     }
 
+    /** Every fund of every bill, for Reports' spread (D11). Read-only. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Fund> all(UUID householdId) {
+        return facts(householdId, funds.findAllForHousehold(householdId));
+    }
+
     /** The bill's open fund, if the switch is on. */
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Fund> openFor(UUID householdId, UUID billId) {

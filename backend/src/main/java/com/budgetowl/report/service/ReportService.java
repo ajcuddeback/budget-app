@@ -1,11 +1,14 @@
 package com.budgetowl.report.service;
 
+import com.budgetowl.bill.service.BillSaveUpService;
+import com.budgetowl.bill.service.SaveUpSpread;
 import com.budgetowl.category.domain.CategoryKind;
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.Money;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.report.persistence.CategoryHeading;
 import com.budgetowl.report.persistence.CategoryTotals;
 import com.budgetowl.report.persistence.MonthTotals;
 import com.budgetowl.report.persistence.ReportRepository;
@@ -68,9 +71,15 @@ public class ReportService {
     private final ReportRepository reports;
     private final Clock clock;
     private final TagService tags;
+    private final BillSaveUpService saveUps;
 
     public ReportService(
-            MembershipService memberships, ReportRepository reports, Clock clock, TagService tags) {
+            MembershipService memberships,
+            ReportRepository reports,
+            Clock clock,
+            TagService tags,
+            BillSaveUpService saveUps) {
+        this.saveUps = saveUps;
         this.memberships = memberships;
         this.reports = reports;
         this.clock = clock;
@@ -109,11 +118,23 @@ public class ReportService {
         }
 
         YearMonth current = YearMonth.now(clock);
+        // A bill saving up is spread by what was set aside (ADR-0093, D11), in the base currency
+        // only, and never in a report filtered by a tag, which no set-aside carries.
+        Map<YearMonth, MonthSpread> spread =
+                tagId == null ? byMonth(spread(household, range.from(), range.to())) : Map.of();
+        Set<Currency> shown = new java.util.HashSet<>(byCurrency.keySet());
+        if (!spread.isEmpty()) {
+            shown.add(household.baseCurrency());
+        }
         List<CurrencyFigures> currencies = new ArrayList<>();
-        for (Currency currency : inReportOrder(household.baseCurrency(), byCurrency.keySet())) {
+        for (Currency currency : inReportOrder(household.baseCurrency(), shown)) {
             currencies.add(
                     figuresFor(
-                            currency, range, byCurrency.getOrDefault(currency, Map.of()), current));
+                            currency,
+                            range,
+                            byCurrency.getOrDefault(currency, Map.of()),
+                            current,
+                            currency.equals(household.baseCurrency()) ? spread : Map.of()));
         }
         return new IncomeAndSpendingReport(range, household.baseCurrency(), currencies);
     }
@@ -153,6 +174,21 @@ public class ReportService {
                     .computeIfAbsent(Currency.getInstance(row.currency()), any -> new ArrayList<>())
                     .add(row);
         }
+        if (tagId == null) {
+            // A bill saving up is spread by what was set aside (ADR-0093, D11).
+            List<SaveUpSpread> spread = spread(household, compared.from(), range.to());
+            if (!spread.isEmpty()) {
+                Currency base = household.baseCurrency();
+                byCurrency.put(
+                        base,
+                        spreadOver(
+                                household.id(),
+                                base,
+                                byCurrency.getOrDefault(base, List.of()),
+                                spread,
+                                range.from()));
+            }
+        }
 
         List<CurrencySpending> currencies = new ArrayList<>();
         for (Currency currency : inReportOrder(household.baseCurrency(), byCurrency.keySet())) {
@@ -170,18 +206,81 @@ public class ReportService {
             ReportRange range,
             Map<YearMonth, MonthTotals> rows,
             YearMonth current) {
+        return figuresFor(currency, range, rows, current, Map.of());
+    }
+
+    /**
+     * One month's share of the saving-up spread (D11): what comes onto (or off) its spending, its
+     * uncategorised outflow, and the bills that moved it.
+     */
+    record MonthSpread(BigDecimal spending, BigDecimal uncategorisedOut, List<String> bills) {
+
+        BigDecimal total() {
+            return spending.add(uncategorisedOut);
+        }
+    }
+
+    private List<SaveUpSpread> spread(Household household, YearMonth from, YearMonth to) {
+        return saveUps.spreadIn(household, from, to);
+    }
+
+    static Map<YearMonth, MonthSpread> byMonth(List<SaveUpSpread> spread) {
+        Map<YearMonth, MonthSpread> months = new HashMap<>();
+        for (SaveUpSpread each : spread) {
+            MonthSpread was =
+                    months.getOrDefault(
+                            each.month(),
+                            new MonthSpread(BigDecimal.ZERO, BigDecimal.ZERO, List.of()));
+            List<String> bills = new ArrayList<>(was.bills());
+            if (each.billName() != null && !bills.contains(each.billName())) {
+                bills.add(each.billName());
+            }
+            BigDecimal amount = each.spending().amount();
+            months.put(
+                    each.month(),
+                    each.categoryId() == null
+                            ? new MonthSpread(
+                                    was.spending(), was.uncategorisedOut().add(amount), bills)
+                            : new MonthSpread(
+                                    was.spending().add(amount), was.uncategorisedOut(), bills));
+        }
+        return months;
+    }
+
+    /**
+     * The same, with the saving-up spread laid over the ledger. The ledger's own identity is
+     * checked first, then the second check: {@code kept + spread = the ledger's net movement}.
+     */
+    static CurrencyFigures figuresFor(
+            Currency currency,
+            ReportRange range,
+            Map<YearMonth, MonthTotals> rows,
+            YearMonth current,
+            Map<YearMonth, MonthSpread> spread) {
         List<MonthFigures> months = new ArrayList<>(range.months());
         long uncategorisedCount = 0;
         long transactionCount = 0;
         for (YearMonth period : range.eachMonth()) {
             MonthTotals row = rows.get(period);
             boolean complete = period.isBefore(current);
+            MonthSpread moved = spread.get(period);
             if (row == null) {
                 Money zero = Money.zero(currency);
-                months.add(new MonthFigures(period, zero, zero, zero, zero, zero, complete));
+                MonthFigures empty =
+                        new MonthFigures(period, zero, zero, zero, zero, zero, complete);
+                months.add(moved == null ? empty : spreadOver(empty, moved));
                 continue;
             }
             MonthFigures month = monthOf(period, row, complete);
+            if (moved != null) {
+                month = spreadOver(month, moved);
+                if (!month.kept()
+                        .plus(Money.of(moved.total(), currency))
+                        .equals(Money.of(row.net(), currency))) {
+                    throw new IllegalStateException(
+                            "report figures for " + period + " do not reconcile with the spread");
+                }
+            }
             if (!month.kept().currency().equals(currency)) {
                 throw new CurrencyMismatchException(currency, month.kept().currency());
             }
@@ -254,7 +353,127 @@ public class ReportService {
                 period, income, spending, uncategorisedIn, uncategorisedOut, kept, complete);
     }
 
+    /** A month's figures with the saving-up spread on its spending; kept follows (D11). */
+    private static MonthFigures spreadOver(MonthFigures month, MonthSpread moved) {
+        Currency currency = month.kept().currency();
+        Money spending = month.spending().plus(Money.of(moved.spending(), currency));
+        Money out = month.uncategorisedOut().plus(Money.of(moved.uncategorisedOut(), currency));
+        Money kept = month.income().minus(spending).plus(month.uncategorisedIn()).minus(out);
+        return new MonthFigures(
+                month.period(),
+                month.income(),
+                spending,
+                month.uncategorisedIn(),
+                out,
+                kept,
+                month.complete(),
+                moved.bills());
+    }
+
     // ------------------------------------------------------------------------------- report 2
+
+    /**
+     * The category rows with the saving-up spread laid over them: a category the ledger has no row
+     * for in the range gets one. {@code amount} is signed, spending negative, so spending that the
+     * spread adds takes it further below zero.
+     */
+    private List<CategoryTotals> spreadOver(
+            UUID householdId,
+            Currency currency,
+            List<CategoryTotals> rows,
+            List<SaveUpSpread> spread,
+            YearMonth from) {
+        Map<UUID, CategoryTotals> byCategory = new LinkedHashMap<>();
+        CategoryTotals uncategorised = null;
+        for (CategoryTotals row : rows) {
+            if (row.categoryId() == null) {
+                uncategorised = row;
+            } else {
+                byCategory.put(row.categoryId(), row);
+            }
+        }
+        Set<UUID> missing = new TreeSet<>();
+        for (SaveUpSpread each : spread) {
+            if (each.categoryId() != null && !byCategory.containsKey(each.categoryId())) {
+                missing.add(each.categoryId());
+            }
+        }
+        if (!missing.isEmpty()) {
+            for (CategoryHeading heading : reports.headings(householdId, missing)) {
+                byCategory.put(
+                        heading.categoryId(),
+                        new CategoryTotals(
+                                currency.getCurrencyCode(),
+                                heading.categoryId(),
+                                heading.name(),
+                                heading.archived(),
+                                heading.kind(),
+                                heading.parentId(),
+                                heading.parentName(),
+                                heading.parentArchived(),
+                                BigDecimal.ZERO,
+                                BigDecimal.ZERO,
+                                BigDecimal.ZERO,
+                                0L));
+            }
+        }
+        for (SaveUpSpread each : spread) {
+            BigDecimal spending = each.spending().amount();
+            boolean inRange = !each.month().isBefore(from);
+            if (each.categoryId() == null) {
+                CategoryTotals was =
+                        uncategorised != null
+                                ? uncategorised
+                                : new CategoryTotals(
+                                        currency.getCurrencyCode(),
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        BigDecimal.ZERO,
+                                        BigDecimal.ZERO,
+                                        BigDecimal.ZERO,
+                                        0L);
+                uncategorised = moved(was, spending, inRange);
+                continue;
+            }
+            CategoryTotals was = byCategory.get(each.categoryId());
+            if (was != null) {
+                byCategory.put(each.categoryId(), moved(was, spending, inRange));
+            }
+        }
+        List<CategoryTotals> all = new ArrayList<>(byCategory.values());
+        if (uncategorised != null) {
+            all.add(uncategorised);
+        }
+        return all;
+    }
+
+    /**
+     * A category row with {@code spending} more (or less) spent, in the range or the one before.
+     */
+    private static CategoryTotals moved(CategoryTotals row, BigDecimal spending, boolean inRange) {
+        BigDecimal amount = inRange ? row.amount().subtract(spending) : row.amount();
+        BigDecimal compared =
+                inRange ? row.comparedAmount() : row.comparedAmount().subtract(spending);
+        BigDecimal outflow = inRange ? row.outflow().subtract(spending) : row.outflow();
+        return new CategoryTotals(
+                row.currency(),
+                row.categoryId(),
+                row.name(),
+                row.archived(),
+                row.kind(),
+                row.parentId(),
+                row.parentName(),
+                row.parentArchived(),
+                amount,
+                compared,
+                outflow,
+                row.outflowCount());
+    }
 
     static CurrencySpending spendingFor(Currency currency, List<CategoryTotals> rows) {
         Map<UUID, TopLevel> tree = new LinkedHashMap<>();

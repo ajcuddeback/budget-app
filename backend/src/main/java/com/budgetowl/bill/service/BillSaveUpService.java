@@ -767,6 +767,96 @@ public class BillSaveUpService {
                 paidOn.plusDays(MOVE_WINDOW_DAYS));
     }
 
+    // ------------------------------------------------------------------------------- reports
+
+    /**
+     * Reports' spread for the months {@code [from, to]} (D11), in the household's base currency.
+     * Computed on read from the funds, the stored {@code covered} of each payment and the funds'
+     * label months, so an early or late payment, or a bank re-dating a leg, changes no earlier
+     * month. Empty while the flag is off and no fund exists.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<SaveUpSpread> spreadIn(Household household, YearMonth from, YearMonth to) {
+        Currency currency = household.baseCurrency();
+        List<BillFunds.Fund> all = funds.all(household.id());
+        if (all.isEmpty()) {
+            return List.of();
+        }
+        java.util.Map<UUID, Bill> billsById = new java.util.HashMap<>();
+        for (BillFunds.Fund fund : all) {
+            billsById.computeIfAbsent(
+                    fund.billId(),
+                    id -> bills.findByIdAndHouseholdId(id, household.id()).orElse(null));
+        }
+        List<SaveUpSpread> spread = new ArrayList<>();
+        for (BillFunds.Fund fund : all) {
+            Bill bill = billsById.get(fund.billId());
+            if (bill == null) {
+                continue;
+            }
+            UUID category = bill.categoryId().orElse(null);
+            for (java.util.Map.Entry<YearMonth, Money> month : fund.setAsides().entrySet()) {
+                if (!month.getKey().isBefore(from)
+                        && !month.getKey().isAfter(to)
+                        && month.getValue().amount().signum() != 0) {
+                    spread.add(
+                            new SaveUpSpread(
+                                    month.getKey(),
+                                    bill.id(),
+                                    bill.name(),
+                                    category,
+                                    SaveUpSpread.Kind.SET_ASIDE,
+                                    Money.of(month.getValue().amount(), currency)));
+                }
+            }
+            if (fund.savingUntil() != null) {
+                YearMonth last = fund.savingUntil().minusMonths(1);
+                if (!last.isBefore(from) && !last.isAfter(to)) {
+                    SaveUpPlan.Fund plan =
+                            planOf(household.id(), bill.id(), fund.fundId(), currency);
+                    BigDecimal held =
+                            SaveUpPlan.figures(
+                                            BillRow.of(bill),
+                                            terms(bill),
+                                            currency,
+                                            plan,
+                                            fund.savingUntil())
+                                    .saved()
+                                    .amount()
+                                    .subtract(plan.startingAmount().amount())
+                                    .max(BigDecimal.ZERO);
+                    if (held.signum() > 0) {
+                        spread.add(
+                                new SaveUpSpread(
+                                        last,
+                                        bill.id(),
+                                        bill.name(),
+                                        category,
+                                        SaveUpSpread.Kind.RETURNED,
+                                        Money.of(held.negate(), currency)));
+                    }
+                }
+            }
+        }
+        for (com.budgetowl.bill.persistence.CoveredPayment paid :
+                occurrences.findCoveredPayments(
+                        household.id(), from.atDay(1), to.plusMonths(1).atDay(1))) {
+            Bill bill = billsById.get(paid.billId());
+            if (bill == null) {
+                continue;
+            }
+            spread.add(
+                    new SaveUpSpread(
+                            YearMonth.from(paid.date()),
+                            bill.id(),
+                            bill.name(),
+                            paid.categoryId(),
+                            SaveUpSpread.Kind.COVERED,
+                            Money.of(paid.covered().negate(), currency)));
+        }
+        return List.copyOf(spread);
+    }
+
     // ------------------------------------------------------------------------------- helpers
 
     /**
