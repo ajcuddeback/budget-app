@@ -389,6 +389,23 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // N8: the bank's transfer from savings the move back would link, on Mark paid and a paid row.
+  Scenario('bills-mark-paid-link', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, due: true, transfer: bankTransfer());
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Car insurance'));
+    await revealIn(tester, find.textContaining("Link the bank's transfer"));
+    return phone;
+  }),
+
+  Scenario('bills-paid-link', bothThemes, (tester, v) async {
+    final phone = await _savingPhone(tester, v, paid: true, transfer: bankTransfer());
+    await revealIn(tester, find.widgetWithText(OutlinedButton, "Link the bank's transfer"));
+    // The row the action belongs to, above it, in view too.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 200));
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('bills-save-up-switch', bothThemes, (tester, v) async {
     final phone = await _savingPhone(tester, v);
     await tapVisible(tester, more('Car insurance'));
@@ -421,10 +438,12 @@ Future<TestPhone> _savingPhone(
   Variant v, {
   Map<String, Object?> figures = const {},
   bool due = false,
+  bool paid = false,
+  Map<String, Object?>? transfer,
 }) async {
   final phone = TestPhone(
     server: FixtureServer.load('bills', state: 'plans')
-      ..transform = withSavingUp(figures: figures, due: due),
+      ..transform = withSavingUp(figures: figures, due: due, paid: paid, transfer: transfer),
   )..signedIn('owner');
   await pumpPhone(tester, v, phone);
   await _openBills(tester);

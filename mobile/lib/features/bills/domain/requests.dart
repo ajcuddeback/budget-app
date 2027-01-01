@@ -488,6 +488,13 @@ Map<String, Object?> markPaidBody(
   if (moveFromSavings) 'moveFromSavings': true,
 };
 
+/// `POST /api/bills/{id}/occurrences/{date}/move-from-savings` (#212): `{}` records the move (or
+/// the server links the bank's transfer it finds); `{transactionId}` links that transfer, the one
+/// the read offered (N8), or is refused (`not-the-move`) rather than recording a second move.
+Map<String, Object?> moveFromSavingsBody([String? transactionId]) => {
+  'transactionId': ?transactionId,
+};
+
 /// `POST /api/bills/{id}/set-asides` (#212): record a transfer of [amount] from [fromAccountId].
 Map<String, Object?> setAsideBody(
   CalendarDate today, {

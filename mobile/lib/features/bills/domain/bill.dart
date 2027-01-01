@@ -230,6 +230,24 @@ final class PaidByCardPayment {
   final CalendarDate date;
 }
 
+/// The bank's transfer from savings a move back would link rather than record (#212, N8): its
+/// arriving leg, as the server found it. A hint: the write checks again.
+final class BankTransferToLink {
+  const BankTransferToLink({required this.transactionId, required this.date, required this.amount});
+
+  factory BankTransferToLink.fromJson(JsonMap json) => BankTransferToLink(
+    transactionId: json.string('transactionId'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: json.amount('amount'),
+  );
+
+  final String transactionId;
+  final CalendarDate date;
+
+  /// What it moved, as the fund would cover it: the server's string.
+  final String amount;
+}
+
 /// One occurrence of a bill, on one date. Addressed by its **due date**: for most of its life it
 /// has no row at all (ADR-0032). Every amount is the server's string.
 final class BillOccurrence {
@@ -254,6 +272,8 @@ final class BillOccurrence {
     this.paidWithoutTransaction = false,
     this.fundCovered,
     this.fundMoveTransactionId,
+    this.fundMoveRecorded,
+    this.bankTransferToLink,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -284,6 +304,12 @@ final class BillOccurrence {
       // #212: a saving-up bill's payment only; absent from an older server and every other one.
       fundCovered: json.amountOrNull('fundCovered'),
       fundMoveTransactionId: json.stringOrNull('fundMoveTransactionId'),
+      // #212, N8: absent with no move, and from a server a release behind.
+      fundMoveRecorded: json['fundMoveRecorded'] == null ? null : json.boolean('fundMoveRecorded'),
+      bankTransferToLink: switch (json.objectOrNull('bankTransferToLink')) {
+        final JsonMap found => BankTransferToLink.fromJson(found),
+        null => null,
+      },
     );
   }
 
@@ -292,6 +318,16 @@ final class BillOccurrence {
 
   /// The move back from savings this payment recorded or linked (#212). Null: none.
   final String? fundMoveTransactionId;
+
+  /// With a move: `true` when it was recorded here (deleting the payment removes it), `false` when
+  /// the bank's transfer was linked (deleting only unlinks it). Null with no move, and from a
+  /// server a release behind, which reads as recorded.
+  final bool? fundMoveRecorded;
+
+  /// On a saving-up bill's date (N8): the bank's transfer Mark paid or Move later would link
+  /// instead of recording a move. For a date still due it assumes the bill's own Paid from, the
+  /// budgeted amount and today. Null when there is none, and from an older server.
+  final BankTransferToLink? bankTransferToLink;
 
   /// Skipped before the bill started: one plain chip says all of it (0.8.2).
   bool get skippedBeforeStart => status == OccurrenceStatus.skipped && beforeStart;

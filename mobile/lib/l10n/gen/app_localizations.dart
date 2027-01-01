@@ -8180,6 +8180,12 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get bills_markPaid;
 
+  /// Web en.json "bills.markPaid.linkFromSavings".
+  ///
+  /// In en, this message translates to:
+  /// **'Link the bank\'s transfer from {account}'**
+  String bills_markPaid_linkFromSavings(String account);
+
   /// Web en.json "bills.markPaid.moveFromSavings".
   ///
   /// In en, this message translates to:
@@ -8701,6 +8707,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Into'**
   String get bills_saveUp_into;
+
+  /// Web en.json "bills.saveUp.linkLater".
+  ///
+  /// In en, this message translates to:
+  /// **'Link the bank\'s transfer'**
+  String get bills_saveUp_linkLater;
+
+  /// Web en.json "bills.saveUp.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked the bank\'s transfer from savings.'**
+  String get bills_saveUp_linked;
 
   /// Web en.json "bills.saveUp.moveLater".
   ///
@@ -28254,6 +28272,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account balance goes back to what it was. This can\'t be undone.'**
   String get transactions_deleteMessage;
+
+  /// Web en.json "transactions.deleteUnlinksMove".
+  ///
+  /// In en, this message translates to:
+  /// **'This unlinks the bank\'s transfer from {account}.'**
+  String transactions_deleteUnlinksMove(String account);
 
   /// Web en.json "transactions.deleted".
   ///

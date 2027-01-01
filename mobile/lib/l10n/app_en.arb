@@ -7295,6 +7295,15 @@
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
   },
+  "bills_markPaid_linkFromSavings": "Link the bank's transfer from {account}",
+  "@bills_markPaid_linkFromSavings": {
+    "description": "Web en.json \"bills.markPaid.linkFromSavings\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markPaid_moveFromSavings": "Also move {amount} from {account}",
   "@bills_markPaid_moveFromSavings": {
     "description": "Web en.json \"bills.markPaid.moveFromSavings\".",
@@ -7837,6 +7846,14 @@
   "bills_saveUp_into": "Into",
   "@bills_saveUp_into": {
     "description": "Web en.json \"bills.saveUp.into\"."
+  },
+  "bills_saveUp_linkLater": "Link the bank's transfer",
+  "@bills_saveUp_linkLater": {
+    "description": "Web en.json \"bills.saveUp.linkLater\"."
+  },
+  "bills_saveUp_linked": "Linked the bank's transfer from savings.",
+  "@bills_saveUp_linked": {
+    "description": "Web en.json \"bills.saveUp.linked\"."
   },
   "bills_saveUp_moveLater": "Move {amount} from {account}",
   "@bills_saveUp_moveLater": {
@@ -26489,6 +26506,15 @@
   "transactions_deleteMessage": "Your account balance goes back to what it was. This can't be undone.",
   "@transactions_deleteMessage": {
     "description": "Web en.json \"transactions.deleteMessage\"."
+  },
+  "transactions_deleteUnlinksMove": "This unlinks the bank's transfer from {account}.",
+  "@transactions_deleteUnlinksMove": {
+    "description": "Web en.json \"transactions.deleteUnlinksMove\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "transactions_deleted": "Transaction deleted.",
   "@transactions_deleted": {

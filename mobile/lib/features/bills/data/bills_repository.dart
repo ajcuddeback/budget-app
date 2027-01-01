@@ -96,10 +96,12 @@ Future<IncomeSource?> readIncomeSource(ApiClient? api, String id, YearMonth peri
   }
 }
 
-/// The move back from savings a bill's payment recorded (#212): deleting the payment removes it
-/// too, so the confirmation says so. Read from the bill's month; null for a payment that moved
-/// nothing, or when it cannot be read (offline, an older server), which leaves the words as before.
-Future<({Money amount, String account})?> readPaymentMove(
+/// The move back from savings a bill's payment has (#212): one it recorded is removed with it, the
+/// bank's transfer it linked (`fundMoveRecorded` false) is only unlinked, so the confirmation says
+/// which. A move with no flag (a server a release behind) reads as recorded. Read from the bill's
+/// month; null for a payment that moved nothing, or when it cannot be read (offline, an older
+/// server), which leaves the words as before.
+Future<({Money amount, String account, bool recorded})?> readPaymentMove(
   ApiClient? api,
   String billId,
   CalendarDate dueDate,
@@ -115,7 +117,11 @@ Future<({Money amount, String account})?> readPaymentMove(
     final paid = bill?.occurrences.where((o) => o.dueDate == dueDate).firstOrNull;
     final covered = paid?.fundCovered;
     if (saveUp == null || paid?.fundMoveTransactionId == null || covered == null) return null;
-    return (amount: bill!.money(covered), account: saveUp.accountName);
+    return (
+      amount: bill!.money(covered),
+      account: saveUp.accountName,
+      recorded: paid?.fundMoveRecorded != false,
+    );
   } on Object {
     return null;
   }
@@ -400,8 +406,15 @@ final class BillsWriter {
       _write('POST', '${_bill(billId)}/set-asides', body, true);
 
   /// "Move $600 from Savings", later (#212): the server links the bank's transfer when there is one.
-  Future<void> moveFromSavings(String billId, CalendarDate dueDate) =>
-      _write('POST', '${_occurrence(billId, dueDate)}/move-from-savings', const {}, true);
+  /// With the [transactionId] the read offered (`bankTransferToLink`, N8), "Link the bank's
+  /// transfer": it links that one, or is refused when it is gone.
+  Future<void> moveFromSavings(String billId, CalendarDate dueDate, {String? transactionId}) =>
+      _write(
+        'POST',
+        '${_occurrence(billId, dueDate)}/move-from-savings',
+        moveFromSavingsBody(transactionId),
+        true,
+      );
 
   /// Removes a mapping a weekly check-in remembered. What was recorded stays recorded.
   Future<void> unmap(BillMapping mapping) =>

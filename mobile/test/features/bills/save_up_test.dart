@@ -41,6 +41,41 @@ void main() {
       expect(saveUp.open, isTrue);
     });
 
+    Map<String, Object?> occurrence(Map<String, Object?> extra) => {
+      'billId': 'bil-0007',
+      'dueDate': '2026-08-28',
+      'expectedAmount': '480.0000',
+      'status': 'PAID',
+      'statusSource': 'MANUAL',
+      'recorded': true,
+      'overdue': false,
+      'surprising': false,
+      ...extra,
+    };
+
+    test('the bank’s transfer to link and whether the move was recorded (N8)', () {
+      final linked = BillOccurrence.fromJson(
+        occurrence({
+          'fundCovered': '480.0000',
+          'fundMoveTransactionId': 'txn-move',
+          'fundMoveRecorded': false,
+          'bankTransferToLink': bankTransfer(),
+        }),
+      );
+      expect(linked.fundMoveRecorded, isFalse);
+      expect(linked.bankTransferToLink?.transactionId, 'txn-bank-transfer');
+      expect(linked.bankTransferToLink?.date, d('2026-08-19'));
+      expect(linked.bankTransferToLink?.amount, '480.0000');
+      expect(
+        BillOccurrence.fromJson(occurrence({'fundMoveRecorded': true})).fundMoveRecorded,
+        isTrue,
+      );
+      // A server a release behind sends neither.
+      final older = BillOccurrence.fromJson(occurrence({}));
+      expect(older.fundMoveRecorded, isNull);
+      expect(older.bankTransferToLink, isNull);
+    });
+
     test('a set-aside names the bill, never a goal, in the ledger', () {
       final row = Transaction.fromJson({
         'id': 't1',
@@ -141,6 +176,8 @@ void main() {
         'fromAccountId': 'acc-0001',
         'today': '2026-08-20',
       });
+      expect(moveFromSavingsBody(), isEmpty);
+      expect(moveFromSavingsBody('txn-bank-transfer'), {'transactionId': 'txn-bank-transfer'});
       expect(setAsideLinkBody(today, 't9'), {
         'date': '2026-08-20',
         'transactionId': 't9',
@@ -173,6 +210,9 @@ void main() {
       bool due = false,
       bool paid = false,
       String? fundMove,
+      Map<String, Object?>? transfer,
+      bool jointChecking = false,
+      HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept,
       String who = 'owner',
       String state = 'plans',
     }) => Plans.open(
@@ -188,8 +228,10 @@ void main() {
             due: due,
             paid: paid,
             fundMove: fundMove,
+            transfer: transfer,
+            jointChecking: jointChecking,
           )
-          ..intercept = answerWrites;
+          ..intercept = intercept ?? answerWrites;
       },
       on: (p) => p.openBills(),
     );
@@ -300,10 +342,146 @@ void main() {
     testWidgets('a payment that moved nothing offers Move from savings', (tester) async {
       final p = await bills(tester, paid: true);
 
+      expect(find.text(l.bills_saveUp_linkLater, skipOffstage: false), findsNothing);
       final move = find.text(l.bills_saveUp_moveLater(r'$480.00', 'Emergency Fund'));
       await revealIn(tester, move);
       await tapVisible(tester, move);
       expect(p.writes, ['POST /api/bills/bil-0007/occurrences/2026-08-28/move-from-savings']);
+      expect(p.server.handBodies.single, isEmpty);
+      expect(find.text(l.bills_saveUp_moved, skipOffstage: false), findsOneWidget);
+    });
+
+    group('the bank’s transfer to link (N8)', () {
+      /// The sheet's move line: whichever of its two words it shows.
+      Finder moveLine() => find.descendant(
+        of: find.byType(CheckboxListTile),
+        matching: find.byType(Text),
+        skipOffstage: false,
+      );
+
+      bool ticked(WidgetTester tester) =>
+          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value!;
+
+      Future<void> openMarkPaid(WidgetTester tester) async {
+        await tapVisible(tester, below(tester, find.text('Mark paid'), 'Car insurance'));
+        await revealIn(tester, find.byType(CheckboxListTile));
+      }
+
+      testWidgets('Mark paid reads Link the bank’s transfer, ticked, and sends the move', (
+        tester,
+      ) async {
+        final p = await bills(tester, due: true, transfer: bankTransfer());
+        await openMarkPaid(tester);
+
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          l.bills_markPaid_linkFromSavings('Emergency Fund'),
+        );
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          "Link the bank's transfer from Emergency Fund",
+        );
+        expect(ticked(tester), isTrue);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_recordIt));
+
+        expect(p.writes, ['PUT /api/bills/bil-0007/occurrences/2026-08-28']);
+        expect(p.server.handBodies.single, containsPair('moveFromSavings', true));
+        expect(p.server.handBodies.single, containsPair('paidFromAccountId', 'acc-0001'));
+        expect(p.server.handBodies.single, isNot(contains('transactionId')));
+      });
+
+      testWidgets('Mark paid reads Also move from another account than the one it was found for', (
+        tester,
+      ) async {
+        await bills(tester, due: true, transfer: bankTransfer(), jointChecking: true);
+        await openMarkPaid(tester);
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          l.bills_markPaid_linkFromSavings('Emergency Fund'),
+        );
+
+        await tapVisible(tester, find.byType(DropdownButtonFormField<String>).last);
+        await tester.tap(find.textContaining('Joint Checking').last);
+        await settle(tester);
+
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          l.bills_markPaid_moveFromSavings(r'$480.00', 'Emergency Fund'),
+        );
+      });
+
+      testWidgets('Mark paid reads Also move when the fund covers another amount', (tester) async {
+        await bills(tester, due: true, transfer: bankTransfer(amount: '400.0000'));
+        await openMarkPaid(tester);
+
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          l.bills_markPaid_moveFromSavings(r'$480.00', 'Emergency Fund'),
+        );
+      });
+
+      testWidgets('Mark paid reads Also move with none to link, or an older server', (
+        tester,
+      ) async {
+        await bills(tester, due: true);
+        await openMarkPaid(tester);
+
+        expect(
+          tester.widget<Text>(moveLine()).data,
+          l.bills_markPaid_moveFromSavings(r'$480.00', 'Emergency Fund'),
+        );
+      });
+
+      testWidgets('a paid row offers Link the bank’s transfer, and links that one', (tester) async {
+        final p = await bills(tester, paid: true, transfer: bankTransfer());
+
+        expect(
+          find.text(l.bills_saveUp_moveLater(r'$480.00', 'Emergency Fund'), skipOffstage: false),
+          findsNothing,
+        );
+        final link = find.widgetWithText(OutlinedButton, "Link the bank's transfer");
+        await revealIn(tester, link);
+        await tapVisible(tester, link);
+
+        expect(p.writes, ['POST /api/bills/bil-0007/occurrences/2026-08-28/move-from-savings']);
+        expect(p.server.handBodies.single, {'transactionId': 'txn-bank-transfer'});
+        expect(
+          find.text("Linked the bank's transfer from savings.", skipOffstage: false),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a transfer gone since the read is refused in words, and nothing is moved', (
+        tester,
+      ) async {
+        final p = await bills(
+          tester,
+          paid: true,
+          transfer: bankTransfer(),
+          intercept: (method, uri, body) => method == 'GET'
+              ? null
+              : (
+                  status: 400,
+                  body: <String, Object?>{
+                    'status': 400,
+                    'code': 'validation-failed',
+                    'title': 'Refused',
+                    'params': {'field': 'transactionId', 'reason': 'not-the-move'},
+                  },
+                ),
+        );
+
+        final link = find.widgetWithText(OutlinedButton, l.bills_saveUp_linkLater);
+        await revealIn(tester, link);
+        await tapVisible(tester, link);
+
+        expect(p.writes, ['POST /api/bills/bil-0007/occurrences/2026-08-28/move-from-savings']);
+        expect(
+          find.textContaining(l.error_validation_failed_not_the_move, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text(l.bills_saveUp_linked, skipOffstage: false), findsNothing);
+      });
     });
 
     testWidgets('no Move from savings once the move exists', (tester) async {

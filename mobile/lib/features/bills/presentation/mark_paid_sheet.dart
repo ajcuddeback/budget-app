@@ -101,6 +101,17 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
     return Money.fromWire(saveUp.covered, widget.bill.currency).amount.sign > 0 ? saveUp : null;
   }
 
+  /// The move would link the bank's transfer from savings (N8): the server found one for the bill's
+  /// own Paid from and what the fund covers, and the sheet still pays that amount from that
+  /// account. Sent the same way (`moveFromSavings`); the server links it, or records the move if
+  /// it is gone.
+  bool _linksTransfer(SaveUp saving, List<Account> payable) {
+    final transfer = widget.occurrence.bankTransferToLink;
+    if (transfer == null || _paidFromNow(payable) != widget.bill.paidFromAccountId) return false;
+    final currency = widget.bill.currency;
+    return Money.fromWire(transfer.amount, currency) == Money.fromWire(saving.covered, currency);
+  }
+
   /// The person's own choice; until then a payment already logged leaves the box unticked.
   bool? _debtChoice;
   bool get _recordDebt =>
@@ -354,16 +365,19 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
           ),
           if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
           if (_moveAsked(payable) case final saving?) ...[
-            // #212: what the fund covers goes back to the account it was paid from, in this save.
+            // #212: what the fund covers goes back to the account it was paid from, in this save:
+            // recorded, or the bank's transfer linked (N8).
             CheckboxListTile(
               value: _moveFromSavings,
               contentPadding: EdgeInsetsDirectional.zero,
               controlAffinity: ListTileControlAffinity.leading,
               title: Text(
-                l.bills_markPaid_moveFromSavings(
-                  context.money(Money.fromWire(saving.covered, widget.bill.currency)),
-                  saving.accountName,
-                ),
+                _linksTransfer(saving, payable)
+                    ? l.bills_markPaid_linkFromSavings(saving.accountName)
+                    : l.bills_markPaid_moveFromSavings(
+                        context.money(Money.fromWire(saving.covered, widget.bill.currency)),
+                        saving.accountName,
+                      ),
               ),
               onChanged: busy ? null : (on) => setState(() => _moveFromSavings = on ?? false),
             ),

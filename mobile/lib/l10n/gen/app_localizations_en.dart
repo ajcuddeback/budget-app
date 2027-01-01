@@ -4839,6 +4839,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_markPaid => 'Mark paid';
 
   @override
+  String bills_markPaid_linkFromSavings(String account) {
+    return 'Link the bank\'s transfer from $account';
+  }
+
+  @override
   String bills_markPaid_moveFromSavings(String amount, String account) {
     return 'Also move $amount from $account';
   }
@@ -5170,6 +5175,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_saveUp_into => 'Into';
+
+  @override
+  String get bills_saveUp_linkLater => 'Link the bank\'s transfer';
+
+  @override
+  String get bills_saveUp_linked => 'Linked the bank\'s transfer from savings.';
 
   @override
   String bills_saveUp_moveLater(String amount, String account) {
@@ -17190,6 +17201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_deleteMessage =>
       'Your account balance goes back to what it was. This can\'t be undone.';
+
+  @override
+  String transactions_deleteUnlinksMove(String account) {
+    return 'This unlinks the bank\'s transfer from $account.';
+  }
 
   @override
   String get transactions_deleted => 'Transaction deleted.';

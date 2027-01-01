@@ -30,23 +30,45 @@ Map<String, Object?> savingFigures({
   'open': true,
 };
 
+/// The bank's transfer of [amount] from Emergency Fund into Everyday Checking that a move back
+/// would link (N8), as `bankTransferToLink` sends it.
+Map<String, Object?> bankTransfer({String amount = '480.0000'}) => {
+  'transactionId': 'txn-bank-transfer',
+  'date': '2026-08-19',
+  'amount': amount,
+};
+
 /// A transform for the fixture server: [offered] sets `saveUpOffered`; [figures] (null for none)
 /// is Car insurance's `saveUp`; [due] gives it a payment due 28 August from Everyday Checking, and
-/// [paid] that payment made from Everyday Checking with [fundMove] or no move back.
+/// [paid] that payment made from Everyday Checking with [fundMove] or no move back. [transfer] is
+/// the date's `bankTransferToLink`; [jointChecking] adds a second checking account, Joint Checking.
 Object? Function(String path, Object? body) withSavingUp({
   bool offered = true,
   Map<String, Object?>? figures = const {},
   bool due = false,
   bool paid = false,
   String? fundMove,
+  Map<String, Object?>? transfer,
+  bool jointChecking = false,
 }) => (path, body) {
+  if (jointChecking && path == '/api/accounts' && body is Map<String, Object?>) {
+    final accounts = (body['content']! as List<Object?>).cast<Map<String, Object?>>();
+    final checking = accounts.firstWhere((a) => a['id'] == 'acc-0001');
+    return {
+      ...body,
+      'content': [
+        ...accounts,
+        {...checking, 'id': 'acc-0009', 'name': 'Joint Checking'},
+      ],
+    };
+  }
   if (path != '/api/bills' || body is! Map<String, Object?> || body['content'] is! List<Object?>) {
     return null;
   }
   final bills = [
     for (final bill in (body['content']! as List<Object?>).cast<Map<String, Object?>>())
       if (bill['id'] == 'bil-0007')
-        _insurance(bill, figures, due: due, paid: paid, fundMove: fundMove)
+        _insurance(bill, figures, due: due, paid: paid, fundMove: fundMove, transfer: transfer)
       else
         bill,
   ];
@@ -59,6 +81,7 @@ Map<String, Object?> _insurance(
   required bool due,
   required bool paid,
   String? fundMove,
+  Map<String, Object?>? transfer,
 }) {
   final dated = due || paid;
   return {
@@ -105,6 +128,7 @@ Map<String, Object?> _insurance(
           'afterEnd': false,
           if (paid) 'fundCovered': '480.0000',
           'fundMoveTransactionId': ?fundMove,
+          'bankTransferToLink': ?transfer,
         },
       ],
     },

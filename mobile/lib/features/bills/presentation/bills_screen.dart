@@ -243,8 +243,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   bool get _saveUpOffered => ref.read(billsProvider(_query)).data?.saveUpOffered ?? false;
 
   /// *Move $600 from Savings*, later (D10, N8): a payment from another account that is not a card,
-  /// whose fund covered something, and that moved nothing back. Null for every other row.
-  ({Money amount, String account})? _moveOffer(Bill bill, BillOccurrence occurrence) {
+  /// whose fund covered something, and that moved nothing back. Null for every other row. `link` is
+  /// the bank's transfer the server would link (`bankTransferToLink`): the action is then *Link the
+  /// bank's transfer*, and it links that one; null records the move.
+  ({Money amount, String account, String? link})? _moveOffer(Bill bill, BillOccurrence occurrence) {
     final saveUp = bill.saveUp;
     final covered = occurrence.fundCovered;
     final paidFrom = occurrence.paidFromAccountId;
@@ -262,7 +264,11 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         .where((a) => a.id == paidFrom)
         .firstOrNull;
     if (account == null || account.type == 'CREDIT_CARD') return null;
-    return (amount: bill.money(covered), account: saveUp.accountName);
+    return (
+      amount: bill.money(covered),
+      account: saveUp.accountName,
+      link: occurrence.bankTransferToLink?.transactionId,
+    );
   }
 
   /// *Mark paid* records the payment (#115). One tap only when the bill **names its own** account
@@ -721,7 +727,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         figureNote: occurrence.showsBothFigures
             ? '${l.bills_expectedLabel} ${context.money(bill.money(occurrence.expectedAmount))}'
             : null,
-        // #212: paid from another account and nothing moved back from savings yet.
+        // #212: paid from another account and nothing moved back from savings yet; or the bank's
+        // transfer to link (N8).
         action: switch (canWrite ? _moveOffer(bill, occurrence) : null) {
           final move? => OutlinedButton(
             onPressed: _busy == _rowId(occurrence)
@@ -729,11 +736,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 : () => _run(
                     _rowId(occurrence),
                     bill.name,
-                    () =>
-                        ref.read(billsWriterProvider).moveFromSavings(bill.id, occurrence.dueDate),
-                    l.bills_saveUp_moved,
+                    () => ref
+                        .read(billsWriterProvider)
+                        .moveFromSavings(bill.id, occurrence.dueDate, transactionId: move.link),
+                    move.link == null ? l.bills_saveUp_moved : l.bills_saveUp_linked,
                   ),
-            child: Text(l.bills_saveUp_moveLater(context.money(move.amount), move.account)),
+            child: Text(
+              move.link == null
+                  ? l.bills_saveUp_moveLater(context.money(move.amount), move.account)
+                  : l.bills_saveUp_linkLater,
+            ),
           ),
           null => null,
         },
