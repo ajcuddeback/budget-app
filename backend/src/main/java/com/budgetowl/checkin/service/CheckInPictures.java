@@ -112,13 +112,22 @@ public class CheckInPictures {
     private final ChargeRuleRepository chargeRules;
     private final CheckInBankQuestions bankQuestions;
 
+    /** Whether the saving-up item is offered at all: never with the flag off (N4). */
+    private final org.springframework.beans.factory.ObjectProvider<
+                    com.budgetowl.bill.service.BillSaveUpService>
+            saveUpService;
+
     public CheckInPictures(
             CheckInSources sources,
             CheckInLedgerRepository ledger,
             CheckInRepository checkIns,
             PayeeRuleRepository payeeRules,
             ChargeRuleRepository chargeRules,
-            CheckInBankQuestions bankQuestions) {
+            CheckInBankQuestions bankQuestions,
+            org.springframework.beans.factory.ObjectProvider<
+                            com.budgetowl.bill.service.BillSaveUpService>
+                    saveUpService) {
+        this.saveUpService = saveUpService;
         this.bankQuestions = bankQuestions;
         this.sources = sources;
         this.ledger = ledger;
@@ -209,6 +218,9 @@ public class CheckInPictures {
 
         /** The month the saving-up items are for: the household's, now. */
         private final YearMonth saveMonth;
+
+        /** That month's bills, for the saving-up items only. */
+        private BillsForPeriod saveMonthBills;
 
         Derivation(
                 UUID actorId,
@@ -401,7 +413,6 @@ public class CheckInPictures {
             LocalDate nextMonday = week.monday().plusDays(7);
             months.add(YearMonth.from(nextMonday));
             months.add(YearMonth.from(nextMonday.plusDays(6)));
-            months.add(saveMonth);
             for (YearMonth month : months) {
                 BillsForPeriod bills = sources.bills(actorId, month);
                 billsByMonth.put(month, bills);
@@ -412,6 +423,12 @@ public class CheckInPictures {
                     }
                 }
             }
+            // The saving-up items' month, read apart when no step reads it (N6): its bills are
+            // never attach choices or occurrences the old steps would not have offered.
+            saveMonthBills =
+                    billsByMonth.containsKey(saveMonth)
+                            ? billsByMonth.get(saveMonth)
+                            : sources.bills(actorId, saveMonth);
             // After the bills, and for the bills read: one created between the two queries has no
             // terms in a timeline loaded first, and would fail every lookup for it.
             billTerms = sources.billTerms(householdId, billById.keySet());
@@ -1220,8 +1237,9 @@ public class CheckInPictures {
          * never makes the draft stale.
          */
         private void deriveSaveUps() {
-            BillsForPeriod month = billsByMonth.get(saveMonth);
-            if (month == null) {
+            BillsForPeriod month = saveMonthBills;
+            // With the flag off completion records nothing, so nothing is offered (N4).
+            if (month == null || !saveUpService.getObject().offered()) {
                 return;
             }
             for (BillView bill : month.bills()) {
@@ -1258,7 +1276,7 @@ public class CheckInPictures {
 
         private List<SaveUpLine> saveUpLines() {
             List<SaveUpLine> lines = new ArrayList<>(saveUps.size());
-            BillsForPeriod month = billsByMonth.get(saveMonth);
+            BillsForPeriod month = saveMonthBills;
             for (Item item : saveUps) {
                 BillView bill =
                         month.bills().stream()
