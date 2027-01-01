@@ -190,10 +190,17 @@ public class BillSaveUpService {
             return;
         }
         requireEnabled();
+        SaveUpRequest wanted = change.get();
+        if (wanted.accountId() != null) {
+            // The savings account before the bill (accounts → rows → bill → fund), as an account's
+            // currency change locks it before looking for a fund: the D5 check below and the fund
+            // this opens serialise with it (the review of 843b446d, L3). BillService takes it
+            // first too, so here it is already held; taken again, so no caller can skip it.
+            accounts.findByIdAndHouseholdIdForUpdate(wanted.accountId(), household.id());
+        }
         // Locked, as a debt's link to it is, so Save up for it and a debt never both pass (D4).
         // Only here: an edit that pays off a debt takes the debt and then the bill.
         bills.findByIdAndHouseholdIdForUpdate(bill.id(), household.id());
-        SaveUpRequest wanted = change.get();
         if (!savesUp(bill.recurrence())) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -1057,7 +1064,10 @@ public class BillSaveUpService {
         return BillTermRow.History.of(termHistory.timeline(bill.householdId()), List.of(bill.id()));
     }
 
-    /** The savings account (D5): the household's, base currency, open, not a card. */
+    /**
+     * The savings account (D5): the household's, base currency, open, not a card. Read under its
+     * lock, which {@link #apply} has already taken before the bill's (L3).
+     */
     private Account requireSavingsAccount(UUID accountId, Household household, String field) {
         if (accountId == null) {
             throw new InvalidRequestException(
@@ -1066,7 +1076,7 @@ public class BillSaveUpService {
                     Map.of("field", field));
         }
         Account account =
-                accounts.findByIdAndHouseholdId(accountId, household.id())
+                accounts.findByIdAndHouseholdIdForUpdate(accountId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such account"));
         if (account.isCard()
                 || !account.currency().equals(household.baseCurrency())

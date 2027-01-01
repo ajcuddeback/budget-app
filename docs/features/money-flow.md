@@ -82,8 +82,9 @@ record-busy` and writes nothing: the backstop, not the plan.
 **Saving up for a bill (#212, server built behind a flag).** Accounts in id order, then transaction rows, then the
 bill, then its fund: **Set aside** (the from and savings accounts, a linked row, the bill, the fund),
 **Mark paid with a move from Savings** (the paid-from and savings accounts, the rows it replaces, the
-bill, the fund), and a **ledger edit** of a set-aside or move-back leg (the row, the bill, the fund).
-A saving-up bill pays no debt, so none of these takes a debt ([save-up-bills.md](save-up-bills.md)).
+bill, the fund), a **ledger edit** of a set-aside or move-back leg (the row, the bill, the fund), and
+**switching it on** (the savings account, the bill, the fund), which an account's currency change
+meets by locking the account first (L3). A saving-up bill pays no debt, so none of these takes a debt ([save-up-bills.md](save-up-bills.md)).
 Switching it on locks the bill (D4); an edit that does not switch it on does not, so a bill edit that
 also pays off a debt keeps taking the debt and then the bill. Deleting a payment row whose bill
 recorded a move back locks the move's other account with the accounts, before the row.

@@ -311,6 +311,76 @@ class BillFundPaymentIT extends PlannerTestBase {
         assertThat(water.body()).doesNotContain("fundMoveRecorded", "bankTransferToLink");
     }
 
+    @Test
+    void no_transfer_into_another_account_or_in_another_household_is_offered_as_the_move() {
+        Setup s = saving("250.00", true);
+        createTransaction(s.owner(), s.savings(), today().toString(), "1000.00", null);
+        UUID holiday = createAccount(s.owner(), "Holiday", null);
+        // From savings, of what the fund covers, today: but into another account than Checking.
+        ApiResponse elsewhere =
+                s.owner()
+                        .post(
+                                "/api/transfers",
+                                "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"250.00\"}"
+                                        .formatted(s.savings(), holiday, today()));
+        assertThat(elsewhere.status()).as(elsewhere.body()).isEqualTo(201);
+        // The same amount and date between another household's accounts.
+        theirTransfer("250.00");
+
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        pay(s, false);
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+
+        // What it said is what Move later does: neither is linked, the move is recorded.
+        BigDecimal checking = accountBalance(s.owner(), s.checking());
+        BigDecimal savings = accountBalance(s.owner(), s.savings());
+        long before = transfers();
+        ApiResponse moved = moveLater(s, null);
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(json(moved).get("fundMoveRecorded").asBoolean()).isTrue();
+        assertThat(transfers()).isEqualTo(before + 2);
+        assertThat(accountBalance(s.owner(), s.checking()))
+                .isEqualByComparingTo(checking.add(bd("250")));
+        assertThat(accountBalance(s.owner(), s.savings()))
+                .isEqualByComparingTo(savings.subtract(bd("250")));
+    }
+
+    /** A transfer of {@code amount} today between two accounts of another household. */
+    private void theirTransfer(String amount) {
+        UUID from = seedASecondHousehold()[0];
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?", UUID.class, from);
+        UUID into = UUID.randomUUID();
+        UUID group = UUID.randomUUID();
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Their checking',"
+                                            + " 'CHECKING', 'GBP', 0)",
+                                    into,
+                                    household);
+                            for (Object[] leg :
+                                    new Object[][] {
+                                        {from, new BigDecimal(amount).negate()},
+                                        {into, new BigDecimal(amount)}
+                                    }) {
+                                jdbc.update(
+                                        "INSERT INTO transactions (id, household_id, account_id,"
+                                                + " date, amount, status, transfer_group_id)"
+                                                + " VALUES (?, ?, ?, ?, ?, 'CLEARED', ?)",
+                                        UUID.randomUUID(),
+                                        household,
+                                        leg[0],
+                                        today(),
+                                        leg[1],
+                                        group);
+                            }
+                        });
+    }
+
     // ------------------------------------------------------------------------ frozen (D13)
 
     @Test
