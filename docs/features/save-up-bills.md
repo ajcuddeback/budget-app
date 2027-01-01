@@ -603,7 +603,7 @@ no save-up field and both clients read exactly as before (tested on each).
   No client has a goal picker that links by `transactionId`, so the only new picker (Link it) lists
   money in alone.
 - **Tests.** Web: `save-up.spec.ts`, the page's `#212` block, the ledger chip, the delete line and
-  the error words. Phone: `save_up_test.dart` and goldens `bills-saving-up*`, `bills-set-aside`,
+  the error words. Phone: `save_up_test.dart`, `save_up_delete_test.dart` and goldens `bills-saving-up*`, `bills-set-aside`,
   `bills-mark-paid-move`, `bills-save-up-switch`. `tools/ui/specs/app/save-up-bills.spec.ts` in
   both viewports and themes; the guide is `userguide/features/save-up-for-a-bill.md`.
 

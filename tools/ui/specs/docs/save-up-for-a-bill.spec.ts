@@ -8,6 +8,8 @@ import { mockApi } from '../../helpers/mock-api.js';
  */
 
 test.beforeEach(async ({ page }) => {
+  // The fixtures live in August 2026: the real clock would show another month.
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 

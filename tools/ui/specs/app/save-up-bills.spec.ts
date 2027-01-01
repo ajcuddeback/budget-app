@@ -14,6 +14,8 @@ import { expect, test } from '../../helpers/ui-test.js';
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`save up for a bill, ${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
+      // The fixtures live in August 2026: the real clock would show another month.
+      await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
       await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
     });
 
