@@ -119,11 +119,15 @@ class MetalEntryDisclosureIT extends ApiTestBase {
     /**
      * Whether {@code number} appears in {@code line} as the start of a number of its own, not
      * inside a longer run of digits or letters such as an object's identity hash ({@code
-     * HikariProxyConnection@1950135791} contains {@code 13579}) or a hex id. A leaked quantity
-     * follows a quote, a space, an {@code =} or a {@code :}, so it still matches.
+     * HikariProxyConnection@1950135791} contains {@code 13579}) or a hex id, and not the first
+     * digits of a longer number ({@code SessionImpl(135793382<open>)} starts with {@code 13579}).
+     * A leaked quantity follows a quote, a space, an {@code =} or a {@code :} and ends at a quote,
+     * a space or its decimal point, so it still matches.
      */
     private static boolean mentions(String line, String number) {
-        return Pattern.compile("(?<![0-9A-Za-z])" + Pattern.quote(number)).matcher(line).find();
+        return Pattern.compile("(?<![0-9A-Za-z])" + Pattern.quote(number) + "(?![0-9])")
+                .matcher(line)
+                .find();
     }
 
     private static String body(String kind, String quantity) {
