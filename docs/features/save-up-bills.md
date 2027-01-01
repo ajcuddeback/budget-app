@@ -339,7 +339,8 @@ account of `covered` exists within 14 days (the bank's, or legs left by an un-pa
 *"[x] Link the bank's transfer from Savings"* instead, so no second move is recorded (M-B, as N8).
 
 **Deleting the payment row** in Transactions, when it recorded a move: the confirmation says
-*"This also removes the $600 move from Savings."*
+*"This also removes the $600 move from Savings."* When it linked the bank's transfer
+(`fundMoveRecorded: false`), one line instead: *"This unlinks the bank's transfer from Savings."*
 
 **Home.** *Coming up*: *"Set aside $100 · Car insurance"* until done, and the due date as any bill.
 
@@ -593,30 +594,40 @@ no save-up field and both clients read exactly as before (tested on each).
   *"Also move $X from Savings"*, ticked, at exactly `covered`, sent as `moveFromSavings: true`. A
   paid row with `fundCovered` > 0, no `fundMoveTransactionId`, paid from another non-card account,
   offers **Move $X from Savings** (`POST .../move-from-savings`).
+- **The bank's transfer (N8), web.** When the date carries `bankTransferToLink` and the sheet still
+  pays from the bill's own Paid from, with `covered` equal to the transfer's amount, the line reads
+  *"Link the bank's transfer from Savings"*, ticked, and is sent the same way; otherwise *Also
+  move*. On a paid row the action reads **Link the bank's transfer**, and sends that
+  `transactionId`, so a transfer gone since the read is refused (`not-the-move`) rather than a
+  second move recorded. Done: *"Linked the bank's transfer from savings."*
 - **Ledger.** `savedFor` is the chip *"Saved for Car insurance"*; such a row is never offered to a
   bill, goal or debt link. Deleting a row that pays a bill reads the bill's month and, when its
-  occurrence has a move, the confirmation leads with *"This also removes the $600 move from
-  Savings."*
+  occurrence has a move, the confirmation leads with one line: *"This also removes the $600 move
+  from Savings."* when `fundMoveRecorded` is `true` or absent (a server a release behind), *"This
+  unlinks the bank's transfer from Savings."* when `false` (web; the phone still shows the first
+  line for any move unless `false`, then none). No move, no line.
 - **The link rule.** `link-is-spending` reads *"That's spending, not money saved. Pick a transfer
   into savings."* on both clients; so do the save-up refusals (`save-up-schedule`,
   `save-up-pays-a-debt`, `save-up-unavailable`, `save-up-account`, `more-than-unclaimed`,
   `set-aside-month`, `not-the-move`, `save-up-limit`, `bill-fund-moved`, `bill-paid-from-savings`).
   No client has a goal picker that links by `transactionId`, so the only new picker (Link it) lists
   money in alone.
-- **Tests.** Web: `save-up.spec.ts`, the page's `#212` block, the ledger chip, the delete line and
-  the error words. Phone: `save_up_test.dart`, `save_up_delete_test.dart` and goldens `bills-saving-up*`, `bills-set-aside`,
+- **Tests.** Web: `save-up.spec.ts`, the page's `#212` block (the bank's transfer to link, on Mark
+  paid and a paid row, present and absent, matching and not), the ledger chip, the delete line
+  (`fundMoveRecorded` true, false, absent) and the error words. Phone: `save_up_test.dart`, `save_up_delete_test.dart` and goldens `bills-saving-up*`, `bills-set-aside`,
   `bills-mark-paid-move`, `bills-save-up-switch`. `tools/ui/specs/app/save-up-bills.spec.ts` in
-  both viewports and themes; the guide is `userguide/features/save-up-for-a-bill.md`.
+  both viewports and themes, with the due month and the bank's transfer as the mock's `saveUp:
+  'due' | 'paid'` and `saveUpBankTransfer` (`DEMO_SAVE_UP_DUE`); the guide is `userguide/features/save-up-for-a-bill.md`.
 
 **Not built yet** (before the flag is turned on):
 
 - Clients: Home's *Coming up* line *"Set aside $100 · Car insurance"*, the check-in's step-3 line
   (`saveUps`, `savedUp`), and the Reports *"Saved for …"* drill-down; the CHANGELOG line.
-- *"Link the bank's transfer from Savings"* on Mark paid, and the delete line only for a recorded
-  move: waiting on the server's `saveUp.bankTransferToLink` and the occurrence's
-  `fundMoveRecorded`. Until then the sheet always says *Also move* (the server still links the
-  bank's transfer when it finds one), and the delete line shows for any move unless
-  `fundMoveRecorded` is `false`.
+- **Phone:** *"Link the bank's transfer from Savings"* on Mark paid, **Link the bank's transfer**
+  on a paid row, and *"This unlinks the bank's transfer from Savings."* on delete, as the web
+  above. The web carries the strings, so `tools/mobile-l10n.sh` must be rerun with the phone
+  change. Until then the phone's sheet says *Also move* (the server still links the bank's transfer
+  when it finds one).
 - `MoneyMovementMatrixIT` rows for the six movements: not written, because each row states every
   consumer's figure and none of them can be run here (no Docker); `BillSaveUpIT`,
   `BillFundPaymentIT` and `CheckInSaveUpIT` assert both balances and the undo of each movement.

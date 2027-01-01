@@ -22,7 +22,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { Account, isCard } from '../../accounts/data/account.models';
 import { compareAmounts, magnitude } from '../../../core/money';
-import { SaveUp } from '../data/bills.models';
+import { BankTransferToLink, SaveUp } from '../data/bills.models';
 import {
   ExistingPayment,
   RecordedCandidates,
@@ -101,6 +101,14 @@ export class MarkPaidDialogComponent {
    * sheet offers "Also move {covered} from Savings", ticked. `null` for every other bill.
    */
   readonly saveUp = input<SaveUp | null>(null);
+  /**
+   * The bank's transfer from Savings the server would link instead of recording the move (N8),
+   * worked out for the bill's own Paid from and `saveUp.covered`. Only a hint: the line reads
+   * "Link the bank's transfer" while the sheet still matches it, else "Also move" as before.
+   */
+  readonly bankTransfer = input<BankTransferToLink | null>(null);
+  /** The bill's own Paid from, the account `bankTransfer` was found for. `null` for none. */
+  readonly billAccountId = input<string | null>(null);
 
   readonly paidFrom = output<{
     accountId: string;
@@ -176,6 +184,24 @@ export class MarkPaidDialogComponent {
     }
     return compareAmounts(saveUp.covered, '0') === 1 ? saveUp : null;
   });
+  /**
+   * The move would link the bank's transfer: the server found one for the bill's own account and
+   * what the fund covers, and the sheet still pays from that account that amount. Sent the same
+   * way (`moveFromSavings`); the server links it, or records the move if it is gone.
+   */
+  protected readonly linksTransfer = computed(() => {
+    const saving = this.moveAsked();
+    const transfer = this.bankTransfer();
+    return (
+      saving !== null &&
+      transfer !== null &&
+      this.chosen() === this.billAccountId() &&
+      compareAmounts(transfer.amount, saving.covered) === 0
+    );
+  });
+  protected readonly moveKey = computed<MessageKey>(() =>
+    this.linksTransfer() ? 'bills.markPaid.linkFromSavings' : 'bills.markPaid.moveFromSavings',
+  );
   /** Money out, so its size: the sentence already says which way it went. */
   protected readonly recordedSize = computed(() => magnitude(this.recorded()?.row.amount ?? ''));
   protected readonly submitKey = computed<MessageKey>(() =>

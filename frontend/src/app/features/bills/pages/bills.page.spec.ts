@@ -4233,5 +4233,85 @@ describe('BillsPage', () => {
       });
       expect(buttonNamedOrNull(root(moved), /from Savings/)).toBeNull();
     });
+
+    describe('the bank’s transfer to link (N8)', () => {
+      const TRANSFER = { transactionId: 't5', date: '2026-08-14', amount: '500.0000' };
+      const dueNow = (bankTransferToLink?: typeof TRANSFER): Bill => ({
+        ...INSURANCE,
+        occurrences: [
+          {
+            ...due({ billId: 'b9', dueDate: '2026-08-15', expectedAmount: '600.0000' }),
+            ...(bankTransferToLink ? { bankTransferToLink } : {}),
+          },
+        ],
+        saveUp: { ...SAVING, dueThisMonth: true, covered: '500.0000' },
+      });
+      const paidRow = (bankTransferToLink?: typeof TRANSFER): Bill => ({
+        ...INSURANCE,
+        occurrences: [
+          {
+            ...due({
+              billId: 'b9',
+              dueDate: '2026-08-15',
+              expectedAmount: '600.0000',
+              status: 'PAID',
+              actualAmount: '600.0000',
+              paidDate: '2026-08-15',
+              paidFromAccountId: 'a1',
+              paidFromAccountName: 'Current',
+              recorded: true,
+              version: 1,
+              fundCovered: '500.0000',
+            }),
+            ...(bankTransferToLink ? { bankTransferToLink } : {}),
+          },
+        ],
+        saveUp: { ...SAVING, paidThisCycle: true, toSetAside: '0' },
+      });
+      const moveLine = (fixture: ComponentFixture<BillsPageComponent>) =>
+        root(fixture).querySelector('#mark-paid-move')?.closest('label')?.textContent?.trim();
+
+      it('reads Link the bank’s transfer on Mark paid, from the bill’s own account', async () => {
+        const fixture = await render({ bills: [dueNow(TRANSFER)], accounts: [CURRENT, SAVINGS] });
+        bills.record.mockReturnValue(of(due({ billId: 'b9', status: 'PAID' })));
+        buttonNamed(root(fixture), /Mark paid/).click();
+        await settle(fixture);
+
+        expect(moveLine(fixture)).toBe("Link the bank's transfer from Savings");
+        root(fixture)
+          .querySelector<HTMLFormElement>('app-mark-paid-dialog form')!
+          .dispatchEvent(new Event('submit'));
+        await settle(fixture);
+        expect(bills.record).toHaveBeenCalledWith(
+          'b9',
+          '2026-08-15',
+          expect.objectContaining({ paidFromAccountId: 'a1', moveFromSavings: true }),
+        );
+      });
+
+      it('reads Also move on Mark paid with none to link', async () => {
+        const fixture = await render({ bills: [dueNow()], accounts: [CURRENT, SAVINGS] });
+        buttonNamed(root(fixture), /Mark paid/).click();
+        await settle(fixture);
+        expect(moveLine(fixture)).toBe('Also move £500.00 from Savings');
+      });
+
+      it('offers Link the bank’s transfer on a paid row, and links that one', async () => {
+        const paid = paidRow(TRANSFER);
+        const fixture = await render({ bills: [paid], accounts: [CURRENT, SAVINGS] });
+        bills.moveFromSavings.mockReturnValue(of(paid.occurrences[0]));
+        expect(buttonNamedOrNull(root(fixture), /Move £500.00 from Savings/)).toBeNull();
+        buttonNamed(root(fixture), /Link the bank's transfer/).click();
+        await settle(fixture);
+        expect(bills.moveFromSavings).toHaveBeenCalledWith('b9', '2026-08-15', 't5');
+        expect(text(fixture)).toContain("Linked the bank's transfer from savings.");
+      });
+
+      it('offers Move from Savings on a paid row with none to link', async () => {
+        const fixture = await render({ bills: [paidRow()], accounts: [CURRENT, SAVINGS] });
+        expect(buttonNamed(root(fixture), /Move £500.00 from Savings/)).toBeTruthy();
+        expect(buttonNamedOrNull(root(fixture), /Link the bank's transfer/)).toBeNull();
+      });
+    });
   });
 });

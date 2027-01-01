@@ -587,10 +587,15 @@ export class TransactionsPage {
   protected readonly notice = signal<MessageKey | null>(null);
   protected readonly pendingDelete = signal<Transaction | null>(null);
   /**
-   * The move back from savings the payment being deleted recorded (#212): deleting the payment
-   * removes it too, so the confirmation says so. `null` for every other row.
+   * The move back from savings the payment being deleted has (#212): one it recorded is removed
+   * with it, the bank's transfer it linked is only unlinked, and the confirmation says which in
+   * one line. `null` for every other row.
    */
-  protected readonly pendingDeleteMove = signal<{ amount: string; account: string } | null>(null);
+  protected readonly pendingDeleteMove = signal<{
+    amount: string;
+    account: string;
+    recorded: boolean;
+  } | null>(null);
 
   protected readonly confirmText = computed(() => {
     const target = this.pendingDelete();
@@ -1412,16 +1417,20 @@ export class TransactionsPage {
     void this.readPaymentMove(transaction);
   }
 
-  /** "Your balance goes back…", and the move from savings when the payment recorded one (#212). */
+  /** "Your balance goes back…", led by what happens to the payment's move from savings (#212). */
   private deleteMessage(target: Transaction): string {
     const base = this.i18n.t('transactions.deleteMessage');
     const move = this.pendingDeleteMove();
-    return move
-      ? `${this.i18n.t('transactions.deleteAlsoMove', {
+    if (!move) {
+      return base;
+    }
+    const line = move.recorded
+      ? this.i18n.t('transactions.deleteAlsoMove', {
           amount: this.i18n.formatMoney(move.amount, target.currency),
           account: move.account,
-        })} ${base}`
-      : base;
+        })
+      : this.i18n.t('transactions.deleteUnlinksMove', { account: move.account });
+    return `${line} ${base}`;
   }
 
   /**
@@ -1441,12 +1450,13 @@ export class TransactionsPage {
         this.pendingDelete()?.id === transaction.id &&
         bill?.saveUp &&
         occurrence?.fundMoveTransactionId &&
-        occurrence.fundMoveRecorded !== false &&
         occurrence.fundCovered
       ) {
+        // A server a release behind sends no fundMoveRecorded with a move: it reads as recorded.
         this.pendingDeleteMove.set({
           amount: occurrence.fundCovered,
           account: bill.saveUp.accountName,
+          recorded: occurrence.fundMoveRecorded !== false,
         });
       }
     } catch {

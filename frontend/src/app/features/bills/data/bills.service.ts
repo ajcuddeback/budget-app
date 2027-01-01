@@ -125,12 +125,13 @@ export class BillsService {
 
   /**
    * "Move $600 from Savings", later (#212): for a payment made from another account and not moved.
-   * The server links the bank's transfer when there is one, else records the move.
+   * The server links the bank's transfer when there is one, else records the move. With the
+   * `transactionId` it was offered (`bankTransferToLink`), it links that one or refuses.
    */
-  moveFromSavings(id: string, dueDate: string): Observable<BillOccurrence> {
+  moveFromSavings(id: string, dueDate: string, transactionId?: string): Observable<BillOccurrence> {
     return this.writes.post<BillOccurrence>(
       `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}/move-from-savings`,
-      {},
+      transactionId ? { transactionId } : {},
     );
   }
 

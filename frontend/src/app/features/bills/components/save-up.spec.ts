@@ -8,7 +8,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { Account } from '../../accounts/data/account.models';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { BillFormValue, buildBillCreate, buildBillPatch, saveUpAllowed } from '../data/bill-patch';
-import { Bill, SaveUp, SetAsideRequest } from '../data/bills.models';
+import { BankTransferToLink, Bill, SaveUp, SetAsideRequest } from '../data/bills.models';
 import { BillDialogComponent } from './bill-dialog.component';
 import { MarkPaidDialogComponent } from './mark-paid-dialog.component';
 import { SetAsideDialogComponent } from './set-aside-dialog.component';
@@ -245,25 +245,43 @@ describe('Save up for it on the bill form (#212)', () => {
     [accounts]="accounts"
     [defaultAccountId]="from()"
     [saveUp]="saveUp()"
+    [bankTransfer]="transfer()"
+    billAccountId="a1"
     (paidFrom)="sent = $event"
   />`,
 })
 class MarkPaidHost {
-  readonly accounts = [CHECKING, SAVINGS, CARD];
+  readonly accounts = [CHECKING, SAVINGS, CARD, account('a4', 'Joint', 'CHECKING')];
   readonly from = signal('a1');
   readonly saveUp = signal<SaveUp | null>(SAVING);
+  readonly transfer = signal<BankTransferToLink | null>(null);
   sent: { accountId: string; moveFromSavings?: boolean } | null = null;
 }
 
+/** The bank's transfer from Savings into Checking of what the fund covers (N8). */
+const BANK_TRANSFER: BankTransferToLink = {
+  transactionId: 't5',
+  date: '2027-06-14',
+  amount: '600.0000',
+};
+
 describe('Also move from Savings on Mark paid (#212)', () => {
-  async function render(from: string, saveUp: SaveUp | null = SAVING) {
+  async function render(
+    from: string,
+    saveUp: SaveUp | null = SAVING,
+    transfer: BankTransferToLink | null = null,
+  ) {
     await setup();
     const fixture = TestBed.createComponent(MarkPaidHost);
     fixture.componentInstance.from.set(from);
     fixture.componentInstance.saveUp.set(saveUp);
+    fixture.componentInstance.transfer.set(transfer);
     fixture.detectChanges();
     return { fixture, root: fixture.nativeElement as HTMLElement };
   }
+
+  const moveLine = (root: HTMLElement) =>
+    root.querySelector('#mark-paid-move')?.closest('label')?.textContent?.trim();
 
   it('is ticked, shows exactly what the fund covers, and is sent', async () => {
     const { fixture, root } = await render('a1');
@@ -282,6 +300,35 @@ describe('Also move from Savings on Mark paid (#212)', () => {
     tick(root, '#mark-paid-move');
     submit(root);
     expect(fixture.componentInstance.sent).not.toHaveProperty('moveFromSavings');
+  });
+
+  it('reads Link the bank’s transfer, ticked, when the server found one, and is sent', async () => {
+    const { fixture, root } = await render('a1', SAVING, BANK_TRANSFER);
+    expect(root.querySelector<HTMLInputElement>('#mark-paid-move')!.checked).toBe(true);
+    expect(moveLine(root)).toBe("Link the bank's transfer from Savings");
+    submit(root);
+    expect(fixture.componentInstance.sent).toMatchObject({
+      accountId: 'a1',
+      moveFromSavings: true,
+    });
+  });
+
+  it('reads Also move when the sheet pays from another account than the one it was found for', async () => {
+    const { fixture, root } = await render('a1', SAVING, BANK_TRANSFER);
+    expect(moveLine(root)).toBe("Link the bank's transfer from Savings");
+    pick(root, '#mark-paid-account', 'a4');
+    fixture.detectChanges();
+    expect(moveLine(root)).toBe('Also move $600.00 from Savings');
+  });
+
+  it('reads Also move when the fund covers another amount than the bank’s transfer', async () => {
+    const { root } = await render('a1', { ...SAVING, covered: '550.0000' }, BANK_TRANSFER);
+    expect(moveLine(root)).toBe('Also move $550.00 from Savings');
+  });
+
+  it('reads Also move when the server found no transfer, or is a release behind', async () => {
+    const { root } = await render('a1', SAVING, null);
+    expect(moveLine(root)).toBe('Also move $600.00 from Savings');
   });
 
   it('is never shown for a card, for Savings itself, or for a bill that is not saving up', async () => {

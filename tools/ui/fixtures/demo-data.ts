@@ -2950,3 +2950,40 @@ export const DEMO_SAVE_UP = {
     open: true,
   },
 } as const;
+
+/**
+ * Car insurance in the month it is due (#212, N8): the same bill, due 30 August 2026 this time,
+ * its $480 saved in Emergency Fund and paid from Everyday Checking. `bankTransferToLink` is the
+ * bank's transfer of $480 from Emergency Fund into Everyday Checking on 19 August, which the move
+ * back links rather than records. `paid` is the date paid on 18 August with nothing moved yet.
+ * Invented figures, shaped as the server sends them.
+ */
+export const DEMO_SAVE_UP_DUE = {
+  billId: 'bil-0007',
+  dueDate: '2026-08-30',
+  schedule: { kind: 'YEARLY', dayOfMonth: 30, month: 8, dayOfWeek: null, anchorDate: null },
+  paidFromAccountId: 'acc-0001',
+  paidFromAccountName: 'Everyday Checking',
+  saveUp: {
+    ...DEMO_SAVE_UP.saveUp,
+    setAside: '40.0000',
+    toSetAside: '0.0000',
+    saved: '480.0000',
+    dueOn: '2026-08-30',
+    dueThisMonth: true,
+    covered: '480.0000',
+  },
+  bankTransferToLink: { transactionId: 'txn-0096', date: '2026-08-19', amount: '480.0000' },
+  paid: {
+    status: 'PAID',
+    actualAmount: '480.0000',
+    paidDate: '2026-08-18',
+    transactionId: 'txn-0095',
+    paidFromAccountId: 'acc-0001',
+    paidFromAccountName: 'Everyday Checking',
+    recordedTransaction: true,
+    recorded: true,
+    version: 1,
+    fundCovered: '480.0000',
+  },
+} as const;

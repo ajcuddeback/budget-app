@@ -118,12 +118,28 @@ export interface BillOccurrence {
   /** The move back from savings this payment recorded or linked (#212). Absent: none. */
   fundMoveTransactionId?: string | null;
   /**
-   * Whether that move was recorded here (deleting the payment removes it) rather than the bank's
-   * transfer linked (it is unlinked). Not sent by the server yet: absent reads as recorded.
+   * With a move: `true` when it was recorded here (deleting the payment removes it), `false` for
+   * the bank's transfer linked (it is only unlinked). Absent with no move; a server a release
+   * behind sends a move without it, which reads as recorded.
    */
   fundMoveRecorded?: boolean;
+  /**
+   * On a read of a saving-up bill's date (#212, N8): the bank's transfer from savings that Mark
+   * paid or Move later would link instead of recording a move. For a date still due it assumes the
+   * bill's own Paid from, the budgeted amount and today, so it is a hint. Absent when there is none.
+   */
+  bankTransferToLink?: BankTransferToLink | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
+}
+
+/** The bank's transfer from savings a move back would link (#212, N8): its arriving leg. */
+export interface BankTransferToLink {
+  transactionId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  /** What it moved, as the fund would cover it. */
+  amount: string;
 }
 
 /**

@@ -364,15 +364,15 @@
                               }}</app-chip>
                             }
                             @if (canWrite() && moveOffer(row.bill, row.occurrence); as move) {
-                              <!-- #212: paid from another account and nothing moved back yet. -->
+                              <!-- #212: nothing moved back yet; or the bank's transfer to link. -->
                               <button
                                 type="button"
                                 class="btn btn-secondary btn-small"
                                 [disabled]="busyId() === row.key"
-                                (click)="moveLater(row.bill, row.occurrence)"
+                                (click)="moveLater(row.bill, row.occurrence, move)"
                               >
                                 {{
-                                  'bills.saveUp.moveLater'
+                                  move.label
                                     | t
                                       : {
                                           amount: (move.amount | money: row.bill.currency),
@@ -1669,6 +1669,8 @@
     [recorded]="target.recorded"
     [paysCard]="paysCard(target.bill)"
     [saveUp]="target.bill.saveUp ?? null"
+    [bankTransfer]="target.occurrence.bankTransferToLink ?? null"
+    [billAccountId]="target.bill.paidFromAccountId ?? null"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (payCardRequested)="payCardFromMarkPaid($event)"

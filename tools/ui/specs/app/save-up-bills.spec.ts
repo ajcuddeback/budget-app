@@ -1,6 +1,15 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
+type Page = import('@playwright/test').Page;
+
+/** Car insurance's row in a section of the Budget page, by its exact name. */
+const insuranceIn = (page: Page, section: string) =>
+  page
+    .getByRole('region', { name: section, exact: true })
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Car insurance', { exact: true }) });
+
 /**
  * Save up for a bill (#212): `docs/features/save-up-bills.md`, "Screens". Both viewports (the two
  * projects) and both themes. `saveUp: true` is a server that offers it, with Car insurance saving
@@ -9,7 +18,10 @@ import { expect, test } from '../../helpers/ui-test.js';
  * The rules a redesign must not drop: the saving bill is listed **once**, in Saving up, in one
  * short line, "Saving $40.00/mo · $120.00 of $480.00", with **Set aside** until this month's share
  * is moved; the bill form shows **Save up for it** only for a schedule that allows it, and never
- * offers a card to save into.
+ * offers a card to save into. In the month it is due (`saveUp: 'due'`, `DEMO_SAVE_UP_DUE`), Mark
+ * paid reads "Link the bank's transfer from Emergency Fund" when the server found that transfer
+ * (`bankTransferToLink`), else "Also move $480.00 from Emergency Fund"; a paid date that moved
+ * nothing back offers "Link the bank's transfer", and links that one.
  */
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`save up for a bill, ${theme} theme`, () => {
@@ -70,6 +82,75 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.shot(`save-up-bill-form-${theme}`);
       expect(await ui.a11y(`the add-a-bill form with Save up for it, ${theme}`)).toBe(0);
       await ui.noOverflow();
+      ui.noErrors();
+    });
+
+    test('Mark paid links the bank’s transfer from savings when the server found one', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, {
+        session: 'owner',
+        saveUp: 'due',
+        saveUpBankTransfer: true,
+      });
+      await page.goto('/bills');
+      await insuranceIn(page, 'Still to pay').getByRole('button', { name: 'Mark paid' }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByLabel('Paid from')).toHaveValue('acc-0001');
+      const link = dialog.getByRole('checkbox', {
+        name: "Link the bank's transfer from Emergency Fund",
+      });
+      await expect(link).toBeChecked();
+      await expect(dialog.getByText(/Also move/)).toHaveCount(0);
+      await ui.shot(`save-up-mark-paid-link-${theme}`);
+      expect(await ui.a11y(`the Mark paid window linking the bank's transfer, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await dialog.getByRole('button', { name: 'Record it' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const put = calls.find((call) => call.method === 'PUT' && call.path.includes('/bil-0007/'));
+      expect(put?.path).toBe('/api/bills/bil-0007/occurrences/2026-08-30');
+      expect(put?.body).toMatchObject({ paidFromAccountId: 'acc-0001', moveFromSavings: true });
+      ui.noErrors();
+    });
+
+    test('Mark paid says Also move when the server found no transfer to link', async ({ page }) => {
+      await mockApi(page, { session: 'owner', saveUp: 'due' });
+      await page.goto('/bills');
+      await insuranceIn(page, 'Still to pay').getByRole('button', { name: 'Mark paid' }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(
+        dialog.getByRole('checkbox', { name: 'Also move $480.00 from Emergency Fund' }),
+      ).toBeChecked();
+      await expect(dialog.getByText(/Link the bank/)).toHaveCount(0);
+    });
+
+    test('a paid date that moved nothing back links the bank’s transfer later', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, {
+        session: 'owner',
+        saveUp: 'paid',
+        saveUpBankTransfer: true,
+      });
+      await page.goto('/bills');
+      const paid = insuranceIn(page, 'Paid');
+      const link = paid.getByRole('button', { name: "Link the bank's transfer" });
+      await expect(link).toBeVisible();
+      await expect(paid.getByRole('button', { name: /^Move / })).toHaveCount(0);
+      await paid.scrollIntoViewIfNeeded();
+      await ui.shot(`save-up-move-later-link-${theme}`);
+      expect(await ui.a11y(`a paid bill offering to link the bank's transfer, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await link.click();
+      await expect(page.getByText("Linked the bank's transfer from savings.")).toBeVisible();
+      await expect(paid.getByRole('button', { name: "Link the bank's transfer" })).toHaveCount(0);
+      const post = calls.find((call) => call.path.endsWith('/move-from-savings'));
+      expect(post?.path).toBe('/api/bills/bil-0007/occurrences/2026-08-30/move-from-savings');
+      expect(post?.body).toEqual({ transactionId: 'txn-0096' });
       ui.noErrors();
     });
 

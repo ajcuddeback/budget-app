@@ -169,6 +169,15 @@ interface PaymentTarget {
   occurrence: BillOccurrence | null;
 }
 
+/** A paid row's move back from savings (#212): recorded, or the bank's transfer linked (N8). */
+interface MoveOffer {
+  amount: string;
+  account: string;
+  /** The bank's transfer the server would link; `null` records the move. */
+  link: string | null;
+  label: MessageKey;
+}
+
 type PendingAction =
   | { kind: 'retireBill' | 'deleteBill'; bill: Bill }
   | { kind: 'forget'; bill: Bill; occurrence: BillOccurrence }
@@ -1270,11 +1279,10 @@ export class BillsPage {
   /**
    * *Move $600 from Savings*, later (D10, N8): a payment made from another account that is not a
    * card, whose fund covered something, and that moved nothing back. `null` for every other row.
+   * When the server found the bank's transfer it would link (`bankTransferToLink`), the action is
+   * *Link the bank's transfer*, and it links that one.
    */
-  protected moveOffer(
-    bill: Bill,
-    occurrence: BillOccurrence,
-  ): { amount: string; account: string } | null {
+  protected moveOffer(bill: Bill, occurrence: BillOccurrence): MoveOffer | null {
     const saveUp = bill.saveUp;
     const covered = occurrence.fundCovered ?? null;
     if (
@@ -1293,15 +1301,24 @@ export class BillsPage {
     if (!paidFrom || paidFrom.type === 'CREDIT_CARD') {
       return null;
     }
-    return { amount: covered, account: saveUp.accountName };
+    const link = occurrence.bankTransferToLink?.transactionId ?? null;
+    return {
+      amount: covered,
+      account: saveUp.accountName,
+      link,
+      label: link ? 'bills.saveUp.linkLater' : 'bills.saveUp.moveLater',
+    };
   }
 
-  protected moveLater(bill: Bill, occurrence: BillOccurrence): void {
+  protected moveLater(bill: Bill, occurrence: BillOccurrence, move: MoveOffer): void {
     void this.run(
       occurrenceId(occurrence),
       bill.name,
-      () => this.bills.moveFromSavings(bill.id, occurrence.dueDate),
-      'bills.saveUp.moved',
+      () =>
+        move.link
+          ? this.bills.moveFromSavings(bill.id, occurrence.dueDate, move.link)
+          : this.bills.moveFromSavings(bill.id, occurrence.dueDate),
+      move.link ? 'bills.saveUp.linked' : 'bills.saveUp.moved',
     );
   }
 
