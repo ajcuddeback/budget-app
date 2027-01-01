@@ -1049,6 +1049,7 @@ public class GoalService {
             case Change.Cleared<String> ignored -> contribution.annotate(null);
             case Change.SetTo<String> written -> contribution.annotate(written.value());
         }
+        boolean ruleChecked = false;
         switch (changes.transactionId()) {
             case Change.Unchanged<UUID> ignored -> {
                 // Not mentioned.
@@ -1061,6 +1062,7 @@ public class GoalService {
                 if (!contribution.transactionId().map(row::equals).orElse(false)) {
                     // A new link follows the shared rule; one made before 0.12.0 is left alone.
                     requireLinkRule(goal, row, contribution.amount(), household.id());
+                    ruleChecked = true;
                 }
                 contribution.evidencedBy(row);
             }
@@ -1068,12 +1070,13 @@ public class GoalService {
 
         boolean reamounted = contribution.amount().compareTo(amountBefore) != 0;
         if (reamounted
-                && !(changes.transactionId() instanceof Change.SetTo<UUID>)
+                && !ruleChecked
                 && !contribution.recordedTransaction()
                 && contribution.transactionId().isPresent()) {
             // A linked contribution whose amount or sign changes is judged again by the shared
             // rule, with its new sign: a set-aside linked to money in cannot become a withdrawal
-            // that offsets notInPlan (the review of f4cd4178, N1).
+            // that offsets notInPlan (the review of f4cd4178, N1). Resending the id it already
+            // links does not skip this: only a rule run above on a new link does (L1).
             requireLinkRule(
                     goal,
                     contribution.transactionId().get(),

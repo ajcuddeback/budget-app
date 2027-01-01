@@ -111,4 +111,50 @@ class SaveUpFlagOffIT extends PlannerTestBase {
                                 .status())
                 .isEqualTo(404);
     }
+
+    @Test
+    void no_bank_transfer_is_offered_to_link_with_the_flag_off() {
+        // The same fund, payment account and bank transfer that BillFundPaymentIT's
+        // a_date_still_due_says_which_bank_transfer_mark_paid_would_link offers with the flag on.
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID savings = createAccount(owner, "Savings", null);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        UUID bill =
+                created(
+                        owner.post(
+                                "/api/bills",
+                                """
+                                {"name":"Car insurance","expectedAmount":"600.00",
+                                 "schedule":{"kind":"ONE_TIME","anchorDate":"%s"},
+                                 "paidFromAccountId":"%s"}
+                                """
+                                        .formatted(today, checking)),
+                        "a bill");
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM bills WHERE id = ?", UUID.class, bill);
+        jdbc.update(
+                "INSERT INTO goals (id, household_id, name, currency, target_amount,"
+                        + " starting_amount, account_id, bill_id, saving_from) VALUES"
+                        + " (gen_random_uuid(), ?, 'Car insurance', 'GBP', 600, 250, ?, ?, ?)",
+                household,
+                savings,
+                bill,
+                today.withDayOfMonth(1));
+        ApiResponse bank =
+                owner.post(
+                        "/api/transfers",
+                        "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"250.00\"}"
+                                .formatted(savings, checking, today));
+        assertThat(bank.status()).as(bank.body()).isEqualTo(201);
+
+        ApiResponse list = owner.get("/api/bills?period=" + now());
+        ApiResponse one = owner.get("/api/bills/" + bill + "?period=" + now());
+
+        assertThat(list.status()).as(list.body()).isEqualTo(200);
+        assertThat(list.body()).doesNotContain("bankTransferToLink");
+        assertThat(one.status()).as(one.body()).isEqualTo(200);
+        assertThat(one.body()).doesNotContain("bankTransferToLink");
+    }
 }

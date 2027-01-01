@@ -7,7 +7,8 @@
   no instance can switch a bill on until the rest ships; see [As built](#as-built-012-server-only).
   The owner's decisions are fixed (below), and D6, D10 and D11 were confirmed by the owner on
   2026-12-31. Revised after the security review of 7a282e53
-  (H1–H2, M1–M6, L1–L5) and its re-review of f0c4043f (N1–N8). ADR-0093 records the core decision.
+  (H1–H2, M1–M6, L1–L5), its re-review of f0c4043f (N1–N8), and the review of 843b446d (L1–L3).
+  ADR-0093 records the core decision.
 - **Depends on:** bills & income, goals, the weekly check-in, reporting. Builds on #210's *Every few
   months* schedule (`EVERY_N_MONTHS`, `everyMonths` 2–11, migration V102): **#210 merges first**;
   if this lands first, V103 is renumbered.
@@ -503,7 +504,9 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   `BillRepository.isSavingUp`). The ledger shows a fund's set-aside as `savedFor` (bill id, name),
   never as a goal chip. A fund's set-aside keeps its label month when its transfer is edited or the
   bank re-dates it (`followKeepingLabel`, `redateKeepingLabel`).
-- **The link rule (D9), live for every goal now:** `GoalService.requireLinkRule` on new links only;
+- **The link rule (D9), live for every goal now:** `GoalService.requireLinkRule` on new links, and
+  again, exactly once, on any amount or sign change of a linked contribution, whether or not the
+  `PATCH` also resends the `transactionId` it already links (N1, and the review of 843b446d, L1);
   `400 validation-failed`, reason `link-is-spending`. #89's deposit link for a goal kept in no
   account still works. Clients do not yet filter their candidates or word the reason.
 - **Writes.** The switch on `POST`/`PATCH /api/bills` (`saveUp`, three-way on `PATCH`), D3–D5,
@@ -517,7 +520,9 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   one, else record one (N8); never for a card, `409 bill-paid-from-savings`. Un-pay (`DUE`,
   `SKIPPED`, forget, detach, deleting the payment row, undoing the import that matched it) removes
   the move it recorded, through the transfer service, with the move's accounts locked before the
-  bill. D13: `409
+  bill. An import's undo reads the moves of the dates it matched as values before its locks and
+  again under the bills' locks, and stops with `409 stale-version` on any difference (N2; read past
+  the persistence context, L2). D13: `409
   bill-fund-moved`. The move's legs are owned (M2): `RecordedTransactionGuard` and
   `TransferService` refuses an amount or date edit and a split (a leg is never paired again: it is
   already half of a transfer). A debt link to a saving-up bill is `409
@@ -537,7 +542,9 @@ un-paying, removing a set-aside and switching it off stay open, so nothing is st
 it and editing its amount or date. An import's undo that reaches a bank transfer linked as a move
 stops with the same refusal, rather than unlinking it, which would offer again a move the person
 already made. An account a fund is kept in cannot change currency (`409
-account-saves-for-a-bill`).
+account-saves-for-a-bill`); the currency change locks the account before it looks for a fund, and
+switching a bill on locks its savings account before the bill, so the two serialise (L3). Both
+guards read "this month" on the server's clock, as the fund does.
 Deleting the account a fund is kept in, while the fund is open or still counts this month, is `409
 account-saves-for-a-bill`. A debt link to a bill whose fund still counts this month is `409
 save-up-pays-a-debt`, switched off this month included (L6).
@@ -559,7 +566,9 @@ accounts with the week's other accounts, then, after the debts, the bill and its
 the remainder; and records it only if still above zero, only when the household's day is still in
 the item's month, and an earmark only within the unclaimed balance. The completed week reports
 each in `savedUp` (`recorded`, or `notSetAside`: `MONTH_CHANGED`, "Not set aside: the month
-changed.", or `NOTHING_LEFT`), apart from `outcome`. `CheckInSaveUpIT`.
+changed.", or `NOTHING_LEFT`), apart from `outcome`. `CheckInSaveUpIT`, including N6: a week-34
+draft read in September offers September's item and the same charges, and no item names a September
+date.
 
 **Reports (D11), as built.** `BillSaveUpService.spreadIn` and `ReportService`: set-asides by label
 month under the bill's category (uncategorised without one), each payment's stored
@@ -580,8 +589,6 @@ rounding (N5). `SaveUpSpreadTest`, `SaveUpReportsIT`.
 - `MoneyMovementMatrixIT` rows for the six movements: not written, because each row states every
   consumer's figure and none of them can be run here (no Docker); `BillSaveUpIT`,
   `BillFundPaymentIT` and `CheckInSaveUpIT` assert both balances and the undo of each movement.
-- An IT for N6 (the check-in's extra month adds no attach choices): it needs a week whose window
-  and today's month differ.
 
 ## Out of scope and known gaps
 

@@ -143,6 +143,34 @@ class GoalLinkRuleIT extends PlannerTestBase {
     }
 
     @Test
+    void resending_the_linked_id_does_not_skip_the_rule_on_a_sign_change() {
+        // L1 (the review of 843b446d): the same transactionId in the PATCH skipped the N1 re-check,
+        // so a +500 set-aside linked to money in became a -500 withdrawal offsetting notInPlan.
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID savings = createAccount(owner, "Savings", null);
+        UUID holiday = goal(owner, "Holiday", savings);
+        UUID arrived = leg(transfer(owner, checking, savings, "500.00"), savings);
+        ApiResponse linked = link(owner, holiday, "500", arrived);
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        String id = linked.stringField("id");
+        java.math.BigDecimal leftBefore =
+                new java.math.BigDecimal(summary(owner, now()).get("left").asString());
+
+        ApiResponse flipped =
+                owner.patch(
+                        "/api/goals/" + holiday + "/contributions/" + id,
+                        "{\"amount\":\"-500\",\"transactionId\":\"%s\",\"version\":0}"
+                                .formatted(arrived));
+
+        refusedAs(flipped, "link-is-spending");
+        assertThat(json(owner.get("/api/goals/" + holiday)).get("saved").asString())
+                .isEqualTo("500.0000");
+        assertThat(new java.math.BigDecimal(summary(owner, now()).get("left").asString()))
+                .isEqualByComparingTo(leftBefore);
+    }
+
+    @Test
     void a_withdrawal_never_links_a_purchase_from_the_goals_account() {
         ApiClient owner = seedHousehold().owner();
         UUID savings = createAccount(owner, "Savings", null);

@@ -330,6 +330,23 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
     List<AutoMatchedLink> findAutoMatchedByImportBatch(
             @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
+    /**
+     * What these bill dates' moves back from savings are now, as values: what the database holds,
+     * never an occurrence this transaction already read ({@link FundMoveState}). An import's undo
+     * reads it before its locks and again after the bills' locks, and stops when the two differ.
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.FundMoveState(
+                       o.id, o.fundMoveTransactionId, o.fundMoveRecorded)
+            from BillOccurrence o
+            where o.householdId = :householdId
+              and o.id in :ids
+            order by o.id asc
+            """)
+    List<FundMoveState> findFundMoves(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
     /** The occurrence a card payment marked paid automatically, if it still stands. */
     @Query(
             """

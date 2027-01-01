@@ -3,6 +3,9 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -229,5 +232,53 @@ class CheckInSaveUpIT extends CheckInTestBase {
                 201);
         JsonNode after = figures(json(owner.get(W34)));
         assertThat(new BigDecimal(amount(after.get("free")))).isLessThanOrEqualTo(free);
+    }
+
+    @Test
+    void the_save_up_month_read_apart_adds_no_attach_choice() {
+        // N6: a draft of week 34, all of it in August, read on 4 September. The saving-up item is
+        // September's, so September's bills are read apart, and none of them may become an item or
+        // a charge's choice the week's steps would not have offered on 21 August. (Answering is
+        // refused out of the week's range, so this reads the draft; the refusal of a choice outside
+        // the charge's month is CheckInIT's.)
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        Saving saving = saving(owner);
+        ok(owner.put(W34, null), 201);
+        List<JsonNode> onTheFriday = charges(json(owner.get(W34)));
+
+        at(Instant.parse("2026-09-04T12:00:00Z"));
+        JsonNode read = json(owner.get(W34));
+
+        boolean septembersLine = false;
+        for (JsonNode line : step(read, "BILLS").get("saveUps")) {
+            septembersLine |=
+                    line.get("itemKey").asString().equals("save." + saving.bill() + ".2026-09");
+        }
+        assertThat(septembersLine).as(read.toString()).isTrue();
+        assertThat(charges(read)).isEqualTo(onTheFriday);
+        for (JsonNode step : read.get("steps")) {
+            for (JsonNode item : step.get("items")) {
+                for (String field : List.of("dueDate", "suggestedDueDate")) {
+                    JsonNode due = item.get(field);
+                    assertThat(due == null || due.isNull() ? "" : due.asString())
+                            .as(item.toString())
+                            .doesNotStartWith("2026-09");
+                }
+            }
+        }
+    }
+
+    /** The week's charges, the items whose attach choices the save-up month must not widen. */
+    private static List<JsonNode> charges(JsonNode week) {
+        List<JsonNode> found = new ArrayList<>();
+        for (JsonNode step : week.get("steps")) {
+            for (JsonNode item : step.get("items")) {
+                if (item.get("itemKey").asString().startsWith("chg.")) {
+                    found.add(item);
+                }
+            }
+        }
+        return found;
     }
 }
