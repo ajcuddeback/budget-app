@@ -531,8 +531,12 @@ Set aside (it records nothing). What is already there keeps working, on purpose:
 while the flag was on keeps counting its share in the summary (which reads low, never high), and
 un-paying, removing a set-aside and switching it off stay open, so nothing is stranded.
 
-**Deleting a move back from savings is refused** (`409 transaction-recorded-by-bill`, M2): undo the
-payment instead, which takes the move with it. So are splitting it and editing its amount or date.
+**Deleting a move back from savings is refused** (`409 transaction-recorded-by-bill`, reason
+`bill-fund-move`, M2, N3): undo the payment instead, which takes the move with it. So are splitting
+it and editing its amount or date. An import's undo that reaches a bank transfer linked as a move
+stops with the same refusal, rather than unlinking it, which would offer again a move the person
+already made. An account a fund is kept in cannot change currency (`409
+account-saves-for-a-bill`).
 Deleting the account a fund is kept in, while the fund is open or still counts this month, is `409
 account-saves-for-a-bill`. A debt link to a bill whose fund still counts this month is `409
 save-up-pays-a-debt`, switched off this month included (L6).
@@ -562,9 +566,9 @@ month under the bill's category (uncategorised without one), each payment's stor
 remaining set-aside money (what it held, less its *Already saved*, at least 0) as a negative line in
 its last month. Base currency only, never under a tag filter. The ledger's identity is checked,
 then `kept + spread = net`. Months carry `savingFor`; the income-and-spending CSV gains a `note`
-column, *"includes saving for Car insurance"*, only when some month has one. A set-aside from a
-split payment row is taken off the row's own category only, not its lines in proportion (known
-gap). `SaveUpSpreadTest`, `SaveUpReportsIT`.
+column, *"includes saving for Car insurance"*, only when some month has one. What a fund covered of
+a split payment row comes off each of its category lines in proportion, the last line taking the
+rounding (N5). `SaveUpSpreadTest`, `SaveUpReportsIT`.
 
 **Not built yet** (the next change, before the flag is turned on):
 
@@ -575,8 +579,8 @@ gap). `SaveUpSpreadTest`, `SaveUpReportsIT`.
 - `MoneyMovementMatrixIT` rows for the six movements: not written, because each row states every
   consumer's figure and none of them can be run here (no Docker); `BillSaveUpIT`,
   `BillFundPaymentIT` and `CheckInSaveUpIT` assert both balances and the undo of each movement.
-- An IT for undoing an import whose charge rule marked a saving-up payment paid (H3's fix is in
-  `ImportUndoEffects`, untested end to end).
+- An IT for N6 (the check-in's extra month adds no attach choices): it needs a week whose window
+  and today's month differ.
 
 ## Out of scope and known gaps
 
