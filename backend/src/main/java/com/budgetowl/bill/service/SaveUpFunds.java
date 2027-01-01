@@ -94,10 +94,24 @@ public class SaveUpFunds {
             occurrence.fundCovered(occurrence.fundCovered().get());
             return;
         }
-        Optional<SaveUpPlan.Fund> fund =
-                forMonth(bill.householdId(), bill.id(), occurrence.dueDate(), currency);
+        coveredIfPaid(
+                        bill,
+                        occurrence.dueDate(),
+                        occurrence.actualAmount().orElse(BigDecimal.ZERO),
+                        currency)
+                .ifPresent(covered -> occurrence.fundCovered(covered.amount()));
+    }
+
+    /**
+     * What the bill's fund would pay of {@code paid} for the date {@code dueDate} if it were paid
+     * now: the figure {@link #storeCovered} stores, for a read that says what Mark paid would move
+     * back. Empty when no fund counts in the due month.
+     */
+    public Optional<Money> coveredIfPaid(
+            Bill bill, LocalDate dueDate, BigDecimal paid, Currency currency) {
+        Optional<SaveUpPlan.Fund> fund = forMonth(bill.householdId(), bill.id(), dueDate, currency);
         if (fund.isEmpty()) {
-            return;
+            return Optional.empty();
         }
         BillRow row = BillRow.of(bill);
         BillTermRow.History terms =
@@ -106,7 +120,7 @@ public class SaveUpFunds {
         // The plan reads every other occurrence; this one is the payment being covered.
         List<BillOccurrence> others = new ArrayList<>();
         for (BillOccurrence other : fund.get().recorded()) {
-            if (!other.dueDate().equals(occurrence.dueDate())) {
+            if (!other.dueDate().equals(dueDate)) {
                 others.add(other);
             }
         }
@@ -121,11 +135,14 @@ public class SaveUpFunds {
                         fund.get().setAsides(),
                         others);
         Currency fundCurrency = fund.get().startingAmount().currency();
-        Money paid = Money.of(occurrence.actualAmount().orElse(BigDecimal.ZERO), fundCurrency);
-        occurrence.fundCovered(
+        return Optional.of(
                 SaveUpPlan.coveredAtPayment(
-                                row, terms, fundCurrency, withoutThis, occurrence.dueDate(), paid)
-                        .amount());
+                        row,
+                        terms,
+                        fundCurrency,
+                        withoutThis,
+                        dueDate,
+                        Money.of(paid, fundCurrency)));
     }
 
     private Map<UUID, SaveUpPlan.Fund> plans(

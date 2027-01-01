@@ -56,6 +56,14 @@ class BillFundPaymentIT extends PlannerTestBase {
     private record Setup(ApiClient owner, UUID checking, UUID savings, UUID bill) {}
 
     private Setup saving(String setAside) {
+        return saving(setAside, false);
+    }
+
+    /**
+     * @param paidFromChecking whether the bill names Checking as the account it is paid from, as
+     *     Mark paid's sheet offers
+     */
+    private Setup saving(String setAside, boolean paidFromChecking) {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID savings = createAccount(owner, "Savings", null);
@@ -66,9 +74,15 @@ class BillFundPaymentIT extends PlannerTestBase {
                                 """
                                 {"name":"Car insurance","expectedAmount":"600.00",
                                  "schedule":{"kind":"ONE_TIME","anchorDate":"%s"},
-                                 "saveUp":{"accountId":"%s"}}
+                                 "saveUp":{"accountId":"%s"}%s}
                                 """
-                                        .formatted(today(), savings)),
+                                        .formatted(
+                                                today(),
+                                                savings,
+                                                paidFromChecking
+                                                        ? ",\"paidFromAccountId\":\"%s\""
+                                                                .formatted(checking)
+                                                        : "")),
                         "a bill that saves up");
         if (setAside != null) {
             assertThat(setAside(owner, bill, setAside, checking).status()).isEqualTo(201);
@@ -103,6 +117,35 @@ class BillFundPaymentIT extends PlannerTestBase {
                         transactionId == null
                                 ? "{}"
                                 : "{\"transactionId\":\"%s\"}".formatted(transactionId));
+    }
+
+    /** The bank's own transfer of {@code amount} from Savings into Checking: its arriving leg. */
+    private UUID banksTransfer(Setup s, String amount) {
+        ApiResponse bank =
+                s.owner()
+                        .post(
+                                "/api/transfers",
+                                "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"%s\"}"
+                                        .formatted(s.savings(), s.checking(), today(), amount));
+        assertThat(bank.status()).as(bank.body()).isEqualTo(201);
+        return jdbc.queryForObject(
+                "SELECT id FROM transactions WHERE transfer_group_id = ? AND amount > 0",
+                UUID.class,
+                UUID.fromString(bank.stringField("id")));
+    }
+
+    /** Today's date of the bill, as the month's list shows it. */
+    private static JsonNode listed(Setup s) {
+        for (JsonNode bill : ok(s.owner().get("/api/bills?period=" + now())).get("content")) {
+            if (bill.get("id").asString().equals(s.bill().toString())) {
+                for (JsonNode occurrence : bill.get("occurrences")) {
+                    if (occurrence.get("dueDate").asString().equals(today().toString())) {
+                        return occurrence;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("today's date of the bill is not listed");
     }
 
     private long transfers() {
@@ -170,6 +213,102 @@ class BillFundPaymentIT extends PlannerTestBase {
         JsonNode paid = pay(s, true);
         assertThat(paid.get("fundMoveTransactionId").isNull()).isFalse();
         assertThat(transfers()).isEqualTo(before);
+    }
+
+    // ---------------------------------------------- what a move would link, and what it was
+
+    @Test
+    void a_date_still_due_says_which_bank_transfer_mark_paid_would_link() {
+        Setup s = saving("250.00", true);
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        assertThat(listed(s).has("fundMoveRecorded")).isFalse();
+        UUID arriving = banksTransfer(s, "250.00");
+        JsonNode toLink = listed(s).get("bankTransferToLink");
+        assertThat(toLink).isNotNull();
+        assertThat(toLink.get("transactionId").asString()).isEqualTo(arriving.toString());
+        assertThat(toLink.get("date").asString()).isEqualTo(today().toString());
+        assertThat(bd(toLink.get("amount").asString())).isEqualByComparingTo("250");
+        assertThat(
+                        ok(s.owner().get("/api/bills/" + s.bill() + "?period=" + now()))
+                                .get("occurrences")
+                                .get(0)
+                                .get("bankTransferToLink")
+                                .get("transactionId")
+                                .asString())
+                .isEqualTo(arriving.toString());
+        BigDecimal checking = accountBalance(s.owner(), s.checking());
+        BigDecimal savings = accountBalance(s.owner(), s.savings());
+        long before = transfers();
+
+        // What it said is what Mark paid did: linked, nothing recorded, no money moved twice.
+        JsonNode paid = pay(s, true);
+        assertThat(paid.get("fundMoveTransactionId").asString()).isEqualTo(arriving.toString());
+        assertThat(paid.get("fundMoveRecorded").asBoolean()).isFalse();
+        assertThat(transfers()).isEqualTo(before);
+        assertThat(accountBalance(s.owner(), s.checking()))
+                .isEqualByComparingTo(checking.subtract(bd("600")));
+        assertThat(accountBalance(s.owner(), s.savings())).isEqualByComparingTo(savings);
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        assertThat(listed(s).get("fundMoveRecorded").asBoolean()).isFalse();
+    }
+
+    @Test
+    void a_paid_date_says_which_bank_transfer_move_later_would_link() {
+        Setup s = saving("250.00");
+        pay(s, false);
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        // Another amount is not the move: only what the fund covered is offered.
+        banksTransfer(s, "249.00");
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        UUID arriving = banksTransfer(s, "250.00");
+        assertThat(listed(s).get("bankTransferToLink").get("transactionId").asString())
+                .isEqualTo(arriving.toString());
+        BigDecimal checking = accountBalance(s.owner(), s.checking());
+        BigDecimal savings = accountBalance(s.owner(), s.savings());
+
+        ApiResponse moved = moveLater(s, null);
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(moved.stringField("fundMoveTransactionId")).isEqualTo(arriving.toString());
+        assertThat(json(moved).get("fundMoveRecorded").asBoolean()).isFalse();
+        assertThat(accountBalance(s.owner(), s.checking())).isEqualByComparingTo(checking);
+        assertThat(accountBalance(s.owner(), s.savings())).isEqualByComparingTo(savings);
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+    }
+
+    @Test
+    void a_recorded_move_says_so_and_a_bill_not_saving_up_carries_neither_field() {
+        Setup s = saving("250.00", true);
+        BigDecimal checking = accountBalance(s.owner(), s.checking());
+        BigDecimal savings = accountBalance(s.owner(), s.savings());
+        JsonNode paid = pay(s, true);
+        assertThat(paid.get("fundMoveRecorded").asBoolean()).isTrue();
+        assertThat(listed(s).get("fundMoveRecorded").asBoolean()).isTrue();
+        assertThat(listed(s).has("bankTransferToLink")).isFalse();
+        assertThat(accountBalance(s.owner(), s.checking()))
+                .isEqualByComparingTo(checking.subtract(bd("600")).add(bd("250")));
+        assertThat(accountBalance(s.owner(), s.savings()))
+                .isEqualByComparingTo(savings.subtract(bd("250")));
+
+        UUID plain =
+                created(
+                        s.owner()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Water","expectedAmount":"40.00",
+                                         "schedule":{"kind":"ONE_TIME","anchorDate":"%s"},
+                                         "paidFromAccountId":"%s"}
+                                        """
+                                                .formatted(today(), s.checking())),
+                        "a bill that does not save up");
+        ApiResponse water =
+                s.owner()
+                        .put(
+                                "/api/bills/" + plain + "/occurrences/" + today(),
+                                "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}"
+                                        .formatted(s.checking()));
+        assertThat(water.status()).as(water.body()).isEqualTo(200);
+        assertThat(water.body()).doesNotContain("fundMoveRecorded", "bankTransferToLink");
     }
 
     // ------------------------------------------------------------------------ frozen (D13)

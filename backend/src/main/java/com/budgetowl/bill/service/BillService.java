@@ -175,7 +175,15 @@ public class BillService {
      */
     @Transactional(readOnly = true)
     public BillsForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
-        return BillPlan.forPeriod(inputsFor(actorId, period), includeInactive);
+        Household household = memberships.requireMembership(actorId).household();
+        BillsForPeriod found = BillPlan.forPeriod(inputsFor(actorId, period), includeInactive);
+        // What each saving-up date's move back would link (N8); the figures are unchanged.
+        return new BillsForPeriod(
+                saveUps.getObject().withTransfersToLink(household, found.bills()),
+                found.total(),
+                found.outstanding(),
+                found.overdue(),
+                found.byAccount());
     }
 
     /**
@@ -200,7 +208,8 @@ public class BillService {
     public BillView get(UUID actorId, UUID billId, YearMonth period) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
-        return views(household, List.of(require(billId, household.id())), period).getFirst();
+        List<BillView> found = views(household, List.of(require(billId, household.id())), period);
+        return saveUps.getObject().withTransfersToLink(household, found).getFirst();
     }
 
     /**

@@ -358,8 +358,9 @@ account of `covered` exists within 14 days (the bank's, or legs left by an un-pa
 | `POST` | `/api/bills/{id}/set-asides` | `{date, amount, fromAccountId}` or `{date, transactionId}`; `201`. `409 bill-not-saving-up` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bills/{id}/set-asides` | Paginated, newest first | any member |
 | `DELETE` | `/api/bills/{id}/set-asides/{setAsideId}` | `204`; removes what it recorded | `OWNER`, `MEMBER` |
-| `PUT` | `/api/bills/{id}/occurrences/{date}` | `PAID` adds optional `moveFromSavings`. Absent: no move | `OWNER`, `MEMBER` |
+| `PUT` | `/api/bills/{id}/occurrences/{date}` | `PAID` adds optional `moveFromSavings`. Absent: no move. Each occurrence (list, bill and write answers) adds `fundCovered`, `fundMoveTransactionId` and `fundMoveRecorded` (`true` recorded, so deleting the payment deletes it; `false` the bank's transfer linked, only unlinked), each left out with no fund or no move | `OWNER`, `MEMBER` |
 | `POST` | `/api/bills/{id}/occurrences/{date}/move-from-savings` | The move, later: `{}` records it, `{transactionId}` links the bank's transfer (N8). `409` already moved, not paid, `bill-paid-from-savings` | `OWNER`, `MEMBER` |
+| `GET` | `/api/bills?period=` · `/api/bills/{id}?period=` | A saving-up bill's date adds `bankTransferToLink: {transactionId, date, amount}` when its move back would link the bank's transfer rather than record one (N8), by the write's own query: a `PAID` date with nothing moved, by its payment's account, stored `fundCovered` and paid date; a `DUE` date, by the bill's paid-from account, what the fund would cover of the budgeted amount, and today. Left out when none, when the flag is off, and for a card or savings itself. A hint: the write checks again | any member |
 | `PUT` | `/api/check-ins/{week}/answers/save.{billId}.{yyyy-mm}` | `{"choice": "SET_ASIDE" \| "LEAVE", "fromAccountId"}`; no amount | `OWNER`, `MEMBER` |
 
 Money as strings. The role is checked before any lookup (`VIEWER` `403`), CSRF on the session

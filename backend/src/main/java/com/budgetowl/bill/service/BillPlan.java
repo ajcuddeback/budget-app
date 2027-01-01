@@ -340,7 +340,10 @@ public final class BillPlan {
                                                 group, row.paidDate().orElse(null)))
                         .orElse(null),
                 row.fundCovered().map(figure -> Money.of(figure, currency)).orElse(null),
-                row.fundMoveTransactionId().orElse(null));
+                row.fundMoveTransactionId().orElse(null),
+                // Recorded (deleted with the payment) or the bank's (only unlinked); none: absent.
+                row.fundMoveTransactionId().isPresent() ? row.fundMoveRecorded() : null,
+                null);
     }
 
     /**

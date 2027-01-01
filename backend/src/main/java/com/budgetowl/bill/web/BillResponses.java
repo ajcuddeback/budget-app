@@ -76,6 +76,12 @@ public final class BillResponses {
      * @param debtPaymentSkipped on a link's answer only (0.8.3): {@code ALREADY_LOGGED} when no
      *     payment was logged on the loan because one already answers this real payment, {@code
      *     ASKED} when one may and Needs you asks; else absent
+     * @param fundMoveRecorded with a move back from savings (#212): true when it was recorded, so
+     *     deleting the payment deletes it; false for the bank's transfer it linked, only unlinked.
+     *     Absent with no move
+     * @param bankTransferToLink on a read of a saving-up bill's date (#212, N8): the bank's unowned
+     *     transfer from savings that Mark paid or Move later would link instead of recording one.
+     *     Absent when there is none
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -102,7 +108,12 @@ public final class BillResponses {
             // #212: what a saving-up bill's fund covered of this payment, and its move back from
             // savings; left out of every other occurrence.
             @JsonInclude(JsonInclude.Include.NON_NULL) BigDecimal fundCovered,
-            @JsonInclude(JsonInclude.Include.NON_NULL) UUID fundMoveTransactionId) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) UUID fundMoveTransactionId,
+            // With a move back: true when it was recorded (deleted with the payment), false for
+            // the bank's transfer it linked (only unlinked).
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean fundMoveRecorded,
+            // The bank's transfer Mark paid or Move later would link instead of recording one.
+            @JsonInclude(JsonInclude.Include.NON_NULL) BankTransferResponse bankTransferToLink) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -145,7 +156,29 @@ public final class BillResponses {
                     debtPaymentRecorded,
                     debtPaymentSkipped,
                     view.fundCovered() == null ? null : view.fundCovered().amount(),
-                    view.fundMoveTransactionId());
+                    view.fundMoveTransactionId(),
+                    view.fundMoveRecorded(),
+                    view.bankTransferToLink() == null
+                            ? null
+                            : BankTransferResponse.of(view.bankTransferToLink()));
+        }
+    }
+
+    /**
+     * The bank's transfer from savings a move back would link (#212, N8): its arriving leg, date
+     * and amount.
+     */
+    public record BankTransferResponse(UUID transactionId, LocalDate date, BigDecimal amount) {
+
+        static BankTransferResponse of(OccurrenceView.BankTransfer transfer) {
+            return new BankTransferResponse(
+                    transfer.transactionId(), transfer.date(), transfer.amount().amount());
+        }
+
+        /** Redacted: an amount someone moved is the household's business. */
+        @Override
+        public String toString() {
+            return "BankTransferResponse[transactionId=" + transactionId + "]";
         }
     }
 
