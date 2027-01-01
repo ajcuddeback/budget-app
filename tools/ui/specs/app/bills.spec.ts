@@ -92,6 +92,8 @@ async function openMore(page: Page, name: string): Promise<void> {
 
 test.describe('bills and income, as an owner', () => {
   test.beforeEach(async ({ page }) => {
+    // The fixtures live in August 2026: the page reads "this month" from the browser's clock.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner' });
   });
 
