@@ -269,7 +269,7 @@ money-flow.md "Cash back"). It is a separate read, not a third report: cash back
 report 1's `income` (it is filed under the income category *Cash back*) and never in report 2's
 spending.
 
-### A bill that saves up is spread (0.12.0, #212, designed, not built yet)
+### A bill that saves up is spread (0.12.0, #212, built behind a flag)
 
 The one exception to *the ledger, and only the ledger* (ADR-0093, [save-up-bills.md](save-up-bills.md),
 "Reports"): a set-aside into a saving-up bill's fund is that bill's spending in its month, and the

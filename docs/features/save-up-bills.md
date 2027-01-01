@@ -1,7 +1,8 @@
 # Feature: Saving up for a bill
 
 - **Issue:** #212, for 0.12.0
-- **Status:** **Server built, behind a flag; clients, the check-in item and Reports not built.**
+- **Status:** **Server built, check-in item and Reports included, behind a flag; clients not
+  built.**
   `budgetowl.save-up.enabled` is false by default and deliberately not in `application.yml`, so
   no instance can switch a bill on until the rest ships; see [As built](#as-built-012-server-only).
   The owner's decisions are fixed (below), and D6, D10 and D11 were confirmed by the owner on
@@ -542,15 +543,40 @@ save-up-pays-a-debt`, switched off this month included (L6).
 and the codes `save-up-schedule`, `save-up-pays-a-debt`, `save-up-limit`, `bill-not-saving-up`,
 `bill-paid-from-savings`, `bill-fund-moved`, `account-saves-for-a-bill`.
 
+**The check-in item (D14), as built.** V104 widens `check_in_answers` for `item_kind = SAVE_UP`
+(`SET_ASIDE` with the from-account, or `LEAVE`; the bill and the first of the month as its
+subject; `amount` written only by completion). The Bills step carries `saveUps` lines
+(`save.<billId>.<yyyy-mm>`, the remainder, the savings account, a suggested from-account: the
+bill's Paid from when it is not a card or the savings account), **apart from `items`**, so a phone
+a release behind never sees one; they are never questions and not in the basis. The answer `PUT`
+takes `fromAccountId` (or `accountId`) and no amount. Completion locks the from and savings
+accounts with the week's other accounts, then, after the debts, the bill and its fund; recomputes
+the remainder; and records it only if still above zero, only when the household's day is still in
+the item's month, and an earmark only within the unclaimed balance. The completed week reports
+each in `savedUp` (`recorded`, or `notSetAside`: `MONTH_CHANGED`, "Not set aside: the month
+changed.", or `NOTHING_LEFT`), apart from `outcome`. `CheckInSaveUpIT`.
+
+**Reports (D11), as built.** `BillSaveUpService.spreadIn` and `ReportService`: set-asides by label
+month under the bill's category (uncategorised without one), each payment's stored
+`fund_covered` off the payment row's category in the row's month, and a switched-off fund's
+remaining set-aside money (what it held, less its *Already saved*, at least 0) as a negative line in
+its last month. Base currency only, never under a tag filter. The ledger's identity is checked,
+then `kept + spread = net`. Months carry `savingFor`; the income-and-spending CSV gains a `note`
+column, *"includes saving for Car insurance"*, only when some month has one. A set-aside from a
+split payment row is taken off the row's own category only, not its lines in proportion (known
+gap). `SaveUpSpreadTest`, `SaveUpReportsIT`.
+
 **Not built yet** (the next change, before the flag is turned on):
 
 - Web and phone: the bill form's switch and account picker, the Saving up card, Set aside, the
-  Mark paid line, Home's *Coming up*, the `savedFor` chip, Move later, and the copy; goldens and
-  `tools/ui-check.sh`; the user guide and the CHANGELOG line.
-- Reports spreading by set-aside (D11), the switch-off return line, both `kept` checks, CSV marks.
-- `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
-  `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their
-  cases are in `BillSaveUpIT`).
+  Mark paid line, Home's *Coming up*, the check-in's line, the `savedFor` chip and the Reports
+  *"Saved for …"* drill-down, Move later, and the copy; goldens and `tools/ui-check.sh`; the user
+  guide and the CHANGELOG line.
+- `MoneyMovementMatrixIT` rows for the six movements: not written, because each row states every
+  consumer's figure and none of them can be run here (no Docker); `BillSaveUpIT`,
+  `BillFundPaymentIT` and `CheckInSaveUpIT` assert both balances and the undo of each movement.
+- An IT for undoing an import whose charge rule marked a saving-up payment paid (H3's fix is in
+  `ImportUndoEffects`, untested end to end).
 
 ## Out of scope and known gaps
 
