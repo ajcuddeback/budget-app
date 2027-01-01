@@ -1587,7 +1587,9 @@ public class DebtService {
                     debt.debt().billId().filter(billsAlreadyCounted::contains).orElse(null);
             // A month a yearly or every-few-months bill skips (#210): the bill pays the debt on
             // its own dates, so the minimum it stands for asks nothing this month.
-            boolean skipped = carriedBy == null && debt.own().skips(month);
+            // The rules in force in THAT month (ADR-0056), as the payoff ladder reads them: a
+            // minimum raised from January is judged against the bill from January on.
+            boolean skipped = carriedBy == null && debt.monthly().ownIn(month).skips(month);
             Money counted = skipped ? Money.zero(base) : minimum;
             if (carriedBy == null) {
                 notInBills = notInBills.plus(counted);

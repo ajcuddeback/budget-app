@@ -81,6 +81,9 @@ function isPhone(page: Page): boolean {
 
 test.describe('accounts, as an owner', () => {
   test.beforeEach(async ({ page }) => {
+    // The fixtures' own day: a "By hand · August 20" chip reads with a year once the real
+    // clock is in a later year.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner' });
   });
 
@@ -540,6 +543,9 @@ test.describe('accounts, as an owner', () => {
 
 test.describe('accounts, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
+    // The fixtures' own day: a "By hand · August 20" chip reads with a year once the real
+    // clock is in a later year.
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'viewer' });
   });
 
