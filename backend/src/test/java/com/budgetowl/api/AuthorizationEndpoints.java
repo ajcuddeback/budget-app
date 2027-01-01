@@ -242,6 +242,19 @@ final class AuthorizationEndpoints {
                         "/api/bills/" + any + "/occurrences/2099-03-15",
                         "{\"status\":\"PAID\"}"),
                 new Endpoint("DELETE", "/api/bills/" + any + "/occurrences/2099-03-15", null),
+                // Saving up for a bill (#212, ADR-0093).
+                new Endpoint(
+                        "POST",
+                        "/api/bills/" + any + "/set-asides",
+                        "{\"date\":\"2099-03-01\",\"amount\":\"10\",\"fromAccountId\":\""
+                                + any
+                                + "\"}"),
+                new Endpoint("GET", "/api/bills/" + any + "/set-asides", null),
+                new Endpoint("DELETE", "/api/bills/" + any + "/set-asides/" + any, null),
+                new Endpoint(
+                        "POST",
+                        "/api/bills/" + any + "/occurrences/2099-03-15/move-from-savings",
+                        "{}"),
                 // The history of a bill's amount (ADR-0056).
                 new Endpoint("GET", "/api/bills/" + any + "/terms", null),
                 new Endpoint("DELETE", "/api/bills/" + any + "/terms/" + any, null),

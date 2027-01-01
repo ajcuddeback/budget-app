@@ -24,6 +24,7 @@ import java.util.UUID;
  * @param payAtUrl the address to show: the bill's own, else its debt's
  * @param nextTermsChange the date of the next change of amount already scheduled, or null, so a
  *     list can say "changes from 1 January" (ADR-0056)
+ * @param saveUp the bill's fund and this month's share while it saves up (ADR-0093), or null
  */
 public record BillView(
         UUID id,
@@ -47,7 +48,57 @@ public record BillView(
         Instant createdAt,
         Instant updatedAt,
         LocalDate nextTermsChange,
-        long version) {
+        long version,
+        SaveUp saveUp) {
+
+    /**
+     * A bill saving up (ADR-0093): the fund's account and the month's figures, {@link
+     * SaveUpPlan.Figures}.
+     *
+     * @param open whether the switch is on: false for a fund switched off that still counts this
+     *     month
+     */
+    public record SaveUp(
+            UUID fundId,
+            UUID accountId,
+            String accountName,
+            boolean accountArchived,
+            boolean open,
+            SaveUpPlan.Figures figures) {
+
+        @Override
+        public String toString() {
+            return "SaveUp[fundId=" + fundId + "]";
+        }
+    }
+
+    /** The same bill with these occurrences: a read that adds what a date's move would link. */
+    public BillView withOccurrences(List<OccurrenceView> replaced) {
+        return new BillView(
+                id,
+                name,
+                categoryId,
+                categoryName,
+                categoryParentName,
+                expectedAmount,
+                recurrence,
+                amountVaries,
+                tolerance,
+                active,
+                startDate,
+                endDate,
+                ended,
+                paidFrom,
+                debt,
+                payUrl,
+                payAtUrl,
+                List.copyOf(replaced),
+                createdAt,
+                updatedAt,
+                nextTermsChange,
+                version,
+                saveUp);
+    }
 
     /**
      * Redacted, as {@code AccountView} is: a generated one carries the bill's name and every

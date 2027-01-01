@@ -25,7 +25,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @CoversMoneyWrites(
-        value = {"GoalService#correct", "GoalService#removeContribution"},
+        value = {"GoalService#correct", "GoalService#removeContribution(UUID, UUID, UUID)"},
         writers = {com.budgetowl.goal.service.GoalService.class})
 class GoalIT extends ApiTestBase {
 

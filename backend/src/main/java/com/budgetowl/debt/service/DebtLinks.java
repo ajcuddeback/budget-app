@@ -170,9 +170,18 @@ public class DebtLinks {
      * It is also what keeps a minimum from being counted in both places.
      */
     public UUID requireBill(UUID billId, UUID householdId) {
-        return bills.findByIdAndHouseholdId(billId, householdId)
-                .orElseThrow(() -> new NotFoundException("no such bill"))
-                .id();
+        // Locked, as switching Save up for it on locks it, so neither slips past the other (D4).
+        UUID found =
+                bills.findByIdAndHouseholdIdForUpdate(billId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such bill"))
+                        .id();
+        // Switched off this month still counts its share this month, so it still refuses (L6).
+        if (bills.isSavingUp(
+                found, householdId, java.time.YearMonth.now(java.time.ZoneOffset.UTC).atDay(1))) {
+            throw new ConflictException(
+                    ErrorCode.SAVE_UP_PAYS_A_DEBT, "a bill that saves up cannot pay off a debt");
+        }
+        return found;
     }
 
     /** Where the linked bill is paid, for a debt that has no address of its own. */

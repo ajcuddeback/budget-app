@@ -127,7 +127,10 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         // 0.10.1: Follow the linked card, Remove from plan (ADR-0092).
                         "V101__debt_follows_card.sql",
                         // 0.12.0: every few months (#210).
-                        "V102__every_few_months_schedule.sql");
+                        "V102__every_few_months_schedule.sql",
+                        // 0.12.0: a bill saves up for itself (#212, ADR-0093).
+                        "V103__bill_save_up_fund.sql",
+                        "V104__check_in_save_up_answer.sql");
 
         Integer failures =
                 jdbc.queryForObject(

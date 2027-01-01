@@ -1935,6 +1935,18 @@ public final class MoneyMovements {
         Map<String, String> its = new LinkedHashMap<>();
         // The weekly check-in's completion: a multi-step wizard.
         its.put("BillService#recordFromCheckIn", "CheckInMarkPaidIT");
+        // #212: saving up for a bill. Each asserts both accounts' balances and the undo.
+        its.put(
+                "BillSaveUpService#setAside",
+                "BillSaveUpIT, BillFundPaymentIT: a transfer into savings, an earmark capped, a"
+                        + " link, each with both balances");
+        its.put(
+                "BillSaveUpService#removeSetAside",
+                "BillSaveUpIT: removing a set-aside removes the transfer it recorded");
+        its.put(
+                "BillSaveUpService#moveLater",
+                "BillFundPaymentIT: Move from Savings after the payment, or the bank's transfer"
+                        + " linked, with both balances");
         its.put("DebtPaymentService#logFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
         its.put(
                 "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",
@@ -2082,7 +2094,9 @@ public final class MoneyMovements {
         its.put("IncomeService#undo", "IncomePaycheckIT");
         its.put("IncomeService#on", "RecordedRowFollowsIT");
         its.put("GoalService#correct", "GoalIT");
-        its.put("GoalService#removeContribution", "GoalIT, GoalWithdrawalRecordedIT");
+        its.put(
+                "GoalService#removeContribution(UUID, UUID, UUID)",
+                "GoalIT, GoalWithdrawalRecordedIT");
         its.put("GoalService#on", "RecordedRowFollowsIT: a withdrawal's deposit follows its row");
         its.put("EnvelopeService#logEntry", "EnvelopeIT");
         its.put("EnvelopeService#recordInto", "EnvelopeIT");

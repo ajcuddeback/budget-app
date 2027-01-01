@@ -1029,6 +1029,28 @@ public enum ErrorCode {
     /** The split lines do not add up to the amount; {@code params.remainder} is what is left. */
     SPLIT_SUM_MISMATCH("split-sum-mismatch", 422, "The split does not add up to the amount"),
 
+    /**
+     * A bill saving up (ADR-0093) cannot take a schedule paid more often than every 2 months; the
+     * same request switches it off with {@code saveUp: null} (M6).
+     */
+    SAVE_UP_SCHEDULE("save-up-schedule", 409, "This bill is saving up; switch it off first"),
+    /** A bill saving up never pays a debt, from either side (D4). */
+    SAVE_UP_PAYS_A_DEBT("save-up-pays-a-debt", 409, "A bill that saves up cannot pay off a debt"),
+    /** 50 open funds per household, 12 funds per bill (L1). */
+    SAVE_UP_LIMIT("save-up-limit", 409, "No more bills can save up"),
+    /** Deleting the account a bill saving up keeps its money in (ADR-0093, H2). */
+    ACCOUNT_SAVES_FOR_A_BILL("account-saves-for-a-bill", 409, "A bill saves up in this account"),
+    /** Set aside for a bill that is not saving up. */
+    BILL_NOT_SAVING_UP("bill-not-saving-up", 409, "This bill is not saving up"),
+    /** A move back from savings for a payment paid from savings itself. */
+    BILL_PAID_FROM_SAVINGS(
+            "bill-paid-from-savings", 409, "This bill was paid from its savings account"),
+    /**
+     * While a move back from savings exists, the payment's amount is frozen (D13): undo the move
+     * first.
+     */
+    BILL_FUND_MOVED("bill-fund-moved", 409, "Undo the move from savings first"),
+
     TAG_NAME_TAKEN("tag-name-taken", 409, "Another tag already has that name"),
     TAG_LIMIT_REACHED("tag-limit-reached", 409, "This household has as many tags as it can have"),
     TAG_MERGE_SELF("tag-merge-self", 422, "A tag cannot be merged into itself"),

@@ -102,6 +102,25 @@ public class BillOccurrence implements HouseholdOwned {
     @Column(name = "debt_payment_held", nullable = false)
     private boolean debtPaymentHeld;
 
+    /**
+     * What the bill's fund paid of this payment (ADR-0093, D7), stored at payment and never more
+     * than the fund held then or than was paid. Null when the bill was not saving up, and on every
+     * unpaid row.
+     */
+    @Column(name = "fund_covered")
+    private BigDecimal fundCovered;
+
+    /**
+     * The move back from savings this payment recorded or linked: its leg arriving in the paid-from
+     * account (D10). Owned by this occurrence when {@link #fundMoveRecorded}.
+     */
+    @Column(name = "fund_move_transaction_id")
+    private UUID fundMoveTransactionId;
+
+    /** Whether the move back was recorded with the payment; false for the bank's, linked (N8). */
+    @Column(name = "fund_move_recorded", nullable = false)
+    private boolean fundMoveRecorded;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -300,6 +319,10 @@ public class BillOccurrence implements HouseholdOwned {
             throw new IllegalArgumentException("a paid amount is positive, in the base currency");
         }
         this.actualAmount = actual.amount();
+        if (fundCovered != null) {
+            // A payment edited down never leaves the fund covering more than was paid (ADR-0093).
+            this.fundCovered = fundCovered.min(actualAmount);
+        }
         if (previousDate.equals(paidDate)) {
             this.paidDate = date;
         }
@@ -376,6 +399,53 @@ public class BillOccurrence implements HouseholdOwned {
         this.recordedTransaction = false;
     }
 
+    /** What the fund paid of this payment, once stored at payment (ADR-0093). */
+    public Optional<BigDecimal> fundCovered() {
+        return Optional.ofNullable(fundCovered);
+    }
+
+    /** The move back's leg arriving in the paid-from account, while there is one. */
+    public Optional<UUID> fundMoveTransactionId() {
+        return Optional.ofNullable(fundMoveTransactionId);
+    }
+
+    /** Whether the move back was recorded by this payment (owned), not the bank's linked. */
+    public boolean fundMoveRecorded() {
+        return fundMoveRecorded && fundMoveTransactionId != null;
+    }
+
+    /**
+     * Stores what the fund paid of this payment (D7): never negative, never more than was paid.
+     *
+     * @throws IllegalStateException unless paid
+     */
+    public void fundCovered(BigDecimal covered) {
+        if (status != OccurrenceStatus.PAID) {
+            throw new IllegalStateException("only a payment is covered by a fund");
+        }
+        if (covered == null) {
+            this.fundCovered = null;
+            return;
+        }
+        BigDecimal paid = actualAmount == null ? BigDecimal.ZERO : actualAmount;
+        this.fundCovered = covered.max(BigDecimal.ZERO).min(paid);
+    }
+
+    /** The move back from savings, recorded with the payment or the bank's linked (D10, N8). */
+    public void fundMovedBy(UUID arrivingLegId, boolean recorded) {
+        if (status != OccurrenceStatus.PAID) {
+            throw new IllegalStateException("only a payment moves money back from savings");
+        }
+        this.fundMoveTransactionId = Objects.requireNonNull(arrivingLegId, "arrivingLegId");
+        this.fundMoveRecorded = recorded;
+    }
+
+    /** The move back's row was deleted or unlinked: Move is offered again. */
+    public void fundMoveRemoved() {
+        this.fundMoveTransactionId = null;
+        this.fundMoveRecorded = false;
+    }
+
     /** It did not apply this period. Not the same as unpaid. */
     public void markSkipped() {
         clearPaidFields();
@@ -402,5 +472,8 @@ public class BillOccurrence implements HouseholdOwned {
         this.statusSource = StatusSource.MANUAL;
         this.cardPaymentTransferGroupId = null;
         this.debtPaymentHeld = false;
+        this.fundCovered = null;
+        this.fundMoveTransactionId = null;
+        this.fundMoveRecorded = false;
     }
 }

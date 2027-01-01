@@ -12,5 +12,7 @@ public enum AnswerChoice {
     LEAVE,
     DEBT,
     GOAL,
-    ROLL_OVER
+    ROLL_OVER,
+    /** Step 3's saving-up item (#212): set this month's remaining share aside. */
+    SET_ASIDE
 }

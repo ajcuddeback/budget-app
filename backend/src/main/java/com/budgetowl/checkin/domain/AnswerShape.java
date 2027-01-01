@@ -122,9 +122,17 @@ public record AnswerShape(
     /**
      * @throws IllegalArgumentException when the shape is not one this kind and choice may carry
      */
+    /** A saving-up item's Set aside, from this account (#212). */
+    public static AnswerShape saveUp(UUID fromAccountId) {
+        return new AnswerShape(null, null, null, null, null, null, false, false, fromAccountId);
+    }
+
     void requireFits(ItemKind kind, AnswerChoice choice) {
-        if (accountId != null
-                && (kind != ItemKind.ALLOCATION || choice == AnswerChoice.ROLL_OVER)) {
+        boolean accountFits =
+                kind == ItemKind.ALLOCATION
+                        ? choice != AnswerChoice.ROLL_OVER
+                        : kind == ItemKind.SAVE_UP && choice == AnswerChoice.SET_ASIDE;
+        if (accountId != null && !accountFits) {
             throw new IllegalArgumentException("that answer does not fit this kind of item");
         }
         boolean paidHow = paidFromAccountId != null || linkedTransactionId != null;
@@ -161,6 +169,13 @@ public record AnswerShape(
                                     && (choice == AnswerChoice.ATTACH
                                             ? hasTarget()
                                             : noTarget() && !remember && !recordDebtPayment);
+                    case SAVE_UP ->
+                            noCategory()
+                                    && noTarget()
+                                    && noAllocation()
+                                    && !remember
+                                    && !recordDebtPayment
+                                    && (choice == AnswerChoice.SET_ASIDE) == (accountId != null);
                     case ALLOCATION ->
                             noCategory()
                                     && noTarget()

@@ -86,7 +86,10 @@ public final class TransactionResponses {
             InvestmentChip investment,
             DebtChip debtPayment,
             // #184, bank-connections.md rule 33d: a sync wrote it since the caller last looked.
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean newFromBank) {
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean newFromBank,
+            // #212: a set-aside into a bill's fund, "Saved for Car insurance", linking to the
+            // bill; left out of every other row, so earlier responses read as they did.
+            @JsonInclude(JsonInclude.Include.NON_NULL) SavedForChip savedFor) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -134,7 +137,8 @@ public final class TransactionResponses {
                     transaction.tags().stream().map(TagChip::of).toList(),
                     InvestmentChip.of(transaction.investment()),
                     DebtChip.of(transaction.debt()),
-                    false);
+                    false,
+                    SavedForChip.of(transaction.goal()));
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -171,7 +175,8 @@ public final class TransactionResponses {
                     tags,
                     investment,
                     debtPayment,
-                    newFromBank);
+                    newFromBank,
+                    savedFor);
         }
 
         /** This row, marked New to the caller (rule 33d). */
@@ -208,7 +213,8 @@ public final class TransactionResponses {
                     tags,
                     investment,
                     debtPayment,
-                    true);
+                    true,
+                    savedFor);
         }
     }
 
@@ -381,10 +387,27 @@ public final class TransactionResponses {
         }
     }
 
+    /** A set-aside into a bill's fund: "Saved for Car insurance", linking to the bill (#212). */
+    public record SavedForChip(UUID billId, String name, UUID setAsideId) {
+
+        static SavedForChip of(TransactionView.GoalLink link) {
+            return link == null || link.billId() == null
+                    ? null
+                    : new SavedForChip(link.billId(), link.name(), link.contributionId());
+        }
+
+        /** Redacted: a bill's name says what somebody pays. */
+        @Override
+        public String toString() {
+            return "SavedForChip[billId=" + billId + "]";
+        }
+    }
+
     public record GoalChip(UUID goalId, String name, UUID contributionId) {
 
         static GoalChip of(TransactionView.GoalLink link) {
-            return link == null
+            // A bill's fund is never a goal link, which would be a 404 (ADR-0093).
+            return link == null || link.billId() != null
                     ? null
                     : new GoalChip(link.goalId(), link.name(), link.contributionId());
         }

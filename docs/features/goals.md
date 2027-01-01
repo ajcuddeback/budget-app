@@ -316,6 +316,21 @@ and `n` is the number of months from `C` to `T` inclusive.
 do it. "£53 a month short" is a subtraction of two amounts and the client may not, so the server
 returns `requiredMonthly` and `monthlyContribution` and the screen states both.
 
+### A bill's fund (0.12.0, #212, server built behind a flag)
+
+A goal with `bill_id` set is a bill's fund for *Save up for it* (ADR-0093,
+[save-up-bills.md](save-up-bills.md)). It is not a goal the household sees: every goal read,
+`goalsSetAside` and `goalWithdrawals` filter `bill_id IS NULL`, and `/api/goals/{id}` is `404` for
+it. Its contributions, transfers, undo and steps are this engine's; its figure is in `bills`.
+
+**The link rule changes for every goal (0.12.0, built and live): a link is never a non-transfer
+outflow.** A new positive contribution links money in to the account the goal is kept in (any
+money-in row in its currency when it has none), unowned, and takes the row's amount on create. A
+withdrawal links a transfer leg leaving that account, or, for a goal kept in no account, a money-in
+row in its *Into* account (#89, unchanged). Otherwise `400 validation-failed`, reason
+`link-is-spending`. Links made before are left as they are. Reason: a linked outflow dropped out
+of `notInPlan`, so linking a purchase made What's left and the check-in surplus read high.
+
 ### Reached (decision 7)
 
 - `reached` is `saved ≥ targetAmount`, **derived and never stored**. A stored flag would need

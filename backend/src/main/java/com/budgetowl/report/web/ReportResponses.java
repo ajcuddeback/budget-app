@@ -112,7 +112,12 @@ public final class ReportResponses {
             String uncategorisedIn,
             String uncategorisedOut,
             String kept,
-            boolean complete) {
+            boolean complete,
+            // #212: the bills saving up whose set-asides moved this month ("includes saving for
+            // Car insurance"); left out when none, so every earlier report reads as it did.
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                    List<String> savingFor) {
 
         static MonthResponse of(IncomeAndSpendingReport.MonthFigures month) {
             return new MonthResponse(
@@ -122,7 +127,8 @@ public final class ReportResponses {
                     amount(month.uncategorisedIn()),
                     amount(month.uncategorisedOut()),
                     amount(month.kept()),
-                    month.complete());
+                    month.complete(),
+                    month.savingFor());
         }
 
         @Override

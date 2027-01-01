@@ -158,4 +158,21 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from,
             @Param("until") LocalDate until,
             @Param("tagId") UUID tagId);
+
+    /**
+     * The categories a saving-up bill's spread names (ADR-0093, D11), with their parents, for a
+     * line the range's ledger has no row for. The same household predicates as above.
+     */
+    @Query(
+            """
+            select new com.budgetowl.report.persistence.CategoryHeading(
+                       c.id, c.name, c.archived, c.kind, p.id, p.name, p.archived)
+            from Category c
+            left join Category p on p.id = c.parentId
+            where c.householdId = :householdId
+              and c.id in :ids
+              and (c.parentId is null or p.householdId = :householdId)
+            """)
+    List<CategoryHeading> headings(
+            @Param("householdId") UUID householdId, @Param("ids") java.util.Collection<UUID> ids);
 }

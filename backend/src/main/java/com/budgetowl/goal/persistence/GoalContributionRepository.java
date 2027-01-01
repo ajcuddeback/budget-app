@@ -79,6 +79,29 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
             @Param("goalId") UUID goalId,
             Pageable pageable);
 
+    /**
+     * The set-asides of a bill's funds, newest first, paged in the query (ADR-0093, L7). The ids
+     * are the bill's funds, resolved through the bill by {@code BillFunds}.
+     */
+    @Query(
+            value =
+                    """
+                    select c from GoalContribution c
+                    where c.householdId = :householdId
+                      and c.goalId in :goalIds
+                    order by c.contributedOn desc, c.createdAt desc, c.id desc
+                    """,
+            countQuery =
+                    """
+                    select count(c) from GoalContribution c
+                    where c.householdId = :householdId
+                      and c.goalId in :goalIds
+                    """)
+    Page<GoalContribution> findHistoryOfGoals(
+            @Param("householdId") UUID householdId,
+            @Param("goalIds") Collection<UUID> goalIds,
+            Pageable pageable);
+
     /** For the per-goal cap. */
     long countByHouseholdIdAndGoalId(UUID householdId, UUID goalId);
 
@@ -147,7 +170,7 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     @Query(
             """
             select new com.budgetowl.goal.persistence.FundingContribution(
-                c.transactionId, c.id, g.id, g.name)
+                c.transactionId, c.id, g.id, g.name, g.billId)
             from GoalContribution c, Goal g
             where c.householdId = :householdId
               and g.householdId = :householdId
@@ -157,6 +180,20 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
     List<FundingContribution> findFunding(
             @Param("householdId") UUID householdId,
             @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /**
+     * Whether this goal is a bill's fund (ADR-0093), for the transaction-keyed paths that follow a
+     * contribution's row: a fund's set-aside keeps its label month (N1). Allow-listed in {@code
+     * BillFundBoundaryArchitectureTest}: it reads the flag, never the fund.
+     */
+    @Query(
+            """
+            select count(g) > 0 from Goal g
+            where g.householdId = :householdId
+              and g.id = :goalId
+              and g.billId is not null
+            """)
+    boolean isFund(@Param("householdId") UUID householdId, @Param("goalId") UUID goalId);
 
     /** The contribution one row stands for, locked as its own writers lock it. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
