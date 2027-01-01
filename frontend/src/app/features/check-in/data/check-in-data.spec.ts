@@ -17,6 +17,7 @@ import {
   progress,
   sameAmount,
   shownSteps,
+  doneWell,
   staleItems,
   staleSaid,
   stepStatus,
@@ -162,6 +163,20 @@ describe('step 4, in the server’s figures', () => {
     expect(weekResult({ ...CANVAS, weekTarget: null, surplus: null }, f).key).toBe(
       'checkIn.next.headingFirst',
     );
+  });
+
+  it('ticks a done week green only when it did not go over', () => {
+    const next = (surplus: string | null) =>
+      step('NEXT_WEEK', {
+        answered: true,
+        figures: { ...CANVAS, surplus: surplus === null ? null : usd(surplus) },
+      });
+    expect(doneWell(next('63.0000'))).toBe(true);
+    expect(doneWell(next('0.0000'))).toBe(true);
+    expect(doneWell(next(null))).toBe(true);
+    expect(doneWell(next('-40.0000'))).toBe(false);
+    expect(doneWell({ ...next('63.0000'), answered: false })).toBe(false);
+    expect(doneWell(step('BILLS', { answered: true }))).toBe(true);
   });
 
   it('shows the rolled-over figure only when rolling over is the answer', () => {

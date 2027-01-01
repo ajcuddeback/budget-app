@@ -20,6 +20,7 @@ import 'package:nightjar/features/admin/presentation/time_zone_sheet.dart';
 import 'package:nightjar/features/household/presentation/section_card.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
 import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart' show CardNote, Sentence;
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -1181,6 +1182,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         autocorrect: false,
         enableSuggestions: false,
         maxLength: AdminLimits.issuer,
+        buildCounter: nearLimitCounter,
         decoration: InputDecoration(
           labelText: l.admin_oidcIssuer,
           helperText: l.admin_oidcIssuerHint,
@@ -1199,6 +1201,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         autocorrect: false,
         enableSuggestions: false,
         maxLength: AdminLimits.clientId,
+        buildCounter: nearLimitCounter,
         decoration: InputDecoration(
           labelText: l.admin_oidcClientId,
           helperText: l.admin_oidcClientIdHint,

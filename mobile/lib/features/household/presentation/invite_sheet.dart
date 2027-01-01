@@ -13,6 +13,7 @@ import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/household/data/household_repository.dart';
 import 'package:nightjar/features/household/domain/household.dart';
 import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 
@@ -187,6 +188,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           autocorrect: false,
           enableSuggestions: false,
           maxLength: 254,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(
             labelText: l.invite_email,
             helperText: l.invite_emailHint,

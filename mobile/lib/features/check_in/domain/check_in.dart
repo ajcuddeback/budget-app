@@ -700,6 +700,14 @@ final class CheckInStep {
     }
     return null;
   }
+
+  /// Done and good news: the green tick. A week that went over the plan is answered, but a tick
+  /// beside "You went $40 over" reads as praise, so that step keeps its neutral number.
+  bool get doneWell {
+    if (!answered) return false;
+    final surplus = step == StepName.nextWeek ? figures?.surplus : null;
+    return surplus == null || surplus.amount.sign >= 0;
+  }
 }
 
 final class WeekSnapshot {

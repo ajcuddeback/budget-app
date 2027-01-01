@@ -5,6 +5,7 @@ import 'package:nightjar/core/theme/app_theme.dart';
 import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/import/domain/import.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
 /// How to read the file: the CSV mapping, and the charset or date format when the server asks.
@@ -165,12 +166,14 @@ class ImportMappingView extends StatelessWidget {
             TextFormField(
               initialValue: s.directionIn,
               maxLength: 32,
+              buildCounter: nearLimitCounter,
               decoration: InputDecoration(labelText: l.import_directionIn),
               onChanged: (v) => onChanged(s.copyWith(directionIn: v)),
             ),
             TextFormField(
               initialValue: s.directionOut,
               maxLength: 32,
+              buildCounter: nearLimitCounter,
               decoration: InputDecoration(labelText: l.import_directionOut),
               onChanged: (v) => onChanged(s.copyWith(directionOut: v)),
             ),

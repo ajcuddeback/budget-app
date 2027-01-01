@@ -7,13 +7,10 @@
     <div formArrayName="rows" class="stack">
       @for (view of views(); track view.index; let i = $index) {
         <fieldset class="pay-row" [formGroupName]="i">
-          <legend class="field-label">
-            @if (many()) {
-              {{ 'cardPay.cardN' | t: { number: i + 1 } }}
-            } @else {
-              {{ 'cardPay.card' | t }}
-            }
-          </legend>
+          <!-- One card needs no heading: its field is already labelled Card. -->
+          @if (many()) {
+            <legend class="field-label">{{ 'cardPay.cardN' | t: { number: i + 1 } }}</legend>
+          }
 
           <div class="field">
             <label [for]="'pay-a-card-card-' + i">{{ 'cardPay.card' | t }}</label>

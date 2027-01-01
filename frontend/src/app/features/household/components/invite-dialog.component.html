@@ -115,12 +115,12 @@
         }
       </fieldset>
 
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-secondary" (click)="closed.emit()">
-          {{ 'common.cancel' | t }}
-        </button>
+      <div class="cluster dialog-actions">
         <button type="submit" class="btn btn-primary" [disabled]="busy()">
           {{ (busy() ? 'invite.creating' : 'invite.create') | t }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">
+          {{ 'common.cancel' | t }}
         </button>
       </div>
     </form>

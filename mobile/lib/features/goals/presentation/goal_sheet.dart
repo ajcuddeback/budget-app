@@ -14,6 +14,7 @@ import 'package:nightjar/features/goals/domain/goal.dart';
 import 'package:nightjar/features/goals/domain/requests.dart';
 import 'package:nightjar/features/goals/presentation/goal_previews.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
@@ -203,6 +204,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
         TextFormField(
           controller: _name,
           maxLength: 80,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.goals_field_name),
           validator: (value) => (value ?? '').trim().isEmpty ? l.validation_required : null,
         ),
@@ -287,6 +289,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
           TextFormField(
             controller: _currency,
             maxLength: 3,
+            buildCounter: nearLimitCounter,
             textCapitalization: TextCapitalization.characters,
             autocorrect: false,
             decoration: InputDecoration(

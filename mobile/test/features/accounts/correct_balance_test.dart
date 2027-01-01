@@ -95,6 +95,16 @@ void main() {
       expect(find.text(l.accounts_edit), findsOneWidget);
     });
 
+    testWidgets('a hand-kept savings row is not offered it twice', (tester) async {
+      await open(tester);
+      // Its row already shows Update the balance, which opens the same sheet.
+      expect(find.text(l.accounts_hand_update), findsWidgets);
+      await tap(tester, 'Emergency Fund');
+
+      expect(find.text(l.accounts_edit), findsOneWidget);
+      expect(find.text(l.accounts_correctBalance), findsNothing);
+    });
+
     testWidgets('a viewer is offered nothing to write', (tester) async {
       await open(tester, state: 'accounts-viewer', who: 'viewer');
       await tap(tester, 'Everyday Checking •4417');

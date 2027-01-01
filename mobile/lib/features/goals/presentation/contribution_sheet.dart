@@ -14,6 +14,7 @@ import 'package:nightjar/features/goals/data/goals_repository.dart';
 import 'package:nightjar/features/goals/domain/goal.dart';
 import 'package:nightjar/features/goals/domain/requests.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/year_month.dart';
@@ -294,6 +295,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
         TextFormField(
           controller: _note,
           maxLength: 500,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.goals_contribute_note),
         ),
         ..._fromField(context),

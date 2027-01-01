@@ -96,6 +96,7 @@ import {
   spentSaid,
   staleItems,
   staleSaid,
+  doneWell,
   stepHeading,
   stepNameKey,
   stepStatus,
@@ -1312,6 +1313,11 @@ export class CheckInPage {
   protected nextKey(index: number): MessageKey | null {
     const next = this.steps()[index + 1];
     return next ? nextStepKey(next.step) : null;
+  }
+
+  /** Done and good news: the green tick. A week that went over keeps its number. */
+  protected doneWell(step: Step): boolean {
+    return doneWell(step);
   }
 
   protected heading(step: Step): Said {

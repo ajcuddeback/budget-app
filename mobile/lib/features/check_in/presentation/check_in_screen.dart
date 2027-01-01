@@ -877,7 +877,7 @@ class _Stepper extends StatelessWidget {
                   child: Material(
                     color: i == current
                         ? c.brand
-                        : (steps[i].answered ? c.positiveSoft : c.surfaceSunk),
+                        : (steps[i].doneWell ? c.positiveSoft : c.surfaceSunk),
                     shape: const StadiumBorder(),
                     child: InkWell(
                       customBorder: const StadiumBorder(),
@@ -896,7 +896,7 @@ class _Stepper extends StatelessWidget {
                             children: [
                               StepMark(
                                 number: i + 1,
-                                done: steps[i].answered,
+                                done: steps[i].doneWell,
                                 current: i == current,
                               ),
                               const SizedBox(width: SpaceTokens.s2),

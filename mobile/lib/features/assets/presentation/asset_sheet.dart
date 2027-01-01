@@ -13,6 +13,7 @@ import 'package:nightjar/features/assets/presentation/account_field.dart';
 import 'package:nightjar/features/assets/presentation/asset_text.dart';
 import 'package:nightjar/features/debt/domain/debt.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
@@ -254,6 +255,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
         TextFormField(
           controller: _name,
           maxLength: 60,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.assets_field_name),
           validator: _required,
         ),
@@ -389,6 +391,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             TextFormField(
               controller: _currency,
               maxLength: 3,
+              buildCounter: nearLimitCounter,
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               enableSuggestions: false,
@@ -426,6 +429,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             TextFormField(
               controller: _currency,
               maxLength: 3,
+              buildCounter: nearLimitCounter,
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               decoration: InputDecoration(
@@ -473,6 +477,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
         TextFormField(
           controller: _note,
           maxLength: 500,
+          buildCounter: nearLimitCounter,
           maxLines: 2,
           decoration: InputDecoration(labelText: l.assets_field_note),
         ),

@@ -13,6 +13,7 @@ import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/bills/domain/requests.dart';
 import 'package:nightjar/features/bills/presentation/schedule_fields.dart';
 import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 
@@ -177,6 +178,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
         TextFormField(
           controller: _name,
           maxLength: 80,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(
             labelText: l.bills_income_name,
             helperText: l.bills_income_nameHint,

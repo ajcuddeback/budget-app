@@ -20,6 +20,7 @@ import 'package:nightjar/features/preferences/domain/locales.dart';
 import 'package:nightjar/features/rules/presentation/rules_screen.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
 import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/payee_avatar.dart';
 import 'package:nightjar/shared/widgets/screen.dart';
 import 'package:nightjar/shared/widgets/status.dart';
@@ -407,6 +408,7 @@ class _EditDialogState extends State<_EditDialog> {
             TextFormField(
               controller: _name,
               maxLength: 100,
+              buildCounter: nearLimitCounter,
               autocorrect: false,
               decoration: InputDecoration(labelText: l.household_name),
               validator: (value) => (value ?? '').trim().isEmpty ? l.validation_required : null,

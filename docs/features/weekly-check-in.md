@@ -853,7 +853,9 @@ total at the bottom settle as you go."*
 - **Header.** The eyebrow *"Sunday check-in · week 34 · Aug 17, 2026 – Aug 23, 2026"*, `h1`
   *"Four small steps, then you're done"* (*"Done for week 34."* once completed) and *"Saved as you
   go. Stop any time."* Then the stepper: a pill per **shown** step, linking to its section, done
-  ones ticked on `--positive-soft`, the current one `--brand`; under it *"Step 2 of 4 ·
+  ones ticked on `--positive-soft`, the current one `--brand`. A *Next week* step that went over
+  the plan (*"You went $40 over"*) is done but keeps its number, on both the pill and the step's own
+  marker, since a green tick beside an overspend reads as praise; it is still announced as done; under it *"Step 2 of 4 ·
   Categorize · 1 done"*.
 - **1 · What's new**, its status as a chip (*"Both handled"*). **Needs you**: each question as the
   shared inbox card (payee and avatar, the kind, the reason, the amount, the choices),

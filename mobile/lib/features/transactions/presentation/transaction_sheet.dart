@@ -31,6 +31,7 @@ import 'package:nightjar/features/transactions/presentation/plan_link_field.dart
 import 'package:nightjar/features/transactions/presentation/split_editor.dart';
 import 'package:nightjar/features/transactions/presentation/tags_field.dart';
 import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
 
@@ -537,6 +538,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
         TextFormField(
           controller: _payee,
           maxLength: 80,
+          buildCounter: nearLimitCounter,
           autocorrect: false,
           onChanged: _payeeTyped,
           decoration: InputDecoration(
@@ -770,6 +772,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     final note = TextFormField(
       controller: _note,
       maxLength: 500,
+      buildCounter: nearLimitCounter,
       decoration: InputDecoration(
         labelText: l.transactions_note,
         helperText: l.transactions_noteHint,

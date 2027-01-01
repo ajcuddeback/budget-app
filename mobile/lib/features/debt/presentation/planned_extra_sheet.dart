@@ -19,6 +19,7 @@ import 'package:nightjar/features/debt/domain/planned_extra_view.dart' show pool
 import 'package:nightjar/features/debt/presentation/debt_formats.dart';
 import 'package:nightjar/shared/figures.dart';
 import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/year_month.dart';
@@ -384,6 +385,7 @@ class _PlannedExtraSheetState extends ConsumerState<PlannedExtraSheet> {
           key: const ValueKey('planned-extra-note'),
           controller: _note,
           maxLength: 500,
+          buildCounter: nearLimitCounter,
           decoration: InputDecoration(labelText: l.plannedExtra_dialog_note),
         ),
         const SizedBox(height: SpaceTokens.s2),

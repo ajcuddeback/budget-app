@@ -201,6 +201,18 @@ export function stepHeading(step: Step, f: Formatters): Said {
   }
 }
 
+/**
+ * Whether a step is done and also good news. A week that went over the plan is answered, but a
+ * green tick beside "You went $40 over" reads as praise, so that step keeps its neutral number.
+ */
+export function doneWell(step: Step): boolean {
+  if (!step.answered) {
+    return false;
+  }
+  const surplus = step.step === 'NEXT_WEEK' ? (step.figures?.surplus ?? null) : null;
+  return surplus === null || !isNegative(surplus);
+}
+
 /** "You came in $63 under", "You went $40 over", "Right on target", or a first week's line. */
 export function weekResult(figures: Figures | null, f: Formatters): Said {
   const surplus = figures?.surplus ?? null;

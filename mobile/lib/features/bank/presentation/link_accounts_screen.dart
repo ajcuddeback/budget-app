@@ -11,6 +11,7 @@ import 'package:nightjar/features/accounts/domain/requests.dart';
 import 'package:nightjar/features/accounts/presentation/balance_field.dart';
 import 'package:nightjar/features/bank/data/bank_repository.dart';
 import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -599,6 +600,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 TextFormField(
                   controller: draft.investName,
                   maxLength: 60,
+                  buildCounter: nearLimitCounter,
                   decoration: InputDecoration(labelText: l.bank_link_investmentName),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
                 ),
@@ -624,6 +626,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 TextFormField(
                   controller: draft.debtName,
                   maxLength: 60,
+                  buildCounter: nearLimitCounter,
                   decoration: InputDecoration(labelText: l.bank_link_debtName),
                   validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
                 ),
@@ -667,6 +670,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               TextFormField(
                 controller: draft.name,
                 maxLength: 80,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(labelText: l.accounts_name),
                 validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
               ),
@@ -692,6 +696,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 controller: draft.lastFour,
                 keyboardType: TextInputType.number,
                 maxLength: 4,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(labelText: l.accounts_lastFour),
                 validator: (v) => isLastFour(v ?? '') ? null : l.validation_required,
               ),

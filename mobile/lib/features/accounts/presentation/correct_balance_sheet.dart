@@ -12,6 +12,7 @@ import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/accounts/domain/balance_correction.dart';
 import 'package:nightjar/features/accounts/domain/requests.dart';
 import 'package:nightjar/features/accounts/presentation/balance_field.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/plan_widgets.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -259,6 +260,7 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
         TextFormField(
           controller: _note,
           maxLength: 500,
+          buildCounter: nearLimitCounter,
           maxLines: null,
           decoration: InputDecoration(labelText: l.accounts_correctBalance_note),
         ),

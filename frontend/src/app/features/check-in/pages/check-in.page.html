@@ -128,14 +128,14 @@
               <li>
                 <a
                   class="step-pill"
-                  [class.is-done]="step.answered"
+                  [class.is-done]="doneWell(step)"
                   [class.is-current]="i === screen()"
                   [attr.aria-current]="i === screen() ? 'step' : null"
                   [href]="'#' + stepId(step)"
                   (click)="screen.set(i)"
                 >
                   <span class="pill-mark" aria-hidden="true">
-                    @if (step.answered) {
+                    @if (doneWell(step)) {
                       <app-icon name="check" />
                     } @else {
                       {{ i + 1 }}
@@ -166,8 +166,9 @@
           [attr.aria-labelledby]="stepId(step) + '-heading'"
         >
           <div class="section-head">
-            <span class="step-number" [class.is-done]="step.answered" aria-hidden="true">
-              @if (step.answered) {
+            <!-- No green tick beside "You went $40 over": that step keeps its number. -->
+            <span class="step-number" [class.is-done]="doneWell(step)" aria-hidden="true">
+              @if (doneWell(step)) {
                 <app-icon name="check" />
               } @else {
                 {{ i + 1 }}

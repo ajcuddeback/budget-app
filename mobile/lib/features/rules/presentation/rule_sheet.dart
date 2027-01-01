@@ -9,6 +9,7 @@ import 'package:nightjar/features/assets/data/assets_repository.dart';
 import 'package:nightjar/features/assets/domain/asset.dart';
 import 'package:nightjar/features/categories/data/categories.dart';
 import 'package:nightjar/features/rules/data/rules.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -225,6 +226,7 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
               TextFormField(
                 controller: _text,
                 maxLength: 80,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(
                   labelText: l.rules_matchText,
                   helperText: l.rules_matchTextHint,
@@ -265,6 +267,7 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
               TextFormField(
                 controller: _rename,
                 maxLength: 80,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(
                   labelText: l.rules_renameTo,
                   helperText: l.rules_renameHint,

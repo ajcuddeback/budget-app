@@ -6,6 +6,7 @@ import 'package:nightjar/core/l10n/l10n.dart';
 import 'package:nightjar/core/theme/tokens.dart';
 import 'package:nightjar/features/categories/data/categories.dart';
 import 'package:nightjar/features/categories/domain/requests.dart';
+import 'package:nightjar/shared/widgets/field_counter.dart';
 import 'package:nightjar/shared/widgets/status.dart';
 import 'package:nightjar/shared/widgets/validation.dart';
 import 'package:nightjar/shared/widgets/write_failure.dart';
@@ -141,6 +142,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
               TextFormField(
                 controller: _name,
                 maxLength: 60,
+                buildCounter: nearLimitCounter,
                 decoration: InputDecoration(labelText: l.categories_name),
                 validator: (v) =>
                     Rules.required(l, v ?? '') ??
