@@ -67,6 +67,7 @@ import {
   DEMO_PERIOD_SUMMARY_OVERSPENT,
   DEMO_RECORDED_DEPOSIT,
   DEMO_RECORDED_PAYMENT,
+  DEMO_SAVE_UP,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -816,6 +817,12 @@ export type MockOptions = {
   twoBonuses?: boolean;
   /** Adds a water bill every three months (#210), first due 4 July 2026. */
   everyFewMonths?: boolean;
+  /**
+   * "Save up for a bill" (#212): the bills list says `saveUpOffered`, Car insurance saves up into
+   * Emergency Fund (`DEMO_SAVE_UP`), and Set aside answers `201`. `'behind'` adds $40 behind.
+   * Absent, every response is as an older server sends it.
+   */
+  saveUp?: boolean | 'behind';
   /** Every income source has no account, so a receipt can only link a deposit (#115). */
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
@@ -1089,6 +1096,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * person who just did it. Per page, so nothing leaks between tests.
    */
   const recordedOccurrences = new Map<string, Record<string, unknown>>();
+  /** Set aside was recorded for the saving bill this page (#212): its share reads as moved. */
+  let savedAside = false;
   /** What this run has marked received, keyed `incomeSourceId|payDate`, for the same reason. */
   const recordedPaychecks = new Map<string, Record<string, unknown> | null>();
   /** The amount and payee last sent to `POST /api/transactions`, so plan candidates fit what was typed. */
@@ -3443,6 +3452,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
       const sent = structuredClone(rows) as Array<Record<string, any>>;
+      if (options.saveUp) {
+        const saving = sent.find((bill) => bill.id === DEMO_SAVE_UP.billId);
+        if (saving) {
+          saving.saveUp = {
+            ...DEMO_SAVE_UP.saveUp,
+            ...(options.saveUp === 'behind' ? { behind: '40.0000' } : {}),
+            ...(savedAside ? { setAside: '40.0000', toSetAside: '0.0000', saved: '160.0000' } : {}),
+          };
+        }
+      }
       options.adjustBills?.(sent);
       return json(route, 200, {
         content: sent,
@@ -3451,6 +3470,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,
         currency: 'USD',
         byAccount: DEMO_BILLS_BY_ACCOUNT,
+        ...(options.saveUp ? { saveUpOffered: true } : {}),
+      });
+    }
+    const setAsideRoute = /^\/api\/bills\/([^/]+)\/set-asides$/.exec(url.pathname);
+    if (method === 'POST' && setAsideRoute && options.saveUp) {
+      savedAside = true;
+      return json(route, 201, {
+        id: 'sa-0001',
+        date: field('date') ?? '2026-08-20',
+        month: '2026-08',
+        amount: field('amount') ?? '40.0000',
+        currency: 'USD',
+        transactionId: 'txn-0097',
+        recordedTransaction: true,
       });
     }
     if (at === 'POST /api/bills') {

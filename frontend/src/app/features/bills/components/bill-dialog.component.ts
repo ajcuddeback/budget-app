@@ -127,6 +127,8 @@ const RATE = /^\d{1,3}(\.\d{1,3})?$/;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
+  // "Save up for it" is a fieldset for its legend, not a box: no browser border (#212).
+  styles: ['.save-up { border: 0; padding: 0; margin: 0; min-width: 0; }'],
 })
 export class BillDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);

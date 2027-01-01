@@ -50,6 +50,7 @@ account to seeing your first month's budget.
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
+| [Save up for a bill](features/save-up-for-a-bill.md) | A bill due every few months or once a year: save a share each month, then pay it in one go |
 | [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
 | [Match bills to your bank statement](features/match-bills-to-your-bank-statement.md) | Tell a bill how it shows on your statement, so it's marked paid when your bank syncs, or asked about when the amount looks off |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |

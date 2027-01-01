@@ -1,7 +1,7 @@
 # Feature: Saving up for a bill
 
 - **Issue:** #212, for 0.12.0
-- **Status:** **Server built, behind a flag; clients, the check-in item and Reports not built.**
+- **Status:** **Server and clients built, behind a flag; Home's line, the check-in item and Reports not built.**
   `budgetowl.save-up.enabled` is false by default and deliberately not in `application.yml`, so
   no instance can switch a bill on until the rest ships; see [As built](#as-built-012-server-only).
   The owner's decisions are fixed (below), and D6, D10 and D11 were confirmed by the owner on
@@ -503,7 +503,7 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   bank re-dates it (`followKeepingLabel`, `redateKeepingLabel`).
 - **The link rule (D9), live for every goal now:** `GoalService.requireLinkRule` on new links only;
   `400 validation-failed`, reason `link-is-spending`. #89's deposit link for a goal kept in no
-  account still works. Clients do not yet filter their candidates or word the reason.
+  account still works. The clients word the reason (below).
 - **Writes.** The switch on `POST`/`PATCH /api/bills` (`saveUp`, three-way on `PATCH`), D3–D5,
   M6 (`409 save-up-schedule` unless the same edit sends `saveUp: null`), retire closes, off from
   next month, on again in the month reopens (D12), caps (`409 save-up-limit`), steps written on
@@ -522,16 +522,57 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   refusals; set-asides with both balances; Also move and un-pay; D13; the fund on every goal path;
   the link rule; `VIEWER`, CSRF, bearer). ITs compile here and run in CI (no Docker locally).
 
-**Not built yet** (the next change, before the flag is turned on):
+### As built: the clients (`claude/save-up-clients`)
 
-- Web and phone: the bill form's switch and account picker, the Saving up card, Set aside, the
-  Mark paid line, Home's *Coming up*, the `savedFor` chip, Move later, and the copy; goldens and
-  `tools/ui-check.sh`; the user guide and the CHANGELOG line.
-- The check-in's step-3 `save.{billId}.{yyyy-mm}` item (D14).
+Web and phone in the same change, both behind the server's `saveUpOffered`: an older server sends
+no save-up field and both clients read exactly as before (tested on each).
+
+- **Bill form / sheet.** *Save up for it* and *Into* (open accounts in the base currency, never a
+  card) show only when `saveUpOffered` is true (or the bill already saves up), the schedule is
+  `EVERY_N_MONTHS`, `YEARLY` or a dated `ONE_TIME`, and the bill pays no debt; the debt box steps
+  aside while it is on. *Already saved* on switch-on; while saving, one line *"$100 a month until
+  Jun 15."*; switched off, *"$300 stays in Savings."* `PATCH` sends `saveUp` only when it changed,
+  and `null` when it is switched off **or the schedule leaves D3 in the same edit** (M6).
+- **Budget, Bills & income.** A *Saving up* card lists each saving bill **once** (it leaves *Not due
+  this month*), with More: *"Saving $100/mo · $300 of $600"*, *"Due Jun 15"*, a *"$45 behind"*
+  chip when `behind` > 0, **Set aside** while `toSetAside` > 0 and the switch is on, and a *Set
+  aside* chip once it is moved. Once paid: *"Paid · saving again from July"*. `VIEWER`: no Set aside.
+- **Set aside.** Amount (`toSetAside`, editable), From (no cards; the savings account itself makes an
+  earmark), Date (this month, no later than today); or *Already moved it? Link it*, listing money-in
+  rows in the savings account from 7 days before the 1st to today that nothing else has taken.
+- **Mark paid.** A saving bill always opens the sheet. Recording from another non-card account shows
+  *"Also move $X from Savings"*, ticked, at exactly `covered`, sent as `moveFromSavings: true`. A
+  paid row with `fundCovered` > 0, no `fundMoveTransactionId`, paid from another non-card account,
+  offers **Move $X from Savings** (`POST .../move-from-savings`).
+- **Ledger.** `savedFor` is the chip *"Saved for Car insurance"*; such a row is never offered to a
+  bill, goal or debt link. Deleting a row that pays a bill reads the bill's month and, when its
+  occurrence has a move, the confirmation leads with *"This also removes the $600 move from
+  Savings."*
+- **The link rule.** `link-is-spending` reads *"That's spending, not money saved. Pick a transfer
+  into savings."* on both clients; so do the save-up refusals (`save-up-schedule`,
+  `save-up-pays-a-debt`, `save-up-unavailable`, `save-up-account`, `more-than-unclaimed`,
+  `set-aside-month`, `not-the-move`, `save-up-limit`, `bill-fund-moved`, `bill-paid-from-savings`).
+  No client has a goal picker that links by `transactionId`, so the only new picker (Link it) lists
+  money in alone.
+- **Tests.** Web: `save-up.spec.ts`, the page's `#212` block, the ledger chip, the delete line and
+  the error words. Phone: `save_up_test.dart` and goldens `bills-saving-up*`, `bills-set-aside`,
+  `bills-mark-paid-move`, `bills-save-up-switch`. `tools/ui/specs/app/save-up-bills.spec.ts` in
+  both viewports and themes; the guide is `userguide/features/save-up-for-a-bill.md`.
+
+**Not built yet** (before the flag is turned on):
+
+- Home's *Coming up* line *"Set aside $100 · Car insurance"* (both clients).
+- *"Link the bank's transfer from Savings"* on Mark paid: the server links an unowned transfer when
+  it finds one, but no field says so beforehand, so the sheet always says *Also move*. Needs a
+  field on the bill or occurrence (for example `saveUp.bankTransferToLink`).
+- The delete line cannot tell a recorded move from a linked bank transfer (which is unlinked, not
+  removed): the clients read an optional `fundMoveRecorded` the server does not send yet.
+- The check-in's step-3 `save.{billId}.{yyyy-mm}` item (D14), client and server.
 - Reports spreading by set-aside (D11), the switch-off return line, both `kept` checks, CSV marks.
 - `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
   `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their
   cases are in `BillSaveUpIT`).
+- The CHANGELOG line, when the flag is turned on.
 
 ## Out of scope and known gaps
 

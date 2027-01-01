@@ -2924,3 +2924,29 @@ export const DEMO_NOTIFICATION_SETTINGS = {
   retryAfter: null as string | null,
   version: 0,
 };
+
+/**
+ * "Save up for a bill" (#212): Car insurance, $480 a year due 30 April, saving into Emergency Fund
+ * since the start of its cycle. $120 is saved; August's $40 share is still to set aside, so nine
+ * months at $40 reach $480 by April. Invented figures, shaped as `SaveUpResponse` sends them.
+ */
+export const DEMO_SAVE_UP = {
+  billId: 'bil-0007',
+  saveUp: {
+    accountId: 'acc-0002',
+    accountName: 'Emergency Fund',
+    accountArchived: false,
+    monthly: '40.0000',
+    setAside: '0.0000',
+    toSetAside: '40.0000',
+    saved: '120.0000',
+    target: '480.0000',
+    dueOn: '2027-04-30',
+    behind: '0.0000',
+    paidThisCycle: false,
+    dueThisMonth: false,
+    counts: '40.0000',
+    covered: '120.0000',
+    open: true,
+  },
+} as const;
