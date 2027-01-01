@@ -218,6 +218,9 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       for (final account in payableAccounts(widget.accounts, widget.currency))
         if (account.type != 'CREDIT_CARD') account,
     ];
+    // The account it already saves into when the list no longer offers it (archived, say): still
+    // named, so keeping it changes nothing and sends nothing, as on the web.
+    final kept = own != null && own.open && !into.any((a) => a.id == own.accountId) ? own : null;
     return [
       SwitchListTile(
         value: _saveUpOn,
@@ -227,7 +230,11 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       ),
       if (_saveUpOn) ...[
         DropdownButtonFormField<String?>(
-          initialValue: into.any((a) => a.id == _saveUpAccount) ? _saveUpAccount : null,
+          initialValue:
+              into.any((a) => a.id == _saveUpAccount) ||
+                  (kept != null && kept.accountId == _saveUpAccount)
+              ? _saveUpAccount
+              : null,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: l.bills_saveUp_into,
@@ -243,6 +250,15 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           items: [
             for (final account in into)
               DropdownMenuItem<String?>(value: account.id, child: Text(account.name)),
+            if (kept != null)
+              DropdownMenuItem<String?>(
+                value: kept.accountId,
+                child: Text(
+                  kept.accountArchived
+                      ? l.bills_paidFromArchived(kept.accountName)
+                      : kept.accountName,
+                ),
+              ),
           ],
           onChanged: (id) => setState(() => _saveUpAccount = id),
           validator: (id) => id == null ? l.validation_required : null,

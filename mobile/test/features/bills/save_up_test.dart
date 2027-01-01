@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/features/bills/domain/bill.dart';
 import 'package:nightjar/features/bills/domain/requests.dart';
@@ -11,6 +12,7 @@ import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/save_up_shape.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// "Save up for a bill" (#212) on the phone: the switch only when the server offers it, one short
@@ -92,6 +94,23 @@ void main() {
       expect(row.savedForName, 'Car insurance');
       expect(row.goalName, isNull);
       expect(linkableIntoSavings(row), isFalse);
+    });
+
+    test('Link it offers money in alone: never a row of zero, nor money out', () {
+      Transaction row(String amount) => Transaction.fromJson({
+        'id': 't2',
+        'accountId': 'acc-0002',
+        'accountName': 'Emergency Fund',
+        'date': '2026-08-02',
+        'amount': amount,
+        'currency': 'USD',
+        'status': 'CLEARED',
+        'transfer': true,
+        'version': 0,
+      });
+      expect(linkableIntoSavings(row('40.0000')), isTrue);
+      expect(linkableIntoSavings(row('0.0000')), isFalse);
+      expect(linkableIntoSavings(row('-40.0000')), isFalse);
     });
   });
 
@@ -215,22 +234,32 @@ void main() {
       HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept,
       String who = 'owner',
       String state = 'plans',
+      List<Map<String, Object?>> Function(List<Map<String, Object?>> accounts)? accounts,
     }) => Plans.open(
       tester,
       file: 'bills',
       state: state,
       who: who,
       prepare: (s) {
+        final saving = withSavingUp(
+          offered: offered,
+          figures: figures,
+          due: due,
+          paid: paid,
+          fundMove: fundMove,
+          transfer: transfer,
+          jointChecking: jointChecking,
+        );
         s
-          ..transform = withSavingUp(
-            offered: offered,
-            figures: figures,
-            due: due,
-            paid: paid,
-            fundMove: fundMove,
-            transfer: transfer,
-            jointChecking: jointChecking,
-          )
+          ..transform = accounts == null
+              ? saving
+              : (path, body) {
+                  final changed = saving(path, body) ?? body;
+                  if (path != '/api/accounts' || changed is! Map<String, Object?>) return changed;
+                  final listed = (changed['content']! as List<Object?>)
+                      .cast<Map<String, Object?>>();
+                  return {...changed, 'content': accounts(listed)};
+                }
           ..intercept = intercept ?? answerWrites;
       },
       on: (p) => p.openBills(),
@@ -305,6 +334,121 @@ void main() {
         'fromAccountId': 'acc-0001',
         'today': '2026-08-20',
       });
+    });
+
+    Future<void> openSetAside(WidgetTester tester) async {
+      await revealIn(tester, find.text(l.bills_saveUp_heading));
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_saveUp_setAside));
+    }
+
+    Future<void> submitSetAside(WidgetTester tester) =>
+        tapVisible(tester, find.widgetWithText(FilledButton, l.bills_saveUp_setAside).last);
+
+    /// What Set aside's From shows.
+    String? fromShown(WidgetTester tester) => tester
+        .widget<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>))
+        .initialValue;
+
+    testWidgets('Set aside refuses an amount of zero, and sends nothing', (tester) async {
+      final p = await bills(tester);
+      await openSetAside(tester);
+
+      for (final zero in ['0', '0.00']) {
+        await tester.enterText(find.widgetWithText(TextFormField, l.bills_setAside_amount), zero);
+        await submitSetAside(tester);
+        expect(find.text(l.validation_positiveAmount), findsOneWidget);
+      }
+      expect(p.writes, isEmpty);
+    });
+
+    testWidgets('Set aside keeps the From it shows, and sends it, when accounts are read again', (
+      tester,
+    ) async {
+      var joint = false;
+      final p = await bills(
+        tester,
+        accounts: (listed) => [
+          if (joint)
+            {
+              ...listed.firstWhere((a) => a['id'] == 'acc-0001'),
+              'id': 'acc-0009',
+              'name': 'Joint Checking',
+            },
+          ...listed,
+        ],
+      );
+      await openSetAside(tester);
+      expect(fromShown(tester), 'acc-0001');
+
+      // The list is read again while the sheet is open, with a new account first.
+      final reads = p.server.served.where((s) => s.startsWith('GET /api/accounts')).length;
+      joint = true;
+      p.container.read(dataRevisionProvider.notifier).bump();
+      await settle(tester);
+      expect(
+        p.server.served.where((s) => s.startsWith('GET /api/accounts')).length,
+        greaterThan(reads),
+      );
+      expect(fromShown(tester), 'acc-0001');
+      expect(find.text('Everyday Checking'), findsWidgets);
+
+      await submitSetAside(tester);
+      expect(p.writes, ['POST /api/bills/bil-0007/set-asides']);
+      expect(p.server.handBodies.single, containsPair('fromAccountId', 'acc-0001'));
+    });
+
+    testWidgets('Set aside asks again, sending nothing, when its From leaves the list', (
+      tester,
+    ) async {
+      var archived = false;
+      final p = await bills(
+        tester,
+        accounts: (listed) => [
+          for (final a in listed)
+            if (archived && a['id'] == 'acc-0001') {...a, 'archived': true} else a,
+        ],
+      );
+      await openSetAside(tester);
+      expect(fromShown(tester), 'acc-0001');
+
+      archived = true;
+      p.container.read(dataRevisionProvider.notifier).bump();
+      await settle(tester);
+      expect(fromShown(tester), isNull);
+      await submitSetAside(tester);
+
+      expect(p.writes, isEmpty);
+      expect(find.text(l.validation_required), findsOneWidget);
+    });
+
+    testWidgets('a bill saving into an archived account edits without choosing it again', (
+      tester,
+    ) async {
+      final p = await bills(
+        tester,
+        figures: {'accountArchived': true},
+        accounts: (listed) => [
+          for (final a in listed)
+            if (a['id'] == 'acc-0002') {...a, 'archived': true} else a,
+        ],
+      );
+      await revealIn(tester, more('Car insurance'));
+      await tapVisible(tester, more('Car insurance').first);
+      await p.tap('Edit');
+
+      expect(
+        find.text(l.bills_paidFromArchived('Emergency Fund'), skipOffstage: false),
+        findsWidgets,
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Car cover');
+      await p.tap('Save');
+
+      expect(find.text(l.validation_required, skipOffstage: false), findsNothing);
+      expect(p.writes, ['PATCH /api/bills/bil-0007']);
+      final sent = p.server.handBodies.single! as Map<String, Object?>;
+      expect(sent['name'], 'Car cover');
+      // Kept, so nothing about saving up is sent.
+      expect(sent.containsKey('saveUp'), isFalse);
     });
 
     testWidgets('a viewer sees every figure and no Set aside', (tester) async {
@@ -483,6 +627,22 @@ void main() {
         expect(find.text(l.bills_saveUp_linked, skipOffstage: false), findsNothing);
       });
     });
+
+    for (final (what, transfer) in [
+      ('Move from savings', null),
+      ('Link the bank’s transfer', bankTransfer()),
+    ]) {
+      testWidgets('a viewer gets no $what on a paid row, nor the other', (tester) async {
+        await bills(tester, who: 'viewer', state: 'viewer', paid: true, transfer: transfer);
+
+        expect(find.text('Car insurance', skipOffstage: false), findsWidgets);
+        expect(
+          find.text(l.bills_saveUp_moveLater(r'$480.00', 'Emergency Fund'), skipOffstage: false),
+          findsNothing,
+        );
+        expect(find.text(l.bills_saveUp_linkLater, skipOffstage: false), findsNothing);
+      });
+    }
 
     testWidgets('no Move from savings once the move exists', (tester) async {
       await bills(tester, paid: true, fundMove: 'txn-move');

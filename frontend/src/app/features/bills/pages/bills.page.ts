@@ -2381,11 +2381,12 @@ function occurrenceId(occurrence: BillOccurrence): string {
 
 /**
  * Whether *Link it* may offer a row (#212, D9): money in, and taken by nothing else. A transfer's
- * arriving leg qualifies; spending never does, so a purchase cannot hide in a bill's savings.
+ * arriving leg qualifies; spending never does, so a purchase cannot hide in a bill's savings. A row
+ * of zero is not money in either, so it is never offered (as on the phone).
  */
 function linkableIntoSavings(row: Transaction): boolean {
   return (
-    !row.amount.startsWith('-') &&
+    compareAmounts(row.amount, '0') === 1 &&
     !row.goal &&
     !row.savedFor &&
     !row.bill &&

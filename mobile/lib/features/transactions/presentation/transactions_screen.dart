@@ -352,12 +352,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       case RowAction.markCleared:
         await _run(() => writer.markCleared(row), l.transactions_markClearedDone);
       case RowAction.delete:
-        final message = await deleteMessageFor(context, ref, row);
-        if (!mounted) return;
         final confirmed = await confirmAction(
           context,
           heading: l.transactions_deleteHeading,
-          message: message,
+          message: l.transactions_deleteMessage,
+          fuller: fullerDeleteMessage(context, ref, row),
           action: l.common_delete,
           destructive: true,
         );

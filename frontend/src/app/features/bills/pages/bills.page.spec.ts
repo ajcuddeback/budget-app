@@ -40,6 +40,7 @@ import {
   PeriodSummary,
 } from '../data/bills.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { RecordedCandidates, TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
@@ -4171,6 +4172,56 @@ describe('BillsPage', () => {
       expect(buttonNamedOrNull(savingCard(fixture)!, /Set aside/)).toBeNull();
     });
 
+    it('offers Link it only money that came into Savings, never a row of zero', async () => {
+      const fixture = await render({ bills: [INSURANCE], accounts: [CURRENT, SAVINGS] });
+      buttonNamed(savingCard(fixture)!, /Set aside/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('app-set-aside-dialog')!, /Link it/).click();
+      await settle(fixture);
+
+      const row = (id: string, payeeName: string, amount: string): Transaction => ({
+        id,
+        accountId: 'a2',
+        accountName: 'Savings',
+        date: '2026-08-10',
+        amount,
+        currency: 'GBP',
+        payeeId: null,
+        payeeName,
+        categoryId: null,
+        categoryParentName: null,
+        categoryName: null,
+        note: null,
+        status: 'CLEARED',
+        transfer: true,
+        transferGroupId: `g-${id}`,
+        createdAt: '2026-08-10T09:00:00Z',
+        updatedAt: '2026-08-10T09:00:00Z',
+        version: 0,
+      });
+      const ledger = TestBed.inject(HttpTestingController).expectOne(
+        (one) => one.url === '/api/transactions',
+      );
+      expect(ledger.request.params.get('accountId')).toBe('a2');
+      ledger.flush({
+        content: [
+          row('t1', 'Transfer from Current', '100.0000'),
+          row('t2', 'Nothing at all', '0.0000'),
+          row('t3', 'Transfer to Current', '-50.0000'),
+        ],
+        page: 0,
+        size: 50,
+        totalElements: 3,
+        totalPages: 1,
+      });
+      await settle(fixture);
+
+      const offered = Array.from(
+        root(fixture).querySelectorAll<HTMLInputElement>('input[name="set-aside-row"]'),
+      ).map((radio) => radio.value);
+      expect(offered).toEqual(['t1']);
+    });
+
     it('asks on Mark paid, with Also move what the fund covers, ticked', async () => {
       const dueNow: Bill = {
         ...INSURANCE,
@@ -4311,6 +4362,19 @@ describe('BillsPage', () => {
         const fixture = await render({ bills: [paidRow()], accounts: [CURRENT, SAVINGS] });
         expect(buttonNamed(root(fixture), /Move £500.00 from Savings/)).toBeTruthy();
         expect(buttonNamedOrNull(root(fixture), /Link the bank's transfer/)).toBeNull();
+      });
+
+      it('offers a viewer neither Move nor Link on a paid row, whichever it would be', async () => {
+        for (const paid of [paidRow(), paidRow(TRANSFER)]) {
+          const fixture = await render({
+            role: 'VIEWER',
+            bills: [paid],
+            accounts: [CURRENT, SAVINGS],
+          });
+          expect(text(fixture)).toContain('Car insurance');
+          expect(buttonNamedOrNull(root(fixture), /from Savings/)).toBeNull();
+          expect(buttonNamedOrNull(root(fixture), /Link the bank's transfer/)).toBeNull();
+        }
       });
     });
   });

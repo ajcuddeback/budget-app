@@ -582,14 +582,20 @@ no save-up field and both clients read exactly as before (tested on each).
   `EVERY_N_MONTHS`, `YEARLY` or a dated `ONE_TIME`, and the bill pays no debt; the debt box steps
   aside while it is on. *Already saved* on switch-on; while saving, one line *"$100 a month until
   Jun 15."*; switched off, *"$300 stays in Savings."* `PATCH` sends `saveUp` only when it changed,
-  and `null` when it is switched off **or the schedule leaves D3 in the same edit** (M6).
+  and `null` when it is switched off **or the schedule leaves D3 in the same edit** (M6). A bill
+  saving into an account no longer offered (archived) keeps it, named *"Savings (archived)"* on the
+  phone, so an edit that does not touch *Into* saves without choosing again and sends no `saveUp`.
 - **Budget, Bills & income.** A *Saving up* card lists each saving bill **once** (it leaves *Not due
   this month*), with More: *"Saving $100/mo · $300 of $600"*, *"Due Jun 15"*, a *"$45 behind"*
   chip when `behind` > 0, **Set aside** while `toSetAside` > 0 and the switch is on, and a *Set
-  aside* chip once it is moved. Once paid: *"Paid · saving again from July"*. `VIEWER`: no Set aside.
-- **Set aside.** Amount (`toSetAside`, editable), From (no cards; the savings account itself makes an
-  earmark), Date (this month, no later than today); or *Already moved it? Link it*, listing money-in
-  rows in the savings account from 7 days before the 1st to today that nothing else has taken.
+  aside* chip once it is moved. Once paid: *"Paid · saving again from July"*. `VIEWER`: no Set
+  aside, and no Move or Link on a paid row.
+- **Set aside.** Amount (`toSetAside`, editable, above zero), From (no cards; the savings account
+  itself makes an earmark), Date (this month, no later than today); or *Already moved it? Link it*,
+  listing money-in rows (above zero) in the savings account from 7 days before the 1st to today
+  that nothing else has taken. The amount, date and From are filled in **once**: a list read again
+  while it is open changes none of them, and what is sent is exactly what From shows. An account
+  gone from the list meanwhile empties From, so it is asked again rather than sent unseen.
 - **Mark paid.** A saving bill always opens the sheet. Recording from another non-card account shows
   *"Also move $X from Savings"*, ticked, at exactly `covered`, sent as `moveFromSavings: true`. A
   paid row with `fundCovered` > 0, no `fundMoveTransactionId`, paid from another non-card account,
@@ -603,7 +609,10 @@ no save-up field and both clients read exactly as before (tested on each).
   recorded. Done: *"Linked the bank's transfer from savings."*
 - **Ledger.** `savedFor` is the chip *"Saved for Car insurance"*; such a row is never offered to a
   bill, goal or debt link. Deleting a row that pays a bill reads the bill's month and, when its
-  occurrence has a move, the confirmation leads with one line: *"This also removes the $600 move
+  occurrence has a move, the confirmation leads with one line. The month is read, retired bills
+  included, only when the bills already read show the server offers saving up or that bill saves
+  up, so a server a release behind is asked nothing more; the confirmation opens at once and the
+  line fills in when it answers (on the phone, within 2 seconds, else not at all): *"This also removes the $600 move
   from Savings."* when `fundMoveRecorded` is `true` or absent (a server a release behind), *"This
   unlinks the bank's transfer from Savings."* when `false`, on both clients. No move, no line.
 - **The link rule.** `link-is-spending` reads *"That's spending, not money saved. Pick a transfer
@@ -617,7 +626,12 @@ no save-up field and both clients read exactly as before (tested on each).
   (`fundMoveRecorded` true, false, absent) and the error words. Phone: `save_up_test.dart` (the
   bank's transfer on Mark paid present, absent, another account, another amount; a paid row's Link
   and Move with their bodies, and the `not-the-move` refusal), `save_up_delete_test.dart` (the
-  delete line with `fundMoveRecorded` true, false, absent with a move, and no move) and goldens
+  delete line with `fundMoveRecorded` true, false, absent with a move, and no move) and goldens.
+  The review of the clients' Lows added, on both: zero refused in Set aside and never offered by
+  Link it, From kept through a re-read and asked again when its account leaves, a `VIEWER` with no
+  Move or Link on a paid row, and the delete read (retired bills included; none for a server that
+  offers no saving up); on the phone also the archived *Into* kept on edit, and the confirmation
+  opening at once and filling in, or not after 2 seconds. Goldens
   `bills-saving-up*`, `bills-set-aside`, `bills-mark-paid-move`, `bills-mark-paid-link`,
   `bills-paid-link`, `bills-save-up-switch`. `tools/ui/specs/app/save-up-bills.spec.ts` in
   both viewports and themes, with the due month and the bank's transfer as the mock's `saveUp:

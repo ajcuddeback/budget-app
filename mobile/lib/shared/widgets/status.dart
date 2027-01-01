@@ -303,19 +303,29 @@ class OfflineNote extends ConsumerWidget {
 }
 
 /// Asks before something that cannot be undone. Returns true when confirmed.
+///
+/// [fuller], when given, is a fuller [message] still being worked out: the dialog opens at once on
+/// [message] and shows [fuller] once it arrives.
 Future<bool> confirmAction(
   BuildContext context, {
   required String heading,
   required String message,
   required String action,
   bool destructive = false,
+  Future<String>? fuller,
 }) async {
   final l = context.l10n;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(heading),
-      content: Text(message),
+      content: fuller == null
+          ? Text(message)
+          // Announced when it changes, so a screen reader hears the fuller words too.
+          : FutureBuilder<String>(
+              future: fuller,
+              builder: (_, said) => Semantics(liveRegion: true, child: Text(said.data ?? message)),
+            ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nightjar/l10n/gen/app_localizations_en.dart';
@@ -8,7 +10,8 @@ import '../../support/ledger.dart';
 
 /// Deleting a bill's payment that moved its savings back (#212): the confirmation says the move
 /// goes too, or that the bank's transfer it linked is only unlinked (`fundMoveRecorded` false),
-/// read from the bill's month; with no move, or an older server, it reads as before.
+/// read from the bill's month, retired bills included; with no move, or an older server, it reads
+/// as before. It opens at once, and an older server is asked nothing more.
 void main() {
   final l = AppLocalizationsEn();
   const greenfield = 'row-2026-08-20-acc-0001-out-92.15';
@@ -17,12 +20,18 @@ void main() {
   /// payment has a move from Emergency Fund ([moved]) and whether it was recorded or the bank's
   /// transfer linked ([recorded]; null sends no flag, as a server a release behind), or the server
   /// says nothing ([saving] false: an older server's bill).
+  ///
+  /// Home reads the same month on launch, as it always does: that is how the phone knows the server
+  /// saves up before anything is deleted. Every read of it is in [asked].
+  late List<Uri> asked;
+
   Future<FixtureServer> ledger(
     WidgetTester tester, {
     bool moved = true,
     bool? recorded,
     bool saving = true,
   }) async {
+    asked = [];
     final server = FixtureServer.load('demo', state: 'demo')
       ..transform = (path, body) {
         if (path != '/api/transactions' || body is! Map<String, Object?>) return null;
@@ -34,11 +43,8 @@ void main() {
         return body;
       }
       ..intercept = (method, uri, body) {
-        if (method != 'GET' ||
-            uri.path != '/api/bills' ||
-            uri.queryParameters['includeInactive'] != 'false') {
-          return null;
-        }
+        if (method != 'GET' || uri.path != '/api/bills') return null;
+        asked.add(uri);
         return (status: 200, body: _month(moved: moved, recorded: recorded, saving: saving));
       };
     final phone = TestPhone(server: server)..signedIn('owner');
@@ -58,10 +64,42 @@ void main() {
 
   testWidgets('says the move from savings goes too when the payment recorded it', (tester) async {
     await ledger(tester, recorded: true);
+    final before = asked.length;
     await askToDelete(tester);
 
     expect(find.text(alsoRemoves()), findsOneWidget);
     expect(find.textContaining('unlinks'), findsNothing);
+    // One read of the bill's month, retired bills included.
+    expect(asked.skip(before), hasLength(1));
+    expect(asked.last.queryParameters, {'period': '2026-08', 'includeInactive': 'true'});
+  });
+
+  testWidgets('opens at once, and fills the line in when the month answers', (tester) async {
+    final server = await ledger(tester, recorded: true);
+    final answer = Completer<void>();
+    server.hold = (method, uri) => uri.path == '/api/bills' ? answer.future : null;
+    await askToDelete(tester);
+
+    expect(find.text(l.transactions_deleteHeading), findsOneWidget);
+    expect(find.text(l.transactions_deleteMessage), findsOneWidget);
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(alsoRemoves()), findsOneWidget);
+  });
+
+  testWidgets('stays as it is when the month has not answered within two seconds', (tester) async {
+    final server = await ledger(tester, recorded: true);
+    final answer = Completer<void>();
+    server.hold = (method, uri) => uri.path == '/api/bills' ? answer.future : null;
+    await askToDelete(tester);
+
+    await tester.pump(const Duration(seconds: 3));
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(l.transactions_deleteMessage), findsOneWidget);
+    expect(find.text(alsoRemoves()), findsNothing);
+    // And Delete still deletes.
+    expect(find.widgetWithText(OutlinedButton, l.common_delete), findsOneWidget);
   });
 
   testWidgets('says the bank’s transfer is only unlinked when the payment linked it', (
@@ -96,11 +134,14 @@ void main() {
     expect(find.text(l.transactions_deleteMessage), findsOneWidget);
   });
 
-  testWidgets('reads as before on an older server, which sends no saveUp', (tester) async {
+  testWidgets('reads as before on an older server, which is asked nothing more', (tester) async {
     await ledger(tester, saving: false);
+    final before = asked.length;
+    expect(before, greaterThan(0));
     await askToDelete(tester);
 
     expect(find.text(l.transactions_deleteMessage), findsOneWidget);
+    expect(asked.skip(before), isEmpty);
   });
 }
 

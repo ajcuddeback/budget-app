@@ -1435,15 +1435,18 @@ export class TransactionsPage {
 
   /**
    * A bill's payment may have moved money back from the bill's savings (#212): the bill's month
-   * says so. Read only for a row that pays a bill; a failure or an older server says nothing more.
+   * says so. Read only for a row that pays a bill, and only when the bills already read show the
+   * server offers saving up or that bill saves up, so a server a release behind is asked nothing
+   * more. Retired bills included: a retired bill's payment can still have its move. The confirmation
+   * opens at once either way; a failure says nothing more.
    */
   private async readPaymentMove(transaction: Transaction): Promise<void> {
     const paid = transaction.bill;
-    if (!paid) {
+    if (!paid || !this.billsService.mayHaveSavings(paid.billId)) {
       return;
     }
     try {
-      const month = await firstValueFrom(this.billsService.list(paid.dueDate.slice(0, 7), false));
+      const month = await firstValueFrom(this.billsService.list(paid.dueDate.slice(0, 7), true));
       const bill = month.content.find((one) => one.id === paid.billId);
       const occurrence = bill?.occurrences.find((one) => one.dueDate === paid.dueDate);
       if (
