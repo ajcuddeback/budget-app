@@ -72,6 +72,34 @@ public record BillView(
         }
     }
 
+    /** The same bill with these occurrences: a read that adds what a date's move would link. */
+    public BillView withOccurrences(List<OccurrenceView> replaced) {
+        return new BillView(
+                id,
+                name,
+                categoryId,
+                categoryName,
+                categoryParentName,
+                expectedAmount,
+                recurrence,
+                amountVaries,
+                tolerance,
+                active,
+                startDate,
+                endDate,
+                ended,
+                paidFrom,
+                debt,
+                payUrl,
+                payAtUrl,
+                List.copyOf(replaced),
+                createdAt,
+                updatedAt,
+                nextTermsChange,
+                version,
+                saveUp);
+    }
+
     /**
      * Redacted, as {@code AccountView} is: a generated one carries the bill's name and every
      * figure, and a view is one careless log statement from being printed.

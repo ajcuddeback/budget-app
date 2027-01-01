@@ -767,6 +767,110 @@ public class BillSaveUpService {
                 paidOn.plusDays(MOVE_WINDOW_DAYS));
     }
 
+    /**
+     * The bills with, on each date of a saving-up bill whose money would move back from savings,
+     * the bank's unowned transfer that move would link instead of recording one (N8): so <i>Mark
+     * paid</i> and <i>Move later</i> can say "Link the bank's transfer from Savings". The same
+     * query the write runs: a paid date with nothing moved, by its payment's account, stored {@code
+     * covered} and paid date; a date still due, by the bill's paid-from account, what the fund
+     * would cover of the budgeted amount, and today. A hint the write checks again. The bills
+     * unchanged while the flag is off.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<BillView> withTransfersToLink(Household household, List<BillView> views) {
+        if (!enabled) {
+            return views;
+        }
+        List<BillView> out = new ArrayList<>(views.size());
+        for (BillView view : views) {
+            BillView.SaveUp saveUp = view.saveUp();
+            boolean moves =
+                    saveUp != null && saveUp.accountId() != null && !saveUp.accountArchived();
+            out.add(moves ? linking(household, view) : view);
+        }
+        return out;
+    }
+
+    private BillView linking(Household household, BillView bill) {
+        List<OccurrenceView> linked = new ArrayList<>(bill.occurrences().size());
+        boolean changed = false;
+        for (OccurrenceView occurrence : bill.occurrences()) {
+            Optional<OccurrenceView.BankTransfer> transfer =
+                    occurrence.status() == OccurrenceStatus.PAID
+                            ? transferForPaid(household, bill.saveUp().accountId(), occurrence)
+                            : transferForDue(household, bill, occurrence);
+            linked.add(transfer.map(occurrence::linking).orElse(occurrence));
+            changed |= transfer.isPresent();
+        }
+        return changed ? bill.withOccurrences(linked) : bill;
+    }
+
+    /** What <i>Move later</i> would link: {@link #moveBack}'s own checks and query. */
+    private Optional<OccurrenceView.BankTransfer> transferForPaid(
+            Household household, UUID savings, OccurrenceView occurrence) {
+        UUID into = occurrence.paidFromAccountId();
+        if (occurrence.fundMoveTransactionId() != null
+                || occurrence.transactionId() == null
+                || occurrence.fundCovered() == null
+                || into == null
+                || into.equals(savings)) {
+            return Optional.empty();
+        }
+        boolean card =
+                accounts.findByIdAndHouseholdId(into, household.id())
+                        .map(Account::isCard)
+                        .orElse(true);
+        if (card) {
+            return Optional.empty();
+        }
+        LocalDate paidOn =
+                occurrence.paidDate() == null ? occurrence.dueDate() : occurrence.paidDate();
+        return firstUnownedMove(
+                household, savings, into, occurrence.fundCovered().amount(), paidOn);
+    }
+
+    /** What <i>Mark paid</i> with "Also move from Savings" would link, paid today as budgeted. */
+    private Optional<OccurrenceView.BankTransfer> transferForDue(
+            Household household, BillView bill, OccurrenceView occurrence) {
+        BillView.PaidFrom from = bill.paidFrom();
+        UUID savings = bill.saveUp().accountId();
+        if (occurrence.status() != OccurrenceStatus.DUE
+                || from == null
+                || from.card()
+                || from.archived()
+                || from.accountId().equals(savings)) {
+            return Optional.empty();
+        }
+        Optional<Bill> row = bills.findByIdAndHouseholdId(bill.id(), household.id());
+        if (row.isEmpty()) {
+            return Optional.empty();
+        }
+        BigDecimal covered =
+                figures.coveredIfPaid(
+                                row.get(),
+                                occurrence.dueDate(),
+                                occurrence.expectedAmount().amount(),
+                                household.baseCurrency())
+                        .map(Money::amount)
+                        .orElse(BigDecimal.ZERO);
+        return firstUnownedMove(household, savings, from.accountId(), covered, today());
+    }
+
+    private Optional<OccurrenceView.BankTransfer> firstUnownedMove(
+            Household household, UUID savings, UUID into, BigDecimal amount, LocalDate paidOn) {
+        if (amount.signum() <= 0) {
+            return Optional.empty();
+        }
+        return unownedMoves(household.id(), savings, into, amount, paidOn).stream()
+                .findFirst()
+                .map(
+                        leg ->
+                                new OccurrenceView.BankTransfer(
+                                        leg.id(),
+                                        leg.date(),
+                                        Money.of(amount, household.baseCurrency())));
+    }
+
     // ------------------------------------------------------------------------------- reports
 
     /**
