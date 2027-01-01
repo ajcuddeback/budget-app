@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -12,9 +13,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -22,8 +27,15 @@ import tools.jackson.databind.json.JsonMapper;
  * A debt is paid down once for one payment, however the payment reached it (#176 phase 1's security
  * review): the bank's row marking the bill, a person logging it on the debt's page, or both at the
  * same moment; and undoing one never takes back the other's.
+ *
+ * <p><b>The household's day is fixed at Saturday 26 December 2026, noon UTC</b>, the day these
+ * cases were written. They lean on the day of the month: a pull on the 2nd must be in the past, and
+ * a planned extra for the 19th's month must not be, so at real time four of them failed from the
+ * 1st to the 18th of every month (found on 1 January 2027). Members are invited at real time, then
+ * {@link #household} stops the clock, as {@code DebtPaymentAnswersBillIT} does.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@Import(ReportTestBase.ReportClock.class)
 @CoversMoneyWrites(
         value = {
             "DebtPaymentService#on(Deleting)",
@@ -40,8 +52,28 @@ class PaidDownOnceIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    /** After the 19th, before the 29th, and neither the 1st nor the 2nd. */
+    private static final Instant SATURDAY_26_DECEMBER = Instant.parse("2026-12-26T12:00:00Z");
+
+    @Autowired private ReportTestBase.MovableClock clock;
+
+    // The clock is shared with every class that imports ReportClock: each test seeds at real time,
+    // because an invitation's expiry may not come before the database's own now().
+    @BeforeEach
+    @AfterEach
+    void runAtRealTime() {
+        clock.moveTo(Instant.now());
+    }
+
+    /** A household seeded at real time, then the household's day is {@link #today}. */
+    private Household household() {
+        Household seeded = seedHousehold();
+        clock.moveTo(SATURDAY_26_DECEMBER);
+        return seeded;
+    }
+
     private static LocalDate today() {
-        return LocalDate.now(ZoneOffset.UTC);
+        return LocalDate.ofInstant(SATURDAY_26_DECEMBER, ZoneOffset.UTC);
     }
 
     private static LocalDate due() {
@@ -52,7 +84,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
     /** A car loan paid by its bill, the bill named on the bank statement "ALLY AUTO". */
     private Loan loan(boolean named) {
-        ApiClient owner = seedHousehold().owner();
+        ApiClient owner = household().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill =
                 UUID.fromString(
@@ -193,7 +225,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
     /** A loan due on the 1st, its bill and debt starting two months before {@code first}. */
     private Loan dueOnTheFirst(LocalDate first) {
-        ApiClient owner = seedHousehold().owner();
+        ApiClient owner = household().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill =
                 UUID.fromString(
@@ -441,7 +473,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
     /** A loan due on the 19th, named on the statement "ALLY AUTO". */
     private Loan dueOnTheNineteenth() {
-        home = seedHousehold();
+        home = household();
         UUID checking = createAccount(home.owner(), "Checking", null);
         return loanOnThe19th(home.owner(), checking, "Mortgage", "ALLY AUTO");
     }
@@ -996,7 +1028,7 @@ class PaidDownOnceIT extends ApiTestBase {
 
     @Test
     void m1_a_weekly_bills_first_date_in_the_payments_month_is_accepted() {
-        ApiClient owner = seedHousehold().owner();
+        ApiClient owner = household().owner();
         LocalDate lastMonth = today().minusMonths(1);
         LocalDate firstMonday =
                 lastMonth
@@ -1141,7 +1173,7 @@ class PaidDownOnceIT extends ApiTestBase {
     @Test
     void m3_a_question_months_old_is_still_asked() {
         LocalDate due = nineteenth().minusMonths(3);
-        home = seedHousehold();
+        home = household();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID bill =
                 UUID.fromString(
