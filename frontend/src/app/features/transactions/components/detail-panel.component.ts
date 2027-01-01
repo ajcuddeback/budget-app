@@ -209,6 +209,7 @@ export class DetailPanelComponent {
       !row.investment &&
       !row.envelope &&
       !row.goal &&
+      !row.savedFor &&
       !row.cardItem &&
       (this.envelopeCurrency() === '' || row.currency === this.envelopeCurrency())
     );

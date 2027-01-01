@@ -7,6 +7,7 @@ import 'package:nightjar/core/config/environment.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/core/session/last_account.dart';
 import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/accounts/presentation/account_choice.dart';
@@ -84,6 +85,32 @@ class MarkPaidSheet extends ConsumerStatefulWidget {
 class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
   final _form = GlobalKey<FormState>();
   String? _paidFrom;
+
+  /// "Also move $600 from Savings" (#212): ticked until the person unticks it.
+  bool _moveFromSavings = true;
+
+  /// The bill's savings when the payment is recorded from another account that is not a card and
+  /// the fund covers something: exactly what "Also move" offers (D10, M5). Null otherwise.
+  SaveUp? _moveAsked(List<Account> payable) {
+    final saveUp = widget.bill.saveUp;
+    if (saveUp == null) return null;
+    final chosen = payable.where((a) => a.id == _paidFromNow(payable)).firstOrNull;
+    if (chosen == null || chosen.id == saveUp.accountId || chosen.type == 'CREDIT_CARD') {
+      return null;
+    }
+    return Money.fromWire(saveUp.covered, widget.bill.currency).amount.sign > 0 ? saveUp : null;
+  }
+
+  /// The move would link the bank's transfer from savings (N8): the server found one for the bill's
+  /// own Paid from and what the fund covers, and the sheet still pays that amount from that
+  /// account. Sent the same way (`moveFromSavings`); the server links it, or records the move if
+  /// it is gone.
+  bool _linksTransfer(SaveUp saving, List<Account> payable) {
+    final transfer = widget.occurrence.bankTransferToLink;
+    if (transfer == null || _paidFromNow(payable) != widget.bill.paidFromAccountId) return false;
+    final currency = widget.bill.currency;
+    return Money.fromWire(transfer.amount, currency) == Money.fromWire(saving.covered, currency);
+  }
 
   /// The person's own choice; until then a payment already logged leaves the box unticked.
   bool? _debtChoice;
@@ -173,6 +200,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
             bankMatchToken: token,
             actualAmount: token == null ? null : _expected,
             bankRowsDeclined: _bank.declined,
+            moveFromSavings: _moveAsked(_payable) != null && _moveFromSavings,
           );
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
@@ -336,6 +364,25 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
             onChanged: (on) => setState(() => _debtChoice = on),
           ),
           if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
+          if (_moveAsked(payable) case final saving?) ...[
+            // #212: what the fund covers goes back to the account it was paid from, in this save:
+            // recorded, or the bank's transfer linked (N8).
+            CheckboxListTile(
+              value: _moveFromSavings,
+              contentPadding: EdgeInsetsDirectional.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(
+                _linksTransfer(saving, payable)
+                    ? l.bills_markPaid_linkFromSavings(saving.accountName)
+                    : l.bills_markPaid_moveFromSavings(
+                        context.money(Money.fromWire(saving.covered, widget.bill.currency)),
+                        saving.accountName,
+                      ),
+              ),
+              onChanged: busy ? null : (on) => setState(() => _moveFromSavings = on ?? false),
+            ),
+            fieldGap,
+          ],
           BankRowPicker(rows: _bank, enabled: !busy),
           FilledButton(
             onPressed: busy || !online || _bank.looking || _lookingUp ? null : _record,

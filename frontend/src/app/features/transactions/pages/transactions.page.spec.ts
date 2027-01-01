@@ -27,6 +27,7 @@ import { PlanCandidates } from '../data/plan-link.models';
 import { PlanLinkService } from '../data/plan-link.service';
 import { TransactionsService } from '../data/transactions.service';
 import { TransactionsPage } from './transactions.page';
+import { BillsService } from '../../bills/data/bills.service';
 import { stubDialogs } from '../../../testing/dialog-stub';
 
 const CURRENT: Account = {
@@ -613,6 +614,142 @@ describe('TransactionsPage', () => {
       expect(service.list.mock.calls.length).toBeGreaterThan(loads);
       expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
     });
+  });
+
+  describe('deleting a payment with a move from savings (#212)', () => {
+    const paid: Transaction = {
+      ...SHOP,
+      payeeName: 'Northbank Insurance',
+      amount: '-600.0000',
+      bill: { billId: 'b9', name: 'Car insurance', dueDate: '2026-11-15' },
+    };
+
+    /**
+     * The bills read before the delete, as the shell reads this month's on every page: whether the
+     * server offers saving up, and whether Car insurance saves up in it. Null reads none.
+     */
+    type Seen = { offered: boolean; saving: boolean } | null;
+
+    async function askToDelete(seen: Seen): Promise<ComponentFixture<TransactionsPage>> {
+      const fixture = await render({ transactions: [paid] });
+      const http = TestBed.inject(HttpTestingController);
+      if (seen) {
+        TestBed.inject(BillsService).list('2026-12', false).subscribe();
+        http
+          .expectOne((one) => one.url === '/api/bills')
+          .flush({
+            content: [
+              {
+                id: 'b9',
+                name: 'Car insurance',
+                occurrences: [],
+                ...(seen.saving ? { saveUp: { accountId: 'a2', accountName: 'Savings' } } : {}),
+              },
+            ],
+            ...(seen.offered ? { saveUpOffered: true } : {}),
+          });
+      }
+      await openEdit(fixture, 'Northbank Insurance');
+      buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+      await settle(fixture);
+      return fixture;
+    }
+
+    /** Opens the delete confirmation and answers the bill's month with this occurrence. */
+    async function confirmation(
+      occurrence: Record<string, unknown>,
+      seen: Seen = { offered: true, saving: true },
+    ): Promise<string> {
+      const fixture = await askToDelete(seen);
+      // The confirmation is open before the month answers.
+      expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).toContain(
+        'Your account balance goes back to what it was.',
+      );
+      const http = TestBed.inject(HttpTestingController);
+      const month = http.expectOne((one) => one.url === '/api/bills');
+      expect(month.request.params.get('period')).toBe('2026-11');
+      // A retired bill's payment can still have its move.
+      expect(month.request.params.get('includeInactive')).toBe('true');
+      month.flush({
+        content: [
+          {
+            id: 'b9',
+            name: 'Car insurance',
+            saveUp: { accountId: 'a2', accountName: 'Savings' },
+            occurrences: [{ dueDate: '2026-11-15', status: 'PAID', ...occurrence }],
+          },
+        ],
+      });
+      await settle(fixture);
+      return root(fixture).querySelector('app-confirm-dialog')?.textContent ?? '';
+    }
+
+    it('says the move goes too when the payment recorded it', async () => {
+      const text = await confirmation({
+        fundCovered: '600.0000',
+        fundMoveTransactionId: 't8',
+        fundMoveRecorded: true,
+      });
+      expect(text).toContain('This also removes the £600.00 move from Savings.');
+      expect(text).not.toContain('unlinks');
+    });
+
+    it('says the bank’s transfer is only unlinked when the payment linked it', async () => {
+      const text = await confirmation({
+        fundCovered: '600.0000',
+        fundMoveTransactionId: 't8',
+        fundMoveRecorded: false,
+      });
+      expect(text).toContain("This unlinks the bank's transfer from Savings.");
+      expect(text).not.toContain('removes the');
+    });
+
+    it('says the move goes too on a server a release behind, which sends no fundMoveRecorded', async () => {
+      const text = await confirmation({ fundCovered: '600.0000', fundMoveTransactionId: 't8' });
+      expect(text).toContain('This also removes the £600.00 move from Savings.');
+    });
+
+    it('says nothing more when the payment has no move', async () => {
+      const text = await confirmation({ fundCovered: '600.0000' });
+      expect(text).not.toContain('Savings');
+      expect(text).toContain('Your account balance goes back to what it was.');
+    });
+
+    it('reads the month when the server has stopped offering it but the bill still saves up', async () => {
+      const text = await confirmation(
+        { fundCovered: '600.0000', fundMoveTransactionId: 't8', fundMoveRecorded: true },
+        { offered: false, saving: true },
+      );
+      expect(text).toContain('This also removes the £600.00 move from Savings.');
+    });
+
+    it('asks nothing more of a server that does not offer saving up (a release behind)', async () => {
+      const fixture = await askToDelete({ offered: false, saving: false });
+      TestBed.inject(HttpTestingController).expectNone((one) => one.url === '/api/bills');
+      expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).toContain(
+        'Your account balance goes back to what it was.',
+      );
+    });
+
+    it('asks nothing more while no bills have been read', async () => {
+      const fixture = await askToDelete(null);
+      TestBed.inject(HttpTestingController).expectNone((one) => one.url === '/api/bills');
+      expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).not.toContain(
+        'move from',
+      );
+    });
+  });
+
+  it('reads as before when the payment moved nothing back (#212)', async () => {
+    const fixture = await render();
+    await openEdit(fixture, 'Tesco');
+    buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+    await settle(fixture);
+    // Tesco pays no bill: nothing more is read, and the confirmation reads as before.
+    TestBed.inject(HttpTestingController).expectNone((one) => one.url === '/api/bills');
+    expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).not.toContain(
+      'move from',
+    );
   });
 
   it('keeps the list and explains itself when a delete is refused', async () => {

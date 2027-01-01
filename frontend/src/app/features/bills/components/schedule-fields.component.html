@@ -59,6 +59,35 @@
     </div>
   }
 
+  @if (showsEveryMonths()) {
+    <div class="field">
+      <span class="every-months">
+        <label [attr.for]="idPrefix() + '-every-months'">{{
+          'bills.everyMonths.before' | t
+        }}</label>
+        <!-- Text, not type="number", so the control holds the string the form's other fields do;
+             the validator holds it to 2–11. -->
+        <input
+          [id]="idPrefix() + '-every-months'"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          maxlength="2"
+          autocomplete="off"
+          formControlName="everyMonths"
+          [attr.aria-describedby]="
+            idPrefix() + '-every-months-after ' + idPrefix() + '-every-months-error'
+          "
+        />
+        <span [id]="idPrefix() + '-every-months-after'">{{ 'bills.everyMonths.after' | t }}</span>
+      </span>
+      <app-field-error
+        [control]="form().controls.everyMonths"
+        [errorId]="idPrefix() + '-every-months-error'"
+      />
+    </div>
+  }
+
   @if (showsAnchorDate()) {
     <div class="field">
       <label [attr.for]="idPrefix() + '-anchor'">{{ dateLabelKey() | t }}</label>
@@ -71,7 +100,9 @@
       />
       <!-- Without an anchor, "every other Wednesday" names two different sets of Wednesdays and
            nothing says which. -->
-      <p class="field-hint" [id]="idPrefix() + '-anchor-hint'">{{ dateHintKey() | t }}</p>
+      @if (dateHintKey(); as hint) {
+        <p class="field-hint" [id]="idPrefix() + '-anchor-hint'">{{ hint | t }}</p>
+      }
       <app-field-error
         [control]="form().controls.anchorDate"
         [errorId]="idPrefix() + '-anchor-error'"
@@ -80,6 +111,6 @@
   }
 
   @if (showsNothing()) {
-    <p class="field-hint">{{ 'bills.irregularHint' | t }}</p>
+    <p class="field-hint">{{ irregularHintKey() | t }}</p>
   }
 </fieldset>

@@ -34,6 +34,7 @@ public class CheckInWriters {
     final PayeeRuleService payeeRules;
     final ChargeRuleService chargeRules;
     final PlanLinkService planLinks;
+    final com.budgetowl.bill.service.BillSaveUpService saveUps;
 
     public CheckInWriters(
             TransactionService transactions,
@@ -42,7 +43,9 @@ public class CheckInWriters {
             DebtPaymentService debtPayments,
             PayeeRuleService payeeRules,
             ChargeRuleService chargeRules,
-            PlanLinkService planLinks) {
+            PlanLinkService planLinks,
+            com.budgetowl.bill.service.BillSaveUpService saveUps) {
+        this.saveUps = saveUps;
         this.transactions = transactions;
         this.bills = bills;
         this.goals = goals;

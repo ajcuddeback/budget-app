@@ -4454,6 +4454,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_envelopes_open => 'Open envelopes';
 
   @override
+  String get bills_everyMonths_after => 'months';
+
+  @override
+  String get bills_everyMonths_before => 'Every';
+
+  @override
+  String get bills_everyMonths_firstDue => 'First due';
+
+  @override
+  String get bills_everyMonths_firstPayday => 'First payday';
+
+  @override
+  String get bills_everyMonths_invalid => 'Enter 2 to 11 months.';
+
+  @override
   String get bills_expectedAmount => 'Amount';
 
   @override
@@ -4625,6 +4640,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_income_irregularHint => 'No set date. Mark it received when it comes.';
+
+  @override
   String get bills_income_keepsLinkedNote =>
       'The linked transaction isn\'t changed. Only this paycheck\'s figure is.';
 
@@ -4771,8 +4789,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_useDeposit => 'Use a deposit already recorded';
 
   @override
-  String get bills_irregularHint =>
-      'Irregular bills have no set date. Record each payment as it happens.';
+  String get bills_irregularHint => 'No set date. Mark it paid when it comes.';
+
+  @override
+  String get bills_kind_EVERY_N_MONTHS => 'Every few months';
 
   @override
   String get bills_kind_FORTNIGHTLY => 'Every other week';
@@ -4817,6 +4837,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_markPaid => 'Mark paid';
+
+  @override
+  String bills_markPaid_linkFromSavings(String account) {
+    return 'Link the bank\'s transfer from $account';
+  }
+
+  @override
+  String bills_markPaid_moveFromSavings(String amount, String account) {
+    return 'Also move $amount from $account';
+  }
 
   @override
   String bills_markPaid_paysCard(String card) {
@@ -5089,6 +5119,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_retiredNote => 'Not listed in new months; everything recorded is kept.';
 
   @override
+  String bills_said_EVERY_N_MONTHS(String months, String date) {
+    return 'Every $months months · next $date';
+  }
+
+  @override
   String bills_said_FORTNIGHTLY(String weekday, String from) {
     return 'Every other $weekday, counting from $from';
   }
@@ -5117,7 +5152,109 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_saveUp_alreadySaved => 'Already saved';
+
+  @override
+  String bills_saveUp_behind(String amount) {
+    return '$amount behind';
+  }
+
+  @override
+  String get bills_saveUp_choose => 'Choose a savings account';
+
+  @override
+  String bills_saveUp_due(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get bills_saveUp_heading => 'Saving up';
+
+  @override
+  String get bills_saveUp_hint => 'A share counts each month, so the month it\'s due isn\'t hit.';
+
+  @override
+  String get bills_saveUp_into => 'Into';
+
+  @override
+  String get bills_saveUp_linkLater => 'Link the bank\'s transfer';
+
+  @override
+  String get bills_saveUp_linked => 'Linked the bank\'s transfer from savings.';
+
+  @override
+  String bills_saveUp_moveLater(String amount, String account) {
+    return 'Move $amount from $account';
+  }
+
+  @override
+  String get bills_saveUp_moved => 'Moved back from savings.';
+
+  @override
+  String bills_saveUp_offStays(String amount, String account) {
+    return '$amount stays in $account.';
+  }
+
+  @override
+  String bills_saveUp_paid(String month) {
+    return 'Paid · saving again from $month';
+  }
+
+  @override
+  String bills_saveUp_plan(String amount, String date) {
+    return '$amount a month until $date.';
+  }
+
+  @override
+  String bills_saveUp_row(String monthly, String saved, String target) {
+    return 'Saving $monthly/mo · $saved of $target';
+  }
+
+  @override
+  String get bills_saveUp_setAside => 'Set aside';
+
+  @override
+  String get bills_saveUp_setAsideDone => 'Set aside';
+
+  @override
+  String get bills_saveUp_switch => 'Save up for it';
+
+  @override
   String get bills_schedule => 'When it is due';
+
+  @override
+  String get bills_setAside_amount => 'Amount';
+
+  @override
+  String get bills_setAside_date => 'Date';
+
+  @override
+  String get bills_setAside_done => 'Set aside.';
+
+  @override
+  String get bills_setAside_from => 'From';
+
+  @override
+  String get bills_setAside_link => 'Link it';
+
+  @override
+  String get bills_setAside_linkIt => 'Already moved it? Link it';
+
+  @override
+  String bills_setAside_noRows(String account) {
+    return 'Nothing new in $account to link.';
+  }
+
+  @override
+  String get bills_setAside_recordIt => 'Record a new one';
+
+  @override
+  String bills_setAside_title(String name) {
+    return 'Set aside for $name';
+  }
+
+  @override
+  String get bills_setAside_which => 'Which one?';
 
   @override
   String get bills_short => 'short this month';
@@ -5312,7 +5449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bills_tab_noSetDate => 'No set date. Record it when it happens.';
+  String get bills_tab_noSetDate => 'No set date';
+
+  @override
+  String get bills_tab_notCountedUntilPaid => 'Not counted until paid';
 
   @override
   String get bills_tab_notDueHeading => 'Not due this month';
@@ -9844,6 +9984,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions, so it can\'t be deleted. Archive it instead.';
 
   @override
+  String get error_account_saves_for_a_bill =>
+      'A bill saves up in this account. Switch that off first.';
+
+  @override
   String get error_asset_already_sold => 'This is already sold. Undo the sale first.';
 
   @override
@@ -9898,11 +10042,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_bank_connections_off => 'Bank connections are turned off on this server.';
 
   @override
+  String get error_bill_fund_moved => 'Undo the move from savings first.';
+
+  @override
   String get error_bill_inactive =>
       'This bill is retired. Restore it to record anything new; what\'s recorded is kept.';
 
   @override
   String get error_bill_name_taken => 'You already have a bill with that name.';
+
+  @override
+  String get error_bill_not_saving_up => 'This bill isn\'t saving up.';
+
+  @override
+  String get error_bill_paid_from_savings => 'It was paid from savings, so nothing needs moving.';
 
   @override
   String get error_bill_paid_needs_transaction =>
@@ -10428,6 +10581,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'This household has as many rules as it can hold. Delete one first.';
 
   @override
+  String get error_save_up_limit => 'No more bills can save up.';
+
+  @override
+  String get error_save_up_pays_a_debt => 'A bill that saves up can\'t pay off a debt.';
+
+  @override
+  String get error_save_up_schedule =>
+      'This bill saves up. Switch that off to change how often it\'s due.';
+
+  @override
   String get error_scenario_change_exists => 'This item already has a change. Edit that one.';
 
   @override
@@ -10498,6 +10661,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_transaction_recorded_by_bill =>
       'A bill payment recorded this, so it can\'t also go in an envelope.';
+
+  @override
+  String get error_transaction_recorded_by_bill_bill_fund_move =>
+      'This moved a bill\'s savings back. Undo the bill\'s payment instead.';
 
   @override
   String get error_transaction_recorded_by_debt_payment =>
@@ -10577,6 +10744,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This debt is a card\'s. Set its limit on the card.';
 
   @override
+  String get error_validation_failed_link_amount => 'Link a row of exactly that amount.';
+
+  @override
+  String get error_validation_failed_link_is_spending =>
+      'That\'s spending, not money saved. Pick a transfer into savings.';
+
+  @override
+  String get error_validation_failed_more_than_unclaimed =>
+      'That\'s more than the account has free.';
+
+  @override
   String get error_validation_failed_needs_paid_from =>
       'Choose the account it was paid from first.';
 
@@ -10600,6 +10778,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only a card or a line of credit has a credit limit.';
 
   @override
+  String get error_validation_failed_not_the_move =>
+      'Pick the bank\'s transfer of that amount from savings.';
+
+  @override
   String get error_validation_failed_one_or_the_other =>
       'Add the deposit or link a transaction, not both.';
 
@@ -10621,6 +10803,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
+
+  @override
+  String get error_validation_failed_save_up_account =>
+      'Pick an open account in your currency, not a card.';
+
+  @override
+  String get error_validation_failed_save_up_schedule =>
+      'Only bills due every 2 months or more can save up.';
+
+  @override
+  String get error_validation_failed_save_up_unavailable =>
+      'This server can\'t save up for bills yet.';
+
+  @override
+  String get error_validation_failed_set_aside_month => 'Pick a date this month.';
 
   @override
   String get error_validation_failed_source_is_card =>
@@ -10993,11 +11190,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave it empty for a goal with no date, like an emergency fund.';
 
   @override
-  String get goals_field_monthly => 'Each month (optional)';
+  String get goals_field_monthly => 'Monthly amount (optional)';
 
   @override
   String get goals_field_monthlyHint =>
-      'What you plan to set aside monthly. It comes off what\'s left to spend.';
+      'Planned each month. It comes off what\'s left to spend. No money moves.';
+
+  @override
+  String goals_field_monthlyLater(String amount, String month) {
+    return '$amount from $month is planned. A new amount here replaces it.';
+  }
 
   @override
   String get goals_field_name => 'What it is for';
@@ -11039,44 +11241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_overdueTag => 'Overdue';
 
   @override
-  String get goals_plan_amount => 'Each month';
-
-  @override
-  String get goals_plan_amountHint => 'Zero pauses the goal.';
-
-  @override
   String get goals_plan_change => 'Change';
-
-  @override
-  String get goals_plan_from => 'Starting';
-
-  @override
-  String goals_plan_fromNext(String month) {
-    return 'Next month, $month';
-  }
-
-  @override
-  String goals_plan_fromThis(String month) {
-    return 'This month, $month';
-  }
-
-  @override
-  String get goals_plan_save => 'Save the plan';
-
-  @override
-  String goals_plan_saved(String month) {
-    return 'The plan is changed from $month.';
-  }
-
-  @override
-  String goals_plan_thisMonthUnchanged(String month) {
-    return '$month stays as it is. The new amount applies from the month after.';
-  }
-
-  @override
-  String goals_plan_title(String name) {
-    return 'Change the plan for $name';
-  }
 
   @override
   String get goals_previewUnavailable =>
@@ -16966,6 +17131,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactions_chip_savedFor(String name) {
+    return 'Saved for $name';
+  }
+
+  @override
   String transactions_chip_setAside(String name) {
     return 'Set aside for $name';
   }
@@ -17021,11 +17191,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_dayTotal => 'Total for the day';
 
   @override
+  String transactions_deleteAlsoMove(String amount, String account) {
+    return 'This also removes the $amount move from $account.';
+  }
+
+  @override
   String get transactions_deleteHeading => 'Delete this transaction?';
 
   @override
   String get transactions_deleteMessage =>
       'Your account balance goes back to what it was. This can\'t be undone.';
+
+  @override
+  String transactions_deleteUnlinksMove(String account) {
+    return 'This unlinks the bank\'s transfer from $account.';
+  }
 
   @override
   String get transactions_deleted => 'Transaction deleted.';

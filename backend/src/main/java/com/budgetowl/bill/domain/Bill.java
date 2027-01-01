@@ -93,6 +93,11 @@ public class Bill implements HouseholdOwned {
     @Column(name = "anchor_date")
     private LocalDate anchorDate;
 
+    /** 2–11 for {@code EVERY_N_MONTHS}, null otherwise ({@code V102}, #210). */
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    @Column(name = "every_months")
+    private Integer everyMonths;
+
     @Column(name = "amount_varies", nullable = false)
     private boolean amountVaries;
 
@@ -177,7 +182,8 @@ public class Bill implements HouseholdOwned {
                 dayOfMonth,
                 scheduleMonth,
                 dayOfWeek == null ? null : DayOfWeek.of(dayOfWeek),
-                anchorDate);
+                anchorDate,
+                everyMonths);
     }
 
     /** The first day an occurrence can fall on; empty when the bill has always applied. */
@@ -258,17 +264,26 @@ public class Bill implements HouseholdOwned {
     }
 
     /**
-     * Sets the start date. A fortnightly bill's anchor is its first payment, so its start is never
-     * before it: the later of {@code newStartDate} and the anchor.
+     * Sets the start date. A fortnightly bill's anchor is its first payment, and one every few
+     * months its first due date (#210), so its start is never before it: the later of {@code
+     * newStartDate} and the anchor.
      *
      * @param newStartDate null for none
      */
     public void startOn(LocalDate newStartDate) {
         LocalDate start = schedule == ScheduleKind.ONE_TIME ? null : newStartDate;
-        if (schedule == ScheduleKind.FORTNIGHTLY && (start == null || start.isBefore(anchorDate))) {
+        if (firstDateIsStart() && (start == null || start.isBefore(anchorDate))) {
             start = anchorDate;
         }
         this.startDate = start;
+    }
+
+    /**
+     * Whether the schedule's own first date is where the bill starts: a fortnightly bill's first
+     * payment, and the first due date of one every few months (#210).
+     */
+    public boolean firstDateIsStart() {
+        return schedule == ScheduleKind.FORTNIGHTLY || schedule == ScheduleKind.EVERY_N_MONTHS;
     }
 
     /**
@@ -348,6 +363,7 @@ public class Bill implements HouseholdOwned {
         this.scheduleMonth = recurrence.month();
         this.dayOfWeek = recurrence.dayOfWeek() == null ? null : recurrence.dayOfWeek().getValue();
         this.anchorDate = recurrence.anchorDate();
+        this.everyMonths = recurrence.everyMonths();
     }
 
     /**

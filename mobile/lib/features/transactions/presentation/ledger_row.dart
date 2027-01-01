@@ -40,6 +40,7 @@ String chipText(AppLocalizations l, RowChip chip) => switch (chip.kind) {
   ChipKind.received => l.transactions_chip_received(chip.name!),
   ChipKind.paidDebt => l.transactions_chip_paidDebt(chip.name!),
   ChipKind.setAside => l.transactions_chip_setAside(chip.name!),
+  ChipKind.savedFor => l.transactions_chip_savedFor(chip.name!),
   ChipKind.split =>
     chip.more > 0
         ? l.transactions_chip_splitMore(chip.name!, '${chip.more}')

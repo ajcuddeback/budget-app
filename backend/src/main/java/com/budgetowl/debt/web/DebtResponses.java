@@ -273,7 +273,12 @@ public final class DebtResponses {
             BigDecimal unexplained) {
 
         static BillPaymentResponse of(com.budgetowl.debt.service.OwnPayments.BillSplit split) {
-            if (split == null) {
+            // A yearly or every-few-months bill has a cadence the projection follows (#210), but
+            // no split a client can show: a phone a release behind has no words for its schedule.
+            // Left out, as it was before such a bill had a cadence.
+            if (split == null
+                    || split.kind() == com.budgetowl.common.schedule.ScheduleKind.YEARLY
+                    || split.kind() == com.budgetowl.common.schedule.ScheduleKind.EVERY_N_MONTHS) {
                 return null;
             }
             return new BillPaymentResponse(

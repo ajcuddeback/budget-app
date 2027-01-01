@@ -1,6 +1,7 @@
 package com.budgetowl.checkin.web;
 
 import com.budgetowl.checkin.domain.AnswerChoice;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -56,7 +57,22 @@ public final class CheckInRequests {
             UUID accountId,
             UUID paidFromAccountId,
             UUID transactionId,
-            Boolean requireTransaction) {
+            Boolean requireTransaction,
+            /**
+             * #212: a saving-up item's Set aside, the account the money comes from. The same as
+             * {@code accountId}; send one of them.
+             */
+            UUID fromAccountId) {
+
+        @AssertTrue(message = "send accountId or fromAccountId, not both")
+        boolean isOneAccount() {
+            return accountId == null || fromAccountId == null;
+        }
+
+        /** The account an answer names, under either name. */
+        public UUID account() {
+            return accountId != null ? accountId : fromAccountId;
+        }
 
         @Override
         public String toString() {

@@ -90,6 +90,10 @@ final class FixtureServer implements HttpClientAdapter {
   /// While set, every request fails as a server that does not answer does.
   bool noAnswer = false;
 
+  /// Holds a request until the future it returns completes: for a screen that must not wait on a
+  /// slow answer. Null, or a null future, answers at once.
+  Future<void>? Function(String method, Uri uri)? hold;
+
   /// `GET /api/net-worth/history`, **written by hand**: DemoFixtureIT has not been taught this
   /// endpoint yet (the web's UI harness keeps a shape fixture for the same reason), so unlike every
   /// other answer here it is not read back from the backend. See `net_worth_history_shape.dart`.
@@ -220,6 +224,9 @@ final class FixtureServer implements HttpClientAdapter {
         timeout: const Duration(seconds: 10),
       );
     }
+
+    final held = hold?.call(options.method, options.uri);
+    if (held != null) await held;
 
     final bytes = <int>[];
     if (requestStream != null) await requestStream.forEach(bytes.addAll);

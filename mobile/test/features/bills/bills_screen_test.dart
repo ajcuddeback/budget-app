@@ -171,8 +171,17 @@ void main() {
       ]..sort((a, b) => a.y.compareTo(b.y));
 
       // Gym's 17th and Electricity's 18th are late; then Gym's 24th, Internet's 25th, Gym's 31st.
-      expect(order.map((row) => row.name), ['Gym', 'Electricity', 'Gym', 'Internet', 'Gym']);
+      // The irregular window cleaner comes last, with no date, and is not one of the five (#210).
+      expect(order.map((row) => row.name), [
+        'Gym',
+        'Electricity',
+        'Gym',
+        'Internet',
+        'Gym',
+        'Window cleaner',
+      ]);
       expect(find.text('5 bills'), findsOneWidget);
+      expect(find.text('No set date · Not counted until paid'), findsOneWidget);
       expect(find.text('3 days late'), findsOneWidget);
       expect(find.text('2 days late'), findsOneWidget);
       expect(find.text('Every Monday · Aug 24'), findsOneWidget);
@@ -291,10 +300,9 @@ void main() {
       await revealIn(tester, find.text('Not due this month'));
       expect(find.text('Skipped'), findsOneWidget);
       expect(find.text('not counted this month'), findsOneWidget);
-      // A yearly bill with nothing in August, and an irregular one with Record a payment.
+      // A yearly bill with nothing in August. The irregular one is with the bills to pay (#210).
       expect(find.text('Car insurance'), findsOneWidget);
-      expect(find.text('No set date. Record it when it happens.'), findsOneWidget);
-      expect(find.text('Record a payment'), findsOneWidget);
+      expect(find.text('Record a payment'), findsNothing);
     });
 
     testWidgets('Coming in lists each paycheck by date, with Received on each one due', (
@@ -507,8 +515,15 @@ void main() {
     ) async {
       final shape = PlanLinkShape(answerPuts: true);
       final p = await bills(tester, state: 'forgotten', prepare: shape.on);
-      // No date to fall on, so Record a payment is the row's one action.
-      await p.tap('Record a payment');
+      // No date to fall on, so Mark paid asks for one: the row's one action, with the bills to pay.
+      await revealIn(tester, find.text('No set date · Not counted until paid'));
+      await tapVisible(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('no-date-bil-0008')),
+          matching: find.text('Mark paid'),
+        ),
+      );
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '25');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tester.tap(find.textContaining('Everyday Checking').last);

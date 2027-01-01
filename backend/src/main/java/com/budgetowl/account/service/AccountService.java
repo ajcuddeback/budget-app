@@ -17,7 +17,9 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
@@ -67,13 +69,16 @@ public class AccountService {
     private final MembershipService memberships;
     private final AccountTransactions transactions;
     private final AccountBankFeed bankFeed;
+    private final Clock clock;
 
     public AccountService(
             AccountRepository accounts,
             MembershipService memberships,
             AccountTransactions transactions,
-            AccountBankFeed bankFeed) {
+            AccountBankFeed bankFeed,
+            Clock clock) {
         this.bankFeed = bankFeed;
+        this.clock = clock;
         this.accounts = accounts;
         this.memberships = memberships;
         this.transactions = transactions;
@@ -260,6 +265,14 @@ public class AccountService {
                     "the account has transactions; archive it instead");
         }
 
+        if (accounts.keepsABillFund(accountId, householdId, thisMonthStart())) {
+            // A bill saving up keeps its money here (ADR-0093); point it at another account, or
+            // switch it off, first.
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_SAVES_FOR_A_BILL,
+                    "a bill saves up in this account; point it at another one first");
+        }
+
         if (bankFeed.isLinked(householdId, accountId)) {
             throw new ConflictException(
                     ErrorCode.ACCOUNT_BANK_LINKED, "the account is linked to a bank account");
@@ -307,12 +320,23 @@ public class AccountService {
         if (wanted.equals(account.currency())) {
             return;
         }
+        // Locked, as switching a bill's saving up on locks its savings account before the bill
+        // (ADR-0093, L3): a fund opened in this account at the same moment is seen, and one opened
+        // after waits for the new currency and is refused it (the review of 843b446d, L3).
+        accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId);
         if (transactions.existForAccount(householdId, account.id())) {
             // The stored figures do not move, so £100 would become €100 with nothing in the UI
             // admitting it happened. Refused, never applied and never a silent no-op.
             throw new ConflictException(
                     ErrorCode.ACCOUNT_CURRENCY_IMMUTABLE,
                     "the account has transactions; its currency can no longer be changed");
+        }
+        if (accounts.keepsABillFund(account.id(), householdId, thisMonthStart())) {
+            // A bill saving up keeps its money here in the household's currency (ADR-0093, D5):
+            // the fund would then be in another one. Point the bill at another account first.
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_SAVES_FOR_A_BILL,
+                    "a bill saves up in this account; its currency cannot change");
         }
         account.changeCurrencyTo(wanted);
     }
@@ -351,6 +375,13 @@ public class AccountService {
                 ? null
                 : AmountText.parse(text, currency, AmountText.Sign.POSITIVE, "creditLimit")
                         .amount();
+    }
+
+    /**
+     * The first of this month, as a bill's fund counts it (BillSaveUpService, on the same clock).
+     */
+    private LocalDate thisMonthStart() {
+        return YearMonth.now(clock).atDay(1);
     }
 
     private Account require(UUID accountId, UUID householdId) {

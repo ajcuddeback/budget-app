@@ -77,6 +77,117 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("householdId") UUID householdId, @Param("billId") UUID billId);
 
     /**
+     * What is recorded for these bills from {@code fromPeriod} on: a saving-up bill's cycles read
+     * every occurrence since its fund's first month (ADR-0093). Bounded by the 50 open funds and
+     * the per-bill occurrence cap.
+     */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId in :billIds
+              and o.period >= :fromPeriod
+            order by o.dueDate asc, o.id asc
+            """)
+    List<BillOccurrence> findForBillsSince(
+            @Param("householdId") UUID householdId,
+            @Param("billIds") Collection<UUID> billIds,
+            @Param("fromPeriod") LocalDate fromPeriod);
+
+    /**
+     * What saving-up bills' funds covered of payments dated in {@code [from, to)}, one row per
+     * category line of the payment (a split row has several), with the line's and the row's
+     * amounts: Reports take it off that month's spending in proportion (D11, N5).
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.CoveredPayment(
+                       o.id, o.billId, o.fundCovered, t.date, l.categoryId, l.amount, t.amount)
+            from BillOccurrence o, com.budgetowl.transaction.domain.Transaction t,
+                 com.budgetowl.transaction.domain.TransactionCategoryLine l
+            where o.householdId = :householdId
+              and t.householdId = :householdId
+              and l.householdId = :householdId
+              and t.id = o.transactionId
+              and l.transactionId = t.id
+              and o.fundCovered is not null
+              and o.fundCovered > 0
+              and o.status = com.budgetowl.bill.domain.OccurrenceStatus.PAID
+              and t.date >= :from and t.date < :to
+            order by o.id asc, l.id asc
+            """)
+    List<CoveredPayment> findCoveredPayments(
+            @Param("householdId") UUID householdId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /**
+     * The occurrence whose move back from savings is this row or its transfer's other leg (D10): it
+     * owns that movement (M2).
+     */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.fundMoveTransactionId in :transactionIds
+            """)
+    List<BillOccurrence> findByFundMove(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /**
+     * The bank's (or a left-behind) transfer from savings into {@code intoId} of exactly {@code
+     * amount}, dated in the window, that nothing owns: no move back, bill payment, goal
+     * contribution, debt payment, envelope entry, paycheck, cash back or investment move, on either
+     * leg (N8; the security review of 93a31058, M3). The arriving legs, oldest first.
+     */
+    @Query(
+            """
+            select t from com.budgetowl.transaction.domain.Transaction t,
+                          com.budgetowl.transaction.domain.Transaction o
+            where t.householdId = :householdId
+              and o.householdId = :householdId
+              and t.transferGroupId = o.transferGroupId
+              and t.id <> o.id
+              and t.accountId = :intoId
+              and o.accountId = :savingsId
+              and t.amount = :amount
+              and t.date between :from and :to
+              and not exists (select 1 from BillOccurrence b
+                              where b.householdId = :householdId
+                                and (b.fundMoveTransactionId = t.id
+                                     or b.fundMoveTransactionId = o.id
+                                     or b.transactionId = t.id
+                                     or b.transactionId = o.id))
+              and not exists (select 1 from com.budgetowl.goal.domain.GoalContribution c
+                              where c.householdId = :householdId
+                                and (c.transactionId = t.id or c.transactionId = o.id))
+              and not exists (select 1 from DebtPayment d
+                              where d.householdId = :householdId
+                                and (d.transactionId = t.id or d.transactionId = o.id))
+              and not exists (select 1 from EnvelopeEntry e
+                              where e.householdId = :householdId
+                                and (e.transactionId = t.id or e.transactionId = o.id))
+              and not exists (select 1 from IncomeReceipt r
+                              where r.householdId = :householdId
+                                and (r.transactionId = t.id or r.transactionId = o.id))
+              and not exists (select 1 from CardCashBack k
+                              where k.householdId = :householdId
+                                and (k.transactionId = t.id or k.transactionId = o.id))
+              and not exists (select 1 from InvestmentMove v
+                              where v.householdId = :householdId
+                                and (v.transactionId = t.id or v.transactionId = o.id))
+            order by t.date asc, t.id asc
+            """)
+    List<com.budgetowl.transaction.domain.Transaction> findUnownedMoves(
+            @Param("householdId") UUID householdId,
+            @Param("savingsId") UUID savingsId,
+            @Param("intoId") UUID intoId,
+            @Param("amount") java.math.BigDecimal amount,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /**
      * Everything recorded for one month, for every bill at once.
      *
      * <p>Batched deliberately: the Bills &amp; Income page asks about a whole month, and one query
@@ -218,6 +329,23 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             """)
     List<AutoMatchedLink> findAutoMatchedByImportBatch(
             @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
+
+    /**
+     * What these bill dates' moves back from savings are now, as values: what the database holds,
+     * never an occurrence this transaction already read ({@link FundMoveState}). An import's undo
+     * reads it before its locks and again after the bills' locks, and stops when the two differ.
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.FundMoveState(
+                       o.id, o.fundMoveTransactionId, o.fundMoveRecorded)
+            from BillOccurrence o
+            where o.householdId = :householdId
+              and o.id in :ids
+            order by o.id asc
+            """)
+    List<FundMoveState> findFundMoves(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
 
     /** The occurrence a card payment marked paid automatically, if it still stands. */
     @Query(

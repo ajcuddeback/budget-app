@@ -9,6 +9,8 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -119,6 +121,30 @@ public class RecordedTransactionGuard {
     }
 
     /**
+     * A saving-up bill's move back from savings (ADR-0093, M2) is its payment's, both legs: linking
+     * either elsewhere would count the same money twice.
+     *
+     * @throws ConflictException {@code transaction-recorded-by-bill}
+     */
+    public void requireNotFundMove(UUID householdId, UUID transactionId) {
+        List<UUID> legs = new ArrayList<>();
+        legs.add(transactionId);
+        transactions
+                .findByIdAndHouseholdId(transactionId, householdId)
+                .flatMap(row -> row.transferGroupId())
+                .ifPresent(
+                        group ->
+                                transactions
+                                        .findTransferLegs(householdId, group)
+                                        .forEach(leg -> legs.add(leg.id())));
+        if (!billOccurrences.findByFundMove(householdId, legs).isEmpty()) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "this is a bill's move back from savings; undo the payment first");
+        }
+    }
+
+    /**
      * Cash back a card earned (#148) is money in that its record owns, recorded or used from the
      * bank: linking it to a bill, a paycheck, a debt payment, a goal or an envelope would count the
      * same money twice.
@@ -126,6 +152,7 @@ public class RecordedTransactionGuard {
      * @throws ConflictException {@code transaction-already-planned}
      */
     public void requireNotCashBack(UUID householdId, UUID transactionId) {
+        requireNotFundMove(householdId, transactionId);
         if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_ALREADY_PLANNED,

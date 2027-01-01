@@ -101,7 +101,10 @@ public record TransactionView(
             UUID assetId, String name, UUID moveId, boolean contribution, boolean recorded) {}
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
-    public record GoalLink(UUID goalId, String name, UUID contributionId) {}
+    /**
+     * @param billId set when the goal is a bill's fund (ADR-0093): shown as the bill's.
+     */
+    public record GoalLink(UUID goalId, String name, UUID contributionId, UUID billId) {}
 
     /** The envelope entry a transaction fills. */
     public record EnvelopeLink(UUID envelopeId, UUID entryId, String name, YearMonth period) {}

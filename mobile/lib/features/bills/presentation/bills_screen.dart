@@ -37,6 +37,7 @@ import 'package:nightjar/features/bills/presentation/mark_paid_sheet.dart';
 import 'package:nightjar/features/bills/presentation/paycheck_sheet.dart';
 import 'package:nightjar/features/bills/presentation/record_payment_sheet.dart';
 import 'package:nightjar/features/bills/presentation/schedule_fields.dart';
+import 'package:nightjar/features/bills/presentation/set_aside_sheet.dart';
 import 'package:nightjar/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:nightjar/features/categories/data/categories.dart';
 import 'package:nightjar/features/debt/domain/planned_extra.dart';
@@ -89,6 +90,9 @@ class BillsScreen extends ConsumerStatefulWidget {
 const int _paidShown = 3;
 
 class _BillsScreenState extends ConsumerState<BillsScreen> {
+  /// The household's today, by this device's clock: what "next" means in a schedule's words.
+  CalendarDate get _today => CalendarDate.of(ref.read(clockProvider)());
+
   late YearMonth _period = currentPeriod(ref.read(clockProvider)());
   String? _notice;
   AppError? _actionError;
@@ -235,6 +239,38 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     await openSheet(context, BillHistorySheet(bill: bill));
   }
 
+  /// Whether this server offers "Save up for it" (#212). An older server never says so.
+  bool get _saveUpOffered => ref.read(billsProvider(_query)).data?.saveUpOffered ?? false;
+
+  /// *Move $600 from Savings*, later (D10, N8): a payment from another account that is not a card,
+  /// whose fund covered something, and that moved nothing back. Null for every other row. `link` is
+  /// the bank's transfer the server would link (`bankTransferToLink`): the action is then *Link the
+  /// bank's transfer*, and it links that one; null records the move.
+  ({Money amount, String account, String? link})? _moveOffer(Bill bill, BillOccurrence occurrence) {
+    final saveUp = bill.saveUp;
+    final covered = occurrence.fundCovered;
+    final paidFrom = occurrence.paidFromAccountId;
+    if (saveUp == null ||
+        covered == null ||
+        bill.money(covered).amount.sign <= 0 ||
+        occurrence.status != OccurrenceStatus.paid ||
+        occurrence.fundMoveTransactionId != null ||
+        paidFrom == null ||
+        paidFrom == saveUp.accountId ||
+        saveUp.accountArchived) {
+      return null;
+    }
+    final account = (ref.read(accountsProvider).data ?? const <Account>[])
+        .where((a) => a.id == paidFrom)
+        .firstOrNull;
+    if (account == null || account.type == 'CREDIT_CARD') return null;
+    return (
+      amount: bill.money(covered),
+      account: saveUp.accountName,
+      link: occurrence.bankTransferToLink?.transactionId,
+    );
+  }
+
   /// *Mark paid* records the payment (#115). One tap only when the bill **names its own** account
   /// to pay from (open, in the bill's currency). Otherwise it opens "How was it paid?" with the
   /// account this person last paid a bill from pre-selected, so one more tap confirms: money is
@@ -251,7 +287,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     );
     // A bill that pays a debt asks first (#127): the one-tap has nowhere to show the box, and a
     // debt a card pays is paid with Pay a card, which the sheet offers (#176, G3).
+    // A bill saving up asks too (#212): "Also move from Savings" is ticked, and one tap would
+    // decide that without showing it.
     if (bill.debtId != null ||
+        bill.saveUp != null ||
         own == null ||
         own.isEmpty ||
         bill.paidFromAccountArchived ||
@@ -364,8 +403,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final sources = income.data;
     final empty = page != null && sources != null && page.listed.isEmpty && sources.active.isEmpty;
 
-    void addBill() =>
-        _openSheet(BillSheet(categories: categories, accounts: accounts, currency: currency));
+    void addBill() => _openSheet(
+      BillSheet(
+        categories: categories,
+        accounts: accounts,
+        currency: currency,
+        saveUpOffered: _saveUpOffered,
+      ),
+    );
     void addIncome() => _openSheet(IncomeSheet(accounts: accounts, currency: currency));
 
     return Screen(
@@ -449,6 +494,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     accounts: accounts,
                     currency: currency,
                     suggestion: suggestion,
+                    saveUpOffered: _saveUpOffered,
                   ),
                 ),
                 onSeeAll: () => context.go('/more/bank'),
@@ -602,7 +648,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final due = stillToPay(shown);
     final paid = paidRows(shown);
     final skipped = skippedRows(shown);
-    final notDue = notDueBills(shown);
+    // A bill saving up is in *Saving up* instead, so it is listed once (#212).
+    final notDue = notDueDatedBills([
+      for (final bill in shown)
+        if (bill.saveUp == null) bill,
+    ]);
+    final saving = [
+      for (final bill in shown)
+        if (bill.saveUp != null) bill,
+    ];
+    final noDate = noSetDateBills(shown);
     final ended = page.ended;
     final retired = page.retired;
     final today = CalendarDate.of(ref.read(clockProvider)());
@@ -634,6 +689,26 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       );
     }
 
+    Widget noDateRow(Bill bill) => MonthRow(
+      key: ValueKey('no-date-${bill.id}'),
+      title: bill.name,
+      meta: '${l.bills_tab_noSetDate} · ${l.bills_tab_notCountedUntilPaid}',
+      below: [PayLink(url: bill.payAtUrl, host: bill.payAtHost)],
+      figure: bill.money(bill.expectedAmount).amount.sign == 0
+          ? const SizedBox.shrink()
+          : AmountText(bill.money(bill.expectedAmount)),
+      action: canWrite
+          ? RowAction(
+              label: l.bills_markPaid,
+              name: bill.name,
+              onPressed: _busy == bill.id ? null : () => _openSheet(RecordPaymentSheet(bill: bill)),
+            )
+          : null,
+      onMore: () => more(bill, null),
+      moreLabel: l.bills_tab_moreFor(bill.name),
+      busy: _busy == bill.id,
+    );
+
     Widget paidRow(BillRow row) {
       final (:bill, :occurrence) = row;
       return MonthRow(
@@ -652,6 +727,28 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         figureNote: occurrence.showsBothFigures
             ? '${l.bills_expectedLabel} ${context.money(bill.money(occurrence.expectedAmount))}'
             : null,
+        // #212: paid from another account and nothing moved back from savings yet; or the bank's
+        // transfer to link (N8).
+        action: switch (canWrite ? _moveOffer(bill, occurrence) : null) {
+          final move? => OutlinedButton(
+            onPressed: _busy == _rowId(occurrence)
+                ? null
+                : () => _run(
+                    _rowId(occurrence),
+                    bill.name,
+                    () => ref
+                        .read(billsWriterProvider)
+                        .moveFromSavings(bill.id, occurrence.dueDate, transactionId: move.link),
+                    move.link == null ? l.bills_saveUp_moved : l.bills_saveUp_linked,
+                  ),
+            child: Text(
+              move.link == null
+                  ? l.bills_saveUp_moveLater(context.money(move.amount), move.account)
+                  : l.bills_saveUp_linkLater,
+            ),
+          ),
+          null => null,
+        },
         onMore: () => more(bill, occurrence),
         moreLabel: l.bills_tab_moreFor(bill.name),
         busy: _busy == _rowId(occurrence),
@@ -714,6 +811,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             CardNote(l.bills_tab_nothingToPay(month))
           else
             ...dividedRows(context, [for (final row in due) dueRow(row)]),
+          // Irregular bills (#210): listed here so they are never out of sight, and counted in no
+          // figure until paid. Mark paid asks for the date, which brings the occurrence into being.
+          if (noDate.isNotEmpty)
+            ...dividedRows(context, [for (final bill in noDate) noDateRow(bill)]),
           // Needs you's bill questions (kind 1) about a bill still to pay, under the list: the same
           // card and answers as Needs you. The rest stay on Needs you.
           if (due.isNotEmpty)
@@ -777,19 +878,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       for (final bill in notDue)
         MonthRow(
           title: bill.name,
-          meta: hasNoSetDate(bill) ? l.bills_tab_noSetDate : scheduleSaid(l, bill.schedule, locale),
+          meta: scheduleSaid(l, bill.schedule, locale, today: today),
           below: [PayLink(url: bill.payAtUrl, host: bill.payAtHost)],
           figure: AmountText(bill.money(bill.expectedAmount)),
-          // No date to fall on, so recording against a date brings the occurrence into being.
-          action: canWrite && hasNoSetDate(bill)
-              ? RowAction(
-                  label: l.bills_recordPayment,
-                  name: bill.name,
-                  onPressed: _busy == bill.id
-                      ? null
-                      : () => _openSheet(RecordPaymentSheet(bill: bill)),
-                )
-              : null,
           onMore: () => more(bill, null),
           moreLabel: l.bills_tab_moreFor(bill.name),
           busy: _busy == bill.id,
@@ -811,8 +902,54 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       child: Text(l.common_delete, semanticsLabel: '${l.common_delete} ${bill.name}'),
     );
 
+    Widget savingRow(Bill bill) {
+      final saveUp = bill.saveUp!;
+      String money(String wire) => context.money(bill.money(wire));
+      final owed = bill.money(saveUp.toSetAside).amount.sign > 0;
+      final done = !owed && bill.money(saveUp.setAside).amount.sign > 0;
+      final next = YearMonth.of(saveUp.dueOn).shift(1);
+      final line = saveUp.paidThisCycle
+          ? l.bills_saveUp_paid(
+              intl.DateFormat.MMMM(locale).format(DateTime(next.year, next.month)),
+            )
+          : l.bills_saveUp_row(money(saveUp.monthly), money(saveUp.saved), money(saveUp.target));
+      return MonthRow(
+        key: ValueKey('saving-${bill.id}'),
+        title: bill.name,
+        meta: '$line\n${l.bills_saveUp_due(context.date(saveUp.dueOn))}',
+        chips: [
+          if (bill.money(saveUp.behind).amount.sign > 0)
+            StatusChip(tone: ChipTone.warning, label: l.bills_saveUp_behind(money(saveUp.behind))),
+          if (done) StatusChip(tone: ChipTone.positive, label: l.bills_saveUp_setAsideDone),
+        ],
+        figure: const SizedBox.shrink(),
+        // Set aside while part of this month's share is still to move and the switch is on.
+        action: canWrite && owed && saveUp.open && !saveUp.accountArchived
+            ? RowAction(
+                label: l.bills_saveUp_setAside,
+                name: bill.name,
+                onPressed: _busy == bill.id
+                    ? null
+                    : () => _openSheet(SetAsideSheet(bill: bill, saveUp: saveUp)),
+              )
+            : null,
+        onMore: () => more(bill, null),
+        moreLabel: l.bills_tab_moreFor(bill.name),
+        busy: _busy == bill.id,
+      );
+    }
+
     return [
       stillToPayCard,
+      // Saving up (#212): one short line per bill, every figure the server's.
+      if (saving.isNotEmpty)
+        SectionCard(
+          key: const ValueKey('saving-up'),
+          children: [
+            SectionHead(title: l.bills_saveUp_heading),
+            ...dividedRows(context, [for (final bill in saving) savingRow(bill)]),
+          ],
+        ),
       if (notDueRows.isNotEmpty || ended.isNotEmpty || retired.isNotEmpty)
         SectionCard(
           children: [
@@ -825,7 +962,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 quietRow(
                   bill,
                   [
-                    scheduleSaid(l, bill.schedule, locale),
+                    scheduleSaid(l, bill.schedule, locale, today: _today),
                     if (bill.endDate != null) l.bills_endedLine(context.date(bill.endDate!)),
                   ],
                   [
@@ -840,6 +977,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                                   categories: categories,
                                   accounts: accounts,
                                   currency: bill.currency,
+                                  saveUpOffered: _saveUpOffered,
                                 ),
                               ),
                         child: Text(l.common_edit, semanticsLabel: '${l.common_edit} ${bill.name}'),
@@ -856,7 +994,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 quietRow(
                   bill,
                   [
-                    scheduleSaid(l, bill.schedule, locale),
+                    scheduleSaid(l, bill.schedule, locale, today: _today),
                     if (bill.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
                   ],
                   [
@@ -983,7 +1121,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               for (final source in quiet)
                 MonthRow(
                   title: incomeLabel(context, source),
-                  meta: scheduleSaid(l, source.schedule, locale),
+                  meta: scheduleSaid(l, source.schedule, locale, today: _today),
                   figure: AmountText(Money.fromWire(source.amount, source.currency)),
                   onMore: () => more(source, null),
                   moreLabel: l.bills_tab_moreFor(incomeLabel(context, source)),
@@ -1001,7 +1139,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   title: incomeLabel(context, source),
                   muted: true,
                   meta: [
-                    scheduleSaid(l, source.schedule, locale),
+                    scheduleSaid(l, source.schedule, locale, today: _today),
                     // Its paychecks up to here still count, so a past month reads as it was.
                     if (source.endDate != null)
                       l.bills_income_endedOn(context.date(source.endDate!)),
@@ -1049,7 +1187,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     }
     // "Every Friday" for a weekly bill; the kind alone otherwise, as the date says the rest.
     final schedule = bill.schedule.kind == ScheduleKind.weekly
-        ? scheduleSaid(l, bill.schedule, context.localeName)
+        ? scheduleSaid(l, bill.schedule, context.localeName, today: _today)
         : context.message(bill.schedule.kind.messageKey);
     return l.bills_tab_dueWhen(schedule, _when(context, occurrence.dueDate, today));
   }
@@ -1114,7 +1252,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final o = occurrence;
     final picker = ref.read(planLinkSupportProvider).billPicker;
     final facts = <String>[
-      scheduleSaid(l, bill.schedule, locale),
+      scheduleSaid(l, bill.schedule, locale, today: _today),
       if (bill.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       if (o != null) ...[
         // A figure somebody asserted is never shown as one the app inferred.
@@ -1251,6 +1389,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             categories: categories,
             accounts: accounts,
             currency: bill.currency,
+            saveUpOffered: _saveUpOffered,
           ),
         );
       case _Do.recordPayment:
@@ -1337,7 +1476,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       if (paycheck != null) '${l.bills_income_plannedLabel} ${money(paycheck.plannedAmount)}',
       if (paycheck?.receivedAmount case final received?)
         '${l.bills_income_receivedLabel} ${money(received)}',
-      scheduleSaid(l, source.schedule, locale),
+      scheduleSaid(l, source.schedule, locale, today: _today),
       if (source.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       // A fortnightly wage lands two or three times: that is the month the household has.
       if (source.dates.length == 1)

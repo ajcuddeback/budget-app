@@ -160,4 +160,30 @@ class BillTest {
         assertThat(once.endDate()).isEmpty();
         assertThat(once.datesIn(YearMonth.of(2099, 5))).containsExactly(LocalDate.of(2099, 5, 10));
     }
+
+    @Test
+    void aBillEveryThreeMonthsFallsOnlyInItsMonthsBetweenItsStartAndEndDates() {
+        Bill water =
+                bill(
+                        household(),
+                        "120.00",
+                        Recurrence.everyFewMonths(3, LocalDate.of(2099, 1, 31)));
+
+        assertThat(water.recurrence().everyMonths()).isEqualTo(3);
+        assertThat(water.recurrence().anchorDate()).isEqualTo(LocalDate.of(2099, 1, 31));
+        assertThat(water.datesIn(YearMonth.of(2099, 4))).containsExactly(LocalDate.of(2099, 4, 30));
+
+        // A start after the first due date hides the dates before it; an end hides those after.
+        water.startOn(LocalDate.of(2099, 2, 1));
+        water.endOn(LocalDate.of(2099, 7, 30));
+        assertThat(water.datesIn(YearMonth.of(2099, 1))).isEmpty();
+        assertThat(water.datesIn(YearMonth.of(2099, 4))).containsExactly(LocalDate.of(2099, 4, 30));
+        assertThat(water.datesIn(YearMonth.of(2099, 7))).as("the 31st is after the end").isEmpty();
+        assertThat(water.datesIn(YearMonth.of(2099, 10))).isEmpty();
+
+        // Moved back to monthly, the count goes with the old schedule.
+        water.rescheduleTo(Recurrence.monthly(5));
+        assertThat(water.recurrence().everyMonths()).isNull();
+        assertThat(water.recurrence().anchorDate()).isNull();
+    }
 }

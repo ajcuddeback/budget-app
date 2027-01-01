@@ -30,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @CoversMoneyWrites(
-        value = {"GoalService#removeContribution"},
+        value = {"GoalService#removeContribution(UUID, UUID, UUID)"},
         writers = {com.budgetowl.goal.service.GoalService.class})
 class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 

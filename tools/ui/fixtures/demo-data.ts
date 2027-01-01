@@ -2924,3 +2924,66 @@ export const DEMO_NOTIFICATION_SETTINGS = {
   retryAfter: null as string | null,
   version: 0,
 };
+
+/**
+ * "Save up for a bill" (#212): Car insurance, $480 a year due 30 April, saving into Emergency Fund
+ * since the start of its cycle. $120 is saved; August's $40 share is still to set aside, so nine
+ * months at $40 reach $480 by April. Invented figures, shaped as `SaveUpResponse` sends them.
+ */
+export const DEMO_SAVE_UP = {
+  billId: 'bil-0007',
+  saveUp: {
+    accountId: 'acc-0002',
+    accountName: 'Emergency Fund',
+    accountArchived: false,
+    monthly: '40.0000',
+    setAside: '0.0000',
+    toSetAside: '40.0000',
+    saved: '120.0000',
+    target: '480.0000',
+    dueOn: '2027-04-30',
+    behind: '0.0000',
+    paidThisCycle: false,
+    dueThisMonth: false,
+    counts: '40.0000',
+    covered: '120.0000',
+    open: true,
+  },
+} as const;
+
+/**
+ * Car insurance in the month it is due (#212, N8): the same bill, due 30 August 2026 this time,
+ * its $480 saved in Emergency Fund and paid from Everyday Checking. `bankTransferToLink` is the
+ * bank's transfer of $480 from Emergency Fund into Everyday Checking on 19 August, which the move
+ * back links rather than records. `paid` is the date paid on 18 August with nothing moved yet.
+ * Invented figures, shaped as the server sends them.
+ */
+export const DEMO_SAVE_UP_DUE = {
+  billId: 'bil-0007',
+  dueDate: '2026-08-30',
+  schedule: { kind: 'YEARLY', dayOfMonth: 30, month: 8, dayOfWeek: null, anchorDate: null },
+  paidFromAccountId: 'acc-0001',
+  paidFromAccountName: 'Everyday Checking',
+  saveUp: {
+    ...DEMO_SAVE_UP.saveUp,
+    setAside: '40.0000',
+    toSetAside: '0.0000',
+    saved: '480.0000',
+    dueOn: '2026-08-30',
+    dueThisMonth: true,
+    covered: '480.0000',
+  },
+  bankTransferToLink: { transactionId: 'txn-0096', date: '2026-08-19', amount: '480.0000' },
+  paid: {
+    status: 'PAID',
+    actualAmount: '480.0000',
+    paidDate: '2026-08-18',
+    transactionId: 'txn-0095',
+    paidFromAccountId: 'acc-0001',
+    paidFromAccountName: 'Everyday Checking',
+    recordedTransaction: true,
+    recorded: true,
+    version: 1,
+    fundCovered: '480.0000',
+  },
+} as const;

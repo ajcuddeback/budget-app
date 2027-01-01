@@ -21,6 +21,7 @@ final class ScheduleForm {
     this.month,
     this.dayOfWeek,
     this.anchorDate,
+    this.everyMonths,
   });
 
   /// The server's schedule, for an edit.
@@ -30,6 +31,7 @@ final class ScheduleForm {
     month: schedule.month,
     dayOfWeek: schedule.dayOfWeek,
     anchorDate: schedule.anchorDate,
+    everyMonths: schedule.everyMonths,
   );
 
   final ScheduleKind kind;
@@ -37,6 +39,9 @@ final class ScheduleForm {
   final int? month;
   final DayOfWeek? dayOfWeek;
   final CalendarDate? anchorDate;
+
+  /// Every few months: how many (#210). Null for every other kind.
+  final int? everyMonths;
 
   /// The same form pointed at [next], with **the parameters [next] does not use cleared**: a weekly
   /// bill does not have a day of the month that is merely hidden.
@@ -46,6 +51,10 @@ final class ScheduleForm {
     month: next.parameters.contains(ScheduleParameter.month) ? month : null,
     dayOfWeek: next.parameters.contains(ScheduleParameter.dayOfWeek) ? dayOfWeek : null,
     anchorDate: next.parameters.contains(ScheduleParameter.anchorDate) ? anchorDate : null,
+    // A quarter to start from, so the row reads "Every 3 months" the moment it is chosen.
+    everyMonths: next.parameters.contains(ScheduleParameter.everyMonths)
+        ? everyMonths ?? everyMonthsDefault
+        : null,
   );
 
   ScheduleForm copyWith({
@@ -53,12 +62,14 @@ final class ScheduleForm {
     int? Function()? month,
     DayOfWeek? Function()? dayOfWeek,
     CalendarDate? Function()? anchorDate,
+    int? Function()? everyMonths,
   }) => ScheduleForm(
     kind: kind,
     dayOfMonth: dayOfMonth == null ? this.dayOfMonth : dayOfMonth(),
     month: month == null ? this.month : month(),
     dayOfWeek: dayOfWeek == null ? this.dayOfWeek : dayOfWeek(),
     anchorDate: anchorDate == null ? this.anchorDate : anchorDate(),
+    everyMonths: everyMonths == null ? this.everyMonths : everyMonths(),
   );
 
   /// The parameters the kind needs and the form does not have yet. Empty when it can be sent.
@@ -69,6 +80,8 @@ final class ScheduleForm {
         ScheduleParameter.month => month == null,
         ScheduleParameter.dayOfWeek => dayOfWeek == null,
         ScheduleParameter.anchorDate => anchorDate == null,
+        ScheduleParameter.everyMonths =>
+          everyMonths == null || everyMonths! < everyMonthsMin || everyMonths! > everyMonthsMax,
       })
         p,
   };
@@ -87,16 +100,23 @@ Map<String, Object?> scheduleBody(ScheduleForm form) {
       'dayOfWeek': form.dayOfWeek!.wire,
     if (uses.contains(ScheduleParameter.anchorDate) && form.anchorDate != null)
       'anchorDate': form.anchorDate!.iso,
+    if (uses.contains(ScheduleParameter.everyMonths) && form.everyMonths != null)
+      'everyMonths': form.everyMonths,
   };
 }
 
 /// Whether [body] says the same schedule the server already has.
+///
+/// A schedule this phone cannot read, left as it was, is the same: the form keeps it and the edit
+/// sends no schedule, so a newer server's kind survives an edit of the name or amount.
 bool sameSchedule(Schedule schedule, Map<String, Object?> body) =>
+    (schedule.kind == ScheduleKind.unknown && body['kind'] == ScheduleKind.unknown.wire) ||
     schedule.kind.wire == body['kind'] &&
-    schedule.dayOfMonth == body['dayOfMonth'] &&
-    schedule.month == body['month'] &&
-    schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
-    schedule.anchorDate?.iso == body['anchorDate'];
+        schedule.dayOfMonth == body['dayOfMonth'] &&
+        schedule.month == body['month'] &&
+        schedule.dayOfWeek?.wire == body['dayOfWeek'] &&
+        schedule.anchorDate?.iso == body['anchorDate'] &&
+        schedule.everyMonths == body['everyMonths'];
 
 /// What the bill sheet holds. Amounts are the text typed, already checked.
 final class BillForm {
@@ -113,7 +133,12 @@ final class BillForm {
     this.debt,
     this.payUrl = '',
     this.effectiveFrom,
+    this.saveUp,
   });
+
+  /// "Save up for it" (#212), or null when the sheet did not offer it: nothing is sent then, as
+  /// before. Switched off, it is [BillSaveUpForm.off].
+  final BillSaveUpForm? saveUp;
 
   /// "Ends on" (#85): nothing falls after it. Null for none. Never sent for a one-time item,
   /// whose date is its end.
@@ -148,7 +173,34 @@ final class BillForm {
   final CalendarDate? startDate;
 
   bool get startsOnItsOwn =>
-      schedule.kind != ScheduleKind.fortnightly && schedule.kind != ScheduleKind.oneTime;
+      !schedule.kind.firstDateIsStart && schedule.kind != ScheduleKind.oneTime;
+}
+
+/// "Save up for it" (#212): whether it is on, the savings account, and what is already saved.
+final class BillSaveUpForm {
+  const BillSaveUpForm({required this.on, this.accountId, this.alreadySaved = ''});
+
+  static const off = BillSaveUpForm(on: false);
+
+  final bool on;
+  final String? accountId;
+
+  /// Unsigned, as typed; `''` or zero sends nothing.
+  final String alreadySaved;
+}
+
+/// The `saveUp` body the form asks for, or null when it is off or the schedule no longer allows it.
+Map<String, Object?>? saveUpBody(BillForm form) {
+  final saveUp = form.saveUp;
+  final account = saveUp?.accountId;
+  if (saveUp == null || !saveUp.on || account == null || account.isEmpty) return null;
+  final schedule = form.schedule;
+  if (!saveUpAllowed(schedule.kind, hasDate: schedule.anchorDate != null)) return null;
+  final already = saveUp.alreadySaved.trim();
+  return {
+    'accountId': account,
+    if (already.isNotEmpty && !RegExp(r'^0+(\.0+)?$').hasMatch(already)) 'alreadySaved': already,
+  };
 }
 
 /// "This bill pays off a debt": link one by [debtId], or create one from the bill with the type,
@@ -204,6 +256,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   if (form.debt != null) 'paysOffDebt': form.debt!.body,
   if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
+  'saveUp': ?saveUpBody(form),
 };
 
 /// `PATCH /api/bills/{id}`: the version and only what changed.
@@ -238,6 +291,17 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   // Only for a bill that pays off no debt yet: a linked one names its debt instead.
   if (form.debt != null && original.debtId == null) patch['paysOffDebt'] = form.debt!.body;
+  // "Save up for it" (#212), three-way: only when it changed. Off, or a schedule that no longer
+  // allows it, sends null in the same edit, which the server asks for (M6).
+  if (form.saveUp != null) {
+    final saving = original.saveUp?.open ?? false;
+    final wanted = saveUpBody(form);
+    if (wanted != null && (!saving || wanted['accountId'] != original.saveUp?.accountId)) {
+      patch['saveUp'] = wanted;
+    } else if (wanted == null && saving) {
+      patch['saveUp'] = null;
+    }
+  }
   // "From when?" travels only with a change to a dated field: a stale date left in a hidden
   // control must never reach the body, because the server answers 400 to one with nothing to date.
   if (billPatchChangesAmount(patch) && form.effectiveFrom != null) {
@@ -278,6 +342,11 @@ final class IncomeForm {
   final CalendarDate? effectiveFrom;
   final ScheduleForm schedule;
   final String? accountId;
+
+  /// "Starts on". A one-time source's date is its own start, and one every few months starts on
+  /// its first payday (#210), so neither sends one.
+  bool get startsOnItsOwn =>
+      schedule.kind != ScheduleKind.oneTime && schedule.kind != ScheduleKind.everyNMonths;
 }
 
 /// The pay terms, wholesale: `FIXED` with its amount, or `HOURLY` with its rate and hours.
@@ -305,8 +374,7 @@ Map<String, Object?> createIncomeBody(IncomeForm form) => {
   'schedule': scheduleBody(form.schedule),
   if (form.accountId != null) 'accountId': form.accountId,
   // A one-time source's date is its own start: the server ignores a start date, so none is sent.
-  if (form.startDate != null && form.schedule.kind != ScheduleKind.oneTime)
-    'startDate': form.startDate!.iso,
+  if (form.startDate != null && form.startsOnItsOwn) 'startDate': form.startDate!.iso,
 };
 
 /// [today] is the phone's own date: "from the next paycheck" is from today, and the server would
@@ -320,7 +388,7 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
     patch.addAll(payTermsBody(form));
     patch['effectiveFrom'] = (form.effectiveFrom ?? today).iso;
   }
-  if (form.schedule.kind != ScheduleKind.oneTime && form.startDate != original.startDate) {
+  if (form.startsOnItsOwn && form.startDate != original.startDate) {
     patch['startDate'] = form.startDate?.iso;
   }
   final schedule = scheduleBody(form.schedule);
@@ -406,6 +474,8 @@ Map<String, Object?> markPaidBody(
   String? bankMatchToken,
   String? actualAmount,
   bool bankRowsDeclined = false,
+  // "Also move $600 from Savings" (#212): sent only when shown and left ticked.
+  bool moveFromSavings = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
   if (bankRowsDeclined) 'bankRowsDeclined': true,
@@ -415,6 +485,34 @@ Map<String, Object?> markPaidBody(
   'paidFromAccountId': paidFromAccountId,
   'requireTransaction': true,
   if (recordDebtPayment) 'recordDebtPayment': true,
+  if (moveFromSavings) 'moveFromSavings': true,
+};
+
+/// `POST /api/bills/{id}/occurrences/{date}/move-from-savings` (#212): `{}` records the move (or
+/// the server links the bank's transfer it finds); `{transactionId}` links that transfer, the one
+/// the read offered (N8), or is refused (`not-the-move`) rather than recording a second move.
+Map<String, Object?> moveFromSavingsBody([String? transactionId]) => {
+  'transactionId': ?transactionId,
+};
+
+/// `POST /api/bills/{id}/set-asides` (#212): record a transfer of [amount] from [fromAccountId].
+Map<String, Object?> setAsideBody(
+  CalendarDate today, {
+  required CalendarDate date,
+  required String amount,
+  required String fromAccountId,
+}) => {
+  'date': date.iso,
+  'amount': amount.trim(),
+  'fromAccountId': fromAccountId,
+  'today': today.iso,
+};
+
+/// The same, linking the bank's money-in row in the savings account instead (D9).
+Map<String, Object?> setAsideLinkBody(CalendarDate today, String transactionId) => {
+  'date': today.iso,
+  'transactionId': transactionId,
+  'today': today.iso,
 };
 
 /// "Use a transaction already recorded": the transaction alone. Its amount and date are the

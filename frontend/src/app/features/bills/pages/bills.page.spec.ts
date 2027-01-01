@@ -40,6 +40,7 @@ import {
   PeriodSummary,
 } from '../data/bills.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
+import { Transaction } from '../../transactions/data/transaction.models';
 import { RecordedCandidates, TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
@@ -279,6 +280,8 @@ describe('BillsPage', () => {
     dismissSuggestion: vi.fn(),
     undismissSuggestion: vi.fn(),
     linkSuggestion: vi.fn(),
+    setAside: vi.fn(),
+    moveFromSavings: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -329,7 +332,7 @@ describe('BillsPage', () => {
       /** "Looks like a bill"; none by default. `'fails'` is a server a release behind (404). */
       suggestions?: readonly BillSuggestion[] | 'fails';
       /** The bills response's own figures, over the defaults. */
-      billTotals?: Partial<Pick<BillsPage, 'total' | 'outstanding' | 'overdue'>>;
+      billTotals?: Partial<Pick<BillsPage, 'total' | 'outstanding' | 'overdue' | 'saveUpOffered'>>;
       /** The month's reads that answer 500, each failing its own section. */
       fails?: readonly ('bills' | 'income' | 'summary')[];
     } = {},
@@ -2436,12 +2439,14 @@ describe('BillsPage', () => {
 
       const notDue = section(fixture, 'not-due-heading');
       expect(notDue?.querySelector('h2')?.textContent).toContain('Not due this month');
-      expect(titles(notDue)).toEqual(['Car tax', 'Vet']);
+      expect(titles(notDue)).toEqual(['Car tax']);
       expect(notDue?.textContent).toContain('Every year on 30 April');
-      expect(notDue?.textContent).toContain('No set date. Record it when it happens.');
-      expect(buttonNamedOrNull(notDue!, /Record a payment/)).not.toBeNull();
-      // Neither is a row to pay.
-      expect(titles(section(fixture, 'due-heading'))).toEqual(['Rent']);
+      // An irregular bill is listed with the bills to pay, so it is never out of sight (#210).
+      const toPay = section(fixture, 'due-heading');
+      expect(titles(toPay)).toEqual(['Rent']);
+      const noDate = toPay?.querySelector<HTMLElement>('[data-testid="no-date-bills"]') ?? null;
+      expect(noDate?.querySelector('.row-title')?.textContent?.trim()).toBe('Vet');
+      expect(noDate?.textContent).toContain('No set date · Not counted until paid');
     });
 
     it('lists a skipped occurrence under Not due, chipped Skipped, and not under Paid', async () => {
@@ -2653,19 +2658,47 @@ describe('BillsPage', () => {
   it('lists an irregular bill that has no occurrence, and explains why', async () => {
     const fixture = await render({ bills: [VET] });
 
-    // A bill nobody can predict is still a bill they want listed.
-    expect(text(fixture)).toContain('Vet');
-    expect(text(fixture)).toContain('no set date');
+    // A bill nobody can predict is still a bill they want listed, with the bills to pay (#210).
+    const toPay = root(fixture).querySelector('[data-testid="no-date-bills"]');
+    expect(toPay?.textContent).toContain('Vet');
+    expect(toPay?.textContent).toContain('No set date · Not counted until paid');
     expect(occurrenceRows(fixture)).toHaveLength(0);
-    // Recording against a date is what brings its occurrence into being.
-    expect(buttonNamedOrNull(root(fixture), /Record a payment/)).not.toBeNull();
+    // Not a row the month counts: nothing to pay, and no count beside the heading.
+    expect(text(fixture)).not.toContain('1 bill');
+    // Marking it paid on the date chosen is what brings its occurrence into being.
+    expect(buttonNamedOrNull(toPay as HTMLElement, /Mark paid/)).not.toBeNull();
+    expect(root(fixture).querySelector('section[aria-labelledby="not-due-heading"]')).toBeNull();
+  });
+
+  it('lists an irregular bill paid this month under Paid and no longer with the bills to pay', async () => {
+    const fixture = await render({
+      bills: [
+        {
+          ...VET,
+          occurrences: [
+            due({
+              billId: VET.id,
+              dueDate: '2026-08-09',
+              status: 'PAID',
+              actualAmount: '96.4000',
+              paidDate: '2026-08-09',
+              recorded: true,
+            }),
+          ],
+        },
+      ],
+    });
+
+    const paid = root(fixture).querySelector('section[aria-labelledby="paid-heading"]');
+    expect(paid?.textContent).toContain('Vet');
+    expect(root(fixture).querySelector('[data-testid="no-date-bills"]')).toBeNull();
   });
 
   it('records an irregular payment against the date somebody chose', async () => {
     const fixture = await render({ bills: [VET], accounts: [CURRENT] });
     bills.record.mockReturnValue(of(due({ billId: 'b3', dueDate: '2026-08-09' })));
 
-    buttonNamed(root(fixture), /Record a payment/).click();
+    buttonNamed(root(fixture), /Mark paid/).click();
     await settle(fixture);
 
     const dueDate = root(fixture).querySelector<HTMLInputElement>('#record-due-date')!;
@@ -4008,6 +4041,341 @@ describe('BillsPage', () => {
 
       expect(card(fixture)?.textContent).toContain('NETFLIX.COM');
       expect(buttonNamedOrNull(card(fixture)!, /Add it|Already have it|Not a bill/)).toBeNull();
+    });
+  });
+
+  // ------------------------------------------------------------ Save up for a bill (#212)
+
+  describe('saving up for a bill (#212)', () => {
+    const SAVINGS: Account = { ...CURRENT, id: 'a2', name: 'Savings', type: 'SAVINGS' };
+    const CARD: Account = { ...CURRENT, id: 'a3', name: 'Visa', type: 'CREDIT_CARD' };
+    const SIX_MONTHS: Schedule = {
+      kind: 'EVERY_N_MONTHS',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: '2026-12-15',
+      everyMonths: 6,
+    };
+    const SAVING = {
+      accountId: 'a2',
+      accountName: 'Savings',
+      accountArchived: false,
+      monthly: '100.0000',
+      setAside: '0.0000',
+      toSetAside: '100.0000',
+      saved: '300.0000',
+      target: '600.0000',
+      dueOn: '2026-12-15',
+      behind: '0.0000',
+      paidThisCycle: false,
+      dueThisMonth: false,
+      counts: '100.0000',
+      covered: '300.0000',
+      open: true,
+    };
+    const INSURANCE: Bill = {
+      ...RENT,
+      ...REMEMBERED,
+      id: 'b9',
+      name: 'Car insurance',
+      expectedAmount: '600.0000',
+      schedule: SIX_MONTHS,
+      occurrences: [],
+      saveUp: SAVING,
+    };
+
+    const savingCard = (fixture: ComponentFixture<BillsPageComponent>) =>
+      root(fixture).querySelector<HTMLElement>('[data-testid="saving-up"]');
+
+    it('reads exactly as before on an older server: no card, no switch', async () => {
+      const older: Bill = { ...INSURANCE };
+      delete older.saveUp;
+      const fixture = await render({ bills: [older], accounts: [CURRENT, SAVINGS] });
+
+      expect(savingCard(fixture)).toBeNull();
+      expect(text(fixture)).not.toContain('Saving up');
+      buttonNamed(root(fixture), /Add a bill/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('#bill-save-up')).toBeNull();
+    });
+
+    it('lists the bill once, in Saving up, with one short line and Set aside', async () => {
+      const fixture = await render({ bills: [INSURANCE], accounts: [CURRENT, SAVINGS] });
+
+      const card = savingCard(fixture)!;
+      expect(card.textContent).toContain('Car insurance');
+      expect(card.textContent).toContain('Saving £100.00/mo · £300.00 of £600.00');
+      expect(card.textContent).toContain('Due 15 Dec 2026');
+      expect(buttonNamed(card, /Set aside/)).toBeTruthy();
+      // Not listed a second time under Not due this month.
+      const notDue = root(fixture).querySelector('[aria-labelledby="not-due-heading"]');
+      expect(notDue?.textContent ?? '').not.toContain('Car insurance');
+    });
+
+    it('says when it is behind, and shows Set aside done once the share is moved', async () => {
+      const behind = await render({
+        bills: [{ ...INSURANCE, saveUp: { ...SAVING, behind: '45.0000' } }],
+        accounts: [CURRENT, SAVINGS],
+      });
+      expect(savingCard(behind)!.textContent).toContain('£45.00 behind');
+
+      const done = await render({
+        bills: [{ ...INSURANCE, saveUp: { ...SAVING, setAside: '100.0000', toSetAside: '0' } }],
+        accounts: [CURRENT, SAVINGS],
+      });
+      const card = savingCard(done)!;
+      expect(buttonNamedOrNull(card, /Set aside/)).toBeNull();
+      expect(card.querySelector('app-chip')?.textContent).toContain('Set aside');
+    });
+
+    it('reads Paid · saving again from the month after, once this cycle is paid', async () => {
+      const fixture = await render({
+        bills: [{ ...INSURANCE, saveUp: { ...SAVING, paidThisCycle: true, toSetAside: '0' } }],
+        accounts: [CURRENT, SAVINGS],
+      });
+      expect(savingCard(fixture)!.textContent).toContain('Paid · saving again from January');
+    });
+
+    it('sets this month’s share aside from the bill’s own account', async () => {
+      const fixture = await render({ bills: [INSURANCE], accounts: [CURRENT, SAVINGS, CARD] });
+      bills.setAside.mockReturnValue(of({ id: 's1' }));
+      buttonNamed(savingCard(fixture)!, /Set aside/).click();
+      await settle(fixture);
+
+      const amount = root(fixture).querySelector<HTMLInputElement>('#set-aside-amount')!;
+      expect(amount.value).toBe('100');
+      const from = Array.from(
+        root(fixture).querySelectorAll<HTMLOptionElement>('#set-aside-from option'),
+      ).map((option) => option.textContent?.trim());
+      // Never a card.
+      expect(from).toEqual(['Current', 'Savings']);
+      root(fixture)
+        .querySelector<HTMLFormElement>('app-set-aside-dialog form')!
+        .dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(bills.setAside).toHaveBeenCalledWith(
+        'b9',
+        expect.objectContaining({ amount: '100', fromAccountId: 'a1' }),
+      );
+      expect(text(fixture)).toContain('Set aside.');
+    });
+
+    it('offers a viewer every figure and no Set aside', async () => {
+      const fixture = await render({
+        role: 'VIEWER',
+        bills: [INSURANCE],
+        accounts: [CURRENT, SAVINGS],
+      });
+      expect(savingCard(fixture)!.textContent).toContain('£300.00 of £600.00');
+      expect(buttonNamedOrNull(savingCard(fixture)!, /Set aside/)).toBeNull();
+    });
+
+    it('offers Link it only money that came into Savings, never a row of zero', async () => {
+      const fixture = await render({ bills: [INSURANCE], accounts: [CURRENT, SAVINGS] });
+      buttonNamed(savingCard(fixture)!, /Set aside/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('app-set-aside-dialog')!, /Link it/).click();
+      await settle(fixture);
+
+      const row = (id: string, payeeName: string, amount: string): Transaction => ({
+        id,
+        accountId: 'a2',
+        accountName: 'Savings',
+        date: '2026-08-10',
+        amount,
+        currency: 'GBP',
+        payeeId: null,
+        payeeName,
+        categoryId: null,
+        categoryParentName: null,
+        categoryName: null,
+        note: null,
+        status: 'CLEARED',
+        transfer: true,
+        transferGroupId: `g-${id}`,
+        createdAt: '2026-08-10T09:00:00Z',
+        updatedAt: '2026-08-10T09:00:00Z',
+        version: 0,
+      });
+      const ledger = TestBed.inject(HttpTestingController).expectOne(
+        (one) => one.url === '/api/transactions',
+      );
+      expect(ledger.request.params.get('accountId')).toBe('a2');
+      ledger.flush({
+        content: [
+          row('t1', 'Transfer from Current', '100.0000'),
+          row('t2', 'Nothing at all', '0.0000'),
+          row('t3', 'Transfer to Current', '-50.0000'),
+        ],
+        page: 0,
+        size: 50,
+        totalElements: 3,
+        totalPages: 1,
+      });
+      await settle(fixture);
+
+      const offered = Array.from(
+        root(fixture).querySelectorAll<HTMLInputElement>('input[name="set-aside-row"]'),
+      ).map((radio) => radio.value);
+      expect(offered).toEqual(['t1']);
+    });
+
+    it('asks on Mark paid, with Also move what the fund covers, ticked', async () => {
+      const dueNow: Bill = {
+        ...INSURANCE,
+        occurrences: [due({ billId: 'b9', dueDate: '2026-08-15', expectedAmount: '600.0000' })],
+        saveUp: { ...SAVING, dueThisMonth: true, covered: '500.0000' },
+      };
+      const fixture = await render({ bills: [dueNow], accounts: [CURRENT, SAVINGS] });
+      bills.record.mockReturnValue(of(due({ billId: 'b9', status: 'PAID' })));
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+
+      const move = root(fixture).querySelector<HTMLInputElement>('#mark-paid-move')!;
+      expect(move.checked).toBe(true);
+      expect(move.closest('label')?.textContent).toContain('Also move £500.00 from Savings');
+      root(fixture)
+        .querySelector<HTMLFormElement>('app-mark-paid-dialog form')!
+        .dispatchEvent(new Event('submit'));
+      await settle(fixture);
+      expect(bills.record).toHaveBeenCalledWith(
+        'b9',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a1', moveFromSavings: true }),
+      );
+    });
+
+    it('offers Move from Savings on a payment from another account that moved nothing', async () => {
+      const paid: Bill = {
+        ...INSURANCE,
+        occurrences: [
+          due({
+            billId: 'b9',
+            dueDate: '2026-08-15',
+            expectedAmount: '600.0000',
+            status: 'PAID',
+            actualAmount: '600.0000',
+            paidDate: '2026-08-15',
+            paidFromAccountId: 'a1',
+            paidFromAccountName: 'Current',
+            recorded: true,
+            version: 1,
+            fundCovered: '600.0000',
+          }),
+        ],
+        saveUp: { ...SAVING, paidThisCycle: true, toSetAside: '0' },
+      };
+      const fixture = await render({ bills: [paid], accounts: [CURRENT, SAVINGS] });
+      bills.moveFromSavings.mockReturnValue(of(paid.occurrences[0]));
+      buttonNamed(root(fixture), /Move £600.00 from Savings/).click();
+      await settle(fixture);
+      expect(bills.moveFromSavings).toHaveBeenCalledWith('b9', '2026-08-15');
+
+      const moved = await render({
+        bills: [
+          {
+            ...paid,
+            occurrences: [{ ...paid.occurrences[0], fundMoveTransactionId: 't9' }],
+          },
+        ],
+        accounts: [CURRENT, SAVINGS],
+      });
+      expect(buttonNamedOrNull(root(moved), /from Savings/)).toBeNull();
+    });
+
+    describe('the bank’s transfer to link (N8)', () => {
+      const TRANSFER = { transactionId: 't5', date: '2026-08-14', amount: '500.0000' };
+      const dueNow = (bankTransferToLink?: typeof TRANSFER): Bill => ({
+        ...INSURANCE,
+        occurrences: [
+          {
+            ...due({ billId: 'b9', dueDate: '2026-08-15', expectedAmount: '600.0000' }),
+            ...(bankTransferToLink ? { bankTransferToLink } : {}),
+          },
+        ],
+        saveUp: { ...SAVING, dueThisMonth: true, covered: '500.0000' },
+      });
+      const paidRow = (bankTransferToLink?: typeof TRANSFER): Bill => ({
+        ...INSURANCE,
+        occurrences: [
+          {
+            ...due({
+              billId: 'b9',
+              dueDate: '2026-08-15',
+              expectedAmount: '600.0000',
+              status: 'PAID',
+              actualAmount: '600.0000',
+              paidDate: '2026-08-15',
+              paidFromAccountId: 'a1',
+              paidFromAccountName: 'Current',
+              recorded: true,
+              version: 1,
+              fundCovered: '500.0000',
+            }),
+            ...(bankTransferToLink ? { bankTransferToLink } : {}),
+          },
+        ],
+        saveUp: { ...SAVING, paidThisCycle: true, toSetAside: '0' },
+      });
+      const moveLine = (fixture: ComponentFixture<BillsPageComponent>) =>
+        root(fixture).querySelector('#mark-paid-move')?.closest('label')?.textContent?.trim();
+
+      it('reads Link the bank’s transfer on Mark paid, from the bill’s own account', async () => {
+        const fixture = await render({ bills: [dueNow(TRANSFER)], accounts: [CURRENT, SAVINGS] });
+        bills.record.mockReturnValue(of(due({ billId: 'b9', status: 'PAID' })));
+        buttonNamed(root(fixture), /Mark paid/).click();
+        await settle(fixture);
+
+        expect(moveLine(fixture)).toBe("Link the bank's transfer from Savings");
+        root(fixture)
+          .querySelector<HTMLFormElement>('app-mark-paid-dialog form')!
+          .dispatchEvent(new Event('submit'));
+        await settle(fixture);
+        expect(bills.record).toHaveBeenCalledWith(
+          'b9',
+          '2026-08-15',
+          expect.objectContaining({ paidFromAccountId: 'a1', moveFromSavings: true }),
+        );
+      });
+
+      it('reads Also move on Mark paid with none to link', async () => {
+        const fixture = await render({ bills: [dueNow()], accounts: [CURRENT, SAVINGS] });
+        buttonNamed(root(fixture), /Mark paid/).click();
+        await settle(fixture);
+        expect(moveLine(fixture)).toBe('Also move £500.00 from Savings');
+      });
+
+      it('offers Link the bank’s transfer on a paid row, and links that one', async () => {
+        const paid = paidRow(TRANSFER);
+        const fixture = await render({ bills: [paid], accounts: [CURRENT, SAVINGS] });
+        bills.moveFromSavings.mockReturnValue(of(paid.occurrences[0]));
+        expect(buttonNamedOrNull(root(fixture), /Move £500.00 from Savings/)).toBeNull();
+        buttonNamed(root(fixture), /Link the bank's transfer/).click();
+        await settle(fixture);
+        expect(bills.moveFromSavings).toHaveBeenCalledWith('b9', '2026-08-15', 't5');
+        expect(text(fixture)).toContain("Linked the bank's transfer from savings.");
+      });
+
+      it('offers Move from Savings on a paid row with none to link', async () => {
+        const fixture = await render({ bills: [paidRow()], accounts: [CURRENT, SAVINGS] });
+        expect(buttonNamed(root(fixture), /Move £500.00 from Savings/)).toBeTruthy();
+        expect(buttonNamedOrNull(root(fixture), /Link the bank's transfer/)).toBeNull();
+      });
+
+      it('offers a viewer neither Move nor Link on a paid row, whichever it would be', async () => {
+        for (const paid of [paidRow(), paidRow(TRANSFER)]) {
+          const fixture = await render({
+            role: 'VIEWER',
+            bills: [paid],
+            accounts: [CURRENT, SAVINGS],
+          });
+          expect(text(fixture)).toContain('Car insurance');
+          expect(buttonNamedOrNull(root(fixture), /from Savings/)).toBeNull();
+          expect(buttonNamedOrNull(root(fixture), /Link the bank's transfer/)).toBeNull();
+        }
+      });
     });
   });
 });

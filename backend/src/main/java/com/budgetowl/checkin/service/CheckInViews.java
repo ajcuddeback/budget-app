@@ -65,11 +65,49 @@ public final class CheckInViews {
             RuleCounts byRule,
             List<StepView> steps,
             SnapshotView snapshot,
-            List<OutcomeView> outcome) {
+            List<OutcomeView> outcome,
+            // #212: the saving-up items' outcomes, apart from `outcome` so a phone a release
+            // behind never meets a kind it cannot read. Left out when there are none.
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<SaveUpOutcome> savedUp) {
 
         public WeekView {
             steps = List.copyOf(steps);
             outcome = List.copyOf(outcome);
+            savedUp = savedUp == null ? List.of() : List.copyOf(savedUp);
+        }
+
+        /** A week with no saving-up item. */
+        public WeekView(
+                IsoWeek week,
+                LocalDate windowStart,
+                String status,
+                Long version,
+                String basis,
+                Person startedBy,
+                Instant completedAt,
+                Person completedBy,
+                String currency,
+                long otherCurrencyRows,
+                RuleCounts byRule,
+                List<StepView> steps,
+                SnapshotView snapshot,
+                List<OutcomeView> outcome) {
+            this(
+                    week,
+                    windowStart,
+                    status,
+                    version,
+                    basis,
+                    startedBy,
+                    completedAt,
+                    completedBy,
+                    currency,
+                    otherCurrencyRows,
+                    byRule,
+                    steps,
+                    snapshot,
+                    outcome,
+                    List.of());
         }
 
         @Override
@@ -118,7 +156,50 @@ public final class CheckInViews {
             List<DueLine> dueNextWeek,
             StreakView streak,
             List<CardDue> cardsDue,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Integer bankQuestions) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer bankQuestions,
+            // #212: the Bills step's saving-up items, apart from `items` so a phone a release
+            // behind never sees one; never questions, and unanswered they record nothing.
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<SaveUpLine> saveUps) {
+
+        /** Every step but Bills, and the Bills step of a week with no bill saving up. */
+        public StepView(
+                Step step,
+                boolean answered,
+                int questions,
+                int answeredCount,
+                List<ItemView> items,
+                List<IncomeLine> income,
+                Long more,
+                Money weekSpending,
+                List<OccurrenceLine> bills,
+                Money stillToPay,
+                List<BillChoice> billChoices,
+                FiguresView figures,
+                List<ChoiceView> choices,
+                List<DueLine> dueNextWeek,
+                StreakView streak,
+                List<CardDue> cardsDue,
+                Integer bankQuestions) {
+            this(
+                    step,
+                    answered,
+                    questions,
+                    answeredCount,
+                    items,
+                    income,
+                    more,
+                    weekSpending,
+                    bills,
+                    stillToPay,
+                    billChoices,
+                    figures,
+                    choices,
+                    dueNextWeek,
+                    streak,
+                    cardsDue,
+                    bankQuestions,
+                    null);
+        }
 
         public StepView {
             items = items == null ? List.of() : List.copyOf(items);
@@ -128,6 +209,7 @@ public final class CheckInViews {
             choices = choices == null ? null : List.copyOf(choices);
             dueNextWeek = dueNextWeek == null ? null : List.copyOf(dueNextWeek);
             cardsDue = cardsDue == null ? null : List.copyOf(cardsDue);
+            saveUps = saveUps == null ? null : List.copyOf(saveUps);
         }
 
         /** Open bank questions count as questions of this step still to answer (rule 25). */
@@ -149,12 +231,58 @@ public final class CheckInViews {
                     dueNextWeek,
                     streak,
                     cardsDue,
-                    open);
+                    open,
+                    saveUps);
         }
 
         @Override
         public String toString() {
             return "StepView[step=" + step + ", items=" + items.size() + "]";
+        }
+    }
+
+    /**
+     * A bill saving up whose share is still to set aside this month (#212, D14): "Car insurance ·
+     * $100 · Checking → Savings", unticked. The answer carries no amount; completion recomputes it.
+     *
+     * @param amount what is left to set aside this month, as read now
+     * @param fromAccountId the account the client preselects (the bill's Paid from when it can be),
+     *     or null
+     * @param answer the draft's answer, or null: unanswered records nothing
+     */
+    public record SaveUpLine(
+            String itemKey,
+            UUID billId,
+            String billName,
+            Money amount,
+            UUID savingsAccountId,
+            String savingsAccountName,
+            UUID fromAccountId,
+            String fromAccountName,
+            SaveUpAnswer answer) {
+
+        @Override
+        public String toString() {
+            return "SaveUpLine[itemKey=" + itemKey + "]";
+        }
+    }
+
+    /** A saving-up item's answer: {@code SET_ASIDE} from an account, or {@code LEAVE}. */
+    public record SaveUpAnswer(AnswerChoice choice, UUID fromAccountId) {}
+
+    /**
+     * What completing did with a saving-up item (#212): what it set aside, or why nothing.
+     *
+     * @param recorded the amount set aside, or null
+     * @param notSetAside null when something was set aside or the answer was Leave; {@code
+     *     MONTH_CHANGED} ("Not set aside: the month changed.") or {@code NOTHING_LEFT} otherwise
+     */
+    public record SaveUpOutcome(
+            UUID billId, String billName, AnswerChoice choice, Money recorded, String notSetAside) {
+
+        @Override
+        public String toString() {
+            return "SaveUpOutcome[billId=" + billId + "]";
         }
     }
 

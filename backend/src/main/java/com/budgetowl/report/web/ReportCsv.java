@@ -9,6 +9,7 @@ import com.budgetowl.report.web.ReportResponses.IncomeAndSpendingResponse;
 import com.budgetowl.report.web.ReportResponses.MonthResponse;
 import com.budgetowl.report.web.ReportResponses.SpendingByCategoryResponse;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The CSV representation of the two reports (decision 8).
@@ -33,27 +34,49 @@ final class ReportCsv {
 
     /** One record per currency per month: exactly the "Show the figures" table. */
     static byte[] incomeAndSpending(IncomeAndSpendingResponse report) {
-        CsvWriter csv =
-                CsvWriter.withColumns(
-                        Column.currency("currency"),
-                        Column.period("period"),
-                        Column.amount("income"),
-                        Column.amount("spending"),
-                        Column.amount("uncategorisedIn"),
-                        Column.amount("uncategorisedOut"),
-                        Column.amount("kept"),
-                        Column.bool("complete"));
+        // A bill saving up moves a month's figures (ADR-0093, D11): the file then says so in a
+        // last column, "includes saving for Car insurance". Without one, the file is as before.
+        boolean spread =
+                report.currencies().stream()
+                        .flatMap(currency -> currency.months().stream())
+                        .anyMatch(
+                                month -> month.savingFor() != null && !month.savingFor().isEmpty());
+        List<Column> columns =
+                new java.util.ArrayList<>(
+                        List.of(
+                                Column.currency("currency"),
+                                Column.period("period"),
+                                Column.amount("income"),
+                                Column.amount("spending"),
+                                Column.amount("uncategorisedIn"),
+                                Column.amount("uncategorisedOut"),
+                                Column.amount("kept"),
+                                Column.bool("complete")));
+        if (spread) {
+            columns.add(Column.text("note"));
+        }
+        CsvWriter csv = CsvWriter.withColumns(columns.toArray(Column[]::new));
         for (CurrencyIncomeAndSpendingResponse currency : report.currencies()) {
             for (MonthResponse month : currency.months()) {
-                csv.row(
-                        currency.currency(),
-                        month.period(),
-                        month.income(),
-                        month.spending(),
-                        month.uncategorisedIn(),
-                        month.uncategorisedOut(),
-                        month.kept(),
-                        Boolean.toString(month.complete()));
+                List<String> cells =
+                        new java.util.ArrayList<>(
+                                List.of(
+                                        currency.currency(),
+                                        month.period(),
+                                        month.income(),
+                                        month.spending(),
+                                        month.uncategorisedIn(),
+                                        month.uncategorisedOut(),
+                                        month.kept(),
+                                        Boolean.toString(month.complete())));
+                if (spread) {
+                    cells.add(
+                            month.savingFor() == null || month.savingFor().isEmpty()
+                                    ? ""
+                                    : "includes saving for "
+                                            + String.join(", ", month.savingFor()));
+                }
+                csv.row(cells.toArray(String[]::new));
             }
         }
         return csv.toBytes();

@@ -192,6 +192,7 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             join Goal g on g.id = c.goalId
             where c.householdId = :householdId
               and g.householdId = :householdId
+              and g.billId is null
               and g.archived = false
               and g.currency = :currency
               and c.period = :period

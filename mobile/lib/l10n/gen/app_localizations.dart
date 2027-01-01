@@ -7508,6 +7508,36 @@ abstract class AppLocalizations {
   /// **'Open envelopes'**
   String get bills_envelopes_open;
 
+  /// Web en.json "bills.everyMonths.after".
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bills_everyMonths_after;
+
+  /// Web en.json "bills.everyMonths.before".
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get bills_everyMonths_before;
+
+  /// Web en.json "bills.everyMonths.firstDue".
+  ///
+  /// In en, this message translates to:
+  /// **'First due'**
+  String get bills_everyMonths_firstDue;
+
+  /// Web en.json "bills.everyMonths.firstPayday".
+  ///
+  /// In en, this message translates to:
+  /// **'First payday'**
+  String get bills_everyMonths_firstPayday;
+
+  /// Web en.json "bills.everyMonths.invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 2 to 11 months.'**
+  String get bills_everyMonths_invalid;
+
   /// Web en.json "bills.expectedAmount".
   ///
   /// In en, this message translates to:
@@ -7796,6 +7826,12 @@ abstract class AppLocalizations {
   /// **'In {account}'**
   String bills_income_inAccount(String account);
 
+  /// Web en.json "bills.income.irregularHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No set date. Mark it received when it comes.'**
+  String get bills_income_irregularHint;
+
   /// Web en.json "bills.income.keepsLinkedNote".
   ///
   /// In en, this message translates to:
@@ -8051,8 +8087,14 @@ abstract class AppLocalizations {
   /// Web en.json "bills.irregularHint".
   ///
   /// In en, this message translates to:
-  /// **'Irregular bills have no set date. Record each payment as it happens.'**
+  /// **'No set date. Mark it paid when it comes.'**
   String get bills_irregularHint;
+
+  /// Web en.json "bills.kind.EVERY_N_MONTHS".
+  ///
+  /// In en, this message translates to:
+  /// **'Every few months'**
+  String get bills_kind_EVERY_N_MONTHS;
 
   /// Web en.json "bills.kind.FORTNIGHTLY".
   ///
@@ -8137,6 +8179,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark paid'**
   String get bills_markPaid;
+
+  /// Web en.json "bills.markPaid.linkFromSavings".
+  ///
+  /// In en, this message translates to:
+  /// **'Link the bank\'s transfer from {account}'**
+  String bills_markPaid_linkFromSavings(String account);
+
+  /// Web en.json "bills.markPaid.moveFromSavings".
+  ///
+  /// In en, this message translates to:
+  /// **'Also move {amount} from {account}'**
+  String bills_markPaid_moveFromSavings(String amount, String account);
 
   /// Web en.json "bills.markPaid.paysCard".
   ///
@@ -8570,6 +8624,12 @@ abstract class AppLocalizations {
   /// **'Not listed in new months; everything recorded is kept.'**
   String get bills_retiredNote;
 
+  /// Web en.json "bills.said.EVERY_N_MONTHS".
+  ///
+  /// In en, this message translates to:
+  /// **'Every {months} months · next {date}'**
+  String bills_said_EVERY_N_MONTHS(String months, String date);
+
   /// Web en.json "bills.said.FORTNIGHTLY".
   ///
   /// In en, this message translates to:
@@ -8606,11 +8666,179 @@ abstract class AppLocalizations {
   /// **'Every year on {date}'**
   String bills_said_YEARLY(String date);
 
+  /// Web en.json "bills.saveUp.alreadySaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved'**
+  String get bills_saveUp_alreadySaved;
+
+  /// Web en.json "bills.saveUp.behind".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} behind'**
+  String bills_saveUp_behind(String amount);
+
+  /// Web en.json "bills.saveUp.choose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a savings account'**
+  String get bills_saveUp_choose;
+
+  /// Web en.json "bills.saveUp.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String bills_saveUp_due(String date);
+
+  /// Web en.json "bills.saveUp.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up'**
+  String get bills_saveUp_heading;
+
+  /// Web en.json "bills.saveUp.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'A share counts each month, so the month it\'s due isn\'t hit.'**
+  String get bills_saveUp_hint;
+
+  /// Web en.json "bills.saveUp.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get bills_saveUp_into;
+
+  /// Web en.json "bills.saveUp.linkLater".
+  ///
+  /// In en, this message translates to:
+  /// **'Link the bank\'s transfer'**
+  String get bills_saveUp_linkLater;
+
+  /// Web en.json "bills.saveUp.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked the bank\'s transfer from savings.'**
+  String get bills_saveUp_linked;
+
+  /// Web en.json "bills.saveUp.moveLater".
+  ///
+  /// In en, this message translates to:
+  /// **'Move {amount} from {account}'**
+  String bills_saveUp_moveLater(String amount, String account);
+
+  /// Web en.json "bills.saveUp.moved".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved back from savings.'**
+  String get bills_saveUp_moved;
+
+  /// Web en.json "bills.saveUp.offStays".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays in {account}.'**
+  String bills_saveUp_offStays(String amount, String account);
+
+  /// Web en.json "bills.saveUp.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid · saving again from {month}'**
+  String bills_saveUp_paid(String month);
+
+  /// Web en.json "bills.saveUp.plan".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month until {date}.'**
+  String bills_saveUp_plan(String amount, String date);
+
+  /// Web en.json "bills.saveUp.row".
+  ///
+  /// In en, this message translates to:
+  /// **'Saving {monthly}/mo · {saved} of {target}'**
+  String bills_saveUp_row(String monthly, String saved, String target);
+
+  /// Web en.json "bills.saveUp.setAside".
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get bills_saveUp_setAside;
+
+  /// Web en.json "bills.saveUp.setAsideDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get bills_saveUp_setAsideDone;
+
+  /// Web en.json "bills.saveUp.switch".
+  ///
+  /// In en, this message translates to:
+  /// **'Save up for it'**
+  String get bills_saveUp_switch;
+
   /// Web en.json "bills.schedule".
   ///
   /// In en, this message translates to:
   /// **'When it is due'**
   String get bills_schedule;
+
+  /// Web en.json "bills.setAside.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bills_setAside_amount;
+
+  /// Web en.json "bills.setAside.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bills_setAside_date;
+
+  /// Web en.json "bills.setAside.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside.'**
+  String get bills_setAside_done;
+
+  /// Web en.json "bills.setAside.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get bills_setAside_from;
+
+  /// Web en.json "bills.setAside.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link it'**
+  String get bills_setAside_link;
+
+  /// Web en.json "bills.setAside.linkIt".
+  ///
+  /// In en, this message translates to:
+  /// **'Already moved it? Link it'**
+  String get bills_setAside_linkIt;
+
+  /// Web en.json "bills.setAside.noRows".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new in {account} to link.'**
+  String bills_setAside_noRows(String account);
+
+  /// Web en.json "bills.setAside.recordIt".
+  ///
+  /// In en, this message translates to:
+  /// **'Record a new one'**
+  String get bills_setAside_recordIt;
+
+  /// Web en.json "bills.setAside.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for {name}'**
+  String bills_setAside_title(String name);
+
+  /// Web en.json "bills.setAside.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which one?'**
+  String get bills_setAside_which;
 
   /// Web en.json "bills.short".
   ///
@@ -8927,8 +9155,14 @@ abstract class AppLocalizations {
   /// Web en.json "bills.tab.noSetDate".
   ///
   /// In en, this message translates to:
-  /// **'No set date. Record it when it happens.'**
+  /// **'No set date'**
   String get bills_tab_noSetDate;
+
+  /// Web en.json "bills.tab.notCountedUntilPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted until paid'**
+  String get bills_tab_notCountedUntilPaid;
 
   /// Web en.json "bills.tab.notDueHeading".
   ///
@@ -16178,6 +16412,12 @@ abstract class AppLocalizations {
   /// **'This account has transactions, so it can\'t be deleted. Archive it instead.'**
   String get error_account_not_empty;
 
+  /// Web en.json "error.account-saves-for-a-bill".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill saves up in this account. Switch that off first.'**
+  String get error_account_saves_for_a_bill;
+
   /// Web en.json "error.asset-already-sold".
   ///
   /// In en, this message translates to:
@@ -16268,6 +16508,12 @@ abstract class AppLocalizations {
   /// **'Bank connections are turned off on this server.'**
   String get error_bank_connections_off;
 
+  /// Web en.json "error.bill-fund-moved".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the move from savings first.'**
+  String get error_bill_fund_moved;
+
   /// Web en.json "error.bill-inactive".
   ///
   /// In en, this message translates to:
@@ -16279,6 +16525,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have a bill with that name.'**
   String get error_bill_name_taken;
+
+  /// Web en.json "error.bill-not-saving-up".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill isn\'t saving up.'**
+  String get error_bill_not_saving_up;
+
+  /// Web en.json "error.bill-paid-from-savings".
+  ///
+  /// In en, this message translates to:
+  /// **'It was paid from savings, so nothing needs moving.'**
+  String get error_bill_paid_from_savings;
 
   /// Web en.json "error.bill-paid-needs-transaction".
   ///
@@ -17084,6 +17342,24 @@ abstract class AppLocalizations {
   /// **'This household has as many rules as it can hold. Delete one first.'**
   String get error_rule_limit_reached;
 
+  /// Web en.json "error.save-up-limit".
+  ///
+  /// In en, this message translates to:
+  /// **'No more bills can save up.'**
+  String get error_save_up_limit;
+
+  /// Web en.json "error.save-up-pays-a-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill that saves up can\'t pay off a debt.'**
+  String get error_save_up_pays_a_debt;
+
+  /// Web en.json "error.save-up-schedule".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill saves up. Switch that off to change how often it\'s due.'**
+  String get error_save_up_schedule;
+
   /// Web en.json "error.scenario-change-exists".
   ///
   /// In en, this message translates to:
@@ -17197,6 +17473,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A bill payment recorded this, so it can\'t also go in an envelope.'**
   String get error_transaction_recorded_by_bill;
+
+  /// Web en.json "error.transaction-recorded-by-bill.bill-fund-move".
+  ///
+  /// In en, this message translates to:
+  /// **'This moved a bill\'s savings back. Undo the bill\'s payment instead.'**
+  String get error_transaction_recorded_by_bill_bill_fund_move;
 
   /// Web en.json "error.transaction-recorded-by-debt-payment".
   ///
@@ -17318,6 +17600,24 @@ abstract class AppLocalizations {
   /// **'This debt is a card\'s. Set its limit on the card.'**
   String get error_validation_failed_limit_on_card;
 
+  /// Web en.json "error.validation-failed.link-amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a row of exactly that amount.'**
+  String get error_validation_failed_link_amount;
+
+  /// Web en.json "error.validation-failed.link-is-spending".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s spending, not money saved. Pick a transfer into savings.'**
+  String get error_validation_failed_link_is_spending;
+
+  /// Web en.json "error.validation-failed.more-than-unclaimed".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than the account has free.'**
+  String get error_validation_failed_more_than_unclaimed;
+
   /// Web en.json "error.validation-failed.needs-paid-from".
   ///
   /// In en, this message translates to:
@@ -17354,6 +17654,12 @@ abstract class AppLocalizations {
   /// **'Only a card or a line of credit has a credit limit.'**
   String get error_validation_failed_not_revolving;
 
+  /// Web en.json "error.validation-failed.not-the-move".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the bank\'s transfer of that amount from savings.'**
+  String get error_validation_failed_not_the_move;
+
   /// Web en.json "error.validation-failed.one-or-the-other".
   ///
   /// In en, this message translates to:
@@ -17389,6 +17695,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from itself.'**
   String get error_validation_failed_same_account;
+
+  /// Web en.json "error.validation-failed.save-up-account".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an open account in your currency, not a card.'**
+  String get error_validation_failed_save_up_account;
+
+  /// Web en.json "error.validation-failed.save-up-schedule".
+  ///
+  /// In en, this message translates to:
+  /// **'Only bills due every 2 months or more can save up.'**
+  String get error_validation_failed_save_up_schedule;
+
+  /// Web en.json "error.validation-failed.save-up-unavailable".
+  ///
+  /// In en, this message translates to:
+  /// **'This server can\'t save up for bills yet.'**
+  String get error_validation_failed_save_up_unavailable;
+
+  /// Web en.json "error.validation-failed.set-aside-month".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date this month.'**
+  String get error_validation_failed_set_aside_month;
 
   /// Web en.json "error.validation-failed.source-is-card".
   ///
@@ -17975,14 +18305,20 @@ abstract class AppLocalizations {
   /// Web en.json "goals.field.monthly".
   ///
   /// In en, this message translates to:
-  /// **'Each month (optional)'**
+  /// **'Monthly amount (optional)'**
   String get goals_field_monthly;
 
   /// Web en.json "goals.field.monthlyHint".
   ///
   /// In en, this message translates to:
-  /// **'What you plan to set aside monthly. It comes off what\'s left to spend.'**
+  /// **'Planned each month. It comes off what\'s left to spend. No money moves.'**
   String get goals_field_monthlyHint;
+
+  /// Web en.json "goals.field.monthlyLater".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {month} is planned. A new amount here replaces it.'**
+  String goals_field_monthlyLater(String amount, String month);
 
   /// Web en.json "goals.field.name".
   ///
@@ -18056,65 +18392,11 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get goals_overdueTag;
 
-  /// Web en.json "goals.plan.amount".
-  ///
-  /// In en, this message translates to:
-  /// **'Each month'**
-  String get goals_plan_amount;
-
-  /// Web en.json "goals.plan.amountHint".
-  ///
-  /// In en, this message translates to:
-  /// **'Zero pauses the goal.'**
-  String get goals_plan_amountHint;
-
   /// Web en.json "goals.plan.change".
   ///
   /// In en, this message translates to:
   /// **'Change'**
   String get goals_plan_change;
-
-  /// Web en.json "goals.plan.from".
-  ///
-  /// In en, this message translates to:
-  /// **'Starting'**
-  String get goals_plan_from;
-
-  /// Web en.json "goals.plan.fromNext".
-  ///
-  /// In en, this message translates to:
-  /// **'Next month, {month}'**
-  String goals_plan_fromNext(String month);
-
-  /// Web en.json "goals.plan.fromThis".
-  ///
-  /// In en, this message translates to:
-  /// **'This month, {month}'**
-  String goals_plan_fromThis(String month);
-
-  /// Web en.json "goals.plan.save".
-  ///
-  /// In en, this message translates to:
-  /// **'Save the plan'**
-  String get goals_plan_save;
-
-  /// Web en.json "goals.plan.saved".
-  ///
-  /// In en, this message translates to:
-  /// **'The plan is changed from {month}.'**
-  String goals_plan_saved(String month);
-
-  /// Web en.json "goals.plan.thisMonthUnchanged".
-  ///
-  /// In en, this message translates to:
-  /// **'{month} stays as it is. The new amount applies from the month after.'**
-  String goals_plan_thisMonthUnchanged(String month);
-
-  /// Web en.json "goals.plan.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Change the plan for {name}'**
-  String goals_plan_title(String name);
 
   /// Web en.json "goals.previewUnavailable".
   ///
@@ -27877,6 +28159,12 @@ abstract class AppLocalizations {
   /// **'{name} received'**
   String transactions_chip_received(String name);
 
+  /// Web en.json "transactions.chip.savedFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {name}'**
+  String transactions_chip_savedFor(String name);
+
   /// Web en.json "transactions.chip.setAside".
   ///
   /// In en, this message translates to:
@@ -27967,6 +28255,12 @@ abstract class AppLocalizations {
   /// **'Total for the day'**
   String get transactions_dayTotal;
 
+  /// Web en.json "transactions.deleteAlsoMove".
+  ///
+  /// In en, this message translates to:
+  /// **'This also removes the {amount} move from {account}.'**
+  String transactions_deleteAlsoMove(String amount, String account);
+
   /// Web en.json "transactions.deleteHeading".
   ///
   /// In en, this message translates to:
@@ -27978,6 +28272,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account balance goes back to what it was. This can\'t be undone.'**
   String get transactions_deleteMessage;
+
+  /// Web en.json "transactions.deleteUnlinksMove".
+  ///
+  /// In en, this message translates to:
+  /// **'This unlinks the bank\'s transfer from {account}.'**
+  String transactions_deleteUnlinksMove(String account);
 
   /// Web en.json "transactions.deleted".
   ///

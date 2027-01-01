@@ -329,14 +329,14 @@ makes (ADR-0047). Without a linked bill, or with a bill that has no cadence, it 
 it always was.
 
 **A debt linked to a bill is paid what the bill pays toward the loan, when the bill pays it.** The
-bill has a cadence when it is active, in the debt's currency, and `MONTHLY`, `FORTNIGHTLY` or
-`WEEKLY`. A `YEARLY` or `IRREGULAR` bill, a retired one, or one in another currency has none, and
-the debt is paid its minimum every month. With a cadence:
+bill has a cadence when it is active, in the debt's currency, and `MONTHLY`, `FORTNIGHTLY`,
+`WEEKLY`, `YEARLY` or `EVERY_N_MONTHS` (#210). An `IRREGULAR` or `ONE_TIME` bill, a retired one, or
+one in another currency has none, and the debt is paid its minimum every month. With a cadence:
 
 | Figure | Rule |
 |---|---|
-| Payments a year | 12 monthly, 26 fortnightly, 52 weekly |
-| Minimum per payment | `round(minimum × 12 ÷ payments a year, minor unit, HALF_EVEN)`. Monthly: the minimum itself |
+| Payments a year | 12 monthly, 26 fortnightly, 52 weekly, 1 yearly; every N months `12 ÷ N` rounded down (a label only) |
+| Minimum per payment | `round(minimum × 12 ÷ payments a year, minor unit, HALF_EVEN)`. Monthly: the minimum itself. Yearly: `minimum × 12`. Every N months: `minimum × N` |
 | Parts | `escrowPerPayment + insurancePerPayment + feesPerPayment`, each optional, none meaning 0 |
 | Toward the loan, per payment | `max(0, bill − parts)`. **Until the split is confirmed** (below), the minimum per payment instead |
 | Extra, per payment | `max(0, toward − minimum per payment)`. Shown, never added again |
@@ -380,6 +380,33 @@ still reports `Σ minimums + freed + extra`.
 escrow included, and the minimum it carries is not counted again. A debt's own `extraPerMonth` is
 money paid outside any bill, so the summary's `planExtra` includes it, beside `left` and never
 subtracted, as the plan's extra is.
+
+**A bill that skips months (#210, 0.12.0).** A `YEARLY` or `EVERY_N_MONTHS` bill that **covers the
+months it stands for** pays the debt on its own dates and nothing in the months between
+(`OwnPayments.skips`). Covers means one payment puts at least the minimum per payment toward the
+loan: the minimum × 12 for a yearly bill, × N for one every N months
+(`BillSplit.coversItsMonths`), judged per month with the minimum in force then, and against every
+dated amount of the bill a projection can reach, so a minimum raised or a bill lowered from a later
+date stops the skipping (ADR-0056). Then the debt's projection pays nothing of its own in a skipped
+month, and the month's summary counts **no** minimum for it (`debtMinimumsNotInBills` adds 0, its
+share is 0): a $300 quarterly bill on a $100 a month loan takes exactly $300 a quarter off what is
+left. Before the bill's start date or first due date, and from the month it ends, the debt pays its
+minimum as if no bill were linked.
+
+A bill that **does not** cover them (a $342 card fee once a year on a card whose minimum is $342 a
+month) is given no cadence: the debt pays its minimum every month, exactly as before 0.12.0, so
+`left` never rises by more than the bill pays. A debt made from such a bill (*Create the debt now*)
+takes the bill's amount ÷ 12, or ÷ N, rounded down to the cent, as its monthly minimum, so the bill
+covers it. Its split is treated as confirmed (what the bill pays goes to the loan, less any parts),
+and `billPayment` is left out of the debt's response for these kinds, as before, because a phone a
+release behind has no words for them.
+
+*What an existing install sees:* only a debt whose **yearly** bill covers twelve months of its
+minimum changes. It used to count that minimum in all eleven months the bill skips; from 0.12.0 it
+counts nothing in them, so **what is left rises in those months** by that minimum, and the debt plan
+pays the loan once a year on the bill's date, so its payoff month moves later. A yearly bill below
+twelve minimums (an annual fee, say), and every monthly, fortnightly or weekly bill, are unchanged,
+except that no bill now pays its debt on a date before the bill's own start date.
 
 **When the bill ends (#85, 0.7.0).** A linked bill with an end date pays the debt on its dates up to
 and including that day. A month in which it has no such date (every month after the end, and the
@@ -2699,6 +2726,11 @@ bounded and these unbounded:
 
 ## Known gaps
 
+- **No split to answer for a yearly or every-few-months bill (#210).** A debt paid by such a bill
+  always counts its split as confirmed: what the bill pays goes to the loan, less any parts, and the
+  household cannot say part of it is escrow, insurance or fees, because the debt's response leaves
+  the bill payment out for these kinds and no client asks. Building it needs words for these
+  schedules on both clients first.
 - **An extra alone counts as the month's payment in the estimate (#176).** The estimate assumes
   the minimum in every month with no payment, but a month whose only payment is an extra (*Pay
   extra*, a planned extra) counts as paid, so its minimum is not assumed. Telling an extra from

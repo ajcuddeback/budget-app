@@ -42,6 +42,7 @@ import { TagsService } from '../../categories/data/tags.service';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { BillsService } from '../../bills/data/bills.service';
 import { AssetsService } from '../../assets/data/assets.service';
 import { MovesService } from '../../assets/data/moves.service';
 import { MoveTarget } from '../data/transaction-patch';
@@ -187,6 +188,7 @@ export class TransactionsPage {
   private readonly debtsService = inject(DebtsService);
   private readonly envelopesService = inject(EnvelopesService);
   private readonly goalsService = inject(GoalsService);
+  private readonly billsService = inject(BillsService);
   private readonly moves = inject(MovesService);
   private readonly assetsService = inject(AssetsService);
   private readonly lastAccount = inject(LastAccountService);
@@ -584,6 +586,16 @@ export class TransactionsPage {
   protected readonly actionErrorSubject = signal<string | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
   protected readonly pendingDelete = signal<Transaction | null>(null);
+  /**
+   * The move back from savings the payment being deleted has (#212): one it recorded is removed
+   * with it, the bank's transfer it linked is only unlinked, and the confirmation says which in
+   * one line. `null` for every other row.
+   */
+  protected readonly pendingDeleteMove = signal<{
+    amount: string;
+    account: string;
+    recorded: boolean;
+  } | null>(null);
 
   protected readonly confirmText = computed(() => {
     const target = this.pendingDelete();
@@ -592,7 +604,7 @@ export class TransactionsPage {
     }
     return {
       heading: this.i18n.t('transactions.deleteHeading'),
-      message: this.i18n.t('transactions.deleteMessage'),
+      message: this.deleteMessage(target),
       action: this.i18n.t('common.delete'),
       tone: 'destructive' as const,
     };
@@ -1400,7 +1412,59 @@ export class TransactionsPage {
   }
 
   protected askToDelete(transaction: Transaction): void {
+    this.pendingDeleteMove.set(null);
     this.pendingDelete.set(transaction);
+    void this.readPaymentMove(transaction);
+  }
+
+  /** "Your balance goes back…", led by what happens to the payment's move from savings (#212). */
+  private deleteMessage(target: Transaction): string {
+    const base = this.i18n.t('transactions.deleteMessage');
+    const move = this.pendingDeleteMove();
+    if (!move) {
+      return base;
+    }
+    const line = move.recorded
+      ? this.i18n.t('transactions.deleteAlsoMove', {
+          amount: this.i18n.formatMoney(move.amount, target.currency),
+          account: move.account,
+        })
+      : this.i18n.t('transactions.deleteUnlinksMove', { account: move.account });
+    return `${line} ${base}`;
+  }
+
+  /**
+   * A bill's payment may have moved money back from the bill's savings (#212): the bill's month
+   * says so. Read only for a row that pays a bill, and only when the bills already read show the
+   * server offers saving up or that bill saves up, so a server a release behind is asked nothing
+   * more. Retired bills included: a retired bill's payment can still have its move. The confirmation
+   * opens at once either way; a failure says nothing more.
+   */
+  private async readPaymentMove(transaction: Transaction): Promise<void> {
+    const paid = transaction.bill;
+    if (!paid || !this.billsService.mayHaveSavings(paid.billId)) {
+      return;
+    }
+    try {
+      const month = await firstValueFrom(this.billsService.list(paid.dueDate.slice(0, 7), true));
+      const bill = month.content.find((one) => one.id === paid.billId);
+      const occurrence = bill?.occurrences.find((one) => one.dueDate === paid.dueDate);
+      if (
+        this.pendingDelete()?.id === transaction.id &&
+        bill?.saveUp &&
+        occurrence?.fundMoveTransactionId &&
+        occurrence.fundCovered
+      ) {
+        // A server a release behind sends no fundMoveRecorded with a move: it reads as recorded.
+        this.pendingDeleteMove.set({
+          amount: occurrence.fundCovered,
+          account: bill.saveUp.accountName,
+          recorded: occurrence.fundMoveRecorded !== false,
+        });
+      }
+    } catch {
+      // The confirmation reads as before.
+    }
   }
 
   /**

@@ -1970,3 +1970,32 @@ upgrade (`check_disk_space` and `clean_up_after_upgrade` in `deploy/lib.sh`; dep
 
 Never reach for `docker system prune`, `--volumes` or `-a` to free space here: the database is in a
 volume. *Added 2026-12-30.*
+
+## BillService cannot hold the goal engine or the transfer service in its constructor
+
+`TransferService` reaches `CardPaymentEffects`, which holds `BillService`; `GoalService` holds
+`TransferService`. So anything `BillService` holds by constructor that reaches either one is a
+bean cycle, which Spring Boot refuses at startup, and no unit test starts the context to notice:
+only CI's integration tests would. Saving up for a bill (#212) needs both, so `SaveUpFunds` holds
+`ObjectProvider<BillFunds>` and `BillService` holds `ObjectProvider<BillSaveUpService>`, resolved on
+use, as `TransactionService` already does for `OwnedChargeDeletion`. Keep any new reach from the
+bill service into goals or transfers behind an `ObjectProvider`. *Added 2026-12-31.*
+
+## A re-check under a lock must read with a scalar query, not an entity query
+
+A JPQL query that returns an entity hands back the instance already in the persistence context,
+without refreshing it. So "read, take the lock, read again and compare" silently compares the first
+read with itself when the second read is an entity query: a change committed in between is never
+seen. Import undo's check for a move from Savings (#212, L2) had exactly this bug, and only
+`@Version` happened to save it. Read the fields you compare with a constructor or scalar projection
+(`BillOccurrenceRepository.findFundMoves`), or `entityManager.refresh` after the lock. *Added
+2027-01-01.*
+
+## Tests that use the real clock break on 1 January
+
+Several UI specs and ITs used the browser's or the server's real clock against fixtures dated in
+2026, and failed at midnight on 2027-01-01: a date in another year prints its year, "this month"
+became January, and month-past rules refused the fixtures' months. Some would also have failed on
+certain days of any month. A test whose data is dated must fix the clock: `page.clock.setFixedTime`
+at the fixtures' day in UI specs, `ReportTestBase.MovableClock` in ITs (seed at real time, then move
+the clock, because sessions and invitations check the database's own `now()`). *Added 2027-01-01.*

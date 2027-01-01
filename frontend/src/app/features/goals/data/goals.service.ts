@@ -11,7 +11,6 @@ import {
   GoalPreviewRequest,
   Page,
   PlanStep,
-  SetPlanRequest,
   UpdateGoalRequest,
 } from './goal.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
@@ -69,14 +68,6 @@ export class GoalsService {
     return this.http.get<Page<PlanStep>>(`${BASE}/${encodeURIComponent(id)}/contribution-plan`, {
       params: { page, size },
     });
-  }
-
-  /** From `fromPeriod` on, the plan is this amount. Never a past month: the server refuses it. */
-  setPlan(id: string, fromPeriod: string, request: SetPlanRequest): Observable<Goal> {
-    return this.http.put<Goal>(
-      `${BASE}/${encodeURIComponent(id)}/contribution-plan/${encodeURIComponent(fromPeriod)}`,
-      request,
-    );
   }
 
   /** Newest first, in the server's order. Paginated. */

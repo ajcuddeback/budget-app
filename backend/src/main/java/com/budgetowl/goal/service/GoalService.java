@@ -295,7 +295,7 @@ public class GoalService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
 
-        if (goals.countByHouseholdId(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
+        if (goals.countByHouseholdIdAndBillIdIsNull(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
             throw new ConflictException(
                     ErrorCode.GOAL_LIMIT_REACHED,
                     "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " goals");
@@ -363,15 +363,45 @@ public class GoalService {
      * A partial update. Three-way on {@code targetMonth} and {@code accountId}: absent is unchanged
      * and {@code null} clears. The currency never changes.
      *
-     * @throws ConflictException {@code stale-version}, {@code goal-name-taken}
+     * <p>With a {@code monthlyContribution} (#211) the plan is set too, exactly as {@link #setPlan}
+     * sets it, from {@code fromPeriod} or the current month, in this one transaction: a refusal of
+     * either half saves neither. Without one the plan is untouched.
+     *
+     * @throws ConflictException {@code stale-version}, {@code goal-name-taken}, and with a plan
+     *     {@code goal-archived}
      * @throws InvalidRequestException {@code goal-currency-mismatch} ({@code 422}) on linking an
-     *     account in another currency
+     *     account in another currency; {@code goal-plan-period-past} ({@code 422}) for a plan from
+     *     a past month
      */
     @Transactional
     public GoalView update(UUID actorId, UUID goalId, GoalChanges changes) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireCurrentVersion(goal.version(), changes.version(), "goal");
+
+        if (changes.monthlyContribution() != null) {
+            requireNotArchived(goal);
+            YearMonth fromPeriod =
+                    changes.fromPeriod() == null ? currentPeriod() : changes.fromPeriod();
+            requirePlanPeriod(fromPeriod);
+            Money monthly =
+                    amount(
+                            changes.monthlyContribution(),
+                            goal.currency(),
+                            AmountText.Sign.NOT_NEGATIVE,
+                            "monthlyContribution");
+            // Before the fields change, so the plan's reads see the goal as it was stored.
+            if (writePlan(household.id(), goal, fromPeriod, monthly)) {
+                log.info(
+                        "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
+                        household.id(),
+                        goalId,
+                        actorId,
+                        fromPeriod);
+            }
+        } else if (changes.fromPeriod() != null) {
+            throw invalid("a plan month needs a monthly contribution", "fromPeriod");
+        }
 
         apply(goal, changes.name(), changes.targetAmount(), changes.startingAmount());
         switch (changes.targetMonth()) {
@@ -453,6 +483,28 @@ public class GoalService {
         Goal goal = require(goalId, household.id());
         requireCurrentVersion(goal.version(), version, "goal");
         requireNotArchived(goal);
+        requirePlanPeriod(fromPeriod);
+        Money amount = planAmount(monthlyAmount, goal.currency());
+
+        if (writePlan(household.id(), goal, fromPeriod, amount)) {
+            goal = goals.saveAndFlush(goal);
+        }
+        log.info(
+                "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
+                household.id(),
+                goalId,
+                actorId,
+                fromPeriod);
+        return view(household.id(), goal);
+    }
+
+    /**
+     * A plan may change from the current month up to {@link #MAXIMUM_PLAN_LEAD_MONTHS} ahead.
+     *
+     * @throws InvalidRequestException {@code goal-plan-period-past} or {@code
+     *     goal-plan-period-too-far} ({@code 422}), naming {@code fromPeriod}
+     */
+    private void requirePlanPeriod(YearMonth fromPeriod) {
         CalendarRange.within(fromPeriod, "fromPeriod");
         if (fromPeriod.isBefore(currentPeriod())) {
             throw new InvalidRequestException(
@@ -469,34 +521,36 @@ public class GoalService {
                             + " months ahead of the current month",
                     Map.of("field", "fromPeriod"));
         }
-        Money amount = planAmount(monthlyAmount, goal.currency());
+    }
 
-        GoalLedger ledger = ledgers(household.id(), List.of(goal)).get(goal.id());
+    /**
+     * Replaces every step at or after {@code fromPeriod} with this amount, and marks the goal so
+     * its version moves when the caller saves it. The one plan writer {@link #setPlan} and {@link
+     * #update} share.
+     *
+     * @return whether the plan changed; when it did not, nothing was written
+     * @throws ConflictException {@code goal-limit-reached} past the step cap
+     */
+    private boolean writePlan(UUID householdId, Goal goal, YearMonth fromPeriod, Money amount) {
+        GoalLedger ledger = ledgers(householdId, List.of(goal)).get(goal.id());
         List<PlanStep> planned = ledger.stepsWith(fromPeriod, amount);
-        if (!planned.equals(ledger.steps())) {
-            if (planned.size() > MAXIMUM_PLAN_STEPS_PER_GOAL) {
-                throw new ConflictException(
-                        ErrorCode.GOAL_LIMIT_REACHED,
-                        "a goal's plan is limited to " + MAXIMUM_PLAN_STEPS_PER_GOAL + " steps");
-            }
-            steps.deleteFrom(household.id(), goal.id(), fromPeriod.atDay(1));
-            for (PlanStep step : planned) {
-                if (!step.fromPeriod().isBefore(fromPeriod)) {
-                    steps.saveAndFlush(
-                            GoalContributionStep.from(
-                                    goal, step.fromPeriod(), step.monthlyAmount()));
-                }
-            }
-            goal.planChanged(Instant.now(clock));
-            goal = goals.saveAndFlush(goal);
+        if (planned.equals(ledger.steps())) {
+            return false;
         }
-        log.info(
-                "goal plan set householdId={} goalId={} byUserId={} fromPeriod={}",
-                household.id(),
-                goalId,
-                actorId,
-                fromPeriod);
-        return view(household.id(), goal);
+        if (planned.size() > MAXIMUM_PLAN_STEPS_PER_GOAL) {
+            throw new ConflictException(
+                    ErrorCode.GOAL_LIMIT_REACHED,
+                    "a goal's plan is limited to " + MAXIMUM_PLAN_STEPS_PER_GOAL + " steps");
+        }
+        steps.deleteFrom(householdId, goal.id(), fromPeriod.atDay(1));
+        for (PlanStep step : planned) {
+            if (!step.fromPeriod().isBefore(fromPeriod)) {
+                steps.saveAndFlush(
+                        GoalContributionStep.from(goal, step.fromPeriod(), step.monthlyAmount()));
+            }
+        }
+        goal.planChanged(Instant.now(clock));
+        return true;
     }
 
     /**
@@ -546,8 +600,25 @@ public class GoalService {
             if (requested.intoAccountId() != null) {
                 throw invalid("a linked transaction is already in its account", "intoAccountId");
             }
-            contribution.evidencedBy(
-                    requireUnattachedTransaction(requested.transactionId(), household.id(), null));
+            UUID linked =
+                    requireUnattachedTransaction(requested.transactionId(), household.id(), null);
+            Transaction row = requireLinkRule(goal, linked, contribution.amount(), household.id());
+            if (contribution.amount().signum() < 0) {
+                // A withdrawal is never re-amounted: a larger one would offset more of notInPlan
+                // than was taken out, and What's left and the check-in surplus would read high
+                // (the security review of 93a31058, M1). It must match its row.
+                if (contribution.amount().abs().compareTo(row.amount().abs()) != 0) {
+                    throw new InvalidRequestException(
+                            ErrorCode.VALIDATION_FAILED,
+                            "a linked withdrawal is the amount of the row it links",
+                            Map.of("field", "amount", "reason", "link-amount"));
+                }
+            } else {
+                // Money set aside takes the row's amount on create (ADR-0093, D9): more set aside
+                // only lowers What's left.
+                contribution.correctAmount(Money.of(row.amount().abs(), goal.currency()), goal);
+            }
+            contribution.evidencedBy(linked);
         }
         List<String> offered = requested.bankMatchTokens();
         boolean usesBankRows = offered != null && !offered.isEmpty();
@@ -962,6 +1033,7 @@ public class GoalService {
                     "this was recorded with its transfer; change the transfer instead");
         }
 
+        java.math.BigDecimal amountBefore = contribution.amount();
         if (changes.date() != null) {
             contribution.on(requireNoLaterThanTomorrow(changes.date()));
         }
@@ -977,17 +1049,59 @@ public class GoalService {
             case Change.Cleared<String> ignored -> contribution.annotate(null);
             case Change.SetTo<String> written -> contribution.annotate(written.value());
         }
+        boolean ruleChecked = false;
         switch (changes.transactionId()) {
             case Change.Unchanged<UUID> ignored -> {
                 // Not mentioned.
             }
             case Change.Cleared<UUID> ignored -> contribution.evidencedBy(null);
-            case Change.SetTo<UUID> linked ->
-                    contribution.evidencedBy(
-                            requireUnattachedTransaction(
-                                    linked.value(), household.id(), contribution.id()));
+            case Change.SetTo<UUID> linked -> {
+                UUID row =
+                        requireUnattachedTransaction(
+                                linked.value(), household.id(), contribution.id());
+                if (!contribution.transactionId().map(row::equals).orElse(false)) {
+                    // A new link follows the shared rule; one made before 0.12.0 is left alone.
+                    requireLinkRule(goal, row, contribution.amount(), household.id());
+                    ruleChecked = true;
+                }
+                contribution.evidencedBy(row);
+            }
         }
 
+        boolean reamounted = contribution.amount().compareTo(amountBefore) != 0;
+        if (reamounted
+                && !ruleChecked
+                && !contribution.recordedTransaction()
+                && contribution.transactionId().isPresent()) {
+            // A linked contribution whose amount or sign changes is judged again by the shared
+            // rule, with its new sign: a set-aside linked to money in cannot become a withdrawal
+            // that offsets notInPlan (the review of f4cd4178, N1). Resending the id it already
+            // links does not skip this: only a rule run above on a new link does (L1).
+            requireLinkRule(
+                    goal,
+                    contribution.transactionId().get(),
+                    contribution.amount(),
+                    household.id());
+        }
+        boolean relinkedOrReamounted =
+                reamounted || changes.transactionId() instanceof Change.SetTo<UUID>;
+        if (relinkedOrReamounted
+                && contribution.amount().signum() < 0
+                && !contribution.recordedTransaction()
+                && contribution.transactionId().isPresent()) {
+            // The same rule as on create (M1): a linked withdrawal is its row's amount.
+            Transaction row =
+                    transactions
+                            .findByIdAndHouseholdId(
+                                    contribution.transactionId().get(), household.id())
+                            .orElseThrow(() -> new NotFoundException("no such transaction"));
+            if (contribution.amount().abs().compareTo(row.amount().abs()) != 0) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a linked withdrawal is the amount of the row it links",
+                        Map.of("field", "amount", "reason", "link-amount"));
+            }
+        }
         GoalContribution saved = saveContribution(contribution);
         log.info(
                 "goal contribution corrected householdId={} goalId={} contributionId={}"
@@ -1045,6 +1159,15 @@ public class GoalService {
     public void removeContribution(UUID actorId, UUID goalId, UUID contributionId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
+        removeContribution(actorId, household, goal, contributionId);
+    }
+
+    /**
+     * The removal on an already-resolved goal: a goal's, or a bill fund's through {@code BillFunds}
+     * (ADR-0093). Package-private, so nothing outside the engine names a fund here.
+     */
+    void removeContribution(UUID actorId, Household household, Goal goal, UUID contributionId) {
+        UUID goalId = goal.id();
         // Accounts first, in id order, then the contribution: a transfer's edit takes the accounts
         // and then the contribution it follows, so taking them the other way round would deadlock.
         lockAccountsOfRecordedMovement(
@@ -1084,6 +1207,141 @@ public class GoalService {
                 goalId,
                 contributionId,
                 actorId);
+    }
+
+    // ------------------------------------------------------------------ a bill's fund (ADR-0093)
+
+    /**
+     * A set-aside into a bill's fund, on an already-resolved fund (package-private: only {@code
+     * BillFunds} calls it). From another account it records a transfer into the savings account,
+     * linked to its arriving leg and owned by the contribution; from the savings account itself it
+     * is an earmark, the contribution alone. Labelled with the month of {@code date}, fixed from
+     * here on (N1).
+     *
+     * @throws ConflictException {@code goal-limit-reached}, {@code account-archived}
+     */
+    GoalContribution setAsideIntoFund(
+            UUID actorId,
+            Household household,
+            Goal fund,
+            LocalDate date,
+            Money amount,
+            UUID fromAccountId) {
+        requireFund(fund);
+        requireRoomFor(fund, household.id());
+        if (!amount.isPositive()) {
+            throw invalid("a set-aside is more than zero", "amount");
+        }
+        GoalContribution contribution = GoalContribution.to(fund, date, amount);
+        YearMonth label = YearMonth.from(date);
+        recordFrom(actorId, household.id(), fund, contribution, fromAccountId, null);
+        contribution.labelAs(label);
+        return saveContribution(contribution);
+    }
+
+    /**
+     * A set-aside that links the bank's money-in row in the savings account (D9): not owned, at the
+     * row's amount, labelled {@code label}. The shared link rule and the one-owner checks apply as
+     * for any goal.
+     */
+    GoalContribution linkIntoFund(
+            Household household, Goal fund, UUID transactionId, YearMonth label) {
+        requireFund(fund);
+        requireRoomFor(fund, household.id());
+        UUID linked = requireUnattachedTransaction(transactionId, household.id(), null);
+        Transaction row = requireLinkRule(fund, linked, java.math.BigDecimal.ONE, household.id());
+        GoalContribution contribution =
+                GoalContribution.to(fund, row.date(), Money.of(row.amount(), fund.currency()));
+        contribution.evidencedBy(linked);
+        contribution.labelAs(label);
+        return saveContribution(contribution);
+    }
+
+    /** Whether this set-aside is one of this fund's (another fund's is a {@code 404}). */
+    boolean holdsContribution(UUID contributionId, Goal fund, UUID householdId) {
+        requireFund(fund);
+        return contributions.findInGoal(contributionId, fund.id(), householdId).isPresent();
+    }
+
+    /** Every set-aside of these funds (one bill's), newest first, paged in the query (L7). */
+    org.springframework.data.domain.Page<GoalContribution> fundsHistory(
+            UUID householdId, List<Goal> funds, int page, int size) {
+        funds.forEach(GoalService::requireFund);
+        return contributions.findHistoryOfGoals(
+                householdId, funds.stream().map(Goal::id).toList(), pageable(page, size));
+    }
+
+    /** A fund's set-aside by id, or empty when it is not this fund's. */
+    java.util.Optional<GoalContribution> fundContribution(
+            UUID contributionId, Goal fund, UUID householdId) {
+        requireFund(fund);
+        return contributions.findInGoal(contributionId, fund.id(), householdId);
+    }
+
+    /** A fund's set-asides, newest first, for the bill's list. */
+    org.springframework.data.domain.Page<GoalContribution> fundHistory(
+            UUID householdId, Goal fund, int page, int size) {
+        requireFund(fund);
+        return contributions.findHistory(householdId, fund.id(), pageable(page, size));
+    }
+
+    /**
+     * Replaces a fund's plan from {@code fromPeriod} on (D-steps): the same writer a goal's plan
+     * uses, without the lead-month rule, which a cycle's end may pass.
+     */
+    void writeFundPlan(UUID householdId, Goal fund, YearMonth fromPeriod, Money amount) {
+        requireFund(fund);
+        GoalLedger ledger = ledgers(householdId, List.of(fund)).get(fund.id());
+        List<PlanStep> planned = ledger.stepsWith(fromPeriod, amount);
+        if (planned.equals(ledger.steps())) {
+            return;
+        }
+        steps.deleteFrom(householdId, fund.id(), fromPeriod.atDay(1));
+        for (PlanStep step : planned) {
+            if (!step.fromPeriod().isBefore(fromPeriod)) {
+                steps.saveAndFlush(
+                        GoalContributionStep.from(fund, step.fromPeriod(), step.monthlyAmount()));
+            }
+        }
+    }
+
+    /**
+     * What goals kept in this account have saved, unarchived ones, never below zero each: the part
+     * of its balance a fund's earmark or <i>Already saved</i> cannot claim (M4, N6).
+     */
+    Money savedByGoalsKeptIn(UUID householdId, UUID accountId, Currency currency) {
+        List<Goal> kept = new ArrayList<>();
+        for (Goal goal : goals.findAllForHousehold(householdId)) {
+            if (!goal.isArchived()
+                    && goal.currency().equals(currency)
+                    && goal.accountId().map(accountId::equals).orElse(false)) {
+                kept.add(goal);
+            }
+        }
+        Money total = Money.zero(currency);
+        for (GoalLedger ledger : ledgers(householdId, kept).values()) {
+            Money saved = ledger.saved();
+            if (saved.isPositive()) {
+                total = total.plus(saved);
+            }
+        }
+        return total;
+    }
+
+    /** Whether any unarchived goal is kept in this account: the form says so. */
+    boolean anyGoalKeptIn(UUID householdId, UUID accountId) {
+        for (Goal goal : goals.findAllForHousehold(householdId)) {
+            if (!goal.isArchived() && goal.accountId().map(accountId::equals).orElse(false)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void requireFund(Goal fund) {
+        if (fund == null || !fund.isFund()) {
+            throw new IllegalArgumentException("a bill's fund is required");
+        }
     }
 
     // --------------------------------------------------------------------------------- previews
@@ -1279,7 +1537,7 @@ public class GoalService {
      * Each goal's ledger: its plan in one query and its contributions, summed per month, in one
      * more. <b>The only way figures are read</b>, for a list, a detail page and the summary alike.
      */
-    private Map<UUID, GoalLedger> ledgers(UUID householdId, Collection<Goal> found) {
+    Map<UUID, GoalLedger> ledgers(UUID householdId, Collection<Goal> found) {
         Map<UUID, GoalLedger> ledgers = new HashMap<>();
         if (found.isEmpty()) {
             return ledgers;
@@ -1405,7 +1663,8 @@ public class GoalService {
     }
 
     private Goal require(UUID goalId, UUID householdId) {
-        return goals.findByIdAndHouseholdId(goalId, householdId)
+        // Never a bill's fund (ADR-0093): every goal-id path is a 404 for one.
+        return goals.findByIdAndHouseholdIdAndBillIdIsNull(goalId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such goal"));
     }
 
@@ -1499,6 +1758,51 @@ public class GoalService {
             }
         }
         return named;
+    }
+
+    /**
+     * The shared link rule from 0.12.0 (ADR-0093, D9, N3): <b>a link is never a non-transfer
+     * outflow</b>, so no link can take spending out of {@code notInPlan} or {@code unbudgeted},
+     * which ignore inflows and transfers.
+     *
+     * <ul>
+     *   <li>money set aside links money in to the account the goal is kept in, or, for a goal kept
+     *       in no account, any money-in row in its currency;
+     *   <li>a withdrawal links a transfer leg leaving that account, or, for a goal kept in no
+     *       account, a money-in row in its currency: the deposit in its <i>Into</i> account (#89).
+     * </ul>
+     *
+     * @return the row, resolved through the household
+     * @throws InvalidRequestException {@code validation-failed}, reason {@code link-is-spending}
+     */
+    Transaction requireLinkRule(
+            Goal goal, UUID transactionId, java.math.BigDecimal signedAmount, UUID householdId) {
+        Transaction row =
+                transactions
+                        .findByIdAndHouseholdId(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        UUID keptIn = goal.accountId().orElse(null);
+        Account account = requireAccount(row.accountId(), householdId);
+        boolean sameCurrency = account.currency().equals(goal.currency());
+        boolean moneyIn = row.amount().signum() > 0;
+        boolean allowed;
+        if (signedAmount.signum() > 0) {
+            allowed = moneyIn && (keptIn == null ? sameCurrency : keptIn.equals(row.accountId()));
+        } else if (keptIn != null) {
+            allowed =
+                    row.amount().signum() < 0
+                            && row.transferGroupId().isPresent()
+                            && keptIn.equals(row.accountId());
+        } else {
+            allowed = moneyIn && sameCurrency;
+        }
+        if (!allowed) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a goal links money in to its account, or a transfer out of it",
+                    Map.of("field", "transactionId", "reason", "link-is-spending"));
+        }
+        return row;
     }
 
     private static ConflictException alreadyAttached() {

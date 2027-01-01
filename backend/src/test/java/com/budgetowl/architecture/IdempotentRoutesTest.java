@@ -64,6 +64,9 @@ class IdempotentRoutesTest {
                     "POST /api/bank-pairs/rows/{transactionId}/answer",
                     "POST /api/bank-pairs/{id}/undo",
                     "POST /api/assets/{id}/moves",
+                    // 0.12.0, #212: a bill saving up, its set-aside and its move back.
+                    "POST /api/bills/{id}/set-asides",
+                    "POST /api/bills/{id}/occurrences/{dueDate}/move-from-savings",
                     // Not in ADR-0063's table: marked in InvestmentController.
                     "POST /api/assets/{id}/positions",
                     "POST /api/assets/{id}/positions/{positionId}/entries");

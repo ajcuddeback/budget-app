@@ -10,11 +10,13 @@ import {
   PaysOffDebtRequest,
   PayTermsRequest,
   RecordStatusRequest,
+  SaveUpRequest,
   UpdateBillRequest,
   UpdateIncomeRequest,
 } from './bills.models';
 import {
   DayOfWeek,
+  EVERY_MONTHS_DEFAULT,
   Schedule,
   ScheduleKind,
   ScheduleRequest,
@@ -36,6 +38,8 @@ export interface ScheduleFormValue {
   dayOfWeek: string;
   /** `YYYY-MM-DD`. */
   anchorDate: string;
+  /** Every few months: how many, as the number field gives it (#210). Absent means none. */
+  everyMonths?: string;
 }
 
 /** What the bill dialog holds. `categoryId` of `''` means no category. */
@@ -74,6 +78,45 @@ export interface BillFormValue {
    * absent sends nothing, which the server reads as today.
    */
   effectiveFrom?: string;
+  /**
+   * "Save up for it" (#212). Optional so a caller without the switch (an older server, which never
+   * offers it) leaves it out, and the bill is sent exactly as before.
+   */
+  saveUp?: BillSaveUpFormValue;
+}
+
+/** The "Save up for it" part of the bill form. `alreadySaved` stays a string (ADR-0006). */
+export interface BillSaveUpFormValue {
+  on: boolean;
+  accountId: string;
+  alreadySaved: string;
+}
+
+/**
+ * The schedules a bill may save up on (D3): every few months, yearly, and a dated one-time bill.
+ * The form shows the switch only for these; the server refuses the rest (`save-up-schedule`).
+ */
+export function saveUpAllowed(kind: ScheduleKind, anchorDate = ''): boolean {
+  return (
+    kind === 'EVERY_N_MONTHS' || kind === 'YEARLY' || (kind === 'ONE_TIME' && anchorDate !== '')
+  );
+}
+
+/** The `saveUp` body when the form switches it on for a schedule that allows it, else none. */
+function saveUpRequest(form: BillFormValue): SaveUpRequest | undefined {
+  const saveUp = form.saveUp;
+  if (
+    !saveUp?.on ||
+    saveUp.accountId === '' ||
+    !saveUpAllowed(form.schedule.kind, form.schedule.anchorDate)
+  ) {
+    return undefined;
+  }
+  const already = saveUp.alreadySaved.trim();
+  return {
+    accountId: saveUp.accountId,
+    ...(already !== '' && !/^0+(\.0+)?$/.test(already) ? { alreadySaved: already } : {}),
+  };
 }
 
 /** The debt part of the bill form. Amounts and the rate stay strings (ADR-0006). */
@@ -172,6 +215,7 @@ const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
   month: '',
   dayOfWeek: '',
   anchorDate: '',
+  everyMonths: '',
 };
 
 /** A schedule form for a brand new thing: monthly, which is what most bills are. */
@@ -187,6 +231,10 @@ export function scheduleFormFrom(schedule: Schedule): ScheduleFormValue {
     month: schedule.month === null ? '' : String(schedule.month),
     dayOfWeek: schedule.dayOfWeek ?? '',
     anchorDate: schedule.anchorDate ?? '',
+    everyMonths:
+      schedule.everyMonths === null || schedule.everyMonths === undefined
+        ? ''
+        : String(schedule.everyMonths),
   };
 }
 
@@ -208,6 +256,10 @@ export function clearUnusedParameters(
     month: usesParameter(kind, 'month') ? form.month : '',
     dayOfWeek: usesParameter(kind, 'dayOfWeek') ? form.dayOfWeek : '',
     anchorDate: usesParameter(kind, 'anchorDate') ? form.anchorDate : '',
+    // A quarter to start from, so the row reads "Every 3 months" the moment it is chosen.
+    everyMonths: usesParameter(kind, 'everyMonths')
+      ? form.everyMonths || String(EVERY_MONTHS_DEFAULT)
+      : '',
   };
 }
 
@@ -233,6 +285,9 @@ export function buildScheduleRequest(form: ScheduleFormValue): ScheduleRequest {
   if (usesParameter(form.kind, 'anchorDate') && form.anchorDate !== '') {
     request.anchorDate = form.anchorDate;
   }
+  if (usesParameter(form.kind, 'everyMonths') && (form.everyMonths ?? '').trim() !== '') {
+    request.everyMonths = Number(form.everyMonths);
+  }
   return request;
 }
 
@@ -243,7 +298,8 @@ export function sameSchedule(schedule: Schedule, request: ScheduleRequest): bool
     (schedule.dayOfMonth ?? null) === (request.dayOfMonth ?? null) &&
     (schedule.month ?? null) === (request.month ?? null) &&
     (schedule.dayOfWeek ?? null) === ((request.dayOfWeek as DayOfWeek | undefined) ?? null) &&
-    (schedule.anchorDate ?? null) === (request.anchorDate ?? null)
+    (schedule.anchorDate ?? null) === (request.anchorDate ?? null) &&
+    (schedule.everyMonths ?? null) === (request.everyMonths ?? null)
   );
 }
 
@@ -279,6 +335,10 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (payUrl !== '') {
     request.payUrl = payUrl;
   }
+  const saveUp = saveUpRequest(form);
+  if (saveUp) {
+    request.saveUp = saveUp;
+  }
   return request;
 }
 
@@ -298,7 +358,23 @@ export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
  * one-time item's own date is its start (the server ignores one).
  */
 function startsOnItsOwn(form: BillFormValue): boolean {
-  return form.schedule.kind !== 'FORTNIGHTLY' && form.schedule.kind !== 'ONE_TIME';
+  return !firstDateIsStart(form.schedule.kind) && form.schedule.kind !== 'ONE_TIME';
+}
+
+/**
+ * Whether a schedule's own date is where it starts, so the form offers no "Starts on": a
+ * fortnightly bill's first payment, and the first due date of one every few months (#210).
+ */
+export function firstDateIsStart(kind: ScheduleKind): boolean {
+  return kind === 'FORTNIGHTLY' || kind === 'EVERY_N_MONTHS';
+}
+
+/**
+ * Whether an income source's "Starts on" is the form's to send: a one-time source's date is its
+ * own start, and one every few months starts on its first payday (#210).
+ */
+export function incomeStartsOnItsOwn(kind: ScheduleKind): boolean {
+  return kind !== 'ONE_TIME' && kind !== 'EVERY_N_MONTHS';
 }
 
 /** Whether "Last payment" is the form's to send: a one-time item's own date is its end. */
@@ -377,6 +453,19 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
     patch.paysOffDebt = debt;
   }
 
+  // "Save up for it" (#212), three-way: sent only when it changed. Switching it on (or to another
+  // account) sends the account; switching off, or a schedule that no longer allows it, sends null
+  // in the same edit, which is what the server asks for (M6).
+  if (form.saveUp !== undefined) {
+    const saving = original.saveUp?.open === true;
+    const wanted = saveUpRequest(form);
+    if (wanted && (!saving || wanted.accountId !== original.saveUp?.accountId)) {
+      patch.saveUp = wanted;
+    } else if (!wanted && saving) {
+      patch.saveUp = null;
+    }
+  }
+
   // "From when?" travels only with a change to a dated field: the server answers `400` to a date
   // with nothing to date, so a stale value left in a hidden control must never reach the body.
   if (billPatchChangesAmount(patch) && (form.effectiveFrom ?? '') !== '') {
@@ -423,7 +512,7 @@ export function buildIncomeCreate(form: IncomeFormValue): CreateIncomeRequest {
   if (form.accountId !== '') {
     request.accountId = form.accountId;
   }
-  if (form.startDate !== '' && form.schedule.kind !== 'ONE_TIME') {
+  if (form.startDate !== '' && incomeStartsOnItsOwn(form.schedule.kind)) {
     request.startDate = form.startDate;
   }
   return request;
@@ -452,7 +541,7 @@ export function buildIncomePatch(
   }
 
   const start = form.startDate === '' ? null : form.startDate;
-  if (form.schedule.kind !== 'ONE_TIME' && start !== original.startDate) {
+  if (incomeStartsOnItsOwn(form.schedule.kind) && start !== original.startDate) {
     patch.startDate = start;
   }
 

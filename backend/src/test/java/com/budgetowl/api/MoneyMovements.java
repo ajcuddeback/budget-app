@@ -817,6 +817,62 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Mortgage", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
+                    // An irregular bill has no date until it is paid (#210): Mark paid on the date
+                    // chosen records the payment, the account moves, and the month's bills count it
+                    // only now. Undo takes back the occurrence and the row it recorded.
+                    paysTheMortgageBill(
+                                    row("Mark paid on an irregular bill, Paid from checking")
+                                            .prepare(
+                                                    world -> {
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .post(
+                                                                                "/api/bills",
+                                                                                irregularVet()
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Checking"))),
+                                                                201);
+                                                        return undo -> {};
+                                                    })
+                                            .perform(
+                                                    world -> {
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .put(
+                                                                                vetOccurrence(
+                                                                                        world),
+                                                                                "{\"status\":\"PAID\",\"actualAmount\":\"84.50\",\"paidFromAccountId\":\"%s\",\"requireTransaction\":true}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Checking"))));
+                                                        return undo ->
+                                                                undo.ok(
+                                                                        undo.owner()
+                                                                                .delete(
+                                                                                        vetOccurrence(
+                                                                                                undo)),
+                                                                        204);
+                                                    }))
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-84.50")))
+                            .expect(Consumer.DEBT, unchanged())
+                            .expect(Consumer.BILL, moves(becomes("Vet", "PAID 84.5000 recorded")))
+                            // Not counted until paid: the bills total, and so what is left, take
+                            // the
+                            // 84.50 paid only now, never the 250.00 expected. Nothing was
+                            // outstanding for it, so billsOutstanding stays put.
+                            .expect(Consumer.BUDGET_LEFT, moves(delta("left", "-84.50")))
+                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), changes("history")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "84.50")))
+                            .expect(Consumer.CHECK_IN, moves(becomes("row.Vet", "CATEGORIZE")))
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
                     paysTheMortgageBill(
                                     row("the same bill marked paid again at a corrected amount")
                                             .undoRebuilds(
@@ -1879,6 +1935,18 @@ public final class MoneyMovements {
         Map<String, String> its = new LinkedHashMap<>();
         // The weekly check-in's completion: a multi-step wizard.
         its.put("BillService#recordFromCheckIn", "CheckInMarkPaidIT");
+        // #212: saving up for a bill. Each asserts both accounts' balances and the undo.
+        its.put(
+                "BillSaveUpService#setAside",
+                "BillSaveUpIT, BillFundPaymentIT: a transfer into savings, an earmark capped, a"
+                        + " link, each with both balances");
+        its.put(
+                "BillSaveUpService#removeSetAside",
+                "BillSaveUpIT: removing a set-aside removes the transfer it recorded");
+        its.put(
+                "BillSaveUpService#moveLater",
+                "BillFundPaymentIT: Move from Savings after the payment, or the bank's transfer"
+                        + " linked, with both balances");
         its.put("DebtPaymentService#logFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
         its.put(
                 "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",
@@ -2026,7 +2094,9 @@ public final class MoneyMovements {
         its.put("IncomeService#undo", "IncomePaycheckIT");
         its.put("IncomeService#on", "RecordedRowFollowsIT");
         its.put("GoalService#correct", "GoalIT");
-        its.put("GoalService#removeContribution", "GoalIT, GoalWithdrawalRecordedIT");
+        its.put(
+                "GoalService#removeContribution(UUID, UUID, UUID)",
+                "GoalIT, GoalWithdrawalRecordedIT");
         its.put("GoalService#on", "RecordedRowFollowsIT: a withdrawal's deposit follows its row");
         its.put("EnvelopeService#logEntry", "EnvelopeIT");
         its.put("EnvelopeService#recordInto", "EnvelopeIT");
@@ -2092,6 +2162,35 @@ public final class MoneyMovements {
     }
 
     // ------------------------------------------------------------------------- the actions
+
+    /**
+     * An irregular vet bill paid from checking, with no category: set up by its row alone. Its
+     * expected 250.00 is not the 84.50 paid, so a figure that counted the bill before it was paid,
+     * or counted the expected amount, would move by the wrong amount and fail the row.
+     */
+    private static String irregularVet() {
+        return "{\"name\":\"Vet\",\"expectedAmount\":\"250.00\",\"schedule\":{\"kind\":\"IRREGULAR\"},"
+                + "\"paidFromAccountId\":\"%s\"}";
+    }
+
+    /** The irregular vet bill's payment on the month's date: recording it brings it into being. */
+    private static String vetOccurrence(World world) {
+        UUID vet =
+                world.jdbc()
+                        .queryForObject(
+                                "SELECT id FROM bills WHERE name = 'Vet' AND household_id = ?",
+                                UUID.class,
+                                householdOf(world));
+        return "/api/bills/" + vet + "/occurrences/" + world.due();
+    }
+
+    private static UUID householdOf(World world) {
+        return world.jdbc()
+                .queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?",
+                        UUID.class,
+                        world.id("Checking"));
+    }
 
     private static String occurrence(World world) {
         return "/api/bills/" + world.id("Mortgage bill") + "/occurrences/" + world.due();

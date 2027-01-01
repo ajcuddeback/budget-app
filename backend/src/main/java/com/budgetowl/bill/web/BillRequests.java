@@ -74,7 +74,9 @@ public final class BillRequests {
              * The last day an occurrence can fall on (#85). Optional: absent, the bill goes on.
              * Checked in the service against the start date.
              */
-            LocalDate endDate) {
+            LocalDate endDate,
+            /** "Save up for it" (#212, ADR-0093): the savings account. Optional. */
+            @Valid SaveUpRequestBody saveUp) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -180,6 +182,23 @@ public final class BillRequests {
             return Change.of(paidFromAccountId, paidFromAccountIdMentioned);
         }
 
+        /**
+         * "Save up for it" (#212). Three-way: absent leaves it, so an older phone's edit never
+         * switches it off; null switches it off from next month.
+         */
+        @Valid private SaveUpRequestBody saveUp;
+
+        private boolean saveUpMentioned;
+
+        public void setSaveUp(SaveUpRequestBody saveUp) {
+            this.saveUp = saveUp;
+            this.saveUpMentioned = true;
+        }
+
+        public Change<SaveUpRequestBody> saveUpChange() {
+            return Change.of(saveUp, saveUpMentioned);
+        }
+
         @Valid private PaysOffDebtRequest paysOffDebt;
 
         public void setPaysOffDebt(PaysOffDebtRequest paysOffDebt) {
@@ -279,6 +298,55 @@ public final class BillRequests {
     }
 
     /**
+     * "Save up for it" (#212): the savings account, and what is already in it for this bill.
+     *
+     * @param alreadySaved optional, an unsigned amount; capped at the bill and the account's
+     *     unclaimed balance in the service
+     */
+    public record SaveUpRequestBody(
+            @NotNull UUID accountId,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String alreadySaved) {
+
+        @Override
+        public String toString() {
+            return "SaveUpRequestBody[accountId=" + accountId + "]";
+        }
+    }
+
+    /**
+     * A set-aside (#212): {@code {date, amount, fromAccountId}} records it, {@code {date,
+     * transactionId}} links the bank's money-in row in the savings account.
+     */
+    public record SetAsideRequest(
+            LocalDate date,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
+            UUID fromAccountId,
+            UUID transactionId,
+            LocalDate today) {
+
+        @AssertTrue(message = "send fromAccountId and amount, or transactionId alone")
+        boolean isOneWay() {
+            return transactionId == null
+                    ? fromAccountId != null && amount != null
+                    : fromAccountId == null && amount == null;
+        }
+
+        @Override
+        public String toString() {
+            return "SetAsideRequest[linked=" + (transactionId != null) + "]";
+        }
+    }
+
+    /** The move back from savings, later (#212): {@code {}} records it, or links the bank's. */
+    public record MoveFromSavingsRequest(UUID transactionId) {
+
+        @Override
+        public String toString() {
+            return "MoveFromSavingsRequest[linked=" + (transactionId != null) + "]";
+        }
+    }
+
+    /**
      * "This bill pays off a debt": exactly one of {@code debtId} (link one) and {@code create}
      * (make one from the bill), checked in the service where both are visible.
      */
@@ -372,7 +440,16 @@ public final class BillRequests {
             Boolean recordDebtPayment,
             @Size(max = 200) String bankMatchToken,
             Boolean bankRowsDeclined,
-            Boolean secondDebtPayment) {
+            Boolean secondDebtPayment,
+            /**
+             * #212: "Also move from Savings" on a saving-up bill paid from another account. Absent
+             * (an older client) moves nothing.
+             */
+            Boolean moveFromSavings) {
+
+        boolean movesFromSavings() {
+            return Boolean.TRUE.equals(moveFromSavings);
+        }
 
         @AssertTrue(
                 message =

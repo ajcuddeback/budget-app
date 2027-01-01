@@ -33,6 +33,7 @@ import 'package:nightjar/features/transactions/data/transactions_repository.dart
 import 'package:nightjar/features/transactions/domain/timeline.dart';
 import 'package:nightjar/features/transactions/domain/transaction.dart';
 import 'package:nightjar/features/transactions/presentation/balance_correction_note_sheet.dart';
+import 'package:nightjar/features/transactions/presentation/delete_message.dart';
 import 'package:nightjar/features/transactions/presentation/investment_move_sheet.dart';
 import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
 import 'package:nightjar/features/transactions/presentation/ledger_row.dart';
@@ -355,6 +356,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           context,
           heading: l.transactions_deleteHeading,
           message: l.transactions_deleteMessage,
+          fuller: fullerDeleteMessage(context, ref, row),
           action: l.common_delete,
           destructive: true,
         );

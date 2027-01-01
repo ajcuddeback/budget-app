@@ -368,7 +368,8 @@ public class PeriodSummaryService {
             if (moved.contains(bill.id())) {
                 continue;
             }
-            if (carried.contains(bill.id())) {
+            if (carried.contains(bill.id()) || bill.saveUp() != null) {
+                // A bill saving up counts its share every month, due or not (ADR-0093).
                 items.add(
                         new MonthTerm.Item(
                                 bill.id(), bill.name(), BillsForPeriod.monthAmount(bill)));

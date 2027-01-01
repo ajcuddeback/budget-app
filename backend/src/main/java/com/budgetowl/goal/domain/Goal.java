@@ -72,6 +72,21 @@ public class Goal implements HouseholdOwned {
     @Column(name = "archived", nullable = false)
     private boolean archived;
 
+    /**
+     * The bill this is the fund of (<i>Save up for it</i>, ADR-0093), or null for a goal the
+     * household sees. Fixed at creation: a fund is reached only through its bill.
+     */
+    @Column(name = "bill_id", updatable = false)
+    private UUID billId;
+
+    /** The first month a fund counted in; null on a goal. */
+    @Column(name = "saving_from", updatable = false)
+    private LocalDate savingFrom;
+
+    /** The first month a fund no longer counts in, or null while it is open. */
+    @Column(name = "saving_until")
+    private LocalDate savingUntil;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -106,8 +121,93 @@ public class Goal implements HouseholdOwned {
         return goal;
     }
 
+    /**
+     * A bill's fund (ADR-0093): named after the bill, in its currency, kept in the savings account,
+     * open from {@code from}. The caller has resolved the bill and the account through the
+     * household; this holds ids only.
+     *
+     * @param target the bill's amount at switch-on, for the target's {@code CHECK}; the figures
+     *     read the bill
+     */
+    public static Goal fundFor(
+            Household household,
+            UUID billId,
+            String billName,
+            Money target,
+            UUID accountId,
+            YearMonth from) {
+        Objects.requireNonNull(billId, "billId");
+        Objects.requireNonNull(from, "from");
+        String name = Objects.requireNonNull(billName, "billName").strip();
+        Goal goal =
+                of(
+                        household,
+                        name.length() > NAME_MAX_LENGTH ? name.substring(0, NAME_MAX_LENGTH) : name,
+                        target.isPositive() ? target : Money.of(BigDecimal.ONE, target.currency()));
+        goal.billId = billId;
+        goal.savingFrom = from.atDay(1);
+        goal.accountId = Objects.requireNonNull(accountId, "accountId");
+        return goal;
+    }
+
     public UUID id() {
         return id;
+    }
+
+    /** The bill this is the fund of, or empty for a goal the household sees. */
+    public Optional<UUID> billId() {
+        return Optional.ofNullable(billId);
+    }
+
+    /** Whether this is a bill's fund, which no goal path may reach (ADR-0093). */
+    public boolean isFund() {
+        return billId != null;
+    }
+
+    /** The first month a fund counts in; empty on a goal. */
+    public Optional<YearMonth> savingFrom() {
+        return Optional.ofNullable(savingFrom).map(YearMonth::from);
+    }
+
+    /** The first month a fund no longer counts in; empty while it is open, and on a goal. */
+    public Optional<YearMonth> savingUntil() {
+        return Optional.ofNullable(savingUntil).map(YearMonth::from);
+    }
+
+    /** Whether a fund counts in this month: {@code savingFrom <= month < savingUntil}. */
+    public boolean isActiveIn(YearMonth month) {
+        if (billId == null) {
+            return false;
+        }
+        YearMonth from = YearMonth.from(savingFrom);
+        return !month.isBefore(from)
+                && (savingUntil == null || month.isBefore(YearMonth.from(savingUntil)));
+    }
+
+    /**
+     * Switches a fund off from {@code until} (D12): months before it keep their figures. Archived
+     * with it, so it leaves every open-fund read.
+     *
+     * @throws IllegalStateException on a goal, or for a month not after {@link #savingFrom}
+     */
+    public void stopSavingFrom(YearMonth until) {
+        if (billId == null) {
+            throw new IllegalStateException("only a bill's fund stops saving");
+        }
+        if (!until.isAfter(YearMonth.from(savingFrom))) {
+            throw new IllegalStateException("a fund stops after the month it started");
+        }
+        this.savingUntil = until.atDay(1);
+        this.archived = true;
+    }
+
+    /** Reopens a fund switched off this month, before it stopped counting (D12, L1). */
+    public void reopen() {
+        if (billId == null) {
+            throw new IllegalStateException("only a bill's fund reopens");
+        }
+        this.savingUntil = null;
+        this.archived = false;
     }
 
     @Override

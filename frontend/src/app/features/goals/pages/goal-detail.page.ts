@@ -26,7 +26,6 @@ import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { ContributionDialogComponent } from '../components/contribution-dialog.component';
 import { GoalDialogComponent } from '../components/goal-dialog.component';
-import { PlanDialogComponent, PlanFormValue } from '../components/plan-dialog.component';
 import {
   Contribution,
   Goal,
@@ -42,6 +41,7 @@ import {
   buildContribution,
   buildEditPreview,
   buildGoalPatch,
+  monthlyChanged,
   patchIsEmpty,
   projectionSaid,
   type PlanShape,
@@ -80,7 +80,6 @@ type Confirming =
     ConfirmDialogComponent,
     GoalProgressComponent,
     GoalDialogComponent,
-    PlanDialogComponent,
     ContributionDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,7 +111,8 @@ export class GoalDetailPage {
 
   protected readonly contributing = signal<Direction | null>(null);
   protected readonly editing = signal(false);
-  protected readonly planning = signal(false);
+  /** The edit was opened from the plan's **Change**, so the monthly amount takes focus. */
+  protected readonly editingPlan = signal(false);
   protected readonly confirming = signal<Confirming | null>(null);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
@@ -311,15 +311,12 @@ export class GoalDetailPage {
     this.contributing.set(direction);
   }
 
-  protected openEdit(): void {
+  /** Edit, or — from the plan's **Change** — the same form on its monthly amount (#211). */
+  protected openEdit(onMonthly = false): void {
     this.resetDialogs();
     this.editReset.update((key) => key + 1);
+    this.editingPlan.set(onMonthly);
     this.editing.set(true);
-  }
-
-  protected openPlan(): void {
-    this.resetDialogs();
-    this.planning.set(true);
   }
 
   protected openConfirm(confirming: Confirming): void {
@@ -372,23 +369,6 @@ export class GoalDetailPage {
     });
   }
 
-  protected async submitPlan(form: PlanFormValue): Promise<void> {
-    const goal = this.goal();
-    if (!goal) {
-      return;
-    }
-    await this.run(
-      () =>
-        firstValueFrom(
-          this.goalsService.setPlan(goal.id, form.fromPeriod, {
-            monthlyAmount: form.monthlyAmount,
-            version: goal.version,
-          }),
-        ),
-      { key: 'goals.plan.saved', params: { month: this.i18n.formatMonth(form.fromPeriod) } },
-    );
-  }
-
   protected async confirm(): Promise<void> {
     const goal = this.goal();
     const confirming = this.confirming();
@@ -436,24 +416,15 @@ export class GoalDetailPage {
 
   // ------------------------------------------------------------------------------ previews
 
-  /** The edit dialog's preview: the goal with the typed target, month and start substituted. */
+  /** The edit dialog's preview: the goal with the typed figures substituted. */
   protected async previewEdit(form: GoalFormValue): Promise<void> {
     const goal = this.goal();
-    // An edit keeps the plan's steps, so the sentence is the stored plan's shape.
+    // An unchanged monthly amount keeps the plan's steps, so the sentence is the stored plan's
+    // shape; a new one replaces every later step, so it is one amount throughout.
     await this.ask(
       goal === null ? null : buildEditPreview(goal, form),
       form.targetMonth || null,
-      this.planShape(),
-    );
-  }
-
-  /** The plan dialog's preview: the goal with this plan from this month. */
-  protected async previewPlan(amount: string): Promise<void> {
-    // From this month, the new amount replaces every later step: one amount throughout.
-    await this.ask(
-      amount === '' ? null : { monthlyAmount: amount },
-      this.goal()?.targetMonth,
-      'one-amount',
+      goal !== null && monthlyChanged(goal, form) ? 'one-amount' : this.planShape(),
     );
   }
 
@@ -531,7 +502,7 @@ export class GoalDetailPage {
   private resetDialogs(): void {
     this.contributing.set(null);
     this.editing.set(false);
-    this.planning.set(false);
+    this.editingPlan.set(false);
     this.confirming.set(null);
     this.dialogBusy.set(false);
     this.dialogError.set(null);

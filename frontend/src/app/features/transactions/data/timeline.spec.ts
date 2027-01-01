@@ -120,6 +120,21 @@ describe('rowChip: one chip, the first rung that applies', () => {
     expect(goal).toMatchObject({ key: 'transactions.chip.setAside', tone: 'brand' });
   });
 
+  it('names the bill, never a goal, for a set-aside into a bill’s savings (#212)', () => {
+    const chip = rowChip(
+      {
+        ...FILED,
+        transfer: true,
+        savedFor: { billId: 'b9', name: 'Car insurance', setAsideId: 's1' },
+      },
+      NO_SIGNALS,
+    );
+    expect(chip).toMatchObject({
+      key: 'transactions.chip.savedFor',
+      params: { name: 'Car insurance' },
+    });
+  });
+
   it('rung 4: a split names two categories, then says how many more', () => {
     const line = (id: string, name: string) => ({
       id,

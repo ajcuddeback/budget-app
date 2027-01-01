@@ -125,6 +125,14 @@ public class BillService {
     private final RecordedTransactionGuard recordedElsewhere;
     private final PayeeService payees;
     private final BillTermsHistoryService termHistory;
+    private final SaveUpFunds saveUpFunds;
+
+    /**
+     * Resolved on use: the save-up service records transfers, and the transfer service's card
+     * payments reach this one (ADR-0093). A constructor reference would be a cycle.
+     */
+    private final org.springframework.beans.factory.ObjectProvider<BillSaveUpService> saveUps;
+
     private final Clock clock;
 
     public BillService(
@@ -140,6 +148,8 @@ public class BillService {
             RecordedTransactionGuard recordedElsewhere,
             PayeeService payees,
             BillTermsHistoryService termHistory,
+            SaveUpFunds saveUpFunds,
+            org.springframework.beans.factory.ObjectProvider<BillSaveUpService> saveUps,
             Clock clock) {
         this.bills = bills;
         this.occurrences = occurrences;
@@ -153,6 +163,8 @@ public class BillService {
         this.recordedElsewhere = recordedElsewhere;
         this.payees = payees;
         this.termHistory = termHistory;
+        this.saveUpFunds = saveUpFunds;
+        this.saveUps = saveUps;
         this.clock = clock;
     }
 
@@ -163,7 +175,15 @@ public class BillService {
      */
     @Transactional(readOnly = true)
     public BillsForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
-        return BillPlan.forPeriod(inputsFor(actorId, period), includeInactive);
+        Household household = memberships.requireMembership(actorId).household();
+        BillsForPeriod found = BillPlan.forPeriod(inputsFor(actorId, period), includeInactive);
+        // What each saving-up date's move back would link (N8); the figures are unchanged.
+        return new BillsForPeriod(
+                saveUps.getObject().withTransfersToLink(household, found.bills()),
+                found.total(),
+                found.outstanding(),
+                found.overdue(),
+                found.byAccount());
     }
 
     /**
@@ -188,7 +208,8 @@ public class BillService {
     public BillView get(UUID actorId, UUID billId, YearMonth period) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
-        return views(household, List.of(require(billId, household.id())), period).getFirst();
+        List<BillView> found = views(household, List.of(require(billId, household.id())), period);
+        return saveUps.getObject().withTransfersToLink(household, found).getFirst();
     }
 
     /**
@@ -205,6 +226,12 @@ public class BillService {
                     ErrorCode.CONFLICT, "this household already has the most bills we allow");
         }
 
+        if (requested.saveUp() != null && requested.saveUp().accountId() != null) {
+            // The savings account before the bill (L3), so Already saved is checked under its
+            // lock (the review of 93a31058, L5). Not this household's: answered where it is used.
+            accounts.findByIdAndHouseholdIdForUpdate(
+                    requested.saveUp().accountId(), household.id());
+        }
         Currency currency = household.baseCurrency();
         Bill bill =
                 Bill.of(
@@ -227,6 +254,14 @@ public class BillService {
         Bill saved = saveDistinctly(bill);
         // The first terms, undated: the bill's columns are their mirror from here on (ADR-0056).
         termHistory.writeFirst(saved, currency);
+        if (requested.saveUp() != null) {
+            saveUps.getObject()
+                    .apply(
+                            household,
+                            requireLocked(saved.id(), household.id()),
+                            Optional.of(requested.saveUp()),
+                            false);
+        }
         log.info(
                 "bill created householdId={} billId={} byUserId={} schedule={}",
                 household.id(),
@@ -246,6 +281,11 @@ public class BillService {
     public BillView update(UUID actorId, UUID billId, BillChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (changes.saveUp() instanceof Change.SetTo<BillSaveUpService.SaveUpRequest> on
+                && on.value().accountId() != null) {
+            // The savings account before the bill (L3, L5), as on create.
+            accounts.findByIdAndHouseholdIdForUpdate(on.value().accountId(), household.id());
+        }
         Bill bill = require(billId, household.id());
         Currency currency = household.baseCurrency();
 
@@ -267,8 +307,12 @@ public class BillService {
         }
         switch (changes.startDate()) {
             case Change.Unchanged<LocalDate> ignored -> {
-                if (rescheduled) {
-                    // A fortnightly schedule written now starts no earlier than its first payment.
+                if (rescheduled && bill.firstDateIsStart()) {
+                    // Fortnightly and every few months start on their first date, and neither
+                    // client sends a start for them: the start follows the first date, earlier as
+                    // well as later. Keeping the old one would hide every date before it (#210).
+                    bill.startOn(null);
+                } else if (rescheduled) {
                     bill.startOn(bill.startDate().orElse(null));
                 }
             }
@@ -351,6 +395,15 @@ public class BillService {
         }
 
         Bill saved = saveDistinctly(bill);
+        Optional<BillSaveUpService.SaveUpRequest> saveUp =
+                switch (changes.saveUp()) {
+                    case Change.Unchanged<BillSaveUpService.SaveUpRequest> ignored -> null;
+                    case Change.Cleared<BillSaveUpService.SaveUpRequest> ignored ->
+                            Optional.empty();
+                    case Change.SetTo<BillSaveUpService.SaveUpRequest> on ->
+                            Optional.of(on.value());
+                };
+        saveUps.getObject().apply(household, saved, saveUp, rescheduled || amountMentioned);
         log.info(
                 "bill updated householdId={} billId={} byUserId={} active={}",
                 household.id(),
@@ -452,10 +505,12 @@ public class BillService {
 
         switch (recorded.status()) {
             case DUE -> {
+                saveUps.getObject().undoMove(actorId, household.id(), occurrence);
                 undoRecordedPayment(household.id(), occurrence);
                 occurrence.markDue();
             }
             case SKIPPED -> {
+                saveUps.getObject().undoMove(actorId, household.id(), occurrence);
                 undoRecordedPayment(household.id(), occurrence);
                 occurrence.markSkipped();
             }
@@ -473,6 +528,13 @@ public class BillService {
         }
 
         BillOccurrence saved = saveOccurrenceDistinctly(occurrence);
+        if (recorded.moveFromSavings()
+                && saved.status() == OccurrenceStatus.PAID
+                && saved.fundMoveTransactionId().isEmpty()) {
+            // "Also move from Savings" (D10): what the fund covered, back in the same save.
+            saveUps.getObject().moveBack(actorId, household, saved, null);
+            saved = occurrences.saveAndFlush(saved);
+        }
         log.info(
                 "bill occurrence recorded householdId={} billId={} dueDate={} status={}"
                         + " byUserId={}",
@@ -600,6 +662,21 @@ public class BillService {
             UUID paidFromAccountId) {
         // Named for the request field it came from; the transaction would say "date".
         CalendarRange.within(paidOn, "paidDate");
+        if (occurrence.fundMoveTransactionId().isPresent()
+                && (occurrence
+                                .actualAmount()
+                                .map(was -> was.compareTo(actual.amount()) != 0)
+                                .orElse(true)
+                        || paidFromAccountId != null
+                                && occurrence.transactionId().isPresent()
+                                && !paidFromAccountId.equals(
+                                        accountOf(
+                                                household.id(),
+                                                occurrence.transactionId().get())))) {
+            // While a move back exists the payment's amount is frozen (D13).
+            throw new ConflictException(
+                    ErrorCode.BILL_FUND_MOVED, "undo the move from savings first");
+        }
         UUID transactionId = occurrence.transactionId().orElse(null);
         boolean recordedHere = ownsTransaction(household.id(), occurrence);
         boolean nowInTransfer = occurrence.recordedTransaction() && !recordedHere;
@@ -673,6 +750,11 @@ public class BillService {
                 accountIds.add(account);
             }
         }
+        // A saving-up bill's savings account too, before the bill (L3): the move back, or its
+        // undo, writes there in the same save.
+        saveUps.getObject()
+                .savingsAccountFor(householdId, billId, dueDate, null)
+                .ifPresent(accountIds::add);
         for (UUID accountId : accountIds) {
             // An account that is not this household's is answered where it is used.
             accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId);
@@ -1172,6 +1254,15 @@ public class BillService {
         bills.findByIdAndHouseholdIdForUpdate(found.billId(), householdId);
         BillOccurrence occurrence =
                 occurrences.findByTransaction(householdId, transactionId).orElseThrow();
+        if (occurrence.fundMoveTransactionId().isPresent()
+                && occurrence
+                        .actualAmount()
+                        .map(was -> was.compareTo(paid.amount()) != 0)
+                        .orElse(true)) {
+            // While a move back exists the payment's amount is frozen (D13).
+            throw new ConflictException(
+                    ErrorCode.BILL_FUND_MOVED, "undo the move from savings first");
+        }
         occurrence.followRow(paid, previousDate, date, paid.currency());
         occurrences.saveAndFlush(occurrence);
         log.info(
@@ -1203,6 +1294,8 @@ public class BillService {
         if (occurrence == null) {
             return Optional.empty();
         }
+        // A move back from savings goes with the payment: its accounts first (L2).
+        saveUps.getObject().lockMoveAccounts(householdId, occurrence);
         // Locked as every writer of this bill's occurrences does, then read again under the lock.
         bills.findByIdAndHouseholdIdForUpdate(occurrence.billId(), householdId);
         BillOccurrence row = occurrences.findByTransaction(householdId, transactionId).orElse(null);
@@ -1214,6 +1307,8 @@ public class BillService {
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
                     "a bill payment recorded this transaction; un-pay the bill instead");
         }
+        // Detaching a saving-up bill's payment un-pays it: its move back goes with it (N1).
+        saveUps.getObject().undoMove(actorId, householdId, row);
         row.markDue();
         occurrences.saveAndFlush(row);
         log.info(
@@ -1464,6 +1559,7 @@ public class BillService {
                         .findOne(householdId, billId, dueDate)
                         .orElseThrow(
                                 () -> new NotFoundException("nothing is recorded for that date"));
+        saveUps.getObject().undoMove(actorId, householdId, occurrence);
         undoRecordedPayment(householdId, occurrence);
         occurrences.delete(occurrence);
         log.info(
@@ -1580,6 +1676,29 @@ public class BillService {
                                 box.applies(debt)));
             }
         }
+        // Saving-up bills (ADR-0093): the fund counting in the period, and its savings account.
+        Map<UUID, SaveUpPlan.Fund> funds =
+                found.isEmpty()
+                        ? Map.of()
+                        : saveUpFunds.activeIn(
+                                household.id(),
+                                ids,
+                                period == null ? YearMonth.from(today()) : period,
+                                currency);
+        for (SaveUpPlan.Fund fund : funds.values()) {
+            if (!payingAccounts.containsKey(fund.accountId())) {
+                accounts.findByIdAndHouseholdId(fund.accountId(), household.id())
+                        .ifPresent(
+                                account ->
+                                        payingAccounts.put(
+                                                account.id(),
+                                                new BillView.PaidFrom(
+                                                        account.id(),
+                                                        account.name(),
+                                                        account.isArchived(),
+                                                        account.isCard())));
+            }
+        }
         return new BillInputs(
                 currency,
                 today(),
@@ -1590,7 +1709,8 @@ public class BillService {
                 terms,
                 categoriesById,
                 payingAccounts,
-                linkedDebts);
+                linkedDebts,
+                funds);
     }
 
     /**
@@ -1721,6 +1841,7 @@ public class BillService {
      * and the thing to tell them is that it is already recorded, not that something broke.
      */
     private BillOccurrence saveOccurrenceDistinctly(BillOccurrence occurrence) {
+        storeFundCovered(occurrence);
         try {
             return occurrences.saveAndFlush(occurrence);
         } catch (DataIntegrityViolationException violation) {
@@ -1736,6 +1857,18 @@ public class BillService {
             }
             throw violation;
         }
+    }
+
+    /**
+     * Every way a bill date is paid saves here: a saving-up bill's payment stores what its fund
+     * covered now (ADR-0093, D7, N1). Not paid, or not saving up in its month: nothing.
+     */
+    private void storeFundCovered(BillOccurrence occurrence) {
+        if (occurrence.status() != OccurrenceStatus.PAID) {
+            return;
+        }
+        bills.findByIdAndHouseholdId(occurrence.billId(), occurrence.householdId())
+                .ifPresent(bill -> saveUpFunds.storeCovered(bill, occurrence, null));
     }
 
     /** See {@code EnvelopeService.mentions} — matched on our own constraint name, not on text. */

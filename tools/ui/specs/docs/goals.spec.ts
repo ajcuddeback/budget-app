@@ -46,7 +46,7 @@ test('@doc the goals page and adding a goal', async ({ page, doc }) => {
   await expect(dialog.getByText('No monthly amount set.')).toBeVisible();
   await dialog.getByLabel('Month you want it by (optional)').fill('2027-06');
   await expect(dialog.getByText(/a month gets you there by June 2027/)).toBeVisible();
-  await dialog.getByLabel('Each month (optional)').fill('75');
+  await dialog.getByLabel('Monthly amount (optional)').fill('75');
   await expect(dialog.getByText(/At \$75\.00 a month you reach it in/)).toBeVisible();
   await doc.capture(
     'add-dialog',
@@ -171,21 +171,17 @@ test('@doc changing what you set aside each month', async ({ page, doc }) => {
     step: 1,
   });
   await change.click();
-  const dialog = page.getByRole('dialog', { name: 'Change the plan for Japan' });
-  await expect(dialog.getByText(/At \$110\.00 a month you reach it in/)).toBeVisible();
-  await dialog.getByLabel('Each month').fill('165');
-  await expect(dialog.getByText(/At \$165\.00 a month you reach it in/)).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Edit goal' });
+  const monthly = dialog.getByLabel('Monthly amount (optional)');
+  await expect(monthly).toHaveValue('110');
+  await monthly.fill('165');
+  const reaches = dialog.getByText(/At \$165\.00 a month you reach it in/);
+  await expect(reaches).toBeVisible();
+  // The window scrolls: show the field, the later step under it and the answer together.
+  await reaches.scrollIntoViewIfNeeded();
   await doc.capture(
     'dialog',
-    'The Change the plan window with $165 a month starting this month, and the answer underneath saying when that reaches the target.',
-    { focus: dialog },
-  );
-
-  await dialog.getByLabel(/Next month/).check();
-  await expect(dialog.getByText(/stays as it is/)).toBeVisible();
-  await doc.capture(
-    'next-month',
-    'The same window with Next month, September 2026, chosen, and the sentence saying August stays as it is.',
+    'The Edit goal window with $165 in Monthly amount, the line saying $165.00 from September 2026 is planned, and when $165 a month reaches the target.',
     { focus: dialog },
   );
 });

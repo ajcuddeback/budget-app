@@ -19,6 +19,10 @@ enum ScheduleKind {
   /// One date, counted once, in its own month (#104). Needs a server that has it: see
   /// `serverHasOneTime`.
   oneTime,
+
+  /// Every 2–11 months from a first due date (#210). Needs a server that has it: see
+  /// `serverHasEveryFewMonths`.
+  everyNMonths,
   unknown;
 
   static ScheduleKind parse(String wire) => switch (wire) {
@@ -28,20 +32,38 @@ enum ScheduleKind {
     'FORTNIGHTLY' => fortnightly,
     'IRREGULAR' => irregular,
     'ONE_TIME' => oneTime,
+    'EVERY_N_MONTHS' => everyNMonths,
     _ => unknown,
   };
 
-  String get wire => this == oneTime ? 'ONE_TIME' : name.toUpperCase();
+  String get wire => switch (this) {
+    oneTime => 'ONE_TIME',
+    everyNMonths => 'EVERY_N_MONTHS',
+    _ => name.toUpperCase(),
+  };
 
   /// The kinds a person may choose, in the web's order.
   static const List<ScheduleKind> choosable = [monthly, yearly, weekly, fortnightly, irregular];
 
-  /// [choosable], with **One time** last when the server is known to have it. A server a release
-  /// behind refuses the kind, so it is not offered there ([serverHasOneTime]). [current] stays in
-  /// the list so an item already one-time can still be opened and edited.
-  static List<ScheduleKind> offered({required bool oneTime, ScheduleKind? current}) => [
-    ...choosable,
+  /// [choosable], with **Every few months** after Every year and **One time** last, each when the
+  /// server is known to have it, and a kind this phone cannot read last of all when it is the
+  /// item's own (it shows as "On a schedule" and is sent back unchanged: no schedule in the edit). A server a release behind refuses the kind, so it is not offered
+  /// there ([serverHasOneTime], [serverHasEveryFewMonths]). [current] stays in the list so an item
+  /// already on that kind can still be opened and edited.
+  static List<ScheduleKind> offered({
+    required bool oneTime,
+    bool everyFewMonths = false,
+    ScheduleKind? current,
+  }) => [
+    monthly,
+    yearly,
+    if (everyFewMonths || current == ScheduleKind.everyNMonths) ScheduleKind.everyNMonths,
+    weekly,
+    fortnightly,
+    irregular,
     if (oneTime || current == ScheduleKind.oneTime) ScheduleKind.oneTime,
+    // A kind a newer server invented, kept as it is so an edit can be saved without changing it.
+    if (current == ScheduleKind.unknown) ScheduleKind.unknown,
   ];
 
   /// The web's name for the kind (`bills.kind.*`). A kind a newer server invents gets a neutral word.
@@ -55,8 +77,40 @@ enum ScheduleKind {
     weekly => const {ScheduleParameter.dayOfWeek},
     fortnightly => const {ScheduleParameter.dayOfWeek, ScheduleParameter.anchorDate},
     oneTime => const {ScheduleParameter.anchorDate},
+    everyNMonths => const {ScheduleParameter.everyMonths, ScheduleParameter.anchorDate},
     irregular || unknown => const {},
   };
+
+  /// Whether the schedule's own date is where it starts, so the sheets ask no "Starts on": a
+  /// fortnightly bill's first payment, and the first due date of one every few months.
+  bool get firstDateIsStart => this == fortnightly || this == everyNMonths;
+}
+
+/// The month counts Every few months offers: one is Every month and twelve Every year.
+const int everyMonthsMin = 2;
+const int everyMonthsMax = 11;
+
+/// What the month count starts at when Every few months is chosen: a quarter.
+const int everyMonthsDefault = 3;
+
+/// The next due date every [everyMonths] months from [anchor], on or after [today]: the anchor's
+/// day in every N-th month, clamped to the month's end as the server does, so a 31 January bill
+/// every three months falls on 30 April and then 31 July. The anchor itself before it comes.
+CalendarDate nextEveryFewMonths(CalendarDate anchor, int everyMonths, CalendarDate today) {
+  final start = anchor.year * 12 + anchor.month - 1;
+  final now = today.year * 12 + today.month - 1;
+  CalendarDate at(int step) {
+    final index = start + step * everyMonths;
+    final year = index ~/ 12;
+    final month = index % 12 + 1;
+    final last = DateTime.utc(year, month + 1, 0).day;
+    return CalendarDate(year, month, anchor.day > last ? last : anchor.day);
+  }
+
+  final diff = now - start;
+  final step = diff <= 0 ? 0 : (diff + everyMonths - 1) ~/ everyMonths;
+  final date = at(step);
+  return date.compareTo(today) >= 0 ? date : at(step + 1);
 }
 
 /// The last release whose server refuses `ONE_TIME` (#104). Any release after it has it.
@@ -73,7 +127,14 @@ const String lastReleaseWithoutOneTime = '0.6.0';
 bool serverHasOneTime(Iterable<String> releaseVersions) =>
     serverHasReleaseAfter(releaseVersions, lastReleaseWithoutOneTime);
 
-enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate }
+/// The last release whose server refuses `EVERY_N_MONTHS` (#210). Any release after it has it.
+const String lastReleaseWithoutEveryFewMonths = '0.11.0';
+
+/// Whether the server has Every few months, read the way [serverHasOneTime] reads One time.
+bool serverHasEveryFewMonths(Iterable<String> releaseVersions) =>
+    serverHasReleaseAfter(releaseVersions, lastReleaseWithoutEveryFewMonths);
+
+enum ScheduleParameter { dayOfMonth, month, dayOfWeek, anchorDate, everyMonths }
 
 /// ISO order, Monday first.
 enum DayOfWeek {
@@ -106,6 +167,7 @@ final class Schedule {
     this.month,
     this.dayOfWeek,
     this.anchorDate,
+    this.everyMonths,
   });
 
   factory Schedule.fromJson(JsonMap json) {
@@ -116,6 +178,7 @@ final class Schedule {
       month: json.integerOrNull('month'),
       dayOfWeek: DayOfWeek.parse(json.stringOrNull('dayOfWeek')),
       anchorDate: anchor == null ? null : CalendarDate.parse(anchor),
+      everyMonths: json.integerOrNull('everyMonths'),
     );
   }
 
@@ -124,6 +187,9 @@ final class Schedule {
   final int? month;
   final DayOfWeek? dayOfWeek;
   final CalendarDate? anchorDate;
+
+  /// 2–11 for Every few months (#210); null for every other kind, and from an older server.
+  final int? everyMonths;
 }
 
 /// What a household has recorded about one occurrence. **There is no `OVERDUE`**: overdue is `DUE`
@@ -164,6 +230,24 @@ final class PaidByCardPayment {
   final CalendarDate date;
 }
 
+/// The bank's transfer from savings a move back would link rather than record (#212, N8): its
+/// arriving leg, as the server found it. A hint: the write checks again.
+final class BankTransferToLink {
+  const BankTransferToLink({required this.transactionId, required this.date, required this.amount});
+
+  factory BankTransferToLink.fromJson(JsonMap json) => BankTransferToLink(
+    transactionId: json.string('transactionId'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: json.amount('amount'),
+  );
+
+  final String transactionId;
+  final CalendarDate date;
+
+  /// What it moved, as the fund would cover it: the server's string.
+  final String amount;
+}
+
 /// One occurrence of a bill, on one date. Addressed by its **due date**: for most of its life it
 /// has no row at all (ADR-0032). Every amount is the server's string.
 final class BillOccurrence {
@@ -186,6 +270,10 @@ final class BillOccurrence {
     this.afterEnd = false,
     this.paidByCardPayment,
     this.paidWithoutTransaction = false,
+    this.fundCovered,
+    this.fundMoveTransactionId,
+    this.fundMoveRecorded,
+    this.bankTransferToLink,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -213,8 +301,33 @@ final class BillOccurrence {
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
       // Absent from a server a release behind (#115): read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
+      // #212: a saving-up bill's payment only; absent from an older server and every other one.
+      fundCovered: json.amountOrNull('fundCovered'),
+      fundMoveTransactionId: json.stringOrNull('fundMoveTransactionId'),
+      // #212, N8: absent with no move, and from a server a release behind.
+      fundMoveRecorded: json['fundMoveRecorded'] == null ? null : json.boolean('fundMoveRecorded'),
+      bankTransferToLink: switch (json.objectOrNull('bankTransferToLink')) {
+        final JsonMap found => BankTransferToLink.fromJson(found),
+        null => null,
+      },
     );
   }
+
+  /// What a saving-up bill's fund paid of this payment, stored at payment (#212). Null otherwise.
+  final String? fundCovered;
+
+  /// The move back from savings this payment recorded or linked (#212). Null: none.
+  final String? fundMoveTransactionId;
+
+  /// With a move: `true` when it was recorded here (deleting the payment removes it), `false` when
+  /// the bank's transfer was linked (deleting only unlinks it). Null with no move, and from a
+  /// server a release behind, which reads as recorded.
+  final bool? fundMoveRecorded;
+
+  /// On a saving-up bill's date (N8): the bank's transfer Mark paid or Move later would link
+  /// instead of recording a move. For a date still due it assumes the bill's own Paid from, the
+  /// budgeted amount and today. Null when there is none, and from an older server.
+  final BankTransferToLink? bankTransferToLink;
 
   /// Skipped before the bill started: one plain chip says all of it (0.8.2).
   bool get skippedBeforeStart => status == OccurrenceStatus.skipped && beforeStart;
@@ -340,6 +453,7 @@ final class Bill {
     this.payAtUrl,
     this.payAtHost,
     this.nextTermsChange,
+    this.saveUp,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -392,8 +506,16 @@ final class Bill {
           ? const []
           : [for (final m in json.objects('mappings')) BillMapping.fromJson(m)],
       version: json.integer('version'),
+      // #212: absent or null from an older server and on every bill that is not saving up.
+      saveUp: switch (json.objectOrNull('saveUp')) {
+        final JsonMap found => SaveUp.fromJson(found),
+        null => null,
+      },
     );
   }
+
+  /// Saving up for it (#212, ADR-0093): this month's figures, all the server's. Null when not.
+  final SaveUp? saveUp;
 
   final String id;
   final String name;
@@ -478,6 +600,7 @@ final class BillsPage {
     required this.overdue,
     required this.currency,
     this.byAccount = const [],
+    this.saveUpOffered = false,
   });
 
   factory BillsPage.fromJson(JsonMap json) => BillsPage(
@@ -490,7 +613,12 @@ final class BillsPage {
     byAccount: json['byAccount'] == null
         ? const []
         : [for (final g in json.objects('byAccount')) AccountBills.fromJson(g)],
+    // #212: absent from an older server, which never offers Save up for it.
+    saveUpOffered: json.booleanOr('saveUpOffered', fallback: false),
   );
+
+  /// Whether this server offers "Save up for it" (#212): the bill sheet shows the switch only then.
+  final bool saveUpOffered;
 
   final List<Bill> content;
   final String total;
@@ -1053,3 +1181,88 @@ final class NotCountedItem {
   /// An envelope that repeats every month from this later month, `YYYY-MM`; else null.
   final String? repeatsFrom;
 }
+
+/// A bill saving up (#212, ADR-0093): the savings account and this month's figures, worked out by
+/// the server. Money stays the server's string (ADR-0006).
+final class SaveUp {
+  const SaveUp({
+    required this.accountId,
+    required this.accountName,
+    required this.accountArchived,
+    required this.monthly,
+    required this.setAside,
+    required this.toSetAside,
+    required this.saved,
+    required this.target,
+    required this.dueOn,
+    required this.behind,
+    required this.paidThisCycle,
+    required this.dueThisMonth,
+    required this.counts,
+    required this.covered,
+    required this.open,
+  });
+
+  factory SaveUp.fromJson(JsonMap json) => SaveUp(
+    accountId: json.string('accountId'),
+    accountName: json.string('accountName'),
+    accountArchived: json.booleanOr('accountArchived', fallback: false),
+    monthly: json.amount('monthly'),
+    setAside: json.amount('setAside'),
+    toSetAside: json.amount('toSetAside'),
+    saved: json.amount('saved'),
+    target: json.amount('target'),
+    dueOn: CalendarDate.parse(json.string('dueOn')),
+    behind: json.amount('behind'),
+    paidThisCycle: json.booleanOr('paidThisCycle', fallback: false),
+    dueThisMonth: json.booleanOr('dueThisMonth', fallback: false),
+    counts: json.amount('counts'),
+    covered: json.amount('covered'),
+    open: json.booleanOr('open', fallback: true),
+  );
+
+  final String accountId;
+  final String accountName;
+  final bool accountArchived;
+
+  /// The plan's figure: "$100/mo".
+  final String monthly;
+
+  /// Set aside this month.
+  final String setAside;
+
+  /// Still to set aside this month: Set aside's amount.
+  final String toSetAside;
+
+  /// What the fund holds now: "$300 of $600".
+  final String saved;
+
+  /// The cycle's amount.
+  final String target;
+
+  /// The cycle's due date.
+  final CalendarDate dueOn;
+
+  /// Planned earlier in the cycle and not set aside: "$45 behind".
+  final String behind;
+
+  /// The cycle's payment is made: "Paid · saving again from July".
+  final bool paidThisCycle;
+  final bool dueThisMonth;
+
+  /// What this month's bills count for it.
+  final String counts;
+
+  /// What the fund pays of the due payment: Mark paid's "Also move $600".
+  final String covered;
+
+  /// False for one switched off that still counts this month.
+  final bool open;
+}
+
+/// The schedules a bill may save up on (D3): every few months, yearly, a dated one-time bill.
+bool saveUpAllowed(ScheduleKind kind, {required bool hasDate}) => switch (kind) {
+  ScheduleKind.everyNMonths || ScheduleKind.yearly => true,
+  ScheduleKind.oneTime => hasDate,
+  _ => false,
+};

@@ -67,6 +67,8 @@ import {
   DEMO_PERIOD_SUMMARY_OVERSPENT,
   DEMO_RECORDED_DEPOSIT,
   DEMO_RECORDED_PAYMENT,
+  DEMO_SAVE_UP,
+  DEMO_SAVE_UP_DUE,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -313,6 +315,7 @@ function datesIn(
     month: number | null;
     dayOfWeek: string | null;
     anchorDate: string | null;
+    everyMonths?: number | null;
   },
   period: string,
 ): string[] {
@@ -351,11 +354,39 @@ function datesIn(
     case 'ONE_TIME':
       // Its own month and no other (#104).
       return (schedule.anchorDate ?? '').startsWith(`${period}-`) ? [schedule.anchorDate!] : [];
+    case 'EVERY_N_MONTHS': {
+      // Every N months from the first due date, clamped from its own day; none before it (#210).
+      const [fromYear, fromMonth, fromDay] = (schedule.anchorDate ?? '').split('-').map(Number);
+      const steps = year * 12 + month - (fromYear * 12 + fromMonth);
+      const every = schedule.everyMonths ?? 0;
+      return every > 0 && steps >= 0 && steps % every === 0 ? [on(Math.min(fromDay, lastDay))] : [];
+    }
     default:
       // IRREGULAR projects nothing. Recording against a date is what creates its occurrence.
       return [];
   }
 }
+
+/** A water bill every three months, first due 4 July 2026 (#210): nothing in August, due in October. */
+const quarterlyBill = () =>
+  ({
+    ...DEMO_BILLS[0],
+    id: 'bil-2100',
+    name: 'Water',
+    categoryId: null,
+    categoryName: null,
+    categoryParentName: null,
+    expectedAmount: '120.0000',
+    schedule: {
+      kind: 'EVERY_N_MONTHS',
+      dayOfMonth: null,
+      month: null,
+      dayOfWeek: null,
+      anchorDate: '2026-07-04',
+      everyMonths: 3,
+    },
+    occurrences: [],
+  }) as unknown as (typeof DEMO_BILLS)[number];
 
 /** A one-time bill and income source for the #104 checks: built for whichever month is asked, as the server lists one only in its own. */
 const oneTimeBill = (period: string) =>
@@ -785,6 +816,21 @@ export type MockOptions = {
   oneTime?: boolean | 'check-in';
   /** Two one-time income sources both called "Bonus" (#129), on different dates. */
   twoBonuses?: boolean;
+  /** Adds a water bill every three months (#210), first due 4 July 2026. */
+  everyFewMonths?: boolean;
+  /**
+   * "Save up for a bill" (#212): the bills list says `saveUpOffered`, Car insurance saves up into
+   * Emergency Fund (`DEMO_SAVE_UP`), and Set aside answers `201`. `'behind'` adds $40 behind.
+   * `'due'` is the month it is due, 30 August, paid from Everyday Checking (`DEMO_SAVE_UP_DUE`);
+   * `'paid'` the same date paid on 18 August with nothing moved back yet. Absent, every response
+   * is as an older server sends it.
+   */
+  saveUp?: boolean | 'behind' | 'due' | 'paid';
+  /**
+   * With `saveUp: 'due'` or `'paid'`: the date carries `bankTransferToLink`, the bank's transfer
+   * from Emergency Fund the move back links instead of recording one (N8). Absent: none found.
+   */
+  saveUpBankTransfer?: boolean;
   /** Every income source has no account, so a receipt can only link a deposit (#115). */
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
@@ -1058,6 +1104,64 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * person who just did it. Per page, so nothing leaks between tests.
    */
   const recordedOccurrences = new Map<string, Record<string, unknown>>();
+  /** Set aside was recorded for the saving bill this page (#212): its share reads as moved. */
+  let savedAside = false;
+  const savingDue = () => options.saveUp === 'due' || options.saveUp === 'paid';
+  /**
+   * The move back from Emergency Fund a payment of Car insurance makes, when asked: the bank's
+   * transfer linked when there is one (no balance moves twice), else a transfer recorded, which
+   * moves both balances (CLAUDE.md #13).
+   */
+  const moveBack = (into: string, asked: boolean): Record<string, unknown> => {
+    const covered = DEMO_SAVE_UP_DUE.saveUp.covered;
+    if (!asked) {
+      return { fundCovered: covered };
+    }
+    const link = options.saveUpBankTransfer === true && into === DEMO_SAVE_UP_DUE.paidFromAccountId;
+    if (!link) {
+      moveBalance(DEMO_SAVE_UP_DUE.saveUp.accountId, -cents(covered));
+      moveBalance(into, cents(covered));
+    }
+    return {
+      fundCovered: covered,
+      fundMoveTransactionId: link ? DEMO_SAVE_UP_DUE.bankTransferToLink.transactionId : 'txn-0094',
+      fundMoveRecorded: !link,
+    };
+  };
+  /** Car insurance in the month it is due or paid (`DEMO_SAVE_UP_DUE`), as the list sends it. */
+  const savingDueMonth = (period: string) => {
+    const key = `${DEMO_SAVE_UP_DUE.billId}|${DEMO_SAVE_UP_DUE.dueDate}`;
+    const due: Record<string, unknown> = {
+      billId: DEMO_SAVE_UP_DUE.billId,
+      dueDate: DEMO_SAVE_UP_DUE.dueDate,
+      expectedAmount: '480.0000',
+      status: 'DUE',
+      actualAmount: null,
+      paidDate: null,
+      transactionId: null,
+      statusSource: 'MANUAL',
+      recorded: false,
+      overdue: false,
+      surprising: false,
+      version: null,
+      ...(options.saveUp === 'paid' ? DEMO_SAVE_UP_DUE.paid : {}),
+    };
+    const occurrence = recordedOccurrences.get(key) ?? due;
+    const hint =
+      options.saveUpBankTransfer === true && !occurrence['fundMoveTransactionId']
+        ? { bankTransferToLink: DEMO_SAVE_UP_DUE.bankTransferToLink }
+        : {};
+    const paid = occurrence['status'] === 'PAID';
+    return {
+      schedule: DEMO_SAVE_UP_DUE.schedule,
+      paidFromAccountId: DEMO_SAVE_UP_DUE.paidFromAccountId,
+      paidFromAccountName: DEMO_SAVE_UP_DUE.paidFromAccountName,
+      paidFromAccountArchived: false,
+      paidFromCard: false,
+      saveUp: { ...DEMO_SAVE_UP_DUE.saveUp, paidThisCycle: paid },
+      occurrences: period === '2026-08' ? [{ ...occurrence, ...hint }] : [],
+    };
+  };
   /** What this run has marked received, keyed `incomeSourceId|payDate`, for the same reason. */
   const recordedPaychecks = new Map<string, Record<string, unknown> | null>();
   /** The amount and payee last sent to `POST /api/transactions`, so plan candidates fit what was typed. */
@@ -3406,11 +3510,25 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
           : listed;
       const withOneTime = options.oneTime ? [...withCardBill, oneTimeBill(period)] : withCardBill;
-      const rows = withOneTime.map((bill) => ({
+      const withQuarterly = options.everyFewMonths ? [...withOneTime, quarterlyBill()] : withOneTime;
+      const rows = withQuarterly.map((bill) => ({
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
       const sent = structuredClone(rows) as Array<Record<string, any>>;
+      if (options.saveUp) {
+        const saving = sent.find((bill) => bill.id === DEMO_SAVE_UP.billId);
+        if (saving) {
+          saving.saveUp = {
+            ...DEMO_SAVE_UP.saveUp,
+            ...(options.saveUp === 'behind' ? { behind: '40.0000' } : {}),
+            ...(savedAside ? { setAside: '40.0000', toSetAside: '0.0000', saved: '160.0000' } : {}),
+          };
+        }
+        if (saving && (options.saveUp === 'due' || options.saveUp === 'paid')) {
+          Object.assign(saving, savingDueMonth(period));
+        }
+      }
       options.adjustBills?.(sent);
       return json(route, 200, {
         content: sent,
@@ -3419,6 +3537,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,
         currency: 'USD',
         byAccount: DEMO_BILLS_BY_ACCOUNT,
+        ...(options.saveUp ? { saveUpOffered: true } : {}),
+      });
+    }
+    const setAsideRoute = /^\/api\/bills\/([^/]+)\/set-asides$/.exec(url.pathname);
+    if (method === 'POST' && setAsideRoute && options.saveUp) {
+      savedAside = true;
+      return json(route, 201, {
+        id: 'sa-0001',
+        date: field('date') ?? '2026-08-20',
+        month: '2026-08',
+        amount: field('amount') ?? '40.0000',
+        currency: 'USD',
+        transactionId: 'txn-0097',
+        recordedTransaction: true,
       });
     }
     if (at === 'POST /api/bills') {
@@ -3437,6 +3569,22 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         occurrences: [],
         version: 0,
       });
+    }
+    const moveRoute = /^\/api\/bills\/([^/]+)\/occurrences\/([^/]+)\/move-from-savings$/.exec(
+      url.pathname,
+    );
+    if (method === 'POST' && moveRoute && moveRoute[1] === DEMO_SAVE_UP_DUE.billId && savingDue()) {
+      // Move later (#212): the paid date, now with its move back, recorded or the bank's linked.
+      const key = `${moveRoute[1]}|${moveRoute[2]}`;
+      const { bankTransferToLink: _offered, ...before }: Record<string, unknown> =
+        recordedOccurrences.get(key) ?? savingDueMonth('2026-08').occurrences[0];
+      const moved = {
+        ...before,
+        ...moveBack(DEMO_SAVE_UP_DUE.paidFromAccountId, true),
+        version: Number(before['version'] ?? 0) + 1,
+      };
+      recordedOccurrences.set(key, moved);
+      return json(route, 200, moved);
     }
     const occurrenceRoute = /^\/api\/bills\/([^/]+)\/occurrences\/([^/]+)$/.exec(url.pathname);
     if (occurrenceRoute) {
@@ -3492,6 +3640,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         surprising:
           paid && Math.abs(Number(actualAmount) - Number(bill.expectedAmount)) > tolerance,
         version: 0,
+        ...(paid && paidFrom && billId === DEMO_SAVE_UP_DUE.billId && savingDue()
+          ? moveBack(paidFrom.id, field('moveFromSavings') === true)
+          : {}),
       };
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
       // The recorded payment moves the account it came from (CLAUDE.md #13).

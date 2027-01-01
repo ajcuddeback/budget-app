@@ -37811,9 +37811,7 @@
     "method" : "POST",
     "path" : "/api/goals/gol-0001/projection-preview",
     "auth" : "owner",
-    "request" : {
-      "monthlyAmount" : "110"
-    },
+    "request" : { },
     "status" : 200,
     "body" : {
       "id" : "gol-0001",
@@ -37835,7 +37833,7 @@
       },
       "monthlyContribution" : "110.0000",
       "projection" : {
-        "projectedMonth" : "2028-12",
+        "projectedMonth" : "2028-03",
         "projectedReason" : null,
         "requiredMonthly" : "194.38",
         "requiredReason" : null
@@ -37886,11 +37884,11 @@
     }
   }, {
     "state" : "goal-edited",
-    "method" : "PUT",
-    "path" : "/api/goals/gol-0001/contribution-plan/2026-08",
+    "method" : "PATCH",
+    "path" : "/api/goals/gol-0001",
     "auth" : "owner",
     "request" : {
-      "monthlyAmount" : "165",
+      "monthlyContribution" : "165",
       "version" : 2
     },
     "status" : 200,

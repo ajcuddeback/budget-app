@@ -114,6 +114,18 @@
       </div>
     }
 
+    @if (moveAsked(); as saving) {
+      <!-- #212: what the fund covers goes back to the account it was paid from, in this save:
+           recorded, or the bank's transfer linked (N8). -->
+      <label class="checkbox" for="mark-paid-move">
+        <input id="mark-paid-move" type="checkbox" formControlName="moveFromSavings" />
+        {{
+          moveKey()
+            | t: { amount: (saving.covered | money: currency()), account: saving.accountName }
+        }}
+      </label>
+    }
+
     @if (!usingRecorded() && canRecord()) {
       <app-bank-row-offer
         [legs]="bankLegs()"

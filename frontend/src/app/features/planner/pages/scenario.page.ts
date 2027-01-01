@@ -825,8 +825,8 @@ export class ScenarioPage {
           const next = change.payload.schedule;
           return {
             label,
-            from: live?.schedule ? scheduleSaid(live.schedule, this.i18n) : null,
-            to: next ? scheduleSaid(requestAsSchedule(next), this.i18n) : '',
+            from: live?.schedule ? scheduleSaid(live.schedule, this.i18n, this.today) : null,
+            to: next ? scheduleSaid(requestAsSchedule(next), this.i18n, this.today) : '',
           };
         }
         case 'month':

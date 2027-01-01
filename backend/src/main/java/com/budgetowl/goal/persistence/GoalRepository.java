@@ -16,6 +16,10 @@ import org.springframework.data.repository.query.Param;
  * <p>Every method takes a {@code householdId} or the entity itself — see {@code AccountRepository}
  * for the reasoning and {@code ArchitectureTest} for what fails the build if one does not. The
  * order is fixed in the query, never taken from a parameter.
+ *
+ * <p><b>No method here returns a bill's fund</b> (ADR-0093): every one filters {@code billId is
+ * null}. A fund is read only by {@link BillFundRepository}, through its bill, and {@code
+ * ArchitectureTest} fails the build on JPQL naming {@code Goal} that does neither.
  */
 public interface GoalRepository extends Repository<Goal, UUID> {
 
@@ -28,10 +32,14 @@ public interface GoalRepository extends Repository<Goal, UUID> {
      */
     void delete(Goal goal);
 
-    Optional<Goal> findByIdAndHouseholdId(UUID id, UUID householdId);
+    /** A goal the household sees; never a bill's fund, which is a {@code 404} here. */
+    Optional<Goal> findByIdAndHouseholdIdAndBillIdIsNull(UUID id, UUID householdId);
 
-    /** For the cap. Archived goals count: they still hold rows a list read walks. */
-    long countByHouseholdId(UUID householdId);
+    /**
+     * For the cap. Archived goals count: they still hold rows a list read walks. Funds have caps of
+     * their own ({@link BillFundRepository#countOpen}).
+     */
+    long countByHouseholdIdAndBillIdIsNull(UUID householdId);
 
     /**
      * One household's goals in the list's order: target month ascending with none last, then the
@@ -42,6 +50,7 @@ public interface GoalRepository extends Repository<Goal, UUID> {
                     """
                     select g from Goal g
                     where g.householdId = :householdId
+                      and g.billId is null
                       and (:includeArchived = true or g.archived = false)
                     order by g.targetMonth asc nulls last, lower(g.name) asc, g.id asc
                     """,
@@ -49,6 +58,7 @@ public interface GoalRepository extends Repository<Goal, UUID> {
                     """
                     select count(g) from Goal g
                     where g.householdId = :householdId
+                      and g.billId is null
                       and (:includeArchived = true or g.archived = false)
                     """)
     Page<Goal> findForHousehold(
@@ -66,6 +76,7 @@ public interface GoalRepository extends Repository<Goal, UUID> {
             """
             select g from Goal g
             where g.householdId = :householdId
+              and g.billId is null
             order by lower(g.name) asc, g.id asc
             """)
     List<Goal> findAllForHousehold(@Param("householdId") UUID householdId);

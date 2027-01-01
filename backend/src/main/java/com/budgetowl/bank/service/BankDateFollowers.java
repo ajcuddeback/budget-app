@@ -63,6 +63,14 @@ class BankDateFollowers {
                 .ifPresent(occurrence -> occurrence.paidOnBankDate(date));
         contributions
                 .lockByTransaction(householdId, transactionId)
-                .ifPresent(contribution -> contribution.on(date));
+                .ifPresent(
+                        contribution -> {
+                            if (contributions.isFund(householdId, contribution.goalId())) {
+                                // A bill fund's set-aside keeps its label month (ADR-0093, N1).
+                                contribution.redateKeepingLabel(date);
+                            } else {
+                                contribution.on(date);
+                            }
+                        });
     }
 }

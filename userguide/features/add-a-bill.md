@@ -35,7 +35,7 @@ transaction. It tells Nightjar Budget what you expect to go out, so the page can
    ![When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.](../images/add-a-bill--monthly.png)
 
    The boxes underneath change to match what you picked — a monthly bill asks for a day of the
-   month, a weekly one asks for a day of the week. [The six kinds](#the-six-kinds-of-schedule)
+   month, a weekly one asks for a day of the week. [The seven kinds](#the-seven-kinds-of-schedule)
    are below.
 
 6. If the bill hasn't started yet, pick the date it **Starts on**.
@@ -45,7 +45,7 @@ transaction. It tells Nightjar Budget what you expect to go out, so the page can
    Nothing is due before that date, so a bill that starts next month doesn't count this month —
    not in your bills, not in what's left, not in your check-in or on Home. Leave it empty for a
    bill you already pay. An every-other-week bill doesn't ask: its **First payment** is when it
-   starts.
+   starts. Nor does a bill every few months: its **First due** date is when it starts.
 
    If you already know when the bill stops, pick the last day in **Ends on (optional)**, just below.
    See [Stop a bill on a date](stop-a-bill-on-a-date.md).
@@ -75,15 +75,24 @@ transaction. It tells Nightjar Budget what you expect to go out, so the page can
 
    The window closes and your bill appears under **Still to pay**, with a row for each date it
    falls on this month. A bill with nothing due this month is listed under **Not due this month**
-   instead.
+   instead. An irregular bill stays under **Still to pay** until it's paid.
 
-## The six kinds of schedule
+## The seven kinds of schedule
 
 **Every month** — pick the **Day of the month**. The 29th, 30th and 31st fall on the last day of a
 shorter month, so a bill due on the 31st is due on the 28th in February.
 
 **Every year** — pick the **Month** and the **Day of the month**. In every other month the bill is
 still listed, under **Not due this month**.
+
+**Every few months** — for a bill every 2 to 11 months, like water every 3 or insurance every 6.
+Type the number in **Every [3] months**, and pick the date it's **First due**.
+
+![When it is due set to Every few months, showing Every 6 months and First due 4 March 2027.](../images/add-a-bill--every-few-months.png)
+
+The bill is due on that day every few months after it, and never before it. A bill first due on
+the 31st is due on the last day of a shorter month. Its row says when it's next due, like
+**Every 3 months · next Mar 4**. In the months between, it's listed under **Not due this month**.
 
 **Every week** — pick the **Day of the week**. That's four or five dates in a month, and you tick
 each one off separately.
@@ -102,11 +111,12 @@ month and no other, and its row says **One time**. See
 
 **Irregular** — no set date at all.
 
-![When it is due set to Irregular, with a note that an irregular bill has no set date and you record each payment as it happens.](../images/add-a-bill--irregular.png)
+![When it is due set to Irregular, with the line No set date. Mark it paid when it comes.](../images/add-a-bill--irregular.png)
 
-The vet, the dentist, the car. The bill is listed under **Not due this month** with **No set
-date. Record it when it happens.**, and you record each payment when one happens — see
-[Mark a bill paid](mark-a-bill-paid.md#a-bill-with-no-set-date).
+The vet, the dentist, the car. The bill is listed under **Still to pay** with **No set date · Not
+counted until paid**, and you mark it paid when it comes — see
+[Mark a bill paid](mark-a-bill-paid.md#a-bill-with-no-set-date). It counts in your bills and in
+what's left only once it's paid.
 
 ## Where to pay
 
@@ -195,6 +205,10 @@ If you might ever want the history, retire it instead.
 
 **"First payment" won't let me save.**
 Every other week needs the date it's first due. Pick it from the calendar.
+
+**"Enter 2 to 11 months."**
+Every few months takes a whole number from 2 to 11. For once a month choose **Every month**, and
+for once a year **Every year**.
 
 **The bill doesn't appear in this month.**
 Check the month at the top of the page, and check the schedule. A yearly bill, a weekly one you

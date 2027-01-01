@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { Page } from '../../../core/auth.models';
 import {
   Bill,
@@ -10,6 +10,8 @@ import {
   BillsPage,
   CreateBillRequest,
   RecordStatusRequest,
+  SetAside,
+  SetAsideRequest,
   UpdateBillRequest,
 } from './bills.models';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
@@ -32,6 +34,36 @@ export class BillsService {
   private readonly writes = inject(IdempotentWrites);
 
   /**
+   * What the bills read so far say about saving up (#212): whether the server offers it, and which
+   * bills save up. Null until a read has answered. Only ever widened: a hint, never a figure.
+   */
+  private readonly seenSaveUp = signal<{ offered: boolean; saving: ReadonlySet<string> } | null>(
+    null,
+  );
+
+  /**
+   * Whether a payment of `billId` may have moved money back from savings, by the bills already
+   * read (the shell reads this month's on every page): the server offers saving up, or that bill
+   * saves up. False before any read, and always on a server a release behind, which sends neither,
+   * so the delete confirmation asks nothing more of it.
+   */
+  mayHaveSavings(billId: string): boolean {
+    const seen = this.seenSaveUp();
+    return seen !== null && (seen.offered || seen.saving.has(billId));
+  }
+
+  private noteSaveUp(page: BillsPage): void {
+    const seen = this.seenSaveUp();
+    const saving = new Set(seen?.saving ?? []);
+    for (const bill of page.content ?? []) {
+      if (bill.saveUp) {
+        saving.add(bill.id);
+      }
+    }
+    this.seenSaveUp.set({ offered: seen?.offered === true || page.saveUpOffered === true, saving });
+  }
+
+  /**
    * One month's bills, each with the occurrences its schedule implies.
    *
    * @param period `YYYY-MM`. Required by the server: defaulting to "now" there would make the
@@ -40,7 +72,9 @@ export class BillsService {
    *   a second round trip that could disagree with the first.
    */
   list(period: string, includeInactive = true): Observable<BillsPage> {
-    return this.http.get<BillsPage>(BASE, { params: { period, includeInactive } });
+    return this.http
+      .get<BillsPage>(BASE, { params: { period, includeInactive } })
+      .pipe(tap((page) => this.noteSaveUp(page)));
   }
 
   get(id: string, period: string): Observable<Bill> {
@@ -111,6 +145,26 @@ export class BillsService {
    */
   termsHistory(id: string): Observable<BillTermsRow[]> {
     return this.http.get<BillTermsRow[]>(`${BASE}/${encodeURIComponent(id)}/terms`);
+  }
+
+  /**
+   * "Set aside" for a bill saving up (#212): records a transfer into its savings account, or links
+   * the bank's money-in row there. `409 bill-not-saving-up` for a bill that is not.
+   */
+  setAside(id: string, request: SetAsideRequest): Observable<SetAside> {
+    return this.writes.post<SetAside>(`${BASE}/${encodeURIComponent(id)}/set-asides`, request);
+  }
+
+  /**
+   * "Move $600 from Savings", later (#212): for a payment made from another account and not moved.
+   * The server links the bank's transfer when there is one, else records the move. With the
+   * `transactionId` it was offered (`bankTransferToLink`), it links that one or refuses.
+   */
+  moveFromSavings(id: string, dueDate: string, transactionId?: string): Observable<BillOccurrence> {
+    return this.writes.post<BillOccurrence>(
+      `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}/move-from-savings`,
+      transactionId ? { transactionId } : {},
+    );
   }
 
   /** Removes a row; the amount falls back to the row before it. The first row stays (`409`). */

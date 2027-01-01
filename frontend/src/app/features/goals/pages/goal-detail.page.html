@@ -96,7 +96,7 @@
       <div class="cluster section-head">
         <h2 class="card-title" id="goal-plan-heading">{{ 'goals.detail.plan' | t }}</h2>
         @if (canWrite() && !goal.archived) {
-          <button type="button" class="btn btn-secondary btn-small" (click)="openPlan()">
+          <button type="button" class="btn btn-secondary btn-small" (click)="openEdit(true)">
             {{ 'goals.plan.change' | t }}
           </button>
         }
@@ -284,20 +284,10 @@
         [previewSaid]="previewSaid()"
         [previewUnavailable]="previewUnavailable()"
         [resetKey]="editReset()"
+        [laterStep]="futureSteps()[0] ?? null"
+        [focusMonthly]="editingPlan()"
         (previewRequested)="previewEdit($event)"
         (submitted)="submitEdit($event)"
-        (closed)="closeDialogs()"
-      />
-    }
-    @if (planning()) {
-      <app-plan-dialog
-        [goal]="goal"
-        [busy]="dialogBusy()"
-        [error]="dialogError()"
-        [previewSaid]="previewSaid()"
-        [previewUnavailable]="previewUnavailable()"
-        (previewRequested)="previewPlan($event)"
-        (submitted)="submitPlan($event)"
         (closed)="closeDialogs()"
       />
     }

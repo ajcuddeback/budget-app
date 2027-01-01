@@ -158,7 +158,7 @@ public class CheckInCompletion {
         }
         // Accounts first, then the rows, each in UUID order: the order a transfer, a pairing and a
         // bank match take them in, so a completion and any of those queue rather than deadlock.
-        AccountsToWrite accounts = accountsToWrite(actorId, stored);
+        AccountsToWrite accounts = accountsToWrite(actorId, household, stored);
         lockAccountsThenRows(
                 account -> lockAccountFirst(actorId, account),
                 ledger,
@@ -230,7 +230,7 @@ public class CheckInCompletion {
             throw CheckInRefusal.incomplete();
         }
 
-        new Application(actorId, checkIn, picture, byKey, day).run();
+        new Application(actorId, household, checkIn, picture, byKey, day).run();
     }
 
     /** Why an answer can no longer be applied as given, or null when it still can. */
@@ -242,6 +242,9 @@ public class CheckInCompletion {
                     recheckTransaction(householdId, answer, item, picture);
             case BILL_CHARGE -> recheckCharge(householdId, answer, item, picture);
             case ALLOCATION -> recheckAllocation(answer, item, picture);
+            // Never stale: completion recomputes the remainder under the bill's and the fund's
+            // locks, and records nothing when none is left or the month changed (D14).
+            case SAVE_UP -> null;
         };
     }
 
@@ -369,6 +372,7 @@ public class CheckInCompletion {
     private final class Application {
 
         private final UUID actorId;
+        private final Household household;
         private final CheckIn checkIn;
         private final Picture picture;
         private final Map<String, CheckInAnswer> byKey;
@@ -380,11 +384,13 @@ public class CheckInCompletion {
 
         Application(
                 UUID actorId,
+                Household household,
                 CheckIn checkIn,
                 Picture picture,
                 Map<String, CheckInAnswer> byKey,
                 HouseholdDay day) {
             this.actorId = actorId;
+            this.household = household;
             this.checkIn = checkIn;
             this.picture = picture;
             this.byKey = byKey;
@@ -604,6 +610,40 @@ public class CheckInCompletion {
                                         prompt.chargeId());
                             }
                         });
+            }
+            // Step 3, saving up (#212, D14): after the debts, as every bill writer; the bill and
+            // its fund are locked inside. Each answer's remainder is recomputed now and recorded
+            // only if still above zero, and only for the month it was offered for.
+            List<CheckInAnswer> saving = new ArrayList<>();
+            for (CheckInAnswer answer : byKey.values()) {
+                if (answer.itemKind() == ItemKind.SAVE_UP
+                        && answer.choice() == AnswerChoice.SET_ASIDE) {
+                    saving.add(answer);
+                }
+            }
+            saving.sort(java.util.Comparator.comparing(CheckInAnswer::itemKey));
+            for (CheckInAnswer answer : saving) {
+                if (!picture.items().containsKey(answer.itemKey())) {
+                    // Not offered now: set aside meanwhile, switched off, or another month.
+                    continue;
+                }
+                guarded(
+                        answer.itemKey(),
+                        () ->
+                                writers.saveUps
+                                        .setAsideFromCheckIn(
+                                                actorId,
+                                                household,
+                                                answer.billId().orElseThrow(),
+                                                java.time.YearMonth.from(
+                                                        answer.dueDate().orElseThrow()),
+                                                answer.accountId().orElseThrow(),
+                                                day.markedPaidOn())
+                                        .ifPresent(
+                                                recorded -> {
+                                                    answer.setAsideRecorded(recorded.amount());
+                                                    answers.saveAndFlush(answer);
+                                                }));
             }
             // Step 4: the payment or the contribution.
             CheckInAnswer allocation = byKey.get(ItemKeys.ALLOCATION);
@@ -915,11 +955,24 @@ public class CheckInCompletion {
      * and the surplus's own, with the account its goal is kept in. A goal that is gone adds none;
      * the per-item checks say what happened to it.
      */
-    private AccountsToWrite accountsToWrite(UUID actorId, List<CheckInAnswer> stored) {
+    private AccountsToWrite accountsToWrite(
+            UUID actorId, Household household, List<CheckInAnswer> stored) {
         SortedSet<UUID> accounts = new TreeSet<>();
         UUID goalId = null;
         Optional<UUID> keptIn = Optional.empty();
         for (CheckInAnswer answer : stored) {
+            if (answer.itemKind() == ItemKind.SAVE_UP
+                    && answer.choice() == AnswerChoice.SET_ASIDE) {
+                // The account the set-aside leaves and the bill's savings account (#212).
+                answer.accountId().ifPresent(accounts::add);
+                writers.saveUps
+                        .savingsAccountFor(
+                                household.id(),
+                                answer.billId().orElseThrow(),
+                                answer.dueDate().orElseThrow(),
+                                household.baseCurrency())
+                        .ifPresent(accounts::add);
+            }
             answer.paidFromAccountId().ifPresent(accounts::add);
             if (ItemKeys.ALLOCATION.equals(answer.itemKey()) && answer.accountId().isPresent()) {
                 accounts.add(answer.accountId().orElseThrow());

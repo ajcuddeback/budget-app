@@ -23,7 +23,34 @@ public record NewBill(
         LocalDate startDate,
         UUID paidFromAccountId,
         String payUrl,
-        LocalDate endDate) {
+        LocalDate endDate,
+        BillSaveUpService.SaveUpRequest saveUp) {
+
+    /** A bill that does not save up: every caller from before #212. */
+    public NewBill(
+            String name,
+            String expectedAmount,
+            Recurrence recurrence,
+            UUID categoryId,
+            boolean amountVaries,
+            String tolerance,
+            LocalDate startDate,
+            UUID paidFromAccountId,
+            String payUrl,
+            LocalDate endDate) {
+        this(
+                name,
+                expectedAmount,
+                recurrence,
+                categoryId,
+                amountVaries,
+                tolerance,
+                startDate,
+                paidFromAccountId,
+                payUrl,
+                endDate,
+                null);
+    }
 
     /** A bill that goes on: every caller from before end dates existed. */
     public NewBill(

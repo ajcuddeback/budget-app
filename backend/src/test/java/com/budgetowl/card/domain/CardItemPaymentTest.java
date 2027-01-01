@@ -72,6 +72,8 @@ class CardItemPaymentTest {
         CardItemPayment paid =
                 CardItemPayment.of(household, item, payment, new BigDecimal("1234.56"));
 
-        assertThat(paid.toString()).doesNotContain("1234");
+        // The amount with its decimal point: a random UUID in the same string can hold "1234"
+        // (about 1 run in 65,000), but never a ".".
+        assertThat(paid.toString()).doesNotContain("1234.56").doesNotContain("234.5");
     }
 }

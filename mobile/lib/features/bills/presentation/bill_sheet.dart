@@ -5,6 +5,7 @@ import 'package:nightjar/core/config/environment.dart';
 import 'package:nightjar/core/dates/calendar_date.dart';
 import 'package:nightjar/core/errors/app_error.dart';
 import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
 import 'package:nightjar/features/accounts/data/accounts.dart';
 import 'package:nightjar/features/accounts/presentation/account_choice.dart';
 import 'package:nightjar/features/bills/data/bill_suggestions.dart';
@@ -41,8 +42,13 @@ class BillSheet extends ConsumerStatefulWidget {
     this.accounts = const [],
     this.bill,
     this.suggestion,
+    this.saveUpOffered = false,
     super.key,
   });
+
+  /// Whether the server offers "Save up for it" (#212): `saveUpOffered` on the bills list. Off, the
+  /// switch is not shown and the sheet sends exactly what it sent before.
+  final bool saveUpOffered;
 
   final Bill? bill;
 
@@ -110,6 +116,13 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       ).where((a) => a.id == _from?.accountId).firstOrNull?.id;
   late final TextEditingController _payUrl = TextEditingController(text: widget.bill?.payUrl ?? '');
 
+  /// "Save up for it" (#212): on for a bill already saving up, with its account.
+  late bool _saveUpOn = widget.bill?.saveUp?.open ?? false;
+  late String? _saveUpAccount = (widget.bill?.saveUp?.open ?? false)
+      ? widget.bill?.saveUp?.accountId
+      : null;
+  final TextEditingController _alreadySaved = TextEditingController();
+
   /// "This bill pays off a debt": null for no, else whether it creates one (true) or links one.
   bool? _debtCreates;
   String? _debtId;
@@ -151,6 +164,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     _debtName.dispose();
     _debtBalance.dispose();
     _debtApr.dispose();
+    _alreadySaved.dispose();
     super.dispose();
   }
 
@@ -179,7 +193,99 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     debt: withDebt ? _debt : null,
     payUrl: _payUrl.text,
     effectiveFrom: _effectiveFrom,
+    // Only when the switch could be shown: a server that does not offer it is sent nothing new.
+    saveUp: _offersSaveUp || (widget.bill?.saveUp?.open ?? false)
+        ? BillSaveUpForm(on: _savingUp, accountId: _saveUpAccount, alreadySaved: _alreadySaved.text)
+        : null,
   );
+
+  /// The switch is shown when the server offers it (or the bill already saves up), the schedule
+  /// allows it (D3) and the bill pays off no debt (D4).
+  bool get _offersSaveUp =>
+      (widget.saveUpOffered || (widget.bill?.saveUp?.open ?? false)) &&
+      saveUpAllowed(_schedule.kind, hasDate: _schedule.anchorDate != null) &&
+      widget.bill?.debtId == null &&
+      _debtCreates == null;
+
+  bool get _savingUp => _offersSaveUp && _saveUpOn;
+
+  List<Widget> _saveUpFields(BuildContext context) {
+    if (!_offersSaveUp) return const [];
+    final l = context.l10n;
+    final own = widget.bill?.saveUp;
+    final saving = own != null && own.open;
+    final into = [
+      for (final account in payableAccounts(widget.accounts, widget.currency))
+        if (account.type != 'CREDIT_CARD') account,
+    ];
+    // The account it already saves into when the list no longer offers it (archived, say): still
+    // named, so keeping it changes nothing and sends nothing, as on the web.
+    final kept = own != null && own.open && !into.any((a) => a.id == own.accountId) ? own : null;
+    return [
+      SwitchListTile(
+        value: _saveUpOn,
+        contentPadding: EdgeInsetsDirectional.zero,
+        title: Text(l.bills_saveUp_switch),
+        onChanged: (on) => setState(() => _saveUpOn = on),
+      ),
+      if (_saveUpOn) ...[
+        DropdownButtonFormField<String?>(
+          initialValue:
+              into.any((a) => a.id == _saveUpAccount) ||
+                  (kept != null && kept.accountId == _saveUpAccount)
+              ? _saveUpAccount
+              : null,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l.bills_saveUp_into,
+            helperText: saving
+                ? l.bills_saveUp_plan(
+                    context.money(Money.fromWire(own.monthly, widget.currency)),
+                    context.date(own.dueOn),
+                  )
+                : l.bills_saveUp_hint,
+            helperMaxLines: 2,
+          ),
+          hint: Text(l.bills_saveUp_choose),
+          items: [
+            for (final account in into)
+              DropdownMenuItem<String?>(value: account.id, child: Text(account.name)),
+            if (kept != null)
+              DropdownMenuItem<String?>(
+                value: kept.accountId,
+                child: Text(
+                  kept.accountArchived
+                      ? l.bills_paidFromArchived(kept.accountName)
+                      : kept.accountName,
+                ),
+              ),
+          ],
+          onChanged: (id) => setState(() => _saveUpAccount = id),
+          validator: (id) => id == null ? l.validation_required : null,
+        ),
+        if (!saving) ...[
+          fieldGap,
+          TextFormField(
+            controller: _alreadySaved,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(labelText: l.bills_saveUp_alreadySaved, hintText: '0.00'),
+            validator: (value) =>
+                (value ?? '').trim().isEmpty ? null : amountProblem(context, value),
+          ),
+        ],
+      ] else if (saving)
+        Text(
+          l.bills_saveUp_offStays(
+            context.money(Money.fromWire(own.saved, widget.currency)),
+            own.accountName,
+          ),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      fieldGap,
+    ];
+  }
 
   /// Whether the form changes a field a bill dates — the amount, or whether and by how much it
   /// varies. Worked out from the patch the form would send, so the question is asked exactly when
@@ -557,9 +663,10 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     );
   }
 
-  /// The day the bill starts: its own start date, or a fortnightly bill's first payment.
+  /// The day the bill starts: its own start date, or a fortnightly bill's first payment, or the
+  /// first due date of one every few months.
   CalendarDate? get _startsOn =>
-      _schedule.kind == ScheduleKind.fortnightly ? _schedule.anchorDate : _startDate;
+      _schedule.kind.firstDateIsStart ? _schedule.anchorDate : _startDate;
 
   String? _endProblem() {
     final end = _endDate;
@@ -659,8 +766,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           firstPayment: true,
           onChanged: (next) => setState(() => _schedule = next),
         ),
-        // A fortnightly bill starts on its first payment, and a one-time bill on its one date, so
-        // neither has a separate "Starts on".
+        // A fortnightly bill starts on its first payment, one every few months on its first due
+        // date, and a one-time bill on its one date, so none has a separate "Starts on".
         if (_current(withDebt: false).startsOnItsOwn) ...[fieldGap, _startField(context)],
         // A one-time bill's date is its end too, so only a repeating bill asks when it stops.
         if (_current(withDebt: false).endsOnItsOwn) ...[fieldGap, _endField(context)],
@@ -669,7 +776,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         fieldGap,
         PayUrlField(controller: _payUrl),
         fieldGap,
-        ..._debtFields(context),
+        ..._saveUpFields(context),
+        if (!_savingUp) ..._debtFields(context),
         DropdownButtonFormField<String?>(
           initialValue: categoryId,
           isExpanded: true,

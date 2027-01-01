@@ -279,7 +279,14 @@ public class IncomeService {
         }
         LocalDate start =
                 switch (changes.startDate()) {
-                    case Change.Unchanged<LocalDate> ignored -> source.startDate().orElse(null);
+                    // Every few months starts on its first payday, and neither client sends a start
+                    // for it: one kept from an earlier schedule would hide paydays (#210).
+                    case Change.Unchanged<LocalDate> ignored ->
+                            changes.recurrence() != null
+                                            && changes.recurrence().kind()
+                                                    == ScheduleKind.EVERY_N_MONTHS
+                                    ? null
+                                    : source.startDate().orElse(null);
                     case Change.Cleared<LocalDate> ignored -> null;
                     case Change.SetTo<LocalDate> on ->
                             CalendarRange.within(on.value(), "startDate");

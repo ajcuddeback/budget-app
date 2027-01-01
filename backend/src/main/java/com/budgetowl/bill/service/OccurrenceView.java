@@ -28,6 +28,13 @@ import java.util.UUID;
  * @param paidByCardPayment set while a card payment's auto match is what marks it paid (ADR-0058);
  *     undoing that payment returns it to unpaid. Null for everything else, and once anyone has set
  *     the status by hand
+ * @param fundCovered what a saving-up bill's fund covered of this payment (ADR-0093), else null
+ * @param fundMoveTransactionId the arriving leg of its move back from savings, else null
+ * @param fundMoveRecorded with a move back: true when marking it paid recorded the transfer (so
+ *     un-paying deletes it), false for the bank's transfer it linked (only unlinked). Null with no
+ *     move
+ * @param bankTransferToLink the bank's unowned transfer from savings that Mark paid or Move later
+ *     would link instead of recording one, on a read of a saving-up bill's date; else null
  */
 public record OccurrenceView(
         UUID billId,
@@ -47,7 +54,96 @@ public record OccurrenceView(
         boolean beforeStart,
         boolean afterEnd,
         Long version,
-        PaidByCardPayment paidByCardPayment) {
+        PaidByCardPayment paidByCardPayment,
+        Money fundCovered,
+        UUID fundMoveTransactionId,
+        Boolean fundMoveRecorded,
+        BankTransfer bankTransferToLink) {
+
+    /** Every occurrence of a bill that is not saving up (ADR-0093): no fund figures. */
+    public OccurrenceView(
+            UUID billId,
+            LocalDate dueDate,
+            Money expectedAmount,
+            OccurrenceStatus status,
+            Money actualAmount,
+            LocalDate paidDate,
+            UUID transactionId,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            boolean recordedTransaction,
+            StatusSource statusSource,
+            boolean recorded,
+            boolean overdue,
+            boolean surprising,
+            boolean beforeStart,
+            boolean afterEnd,
+            Long version,
+            PaidByCardPayment paidByCardPayment) {
+        this(
+                billId,
+                dueDate,
+                expectedAmount,
+                status,
+                actualAmount,
+                paidDate,
+                transactionId,
+                paidFromAccountId,
+                paidFromAccountName,
+                recordedTransaction,
+                statusSource,
+                recorded,
+                overdue,
+                surprising,
+                beforeStart,
+                afterEnd,
+                version,
+                paidByCardPayment,
+                null,
+                null,
+                null,
+                null);
+    }
+
+    /**
+     * The bank's transfer from the fund's savings account that Mark paid or Move later would link
+     * rather than record one (N8): the arriving leg, its date and amount. Set on a read only.
+     */
+    public record BankTransfer(UUID transactionId, LocalDate date, Money amount) {
+
+        /** Redacted — see {@code BillView}. */
+        @Override
+        public String toString() {
+            return "BankTransfer[transactionId=" + transactionId + "]";
+        }
+    }
+
+    /** The same occurrence, saying which bank transfer its move back would link. */
+    public OccurrenceView linking(BankTransfer transfer) {
+        return new OccurrenceView(
+                billId,
+                dueDate,
+                expectedAmount,
+                status,
+                actualAmount,
+                paidDate,
+                transactionId,
+                paidFromAccountId,
+                paidFromAccountName,
+                recordedTransaction,
+                statusSource,
+                recorded,
+                overdue,
+                surprising,
+                beforeStart,
+                afterEnd,
+                version,
+                paidByCardPayment,
+                fundCovered,
+                fundMoveTransactionId,
+                fundMoveRecorded,
+                transfer);
+    }
 
     /**
      * Paid, and nothing records it: no transaction behind it and not a card payment's auto match.

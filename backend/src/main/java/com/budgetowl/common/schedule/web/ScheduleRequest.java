@@ -15,9 +15,9 @@ import java.util.Map;
 /**
  * A schedule, as a request body carries one.
  *
- * <p>One record for all five kinds, with the parameters each needs and the others left null. A
- * class per kind and a Jackson type discriminator would be purer, and would cost a client a
- * polymorphic body to build a form that has one dropdown and two inputs.
+ * <p>One record for every kind, with the parameters each needs and the others left null. A class
+ * per kind and a Jackson type discriminator would be purer, and would cost a client a polymorphic
+ * body to build a form that has one dropdown and two inputs.
  *
  * <p><b>The combination is checked here, not only by Bean Validation</b>, which cannot say "a
  * monthly bill needs a day of the month and no weekday". {@code ck_bills_schedule_parameters} says
@@ -29,13 +29,27 @@ public record ScheduleRequest(
         @Min(1) @Max(31) Integer dayOfMonth,
         @Min(1) @Max(12) Integer month,
         DayOfWeek dayOfWeek,
-        LocalDate anchorDate) {
+        LocalDate anchorDate,
+        @Min(Recurrence.EVERY_MONTHS_MIN) @Max(Recurrence.EVERY_MONTHS_MAX) Integer everyMonths) {
+
+    /** A schedule from a client before #210, which never sends {@code everyMonths}. */
+    public ScheduleRequest(
+            ScheduleKind kind,
+            Integer dayOfMonth,
+            Integer month,
+            DayOfWeek dayOfWeek,
+            LocalDate anchorDate) {
+        this(kind, dayOfMonth, month, dayOfWeek, anchorDate, null);
+    }
 
     /**
      * @throws InvalidRequestException {@code validation-failed}, naming the field that is missing
      *     or the one that does not belong
      */
     public Recurrence toRecurrence() {
+        if (kind != ScheduleKind.EVERY_N_MONTHS) {
+            refuse(everyMonths == null, "everyMonths");
+        }
         return switch (kind) {
             case MONTHLY -> {
                 require(
@@ -80,6 +94,23 @@ public record ScheduleRequest(
                 refuse(month == null, "month");
                 refuse(dayOfWeek == null, "dayOfWeek");
                 yield Recurrence.oneTime(CalendarRange.within(anchorDate, "anchorDate"));
+            }
+            case EVERY_N_MONTHS -> {
+                require(
+                        everyMonths != null,
+                        "everyMonths",
+                        "an every-few-months schedule needs how many months");
+                // The first due date: without it, "every 3 months" names three different sets of
+                // months and nothing says which.
+                require(
+                        anchorDate != null,
+                        "anchorDate",
+                        "an every-few-months schedule needs its first due date");
+                refuse(dayOfMonth == null, "dayOfMonth");
+                refuse(month == null, "month");
+                refuse(dayOfWeek == null, "dayOfWeek");
+                yield Recurrence.everyFewMonths(
+                        everyMonths, CalendarRange.within(anchorDate, "anchorDate"));
             }
             case IRREGULAR -> {
                 refuse(dayOfMonth == null, "dayOfMonth");

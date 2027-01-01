@@ -11,6 +11,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-01
+
+### What's new
+
+- **Bills can repeat every few months**, like every 3 or 6, and irregular bills show in your list until you pay them.
+
+### Fixed
+
+- **A goal links only real money into or out of its account**, at that amount, so linking a purchase or a larger withdrawal can't make what's left look bigger.
+- **You can change a goal's monthly amount when you edit it.**
+- **A loan paid by a yearly bill that covers it** no longer takes its minimum off what's left in the months the bill isn't due.
+
 ## [0.11.0] - 2026-12-30
 
 ### What's new
