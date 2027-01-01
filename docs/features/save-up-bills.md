@@ -354,7 +354,7 @@ account of `covered` exists within 14 days (the bank's, or legs left by an un-pa
 | Method | Path | Body / notes | Roles |
 |---|---|---|---|
 | `POST` · `PATCH` | `/api/bills[/{id}]` | Optional `saveUp: {accountId, alreadySaved?}`; `PATCH` three-way (absent leaves it, `null` off) | `OWNER`, `MEMBER` |
-| `GET` | `/api/bills?period=` | Each bill adds `saveUp` or `null`: `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `paidThisCycle` | any member |
+| `GET` | `/api/bills?period=` | Each bill saving up adds `saveUp` (left out otherwise): `accountId`, `accountName`, `accountArchived`, `monthly`, `setAside`, `toSetAside`, `saved`, `target`, `dueOn`, `behind`, `paidThisCycle` | any member |
 | `POST` | `/api/bills/{id}/set-asides` | `{date, amount, fromAccountId}` or `{date, transactionId}`; `201`. `409 bill-not-saving-up` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bills/{id}/set-asides` | Paginated, newest first | any member |
 | `DELETE` | `/api/bills/{id}/set-asides/{setAsideId}` | `204`; removes what it recorded | `OWNER`, `MEMBER` |
