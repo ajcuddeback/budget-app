@@ -814,17 +814,21 @@ public class BillSaveUpService {
                 if (!last.isBefore(from) && !last.isAfter(to)) {
                     SaveUpPlan.Fund plan =
                             planOf(household.id(), bill.id(), fund.fundId(), currency);
-                    BigDecimal held =
-                            SaveUpPlan.figures(
-                                            BillRow.of(bill),
-                                            terms(bill),
-                                            currency,
-                                            plan,
-                                            fund.savingUntil())
-                                    .saved()
-                                    .amount()
-                                    .subtract(plan.startingAmount().amount())
-                                    .max(BigDecimal.ZERO);
+                    // What its set-asides put in, less what payments really took: an occurrence
+                    // still unpaid at the close is paid in full later, not by this fund.
+                    BigDecimal held = BigDecimal.ZERO;
+                    for (Map.Entry<YearMonth, Money> month : plan.setAsides().entrySet()) {
+                        if (month.getKey().isBefore(fund.savingUntil())) {
+                            held = held.add(month.getValue().amount());
+                        }
+                    }
+                    for (BillOccurrence row : plan.recorded()) {
+                        if (row.status() == OccurrenceStatus.PAID
+                                && YearMonth.from(row.dueDate()).isBefore(fund.savingUntil())) {
+                            held = held.subtract(row.fundCovered().orElse(BigDecimal.ZERO));
+                        }
+                    }
+                    held = held.max(BigDecimal.ZERO);
                     if (held.signum() > 0) {
                         spread.add(
                                 new SaveUpSpread(

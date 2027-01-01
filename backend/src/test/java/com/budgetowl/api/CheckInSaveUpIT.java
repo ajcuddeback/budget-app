@@ -63,6 +63,22 @@ class CheckInSaveUpIT extends CheckInTestBase {
         return null;
     }
 
+    /** Rolls the week's surplus over, at what it reads now, so the week can complete. */
+    private void answerTheSurplus(ApiClient owner) {
+        JsonNode surplus = figures(json(owner.get(W34))).get("surplus");
+        if (surplus == null || surplus.isNull()) {
+            return;
+        }
+        BigDecimal amount = new BigDecimal(amount(surplus));
+        if (amount.signum() > 0) {
+            answer(
+                    owner,
+                    "alloc",
+                    "{\"choice\":\"ROLL_OVER\",\"amount\":\"%s\"}"
+                            .formatted(amount.stripTrailingZeros().toPlainString()));
+        }
+    }
+
     private long setAsides(UUID bill) {
         return jdbc.queryForObject(
                 "SELECT count(*) FROM goal_contributions c JOIN goals g ON g.id = c.goal_id"
@@ -108,6 +124,7 @@ class CheckInSaveUpIT extends CheckInTestBase {
         BigDecimal checking = accountBalance(owner, saving.checking());
         BigDecimal savings = accountBalance(owner, saving.savings());
 
+        answerTheSurplus(owner);
         ApiResponse done = complete(owner);
         assertThat(done.status()).as(done.body()).isEqualTo(200);
 
@@ -143,6 +160,7 @@ class CheckInSaveUpIT extends CheckInTestBase {
         assertThat(saveUpLine(json(owner.get(W34)), saving.bill())).isNull();
         long before = setAsides(saving.bill());
 
+        answerTheSurplus(owner);
         assertThat(complete(owner).status()).isEqualTo(200);
         assertThat(setAsides(saving.bill())).isEqualTo(before);
     }
@@ -155,6 +173,7 @@ class CheckInSaveUpIT extends CheckInTestBase {
         answerTheCanvas(canvas, owner);
         BigDecimal checking = accountBalance(owner, saving.checking());
 
+        answerTheSurplus(owner);
         assertThat(complete(owner).status()).isEqualTo(200);
         assertThat(setAsides(saving.bill())).isZero();
         assertThat(accountBalance(owner, saving.checking())).isEqualByComparingTo(checking);

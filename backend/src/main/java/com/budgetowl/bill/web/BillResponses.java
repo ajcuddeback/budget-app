@@ -198,8 +198,9 @@ public final class BillResponses {
             boolean ended,
             @JsonInclude(JsonInclude.Include.NON_NULL) LoggedPaymentResponse existingPayment,
             boolean debtPrompt,
-            // #212: the bill's fund and this month's share while it saves up, else null.
-            SaveUpResponse saveUp) {
+            // #212: the bill's fund and this month's share while it saves up; left out
+            // otherwise, so every earlier response reads byte for byte as it did.
+            @JsonInclude(JsonInclude.Include.NON_NULL) SaveUpResponse saveUp) {
 
         /** Redacted — amounts are financial data. */
         @Override

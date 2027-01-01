@@ -770,15 +770,17 @@ class BankRowIT extends ApiTestBase {
         jdbc.update("UPDATE transactions SET external_id = 'sfin1:env' WHERE id = ?", inEnvelope);
         assertThat(candidates(owner, checking, "-10.00", today())).isEmpty();
 
-        UUID forGoal = bankRow(owner, checking, today(), "-20.00");
-        assertThat(candidates(owner, checking, "-20.00", today())).hasSize(1);
+        // Money in: from 0.12.0 a goal links only money into its account, never a purchase
+        // (ADR-0093, D9), so the row a goal holds is a deposit.
+        UUID forGoal = bankRow(owner, checking, today(), "20.00");
+        assertThat(candidates(owner, checking, "20.00", today())).hasSize(1);
         ApiResponse linked =
                 owner.post(
                         "/api/goals/" + goal(owner, null) + "/contributions",
                         "{\"amount\":\"20.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
                                 .formatted(today(), forGoal));
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
-        assertThat(candidates(owner, checking, "-20.00", today())).isEmpty();
+        assertThat(candidates(owner, checking, "20.00", today())).isEmpty();
 
         UUID forPay = bankRow(owner, checking, today(), "900.00");
         UUID source = paySource(owner, checking);

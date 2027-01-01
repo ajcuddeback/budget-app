@@ -273,7 +273,18 @@ class GoalFromAccountIT extends ApiTestBase {
                 createTransaction(household.owner(), checking, today().toString(), "-60.00", null);
         UUID in = createTransaction(household.owner(), savings, today().toString(), "60.00", null);
         contributionTo(household.owner(), first, "60.00", in);
-        contributionTo(household.owner(), second, "60.00", out);
+        // From 0.12.0 no goal may link money out that is not a transfer (ADR-0093, D9), so the
+        // second link is one made before that, as an upgraded instance can still hold.
+        assertThat(contributionTo(household.owner(), second, "60.00", out).status()).isEqualTo(400);
+        jdbc.update(
+                "INSERT INTO goal_contributions (id, household_id, goal_id, contributed_on, period,"
+                        + " amount, transaction_id, recorded_transaction, provenance)"
+                        + " SELECT gen_random_uuid(), household_id, id, ?, ?, 60, ?, false,"
+                        + " 'USER_LOGGED' FROM goals WHERE id = ?",
+                today(),
+                today().withDayOfMonth(1),
+                out,
+                second);
 
         ApiResponse paired =
                 household
