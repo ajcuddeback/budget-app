@@ -13,7 +13,7 @@ export interface KeptAnswer {
 
 /**
  * *Kept by hand* (recommendation 1): a bill due from an account the bank cannot see, so no
- * statement will settle it. **It's paid** records the payment as Mark paid does; **Not yet** waits.
+ * statement will settle it. **Mark paid** records the payment as Mark paid does; **Not yet** waits.
  */
 @Component({
   selector: 'app-kept-by-hand-list',

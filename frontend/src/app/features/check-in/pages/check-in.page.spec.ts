@@ -824,7 +824,7 @@ describe('CheckInPage', () => {
       from!.value = 'acc1';
       from!.dispatchEvent(new Event('change'));
       await settle(fixture);
-      buttonNamed(page, 'Record it').click();
+      buttonNamed(page, 'Save').click();
       await settle(fixture);
       buttonNamed(page, 'Skip this month').click();
       await settle(fixture);
@@ -925,14 +925,14 @@ describe('CheckInPage', () => {
         from.value = 'acc1';
         from.dispatchEvent(new Event('change'));
         await settle(fixture);
-        buttonNamed(root(fixture), 'Record it').click();
+        buttonNamed(root(fixture), 'Save').click();
         await settle(fixture);
         expect(text(fixture)).toContain('Another answer this week already uses that transaction.');
 
         service.answer.mockReturnValueOnce(
           throwError(() => apiError(400, 'validation-failed', { reason: 'pay-the-card' })),
         );
-        buttonNamed(root(fixture), 'Record it').click();
+        buttonNamed(root(fixture), 'Save').click();
         await settle(fixture);
         expect(text(fixture)).toContain("can't be paid from the card it pays");
       });

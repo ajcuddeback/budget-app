@@ -94,7 +94,7 @@ typedef KeptBill = ({
   Bill bill,
   BillOccurrence occurrence,
 
-  /// The open account in the bill's currency "It's paid" records from; null opens Mark paid.
+  /// The open account in the bill's currency "Mark paid" records from; null opens Mark paid.
   Account? account,
 });
 
@@ -147,7 +147,7 @@ List<KeptBill> keptByHand(
   });
 }
 
-/// Whether "It's paid" records in one tap: only from the bill's own account, and never for a debt's
+/// Whether "Mark paid" records in one tap: only from the bill's own account, and never for a debt's
 /// bill, whose Mark paid sheet asks whether it pays the debt down or pays a card (#127).
 bool keptOneTap(KeptBill item) => item.account != null && item.bill.debtId == null;
 
@@ -206,7 +206,7 @@ final class OutsideNote extends AnswerNote {
   const OutsideNote();
 }
 
-/// "'It's paid' takes {amount} from {account}."
+/// "'Mark paid' takes {amount} from {account}."
 final class KeptPaidNote extends AnswerNote {
   const KeptPaidNote({required this.amount, required this.account});
 
@@ -214,7 +214,7 @@ final class KeptPaidNote extends AnswerNote {
   final String account;
 }
 
-/// "'It's paid' opens Mark paid, so you can say whether it pays down {debt}."
+/// "'Mark paid' opens the form, so you can say whether it pays down {debt}."
 final class KeptDebtNote extends AnswerNote {
   const KeptDebtNote(this.debt);
 

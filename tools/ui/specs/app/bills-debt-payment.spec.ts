@@ -46,7 +46,7 @@ test.describe('Mark paid, for a bill that pays a debt', () => {
     expect(await ui.a11y('the Mark paid choice for a debt bill')).toBe(0);
     await ui.noOverflow();
 
-    await dialog.getByRole('button', { name: 'Record it' }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
     await expect
       .poll(() =>
         calls.some((call) => call.method === 'PUT' && call.path.includes('/occurrences/')),
@@ -72,7 +72,7 @@ test.describe('Mark paid, for a bill that pays a debt', () => {
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
     await dialog.getByLabel('Also record this against Car loan').uncheck();
-    await dialog.getByRole('button', { name: 'Record it' }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
 
     await expect
       .poll(() =>

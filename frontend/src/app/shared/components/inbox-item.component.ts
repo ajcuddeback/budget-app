@@ -122,7 +122,7 @@ export class InboxItemComponent {
   readonly amount = input<string | null>(null);
   /** At most two are shown. */
   readonly actions = input<readonly InboxAction[]>([]);
-  /** What the primary answer moves, in one line: *"'It's paid' takes $118.00 from Checking."* */
+  /** What the primary answer moves, in one line: *"'Mark paid' takes $118.00 from Checking."* */
   readonly note = input<string | null>(null);
   readonly canAnswer = input(false);
   readonly busy = input(false);

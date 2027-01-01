@@ -297,7 +297,7 @@ export class NeedsYouStore {
   // ------------------------------------------------------------------------- kept by hand
 
   /**
-   * "It's paid": Bills' one-tap Mark paid, from the account the bill names (ADR-0045). A payment
+   * "Mark paid": Bills' one-tap Mark paid, from the account the bill names (ADR-0045). A payment
    * already recorded, no account to record from, or a debt's bill (whether it pays the debt is
    * the person's to say, #127) opens the Mark paid dialog instead: money is never recorded into an
    * account the bill does not name (#115).

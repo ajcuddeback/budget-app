@@ -4,7 +4,7 @@ Income is money arriving on a schedule — a salary, a pension, a regular paymen
 tenant. Add one and Nightjar Budget can say what's left once the predictable things are accounted for.
 
 Like a bill, an income source is a **plan**. Adding one doesn't create a transaction. Each paycheck
-is listed under **Coming in**, and when one lands you mark it **Received**, which adds the deposit to the
+is listed under **Coming in**, and when one lands you select **Mark received**, which adds the deposit to the
 account or uses one you've already recorded — so past months show what came in, not what you
 expected.
 
@@ -59,8 +59,8 @@ expected.
 
 7. Choose the **Account it lands in** if you want to.
 
-   Optional. The plan itself adds nothing to the account. Money is added when you mark a paycheck
-   **Received**, as [below](#mark-a-paycheck-received).
+   Optional. The plan itself adds nothing to the account. Money is added when you select **Mark
+   received** on a paycheck, as [below](#mark-a-paycheck-received).
 
 8. Select **Save**.
 
@@ -91,7 +91,7 @@ Marking a paycheck received always records a deposit: Nightjar Budget either add
 income source's account, or uses a deposit you've already recorded. It never marks a paycheck
 received with nothing behind it.
 
-1. Select **Received** on the paycheck's row.
+1. Select **Mark received** on the paycheck's row.
 
    A window opens, named for the income source and the pay date.
 
@@ -114,7 +114,7 @@ received with nothing behind it.
 
    If you've already recorded a deposit that matches, such as one with the same name, the window
    opens with **Use a deposit already recorded** chosen and that deposit picked, with the reason
-   under it, such as **Suggested: the name matches**. Select **Received** to use it. On the phone,
+   under it, such as **Suggested: the name matches**. Select **Mark received** to use it. On the phone,
    the deposit is offered at the top of the window, chosen, with **Record a new one** under it.
 
    ![The phone window Salary on Aug 14, 2026 with $1,850.00 from Salary on Aug 14, 2026, already recorded chosen, Suggested: the name matches under it, then Record a new one, and the buttons Received and Use a deposit already recorded.](../images/add-your-income--phone-recorded.png)
@@ -124,7 +124,7 @@ received with nothing behind it.
 
    ![The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.](../images/add-your-income--received.png)
 
-4. Select **Received**.
+4. Select **Mark received**.
 
 The row now says **Received** and the date, and the month counts what arrived instead of the plan.
 When what arrived differs from the plan, the row shows both: the amount, with **Planned** and the
@@ -134,7 +134,7 @@ account's name.
 ![The Salary paycheck tagged Received, showing Planned $3,200.00 and Received $3,150.00, with In Everyday Checking beside it and an Undo button.](../images/add-your-income--received-row.png)
 
 If the income source has no account, the window says **This income has no account. Use a deposit
-already recorded.** and only the **Deposit** list is offered. With no deposit to pick, **Received**
+already recorded.** and only the **Deposit** list is offered. With no deposit to pick, **Mark received**
 is dimmed, and the window says **Record the deposit in Transactions first, then come back and link
 it.** with an **Open Transactions** link.
 
@@ -144,7 +144,7 @@ Already recorded the deposit? On **Transactions**, you can also select **Link to
 See [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
 
 Got the amount wrong? Select **More** on the paycheck's row, then **Change the amount received**.
-The window opens on the amount you recorded. Type the right one and select **Received**. Money the
+The window opens on the amount you recorded. Type the right one and select **Mark received**. Money the
 paycheck added changes to match, in the account it went to. If the paycheck is linked to a
 transaction you recorded yourself, that transaction isn't changed.
 
@@ -152,7 +152,7 @@ Didn't it arrive at all? Select **More** on the paycheck's row, then **Undo**. T
 back out of the account.
 
 **Marked a paycheck received before this update?** It didn't add any money then, and its row says
-**No deposit**. Select **Undo** under **More** on the row, then mark it **Received** again. This time the money is added.
+**No deposit**. Select **Undo** under **More** on the row, then select **Mark received** again. This time the money is added.
 
 ## Changing your mind
 
@@ -197,21 +197,21 @@ month has. Select **More** on the paycheck's row and check the arrivals line.
 It needs one. Give it a date the money really arrived on, and Nightjar Budget counts outwards from it.
 
 **My income arrived but nothing changed.**
-Mark the paycheck **Received** to count what arrived. If the income source has an account, leave
+Select **Mark received** on the paycheck to count what arrived. If the income source has an account, leave
 **Add to** chosen and the money is added to it. Without an account on the source, you pick a deposit
 you've already recorded instead. Edit the source to choose an account.
 
 **My account balance is too high after I imported my statement.**
 The deposit was counted twice: once when you marked the paycheck received, and once from the
-statement. Select **More** on the paycheck, then **Undo**, then mark it **Received** again and choose **Use a
+statement. Select **More** on the paycheck, then **Undo**, then select **Mark received** again and choose **Use a
 deposit already recorded**, picking the statement's deposit.
 
 **An old paycheck didn't add money.**
 Paychecks marked received before this update didn't add any. Select **More** on the row, then
-**Undo**, then mark it **Received** again.
+**Undo**, then select **Mark received** again.
 
 **My hourly pay counts less than I usually earn.**
-The plan counts your **Fewest** hours until each paycheck arrives. Mark it **Received** with the
+The plan counts your **Fewest** hours until each paycheck arrives. Select **Mark received** with the
 real amount and the month catches up.
 
 **I retired a source long ago and its old months show nothing.**

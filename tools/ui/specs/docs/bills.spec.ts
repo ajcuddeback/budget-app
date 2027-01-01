@@ -380,7 +380,7 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
   await expect(ask.getByRole('heading', { name: /^Mark Cleaner paid$/ })).toBeVisible();
   await doc.capture(
     'ask-how',
-    'The Mark Cleaner paid window: the amount and due date, a Paid from list, and the buttons Record it, Use a transaction already recorded and Cancel.',
+    'The Mark Cleaner paid window: the amount and due date, a Paid from list, and the buttons Save, Use a transaction already recorded and Cancel.',
     { focus: ask },
   );
 
@@ -391,7 +391,7 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
     { highlight: ask.getByLabel('Paid from'), focus: ask, step: 1 },
   );
 
-  await ask.getByRole('button', { name: 'Record it' }).click();
+  await ask.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Marked paid.')).toBeVisible();
   await doc.capture('banner', 'A banner at the top of the page reading Marked paid.', {
     focus: page.getByRole('status').filter({ hasText: 'Marked paid.' }),
@@ -405,16 +405,16 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
   );
 
   // The account is remembered, but the bill has none of its own, so the window opens again with
-  // the last-used account already chosen, and Record it confirms.
+  // the last-used account already chosen, and Save confirms.
   await cleaner.first().getByRole('button', { name: 'Mark paid' }).click();
   const again = page.getByRole('dialog');
   await expect(again.getByLabel('Paid from')).toHaveValue('acc-0001');
   await doc.capture(
     'ask-how-remembered',
-    'The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Record it ready.',
+    'The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Save ready.',
     { focus: again },
   );
-  await again.getByRole('button', { name: 'Record it' }).click();
+  await again.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Marked paid.')).toBeVisible();
 });
 
@@ -458,7 +458,7 @@ test('@doc Mark paid with no account to pay from', async ({ page, doc }) => {
   await expect(ask.getByText('Add an account to record this payment.')).toBeVisible();
   await doc.capture(
     'no-account',
-    'The Mark Cleaner paid window with no accounts: the line Add an account to record this payment with an Add an account link, and no Record it button.',
+    'The Mark Cleaner paid window with no accounts: the line Add an account to record this payment with an Add an account link, and no Save button.',
     { focus: ask },
   );
   await ask.getByRole('button', { name: 'Cancel' }).click();
@@ -468,7 +468,7 @@ test('@doc Mark paid with no account to pay from', async ({ page, doc }) => {
   await expect(different.getByText('Add an account to record this payment.')).toBeVisible();
   await doc.capture(
     'different-no-account',
-    'The What did you pay for Cleaner? window with no accounts: the same Add an account line, and Record it dimmed.',
+    'The What did you pay for Cleaner? window with no accounts: the same Add an account line, and Save dimmed.',
     { focus: different },
   );
 });
@@ -642,7 +642,7 @@ test('@doc a bill that is overdue, and one paid for more than budgeted', async (
   await vet.getByRole('button', { name: /Mark paid/ }).click();
   await doc.capture(
     'irregular-form',
-    'The Record a payment for Vet window, asking for the date it was due, the amount paid and the date paid.',
+    'The Mark Vet paid window, asking for the date it was due, the amount paid and the date paid.',
     { step: 3 },
   );
 });
@@ -688,12 +688,12 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   await expect(weekend).toHaveCount(2);
   await doc.capture(
     'arrivals',
-    'The Coming in card with a row per paycheck: Weekend work received once, and still planned once with a Received button.',
+    'The Coming in card with a row per paycheck: Weekend work received once, and still planned once with a Mark received button.',
     { focus: page.getByRole('region', { name: 'Coming in', exact: true }) },
   );
 
   await weekend
-    .getByRole('button', { name: /^Received/ })
+    .getByRole('button', { name: /^Mark received/ })
     .first()
     .click();
   await expect(page.getByRole('dialog').getByText('This income has no account.')).toBeVisible();
@@ -732,7 +732,7 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   });
 
   const salary = source(page, 'Salary').first();
-  await salary.getByRole('button', { name: /^Received/ }).click();
+  await salary.getByRole('button', { name: /^Mark received/ }).click();
   const received = page.getByRole('dialog');
   const deposit = received.getByLabel('Add to Everyday Checking');
   await expect(deposit).toBeChecked();
@@ -758,7 +758,7 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     'The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.',
     { focus: received },
   );
-  await received.getByRole('button', { name: 'Received', exact: true }).click();
+  await received.getByRole('button', { name: 'Mark received', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // "In Everyday Checking" and Undo are under the paycheck's More.
   await more(salary, 'Salary').click();

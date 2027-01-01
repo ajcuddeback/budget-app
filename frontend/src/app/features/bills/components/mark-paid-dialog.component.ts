@@ -205,7 +205,7 @@ export class MarkPaidDialogComponent {
   /** Money out, so its size: the sentence already says which way it went. */
   protected readonly recordedSize = computed(() => magnitude(this.recorded()?.row.amount ?? ''));
   protected readonly submitKey = computed<MessageKey>(() =>
-    this.busy() ? 'common.saving' : this.usingRecorded() ? 'planLink.linkBill' : 'bills.recordIt',
+    this.busy() ? 'common.saving' : 'bills.recordIt',
   );
   /** Save waits for the bank's rows only while it would record. */
   protected readonly held = computed(

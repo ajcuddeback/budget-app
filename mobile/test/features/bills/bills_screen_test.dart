@@ -302,10 +302,9 @@ void main() {
       expect(find.text('not counted this month'), findsOneWidget);
       // A yearly bill with nothing in August. The irregular one is with the bills to pay (#210).
       expect(find.text('Car insurance'), findsOneWidget);
-      expect(find.text('Record a payment'), findsNothing);
     });
 
-    testWidgets('Coming in lists each paycheck by date, with Received on each one due', (
+    testWidgets('Coming in lists each paycheck by date, with Mark received on each one due', (
       tester,
     ) async {
       await bills(tester);
@@ -313,7 +312,7 @@ void main() {
       await revealIn(tester, find.text('Expected Aug 28 · Everyday Checking'));
       expect(find.text('Expected Aug 7'), findsOneWidget);
       expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Received'), findsNWidgets(3));
+      expect(find.widgetWithText(FilledButton, 'Mark received'), findsNWidgets(3));
       // The retired source is folded away until asked for.
       expect(find.text('Freelance'), findsNothing);
       await tapVisible(tester, find.text('Retired income sources'));
@@ -336,7 +335,7 @@ void main() {
       expect(find.text('4 of 9 paid'), findsOneWidget, reason: 'the bills still read');
       expect(find.textContaining('paychecks received'), findsNothing);
       expect(find.text("What's left this month"), findsOneWidget, reason: 'and the month summary');
-      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Mark received'), findsNothing);
 
       failing = false;
       await tapVisible(tester, find.text('Try again'));
@@ -368,8 +367,7 @@ void main() {
         'Add a bill',
         'Add',
         'Mark paid',
-        'Received',
-        'Record a payment',
+        'Mark received',
         'Restore',
         'Delete',
       ]) {
@@ -415,7 +413,7 @@ void main() {
         await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
         await tester.tap(find.textContaining('Everyday Checking').last);
         await settle(tester);
-        await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
+        await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
         expect(shape.putRequests, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
         expect(shape.puts.single, {
@@ -445,7 +443,7 @@ void main() {
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tester.tap(find.textContaining('Everyday Checking').last);
       await settle(tester);
-      await p.tap('Record it');
+      await p.tap('Save');
 
       expect(shape.putRequests, ['PUT /api/bills/bil-0005/occurrences/2026-08-17']);
       expect(shape.puts.single, {
@@ -528,7 +526,7 @@ void main() {
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
       await tester.tap(find.textContaining('Everyday Checking').last);
       await settle(tester);
-      await p.tap('Record it');
+      await p.tap('Save');
 
       expect(shape.putRequests, ['PUT /api/bills/bil-0008/occurrences/2026-08-20']);
       expect(shape.puts.single['paidFromAccountId'], 'acc-0001');
@@ -694,12 +692,14 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('Mark paid and Received stay on the row and open their own sheets', (tester) async {
+    testWidgets('Mark paid and Mark received stay on the row and open their own sheets', (
+      tester,
+    ) async {
       final p = await bills(tester);
 
       await tapVisible(
         tester,
-        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+        below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
       );
       expect(find.text('Amount that arrived'), findsOneWidget);
       await closeSheet(tester);
@@ -799,37 +799,43 @@ void main() {
       };
     }
 
-    Future<void> openSalary(WidgetTester tester) =>
-        tapVisible(tester, below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'));
-
-    testWidgets('each paycheck is a row; Received asks what arrived, Undo puts the plan back', (
+    Future<void> openSalary(WidgetTester tester) => tapVisible(
       tester,
-    ) async {
-      final p = await bills(tester, state: 'unmapped');
-      final sent = answerReceives(p);
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
+    );
 
-      // The salary lands on the 14th and the 28th: a row each, both expected.
-      expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
-      expect(find.text('Expected Aug 28 · Everyday Checking'), findsOneWidget);
-      await openSalary(tester);
-      expect(find.text('Amount that arrived'), findsOneWidget);
-      await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '1812.40');
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
-      expect(p.server.state, 'paycheck-received');
-      expect(find.text('Paycheck marked received.'), findsOneWidget);
-      expect(sent, [
-        {'receivedAmount': '1812.40', 'recordDeposit': true, 'requireDeposit': true},
-      ]);
+    testWidgets(
+      'each paycheck is a row; Mark received asks what arrived, Undo puts the plan back',
+      (tester) async {
+        final p = await bills(tester, state: 'unmapped');
+        final sent = answerReceives(p);
 
-      // Undo is in the paycheck's More.
-      await openMore(tester, 'Salary');
-      await p.tap('Undo');
-      expect(p.server.state, 'paycheck-undone');
-      expect(p.writes, [
-        'PUT /api/income/inc-0001/paychecks/2026-08-14',
-        'DELETE /api/income/inc-0001/paychecks/2026-08-14',
-      ]);
-    });
+        // The salary lands on the 14th and the 28th: a row each, both expected.
+        expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
+        expect(find.text('Expected Aug 28 · Everyday Checking'), findsOneWidget);
+        await openSalary(tester);
+        expect(find.text('Amount that arrived'), findsOneWidget);
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Amount that arrived'),
+          '1812.40',
+        );
+        await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
+        expect(p.server.state, 'paycheck-received');
+        expect(find.text('Paycheck marked received.'), findsOneWidget);
+        expect(sent, [
+          {'receivedAmount': '1812.40', 'recordDeposit': true, 'requireDeposit': true},
+        ]);
+
+        // Undo is in the paycheck's More.
+        await openMore(tester, 'Salary');
+        await p.tap('Undo');
+        expect(p.server.state, 'paycheck-undone');
+        expect(p.writes, [
+          'PUT /api/income/inc-0001/paychecks/2026-08-14',
+          'DELETE /api/income/inc-0001/paychecks/2026-08-14',
+        ]);
+      },
+    );
 
     testWidgets('a source with an account says where the deposit goes, and records it', (
       tester,
@@ -841,7 +847,7 @@ void main() {
       expect(find.text('The deposit is recorded in Everyday Checking.'), findsOneWidget);
       // There is no box to untick: marking received always records or links a deposit (#115).
       expect(find.byType(CheckboxListTile), findsNothing);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       expect(sent, [
         {'receivedAmount': '1850', 'recordDeposit': true, 'requireDeposit': true},
@@ -854,13 +860,13 @@ void main() {
 
       await tapVisible(
         tester,
-        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+        below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Freelance'),
       );
       expect(find.text('Use a deposit already recorded'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
       // Received stays, off.
       expect(
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received')).onPressed,
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Mark received')).onPressed,
         isNull,
       );
       expect(sent, isEmpty);
@@ -1027,7 +1033,7 @@ void main() {
         findsOneWidget,
       );
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '2101.50');
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       // The amount alone: the server amends the deposit in its own account. recordDeposit would
       // re-record it in the source's current one (IncomeDepositIT asserts both balances).
@@ -1050,7 +1056,7 @@ void main() {
       await openMore(tester, 'Salary');
       await p.tap('Change the amount received');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '2101.50');
-      final button = find.widgetWithText(FilledButton, 'Received').last;
+      final button = find.widgetWithText(FilledButton, 'Mark received').last;
       expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
       await tapVisible(tester, button);
 
@@ -1075,7 +1081,7 @@ void main() {
       );
       expect(find.text('Use a deposit already recorded'), findsNothing);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '2101.50');
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       // Without the transaction the server would read no deposit and refuse it (422).
       expect(sent, [
@@ -1135,7 +1141,7 @@ void main() {
       await bills(tester, state: 'viewer', who: 'viewer');
 
       expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Mark received'), findsNothing);
     });
   });
 

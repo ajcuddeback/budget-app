@@ -91,9 +91,9 @@ test('@doc mark a one-time income received', async ({ page, doc }) => {
     .getByRole('listitem')
     .filter({ hasText: 'Tax refund' })
     .first();
-  const received = refund.getByRole('button', { name: /Received/ }).first();
+  const received = refund.getByRole('button', { name: /Mark received/ }).first();
   await expect(received).toBeVisible();
-  await doc.capture('mark-received', 'The Tax refund with its Received button.', { highlight: received, step: 1 });
+  await doc.capture('mark-received', 'The Tax refund with its Mark received button.', { highlight: received, step: 1 });
   await received.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel(/Add to Everyday Checking/)).toBeChecked();
@@ -102,7 +102,7 @@ test('@doc mark a one-time income received', async ({ page, doc }) => {
     'The Tax refund window with Amount that arrived 840.00 and Add to Everyday Checking ticked.',
     { focus: dialog },
   );
-  await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Mark received', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const done = page
     .getByRole('region', { name: 'Coming in', exact: true })

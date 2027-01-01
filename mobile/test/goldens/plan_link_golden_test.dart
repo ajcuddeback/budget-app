@@ -433,7 +433,7 @@ final List<Scenario> scenarios = [
     final phone = await _bills(tester, v, state: 'unmapped');
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
     );
     return phone;
   }),
@@ -457,7 +457,7 @@ final List<Scenario> scenarios = [
     );
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
     );
     return phone;
   }),
@@ -466,7 +466,7 @@ final List<Scenario> scenarios = [
     final phone = await _bills(tester, v, state: 'unmapped');
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Freelance'),
     );
     return phone;
   }),
@@ -481,7 +481,7 @@ final List<Scenario> scenarios = [
     );
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Freelance'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Freelance'),
     );
     await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Use a deposit already recorded'));
     return phone;

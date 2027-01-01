@@ -77,7 +77,7 @@ opens a window, even for a one-tap bill. Under **Already recorded?** it offers t
 
 1. Leave the payment chosen.
 
-2. Select **Mark bill paid**.
+2. Select **Save**.
 
    The bill is marked paid using that payment. Nothing new is recorded, so the money is counted once.
 
@@ -97,7 +97,7 @@ line **Pick where it came from.**
 ![The Mark Cleaner paid window: $40.00, due Dec 18, 2026, a Paid from list showing Choose an account, and the buttons Record it, Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--ask-how.png)
 
 The first time, **Paid from** says **Choose an account**. After that it starts on the account you
-last paid a bill from, and **Record it** confirms it.
+last paid a bill from, and **Save** confirms it.
 
 ![The window opened for the next Friday, with Everyday Checking already chosen in Paid from, and Record it, Use a transaction already recorded and Cancel below.](../images/mark-a-bill-paid--ask-how-remembered.png)
 
@@ -109,7 +109,7 @@ You have two ways to answer.
 
    ![The same window with Everyday Checking chosen in Paid from.](../images/mark-a-bill-paid--ask-how-chosen.png)
 
-2. Select **Record it**.
+2. Select **Save**.
 
    The window closes and you'll see **Marked paid.** Nightjar Budget records the payment in that account
    and remembers it, so next time the window opens with that account already chosen.
@@ -121,7 +121,7 @@ marked paid using that transaction, and no second payment is recorded. See
 [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
 
 **You have no accounts yet.** The window says **Add an account to record this payment.** with an
-**Add an account** link, and has no **Record it** button. You can still use a transaction you've
+**Add an account** link, and has no **Save** button. You can still use a transaction you've
 already recorded, or select **Cancel**.
 
 ![The Mark Cleaner paid window with no accounts: Add an account to record this payment with an Add an account link, then Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--no-account.png)
@@ -141,19 +141,19 @@ it's due, such as **Due Aug 21, 2026.**, and sometimes why your bank can't settl
 
 1. Read the line under the buttons.
 
-   It says exactly what **It's paid** will record, such as
-   **'It's paid' takes $40.00 from Everyday Checking.** For a bill that pays a debt, it also says
+   It says exactly what **Mark paid** will record, such as
+   **'Mark paid' takes $40.00 from Everyday Checking.** For a bill that pays a debt, it also says
    which debt the payment is logged on. If the bill has no account of its own, the line says
    **You'll choose the account it came from.**
 
-2. Select **It's paid** if you've paid it.
+2. Select **Mark paid** if you've paid it.
 
    When the line named an account, the payment is recorded from that account straight away. You
    see the bill's name and **marked paid.**, such as **Cleaner marked paid.**, with **Undo** if
    you tapped it by mistake.
 
    When the line said **You'll choose the account it came from.**, the same window as **Mark paid**
-   opens. Choose the account in **Paid from**, then select **Record it**, as in
+   opens. Choose the account in **Paid from**, then select **Save**, as in
    [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
 
 3. Select **Not yet** instead if you haven't paid it.
@@ -319,15 +319,15 @@ then come back.
 
    ![The Paid from list in the same window, set to Everyday Checking.](../images/mark-a-bill-paid--paid-from.png)
 
-   It starts on **Choose an account**, and **Record it** needs one. On a bill that's already paid
+   It starts on **Choose an account**, and **Save** needs one. On a bill that's already paid
    from an account, choosing another one moves the payment there.
 
    With no accounts at all, the window says **Add an account to record this payment.** and
-   **Record it** stays dimmed.
+   **Save** stays dimmed.
 
    ![The What did you pay for Cleaner? window with no accounts: Add an account to record this payment with an Add an account link, and Record it dimmed.](../images/mark-a-bill-paid--different-no-account.png)
 
-10. Select **Record it**.
+10. Select **Save**.
 
     The row, under **Paid**, now shows what you paid, with **Budgeted** and the planned figure
     under it, because the difference is the useful part.
@@ -399,11 +399,11 @@ the date into being.
 
 13. Enter the **Amount paid**, and choose what it was **Paid from**.
 
-14. Select **Record it**.
+14. Select **Save**.
 
     A row for that date appears under **Paid**, and the amount now counts in your bills and in
     what's left. The money leaves the account you chose. To record another payment the same month,
-    select **More** on that row, then **Record a payment**.
+    select **More** on that row, then **Mark paid**.
 
 ## Things that can go wrong
 
@@ -428,7 +428,7 @@ Choose another account in the same currency.
 That's on purpose: you still paid it. The row no longer says which account it came from.
 
 **Mark paid opened a window instead of ticking the bill off.**
-The bill either pays a debt, so the window shows the box described above, or it has no account of its own. Check the account in **Paid from** and select **Record it**. To
+The bill either pays a debt, so the window shows the box described above, or it has no account of its own. Check the account in **Paid from** and select **Save**. To
 make it one tap, set **Paid from** on the bill when you [add or edit it](add-a-bill.md).
 
 **The window says Add an account.**

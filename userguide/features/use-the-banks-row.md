@@ -39,7 +39,7 @@ The box called **Use the bank's row** appears when you:
    **Record a new one** adds a second transaction and changes the balance again. Because you've
    said they're different, Nightjar Budget doesn't ask you about that bank row afterwards.
 
-5. Save with the usual button, such as **Record it**, **Received**, **Set aside** or
+5. Save with the usual button, such as **Save**, **Mark received**, **Set aside** or
    **Record payment**.
 
    Your bill, paycheck, debt or goal updates. With the bank's row, no new transaction is added and

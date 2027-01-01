@@ -63,7 +63,7 @@ void main() {
     await fromChecking(tester);
     expect(find.text("Use the bank's row"), findsOneWidget);
     await revealIn(tester, bankRow('ACH DEBIT 0'));
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
     expect(sent(bank)['bankMatchToken'], 'tok-0');
     expect(sent(bank)['actualAmount'], isNotNull);
@@ -78,7 +78,7 @@ void main() {
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await fromChecking(tester);
     await tapVisible(tester, find.text('Record a new one'));
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
     expect(sent(bank).containsKey('bankMatchToken'), isFalse);
     expect(sent(bank).containsKey('actualAmount'), isFalse);
@@ -92,7 +92,7 @@ void main() {
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await fromChecking(tester);
     final asked = bank.asked.length;
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
     expect(find.textContaining('The bank rows changed.'), findsOneWidget);
     expect(bank.asked.length, asked + 1);
@@ -107,7 +107,7 @@ void main() {
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await fromChecking(tester);
     expect(find.text("Use the bank's row"), findsNothing);
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Record it'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
     expect(sent(bank).containsKey('bankMatchToken'), isFalse);
     expect(sent(bank).containsKey('bankRowsDeclined'), isFalse);
   });
@@ -167,10 +167,10 @@ void main() {
     await bills(tester, bank, state: 'unmapped');
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
     );
     await tapVisible(tester, find.text('Record a new one'));
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
     expect(sent(bank)['bankRowsDeclined'], isTrue);
     expect(sent(bank)['recordDeposit'], isTrue);
@@ -222,10 +222,10 @@ void main() {
     await bills(tester, bank, state: 'unmapped');
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
     );
     await revealIn(tester, bankRow('ACH DEBIT 0'));
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
     expect(sent(bank)['bankMatchToken'], 'tok-0');
     expect(sent(bank)['requireDeposit'], isTrue);

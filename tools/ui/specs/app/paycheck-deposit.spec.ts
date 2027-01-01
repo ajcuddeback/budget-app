@@ -3,7 +3,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
- * The Received dialog's two ways to account for the money (#87, #115,
+ * The Mark received dialog's two ways to account for the money (#87, #115,
  * `docs/features/bills-and-income.md`).
  *
  * "Add to {account}" records the deposit: the request carries `recordDeposit: true` and the row
@@ -30,7 +30,7 @@ for (const theme of ['light', 'dark'] as const) {
         .getByRole('listitem')
         .filter({ has: page.getByText('Salary', { exact: true }) })
         .first();
-      await paycheck.getByRole('button', { name: /^Received/ }).click();
+      await paycheck.getByRole('button', { name: /^Mark received/ }).click();
       return { paycheck, dialog: page.getByRole('dialog') };
     }
 
@@ -44,7 +44,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, ticked, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Mark received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, suggested, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Mark received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
@@ -125,7 +125,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`the received dialog, linking, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await dialog.getByRole('button', { name: 'Received', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Mark received', exact: true }).click();
       await expect
         .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
         .toBe(true);
@@ -157,7 +157,9 @@ for (const theme of ['light', 'dark'] as const) {
       const { dialog } = await openDialog(page);
 
       await expect(dialog.getByText('Record the deposit in Transactions first')).toBeVisible();
-      await expect(dialog.getByRole('button', { name: 'Received', exact: true })).toBeDisabled();
+      await expect(
+        dialog.getByRole('button', { name: 'Mark received', exact: true }),
+      ).toBeDisabled();
       await expect(dialog.getByRole('link', { name: 'Open Transactions' })).toBeVisible();
       await ui.shot(`bills-received-record-first-${theme}`);
       expect(await ui.a11y(`the received dialog, record first, ${theme}`)).toBe(0);

@@ -7949,7 +7949,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.income.receive".
   ///
   /// In en, this message translates to:
-  /// **'Received'**
+  /// **'Mark received'**
   String get bills_income_receive;
 
   /// Web en.json "bills.income.receiveNoAccount".
@@ -8549,19 +8549,19 @@ abstract class AppLocalizations {
   /// Web en.json "bills.recordIt".
   ///
   /// In en, this message translates to:
-  /// **'Record it'**
+  /// **'Save'**
   String get bills_recordIt;
 
   /// Web en.json "bills.recordPayment".
   ///
   /// In en, this message translates to:
-  /// **'Record a payment'**
+  /// **'Mark paid'**
   String get bills_recordPayment;
 
   /// Web en.json "bills.recordTitle".
   ///
   /// In en, this message translates to:
-  /// **'Record a payment for {name}'**
+  /// **'Mark {name} paid'**
   String bills_recordTitle(String name);
 
   /// Web en.json "bills.recorded.use".
@@ -23278,7 +23278,7 @@ abstract class AppLocalizations {
   /// Web en.json "needsYou.kept.paid".
   ///
   /// In en, this message translates to:
-  /// **'It\'s paid'**
+  /// **'Mark paid'**
   String get needsYou_kept_paid;
 
   /// Web en.json "needsYou.kept.title".
@@ -23356,13 +23356,13 @@ abstract class AppLocalizations {
   /// Web en.json "needsYou.note.keptDebt".
   ///
   /// In en, this message translates to:
-  /// **'\'It\'s paid\' opens Mark paid, so you can say whether it pays down {debt}.'**
+  /// **'\'Mark paid\' opens the form, so you can say whether it pays down {debt}.'**
   String needsYou_note_keptDebt(String debt);
 
   /// Web en.json "needsYou.note.keptPaid".
   ///
   /// In en, this message translates to:
-  /// **'\'It\'s paid\' takes {amount} from {account}.'**
+  /// **'\'Mark paid\' takes {amount} from {account}.'**
   String needsYou_note_keptPaid(String amount, String account);
 
   /// Web en.json "needsYou.note.notThisBill".
@@ -24370,13 +24370,13 @@ abstract class AppLocalizations {
   /// Web en.json "planLink.linkBill".
   ///
   /// In en, this message translates to:
-  /// **'Mark bill paid'**
+  /// **'Mark paid'**
   String get planLink_linkBill;
 
   /// Web en.json "planLink.linkIncome".
   ///
   /// In en, this message translates to:
-  /// **'Mark paycheck received'**
+  /// **'Mark received'**
   String get planLink_linkIncome;
 
   /// Web en.json "planLink.linkedBill".

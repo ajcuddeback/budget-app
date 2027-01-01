@@ -589,12 +589,12 @@ test('@doc bank row paycheck', async ({ page, doc }) => {
   doc.guide('use-the-banks-row');
   await stage(page, {});
   await page.goto('/bills');
-  // Salary's paycheck under Coming in (Redesign A), with Received on its row.
+  // Salary's paycheck under Coming in (Redesign A), with Mark received on its row.
   await page
     .getByRole('region', { name: 'Coming in', exact: true })
     .getByRole('listitem')
     .filter({ has: page.getByText('Salary', { exact: true }) })
-    .getByRole('button', { name: /^Received/ })
+    .getByRole('button', { name: /^Mark received/ })
     .first()
     .click();
   await offered(page);

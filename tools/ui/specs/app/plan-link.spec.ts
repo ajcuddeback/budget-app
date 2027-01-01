@@ -66,7 +66,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
     await panel.getByLabel(/Council tax/).check();
     await panel.getByLabel(/Remember: Greenfield Market charges of about/).check();
     await ui.shot('plan-link-bill-question');
-    await panel.getByRole('button', { name: 'Mark bill paid' }).click();
+    await panel.getByRole('button', { name: 'Mark paid' }).click();
 
     await expect(panel).toHaveCount(0);
     await expect(
@@ -112,7 +112,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
     await expect(panel.getByLabel(/^Remember/)).toHaveCount(0);
     await ui.shot('plan-link-paycheck-question');
 
-    await panel.getByRole('button', { name: 'Mark paycheck received' }).click();
+    await panel.getByRole('button', { name: 'Mark received' }).click();
     const link = calls.find((call) => call.path.endsWith('/plan-link'));
     expect(link?.body).toEqual({ incomeSourceId: 'inc-0001', payDate: '2026-08-28' });
     await expect(page.getByRole('status').filter({ hasText: 'marked received' })).toBeVisible();

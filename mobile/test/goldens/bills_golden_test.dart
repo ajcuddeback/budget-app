@@ -66,7 +66,7 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // Coming in: each paycheck by date with Received; the retired source folded away.
+  // Coming in: each paycheck by date with Mark received; the retired source folded away.
   Scenario('bills-coming-in', everyWay, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await scrollToLast(tester, 'Coming in');
@@ -118,7 +118,7 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // A VIEWER: every figure and fact, no Add, Mark paid, Received or answers.
+  // A VIEWER: every figure and fact, no Add, Mark paid, Mark received or answers.
   Scenario('bills-viewer', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v, state: 'viewer', who: 'viewer');
     await scrollToLast(tester, 'Still to pay');
@@ -276,7 +276,7 @@ final List<Scenario> scenarios = [
     await scrollToLast(tester, 'Coming in');
     await tapVisible(
       tester,
-      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), 'Salary'),
     );
     return phone;
   }),

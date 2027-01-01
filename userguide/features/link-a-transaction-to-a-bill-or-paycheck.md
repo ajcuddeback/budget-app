@@ -152,7 +152,7 @@ called **Match to a bill or debt**. For money in it's **Match to a paycheck**.
    be recorded, such as **This records $852.40 paid, not the $418.20 budgeted. The bill stays as
    it is.**
 
-5. Select **Mark paycheck received**. For a bill, it's **Mark bill paid**.
+5. Select **Mark received**. For a bill, it's **Mark paid**.
 
    You'll see a message that the paycheck is marked received. The amount that arrived is the
    amount of the deposit. Select **Not now** instead to leave the transaction as it is.
@@ -162,7 +162,7 @@ called **Match to a bill or debt**. For money in it's **Match to a paycheck**.
 If you marked a paycheck received without adding or choosing its deposit, its row under **Coming
 in** on **Budget** says **No deposit**. You can still link the deposit when it shows up in **Transactions**.
 In the steps above, that paycheck is in the list with the tag **Received, no deposit**. Pick it and
-select **Mark paycheck received**. The paycheck is counted once, at the amount of the deposit, and
+select **Mark received**. The paycheck is counted once, at the amount of the deposit, and
 the **No deposit** tag goes.
 
 ### A paycheck you marked received, and the bank's deposit arrived too

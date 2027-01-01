@@ -1271,7 +1271,7 @@ describe('TransactionsPage', () => {
 
       expect(text(fixture)).toContain('Which paycheck is this?');
       expect(root(fixture).querySelector('input[type=checkbox]')).toBeNull();
-      buttonNamed(root(fixture), /Mark paycheck received/).click();
+      buttonNamed(root(fixture), /Mark received/).click();
       await settle(fixture);
 
       expect(planLinks.attach).toHaveBeenCalledWith('t9', {
@@ -1310,7 +1310,7 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('Received, no deposit');
       root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
       await settle(fixture);
-      buttonNamed(root(fixture), /Mark paycheck received/).click();
+      buttonNamed(root(fixture), /Mark received/).click();
       await settle(fixture);
 
       expect(planLinks.attach).toHaveBeenCalledWith('t9', {
@@ -1371,7 +1371,7 @@ describe('TransactionsPage', () => {
         await settle(fixture);
         // One short line per item: no sentence explaining what linking counts.
         expect(text(fixture)).not.toContain('as received this month');
-        buttonNamed(root(fixture), /Mark paycheck received/).click();
+        buttonNamed(root(fixture), /Mark received/).click();
         await settle(fixture);
         expect(planLinks.attach).toHaveBeenCalledWith('t9', {
           incomeSourceId: 'i1',
@@ -1535,7 +1535,7 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('Is this a bill?');
       root(fixture).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
       await settle(fixture);
-      buttonNamed(root(fixture), /Mark bill paid/).click();
+      buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
 
       expect(planLinks.attach).toHaveBeenCalledWith('t1', {
@@ -1597,7 +1597,7 @@ describe('TransactionsPage', () => {
       expect(box.checked).toBe(true);
       expect(text(fixture)).toContain('The bill stays as it is.');
 
-      buttonNamed(root(fixture), /Mark bill paid/).click();
+      buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
       expect(planLinks.attach).toHaveBeenCalledWith('t1', {
         billId: 'autofin',
@@ -1644,7 +1644,7 @@ describe('TransactionsPage', () => {
       // Ticked anyway: the person says it is another payment.
       box.click();
       await settle(fixture);
-      buttonNamed(root(fixture), /Mark bill paid/).click();
+      buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
       expect(planLinks.attach).toHaveBeenCalledWith('t1', {
         billId: 'autofin',
@@ -1662,7 +1662,7 @@ describe('TransactionsPage', () => {
       );
 
       await openMatch(fixture, 'Tesco');
-      buttonNamed(root(fixture), /Mark bill paid/).click();
+      buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
 
       expect(text(fixture)).toContain('the loan already has this payment');

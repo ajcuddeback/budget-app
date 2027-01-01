@@ -45,7 +45,7 @@ class InboxItem extends StatelessWidget {
   final Widget? top;
   final List<InboxAction> actions;
 
-  /// What the primary answer moves, in one line: *"'It's paid' takes $118.00 from Checking."*
+  /// What the primary answer moves, in one line: *"'Mark paid' takes $118.00 from Checking."*
   final String? note;
   final Widget? child;
 

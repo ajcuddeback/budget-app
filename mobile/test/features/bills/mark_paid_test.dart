@@ -682,8 +682,10 @@ void main() {
   });
 
   group('a paycheck received', () {
-    Future<void> receive(WidgetTester tester, String source) =>
-        tapVisible(tester, below(tester, find.widgetWithText(FilledButton, 'Received'), source));
+    Future<void> receive(WidgetTester tester, String source) => tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Mark received'), source),
+    );
 
     testWidgets('records the deposit in the source account, and always asks for one', (
       tester,
@@ -694,7 +696,7 @@ void main() {
       await receive(tester, 'Salary');
       expect(find.text(l.bills_phone_depositGoesTo('Everyday Checking')), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       expect(s.putRequests, ['PUT /api/income/inc-0001/paychecks/2026-08-14']);
       expect(s.puts.single, {
@@ -751,7 +753,9 @@ void main() {
       await receive(tester, 'Freelance');
       expect(find.text(l.bills_phone_noDepositAccount), findsOneWidget);
       // The Received button stays, off.
-      final received = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Received'));
+      final received = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Mark received'),
+      );
       expect(received.onPressed, isNull);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, l.bills_income_useDeposit));
       expect(find.text(l.bills_phone_useDepositNone), findsOneWidget);
@@ -782,7 +786,7 @@ void main() {
       // The amount is the deposit's: nothing to type.
       expect(find.text(l.bills_income_receivedAmount), findsNothing);
       expect(s.depositQueries.single['accountId'], isNotNull);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       expect(s.putRequests, ['PUT /api/income/inc-0001/paychecks/2026-08-14']);
       expect(s.puts.single, {'transactionId': 'dep-near', 'requireDeposit': true});
@@ -796,7 +800,7 @@ void main() {
       await receive(tester, 'Salary');
       await tapVisible(tester, find.text(l.bank_row_recordNew));
       expect(find.text(l.bills_phone_depositGoesTo('Everyday Checking')), findsOneWidget);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       expect(s.puts.single, {
         'receivedAmount': '1850',
@@ -823,7 +827,7 @@ void main() {
       await receive(tester, 'Freelance');
       expect(find.text(offeredDeposit()), findsOneWidget);
       expect(s.depositQueries.single.containsKey('accountId'), isFalse);
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
       expect(s.puts.single, {'transactionId': 'dep-near', 'requireDeposit': true});
     });
 
@@ -834,7 +838,7 @@ void main() {
       await receive(tester, 'Freelance');
       await tapVisible(tester, find.text(l.bank_row_recordNew));
       expect(find.text(l.bills_phone_noDepositAccount), findsOneWidget);
-      final received = find.widgetWithText(FilledButton, 'Received').last;
+      final received = find.widgetWithText(FilledButton, 'Mark received').last;
       expect(tester.widget<FilledButton>(received).onPressed, isNull);
     });
 
@@ -865,7 +869,7 @@ void main() {
       await bills(tester, s, state: 'unmapped');
 
       await receive(tester, 'Salary');
-      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark received').last);
 
       expect(find.textContaining('needs a deposit'), findsOneWidget);
       expect(find.text(l.bills_income_receivedDone), findsNothing);

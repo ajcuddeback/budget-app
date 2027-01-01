@@ -155,7 +155,7 @@ test('@doc link money in to a paycheck', async ({ page, doc }) => {
   await expect(question).toBeVisible();
   await doc.capture(
     'paycheck-question',
-    'The Which paycheck is this? card with the Salary paycheck picked and Mark paycheck received below it.',
+    'The Which paycheck is this? card with the Salary paycheck picked and Mark received below it.',
     { focus: question, step: 4 },
   );
 });

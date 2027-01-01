@@ -725,7 +725,7 @@ describe('BillsPage', () => {
     expect(text(fixture)).toContain('£1,100.00');
   });
 
-  it('gives each paycheck a row of its own with Received, pre-filled with the plan', async () => {
+  it('gives each paycheck a row of its own with Mark received, pre-filled with the plan', async () => {
     const fixture = await render({
       income: [{ ...SALARY, accountId: 'a1', accountName: 'Riverbank' }],
     });
@@ -733,7 +733,7 @@ describe('BillsPage', () => {
 
     const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
     expect(rows).toHaveLength(2);
-    buttonNamed(rows[1], /Received/).click();
+    buttonNamed(rows[1], /Mark received/).click();
     await settle(fixture);
 
     const amount = root(fixture).querySelector<HTMLInputElement>('#paycheck-amount')!;
@@ -741,7 +741,7 @@ describe('BillsPage', () => {
     amount.value = '1062.40';
     amount.dispatchEvent(new Event('input'));
     await settle(fixture);
-    buttonNamed(root(fixture).querySelector('dialog')!, /Received/).click();
+    buttonNamed(root(fixture).querySelector('dialog')!, /Mark received/).click();
     await settle(fixture);
 
     // The tapped date and no other; what arrived, as a string; and a deposit recorded, never a tick.
@@ -762,13 +762,16 @@ describe('BillsPage', () => {
       const fixture = await render({ income: [source] });
       planLinks.deposits.mockReturnValue(of(deposits));
       income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
-      buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[1], /Received/).click();
+      buttonNamed(
+        root(fixture).querySelectorAll<HTMLElement>('.paycheck')[1],
+        /Mark received/,
+      ).click();
       await settle(fixture);
       return fixture;
     }
 
     async function submit(fixture: ComponentFixture<BillsPageComponent>) {
-      buttonNamed(root(fixture).querySelector('dialog')!, /Received/).click();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Mark received/).click();
       await settle(fixture);
     }
 
@@ -853,11 +856,11 @@ describe('BillsPage', () => {
       planLinks.deposits.mockReturnValueOnce(first).mockReturnValue(of([]));
       const paychecks = () => root(fixture).querySelectorAll<HTMLElement>('.paycheck');
 
-      buttonNamed(paychecks()[0], /Received/).click();
+      buttonNamed(paychecks()[0], /Mark received/).click();
       await settle(fixture);
       buttonNamed(root(fixture).querySelector('dialog')!, /Cancel/).click();
       await settle(fixture);
-      buttonNamed(paychecks()[1], /Received/).click();
+      buttonNamed(paychecks()[1], /Mark received/).click();
       await settle(fixture);
       // The first paycheck's list, with its suggested deposit, lands now.
       first.next([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
@@ -1052,7 +1055,7 @@ describe('BillsPage', () => {
       amount.value = '1181.50';
       amount.dispatchEvent(new Event('input'));
       await settle(fixture);
-      buttonNamed(dialog, /Received/).click();
+      buttonNamed(dialog, /Mark received/).click();
       await settle(fixture);
 
       // The amount alone: the server amends the deposit in its own account. recordDeposit would
@@ -1091,7 +1094,7 @@ describe('BillsPage', () => {
         '1181.50',
       );
 
-      buttonNamed(dialog, /Received/).click();
+      buttonNamed(dialog, /Mark received/).click();
       await settle(fixture);
 
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-05', {
@@ -1107,7 +1110,7 @@ describe('BillsPage', () => {
       );
       expect(dialog.textContent).toContain("The linked transaction isn't changed.");
 
-      buttonNamed(dialog, /Received/).click();
+      buttonNamed(dialog, /Mark received/).click();
       await settle(fixture);
 
       // Without the transaction the server would read no deposit and refuse it (422).
@@ -1355,7 +1358,7 @@ describe('BillsPage', () => {
       expect(dialog.textContent).toContain('Use a transaction already recorded');
       // One account: it is chosen, but the person still presses the button.
       await chooseAccount(fixture, 'a1');
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
@@ -1381,7 +1384,7 @@ describe('BillsPage', () => {
       const dialog = root(fixture).querySelector('dialog')!;
       expect(dialog.querySelector<HTMLSelectElement>('#mark-paid-account')!.value).toBe('a2');
       // One more tap confirms it.
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith(
@@ -1400,7 +1403,7 @@ describe('BillsPage', () => {
       const dialog = root(fixture).querySelector('dialog')!;
       expect(dialog.textContent).toContain('Add an account to record this payment');
       expect(dialog.querySelector('a[href="/accounts"]')).not.toBeNull();
-      expect(buttonNamedOrNull(dialog, /Record it/)).toBeNull();
+      expect(buttonNamedOrNull(dialog, /Save/)).toBeNull();
       expect(bills.record).not.toHaveBeenCalled();
     });
 
@@ -1485,7 +1488,7 @@ describe('BillsPage', () => {
       );
       expect(choice.querySelector('input')!.checked).toBe(true);
       expect(dialog.querySelector('#mark-paid-account')).toBeNull();
-      buttonNamed(dialog, /Mark bill paid/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledTimes(1);
@@ -1510,7 +1513,7 @@ describe('BillsPage', () => {
       fresh.querySelector('input')!.click();
       await settle(fixture);
       expect(dialog.querySelector<HTMLSelectElement>('#mark-paid-account')!.value).toBe('a1');
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith(
@@ -1553,7 +1556,7 @@ describe('BillsPage', () => {
       const dialog = await tap(fixture);
       expect(recordedChoice(dialog)!.querySelector('input')!.checked).toBe(true);
       expect(dialog.textContent).not.toContain('Add an account to record this payment');
-      buttonNamed(dialog, /Mark bill paid/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith(
@@ -1587,7 +1590,7 @@ describe('BillsPage', () => {
       await settle(fixture);
       expect(recordedChoice(dialog)).toBeUndefined();
       expect(dialog.textContent).toContain("Use the bank's row");
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
       expect(bills.record).toHaveBeenCalledWith(
         'b1',
@@ -1626,7 +1629,7 @@ describe('BillsPage', () => {
       const dialog = await tap(fixture);
       await new Promise((resolve) => setTimeout(resolve, 0));
       await settle(fixture);
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(text(fixture)).toContain('the loan already has this payment');
@@ -1751,7 +1754,7 @@ describe('BillsPage', () => {
       expect(debtBox(fixture)!.checked).toBe(false);
       debtBox(fixture)!.click();
       await settle(fixture);
-      buttonNamed(dialog, /Mark bill paid/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith(
@@ -1772,7 +1775,7 @@ describe('BillsPage', () => {
       buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
       expect(debtBox(fixture)).toBeNull();
-      buttonNamed(root(fixture).querySelector('dialog')!, /Mark bill paid/).click();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Save/).click();
       await settle(fixture);
 
       expect(bills.record.mock.calls[0][2]).not.toHaveProperty('recordDebtPayment');
@@ -1808,7 +1811,10 @@ describe('BillsPage', () => {
 
       buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
-      buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[0], /Received/).click();
+      buttonNamed(
+        root(fixture).querySelectorAll<HTMLElement>('.paycheck')[0],
+        /Mark received/,
+      ).click();
       await settle(fixture);
       recorded.next(answer());
       recorded.complete();
@@ -1863,7 +1869,7 @@ describe('BillsPage', () => {
       expect(dialog.textContent).toContain('Logs the payment on Car loan');
       expect(checkbox(fixture)!.checked).toBe(true);
 
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
@@ -1881,7 +1887,7 @@ describe('BillsPage', () => {
 
       buttonNamed(root(fixture), /Mark paid/).click();
       await settle(fixture);
-      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Save/).click();
       await settle(fixture);
 
       expect(text(fixture)).toContain('debt payment is recorded');
@@ -1900,7 +1906,7 @@ describe('BillsPage', () => {
       expect(dialog.textContent).toContain('£445.00 is already logged for this debt on');
       expect(checkbox(fixture)!.checked).toBe(false);
 
-      buttonNamed(dialog, /Record it/).click();
+      buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
       expect(bills.record.mock.calls[0][2]).not.toHaveProperty('recordDebtPayment');
@@ -1927,7 +1933,7 @@ describe('BillsPage', () => {
       await settle(fixture);
       checkbox(fixture)!.click();
       await settle(fixture);
-      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Save/).click();
       await settle(fixture);
 
       expect(bills.record.mock.calls[0][2].recordDebtPayment).toBeUndefined();
@@ -1968,7 +1974,7 @@ describe('BillsPage', () => {
       expect(checkbox(fixture)!.disabled).toBe(true);
       await chooseAccount(fixture, 'a1');
       expect(checkbox(fixture)!.checked).toBe(true);
-      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Save/).click();
       await settle(fixture);
 
       expect(bills.record).toHaveBeenCalledWith(
@@ -2480,10 +2486,10 @@ describe('BillsPage', () => {
       const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
       expect(rows[0].textContent).toContain('Received 5 Aug');
       expect(rows[0].textContent).toContain('£1,062.40');
-      expect(buttonNamedOrNull(rows[0], /^\s*Received/)).toBeNull();
+      expect(buttonNamedOrNull(rows[0], /^\s*Mark received/)).toBeNull();
       expect(rows[1].textContent).toContain('Expected 19 Aug · Riverbank');
       expect(rows[1].textContent).toContain('£1,100.00');
-      expect(buttonNamedOrNull(rows[1], /^\s*Received/)).not.toBeNull();
+      expect(buttonNamedOrNull(rows[1], /^\s*Mark received/)).not.toBeNull();
     });
 
     it('says the month is empty, with a way to add a bill and a paycheck', async () => {
@@ -2708,7 +2714,7 @@ describe('BillsPage', () => {
     amount.value = '96.40';
     amount.dispatchEvent(new Event('input'));
     await chooseAccount(fixture, 'a1');
-    buttonNamed(root(fixture), /Record it/).click();
+    buttonNamed(root(fixture), /Save/).click();
     await settle(fixture);
 
     expect(bills.record).toHaveBeenCalledWith(
@@ -2738,7 +2744,7 @@ describe('BillsPage', () => {
     amount.value = '1300.50';
     amount.dispatchEvent(new Event('input'));
     await chooseAccount(fixture, 'a1');
-    buttonNamed(root(fixture), /Record it/).click();
+    buttonNamed(root(fixture), /Save/).click();
     await settle(fixture);
 
     const [, , body] = bills.record.mock.lastCall as [string, string, { actualAmount: string }];
@@ -2998,7 +3004,7 @@ describe('BillsPage', () => {
     expect(root(fixture).querySelectorAll('.paycheck')).toHaveLength(2);
 
     expect(buttonNamedOrNull(root(fixture), /Mark paid/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Received/)).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Mark received/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Undo/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Paid a different amount/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Skip/)).toBeNull();
@@ -3008,9 +3014,7 @@ describe('BillsPage', () => {
     expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Delete/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Retire/)).toBeNull();
-    expect(
-      buttonNamedOrNull(root(fixture), /Record a payment|Paid from another|Use a transaction/),
-    ).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Paid from another|Use a transaction/)).toBeNull();
     // The facts and the amount history stay, read-only, behind each row's More.
     expect(root(fixture).querySelectorAll('details.row-more').length).toBeGreaterThan(0);
     expect(buttonNamedOrNull(root(fixture), /Amount history/)).not.toBeNull();

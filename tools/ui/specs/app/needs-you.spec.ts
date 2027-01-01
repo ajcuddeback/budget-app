@@ -46,7 +46,7 @@ const accounts = (page: Page) => page.getByRole('region', { name: 'Accounts', ex
 for (const dark of [false, true]) {
   const theme = dark ? '-dark' : '';
 
-  test(`kept by hand: It's paid records the payment and moves the account${theme}`, async ({
+  test(`kept by hand: Mark paid records the payment and moves the account${theme}`, async ({
     page,
     ui,
   }) => {
@@ -55,10 +55,10 @@ for (const dark of [false, true]) {
     const item = page.getByRole('listitem').filter({ hasText: keptTitle });
     await expect(item.getByText('Kept by hand · Cleaner')).toBeVisible();
     // The note says what the tap moves before it is pressed, and is tied to the button.
-    await expect(item.getByText("'It's paid' takes $40.00 from Travel Card.")).toBeVisible();
+    await expect(item.getByText("'Mark paid' takes $40.00 from Travel Card.")).toBeVisible();
     await check(ui, `needs-you-kept${theme}`);
 
-    await item.getByRole('button', { name: "It's paid" }).click();
+    await item.getByRole('button', { name: 'Mark paid' }).click();
     await expect(page.getByText('Cleaner marked paid.')).toBeVisible();
     const wrote = calls.filter((one) => one.method !== 'GET' && one.path.startsWith('/api/bills'));
     expect(wrote.map((one) => `${one.method} ${one.path}`)).toEqual([
@@ -76,7 +76,7 @@ for (const dark of [false, true]) {
   });
 }
 
-test("kept by hand: Undo removes only what It's paid recorded, and the balance comes back", async ({
+test('kept by hand: Undo removes only what Mark paid recorded, and the balance comes back', async ({
   page,
 }) => {
   const calls = await start(page);
@@ -89,7 +89,7 @@ test("kept by hand: Undo removes only what It's paid recorded, and the balance c
   await card
     .getByRole('listitem')
     .filter({ hasText: keptTitle })
-    .getByRole('button', { name: "It's paid" })
+    .getByRole('button', { name: 'Mark paid' })
     .click();
   await expect(card.getByText('Cleaner marked paid.')).toBeVisible();
   await expect(travel).toContainText('-$358.44');
@@ -169,7 +169,7 @@ test('a viewer reads every question and presses nothing', async ({ page, ui }) =
   const calls = await start(page, 'viewer');
   await page.goto('/needs-you');
   await expect(page.getByText(keptTitle)).toBeVisible();
-  await expect(page.getByRole('button', { name: "It's paid" })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Mark paid' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Not yet' })).toHaveCount(0);
   await check(ui, 'needs-you-viewer');
   expect(calls.filter((one) => one.method !== 'GET')).toEqual([]);
