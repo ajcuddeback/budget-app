@@ -363,6 +363,24 @@
                                 'bills.paidNoTransaction' | t
                               }}</app-chip>
                             }
+                            @if (canWrite() && moveOffer(row.bill, row.occurrence); as move) {
+                              <!-- #212: paid from another account and nothing moved back yet. -->
+                              <button
+                                type="button"
+                                class="btn btn-secondary btn-small"
+                                [disabled]="busyId() === row.key"
+                                (click)="moveLater(row.bill, row.occurrence)"
+                              >
+                                {{
+                                  'bills.saveUp.moveLater'
+                                    | t
+                                      : {
+                                          amount: (move.amount | money: row.bill.currency),
+                                          account: move.account,
+                                        }
+                                }}
+                              </button>
+                            }
                             <span class="row-figures">
                               <span class="row-amount">{{
                                 theFigure(row.occurrence) | money: row.bill.currency
@@ -701,6 +719,47 @@
                         </div>
                       }
                     }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (!billsError() && savingUpList().length > 0) {
+            <!-- Saving up (#212): one short line per bill, every figure the server's. -->
+            <section class="card" aria-labelledby="saving-up-heading" data-testid="saving-up">
+              <h2 class="card-title" id="saving-up-heading">{{ 'bills.saveUp.heading' | t }}</h2>
+              <ul class="rows bill-rows">
+                @for (item of savingUpList(); track item.bill.id) {
+                  <li
+                    class="bill-row"
+                    [id]="'saving-' + item.bill.id"
+                    [class.is-busy]="busyId() === item.bill.id"
+                  >
+                    <span class="row-main">
+                      <span class="row-title" dir="auto">{{ item.bill.name }}</span>
+                      <span class="row-sub">{{ item.line }}</span>
+                      <span class="row-sub">{{ item.due }}</span>
+                    </span>
+                    <span class="row-end">
+                      @if (item.behind; as behind) {
+                        <app-chip tone="warning">{{ behind }}</app-chip>
+                      }
+                      @if (item.done) {
+                        <app-chip tone="positive">{{ 'bills.saveUp.setAsideDone' | t }}</app-chip>
+                      } @else if (item.canSetAside && canWrite()) {
+                        <span class="row-actions">
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-small"
+                            (click)="openSetAside(item.bill)"
+                          >
+                            {{ 'bills.saveUp.setAside' | t }}
+                            <span class="visually-hidden" dir="auto">{{ item.bill.name }}</span>
+                          </button>
+                        </span>
+                      }
+                    </span>
                   </li>
                 }
               </ul>
@@ -1512,6 +1571,7 @@
     [busy]="dialogBusy()"
     [error]="dialogError()"
     [terms]="billTermsRows()"
+    [saveUpOffered]="saveUpOffered()"
     (submitted)="submitBill($event)"
     (termsRemoved)="askToRemoveTerms($event)"
     (closed)="closeBillDialog()"
@@ -1602,6 +1662,7 @@
     [existingPayment]="target.bill.existingPayment ?? null"
     [recorded]="target.recorded"
     [paysCard]="paysCard(target.bill)"
+    [saveUp]="target.bill.saveUp ?? null"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (payCardRequested)="payCardFromMarkPaid($event)"
@@ -1609,6 +1670,23 @@
     (recordedChosen)="useRecordedFromMarkPaid($event)"
     (useTransactionRequested)="useTransactionFromMarkPaid()"
     (closed)="closeMarkPaid()"
+  />
+}
+
+@if (setAsideDialog(); as target) {
+  <app-set-aside-dialog
+    [name]="target.bill.name"
+    [saveUp]="target.saveUp"
+    [currency]="target.bill.currency"
+    [accounts]="payableAccounts()"
+    [defaultAccountId]="target.bill.paidFromAccountId ?? ''"
+    [today]="today()"
+    [linkRows]="setAsideRows()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitSetAside($event)"
+    (linkWanted)="loadSetAsideRows()"
+    (closed)="closeSetAside()"
   />
 }
 

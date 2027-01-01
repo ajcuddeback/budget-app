@@ -615,6 +615,55 @@ describe('TransactionsPage', () => {
     });
   });
 
+  it('says the move from savings goes too when deleting a payment that recorded one (#212)', async () => {
+    const paid: Transaction = {
+      ...SHOP,
+      payeeName: 'Northbank Insurance',
+      amount: '-600.0000',
+      bill: { billId: 'b9', name: 'Car insurance', dueDate: '2026-11-15' },
+    };
+    const fixture = await render({ transactions: [paid] });
+    await openEdit(fixture, 'Northbank Insurance');
+    buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+    await settle(fixture);
+    const http = TestBed.inject(HttpTestingController);
+    const month = http.expectOne((one) => one.url === '/api/bills');
+    expect(month.request.params.get('period')).toBe('2026-11');
+    month.flush({
+      content: [
+        {
+          id: 'b9',
+          name: 'Car insurance',
+          saveUp: { accountId: 'a2', accountName: 'Savings' },
+          occurrences: [
+            {
+              dueDate: '2026-11-15',
+              status: 'PAID',
+              fundCovered: '600.0000',
+              fundMoveTransactionId: 't8',
+            },
+          ],
+        },
+      ],
+    });
+    await settle(fixture);
+    expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).toContain(
+      'This also removes the £600.00 move from Savings.',
+    );
+  });
+
+  it('reads as before when the payment moved nothing back (#212)', async () => {
+    const fixture = await render();
+    await openEdit(fixture, 'Tesco');
+    buttonNamed(root(fixture).querySelector('app-transaction-dialog')!, /^\s*Delete\s*$/).click();
+    await settle(fixture);
+    // Tesco pays no bill: nothing more is read, and the confirmation reads as before.
+    TestBed.inject(HttpTestingController).expectNone((one) => one.url === '/api/bills');
+    expect(root(fixture).querySelector('app-confirm-dialog')?.textContent).not.toContain(
+      'move from',
+    );
+  });
+
   it('keeps the list and explains itself when a delete is refused', async () => {
     const fixture = await render();
     service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));

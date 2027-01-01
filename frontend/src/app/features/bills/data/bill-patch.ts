@@ -10,6 +10,7 @@ import {
   PaysOffDebtRequest,
   PayTermsRequest,
   RecordStatusRequest,
+  SaveUpRequest,
   UpdateBillRequest,
   UpdateIncomeRequest,
 } from './bills.models';
@@ -77,6 +78,45 @@ export interface BillFormValue {
    * absent sends nothing, which the server reads as today.
    */
   effectiveFrom?: string;
+  /**
+   * "Save up for it" (#212). Optional so a caller without the switch (an older server, which never
+   * offers it) leaves it out, and the bill is sent exactly as before.
+   */
+  saveUp?: BillSaveUpFormValue;
+}
+
+/** The "Save up for it" part of the bill form. `alreadySaved` stays a string (ADR-0006). */
+export interface BillSaveUpFormValue {
+  on: boolean;
+  accountId: string;
+  alreadySaved: string;
+}
+
+/**
+ * The schedules a bill may save up on (D3): every few months, yearly, and a dated one-time bill.
+ * The form shows the switch only for these; the server refuses the rest (`save-up-schedule`).
+ */
+export function saveUpAllowed(kind: ScheduleKind, anchorDate = ''): boolean {
+  return (
+    kind === 'EVERY_N_MONTHS' || kind === 'YEARLY' || (kind === 'ONE_TIME' && anchorDate !== '')
+  );
+}
+
+/** The `saveUp` body when the form switches it on for a schedule that allows it, else none. */
+function saveUpRequest(form: BillFormValue): SaveUpRequest | undefined {
+  const saveUp = form.saveUp;
+  if (
+    !saveUp?.on ||
+    saveUp.accountId === '' ||
+    !saveUpAllowed(form.schedule.kind, form.schedule.anchorDate)
+  ) {
+    return undefined;
+  }
+  const already = saveUp.alreadySaved.trim();
+  return {
+    accountId: saveUp.accountId,
+    ...(already !== '' && !/^0+(\.0+)?$/.test(already) ? { alreadySaved: already } : {}),
+  };
 }
 
 /** The debt part of the bill form. Amounts and the rate stay strings (ADR-0006). */
@@ -295,6 +335,10 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (payUrl !== '') {
     request.payUrl = payUrl;
   }
+  const saveUp = saveUpRequest(form);
+  if (saveUp) {
+    request.saveUp = saveUp;
+  }
   return request;
 }
 
@@ -407,6 +451,19 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const debt = original.debtId ? undefined : buildPaysOffDebt(form.debt);
   if (debt) {
     patch.paysOffDebt = debt;
+  }
+
+  // "Save up for it" (#212), three-way: sent only when it changed. Switching it on (or to another
+  // account) sends the account; switching off, or a schedule that no longer allows it, sends null
+  // in the same edit, which is what the server asks for (M6).
+  if (form.saveUp !== undefined) {
+    const saving = original.saveUp?.open === true;
+    const wanted = saveUpRequest(form);
+    if (wanted && (!saving || wanted.accountId !== original.saveUp?.accountId)) {
+      patch.saveUp = wanted;
+    } else if (!wanted && saving) {
+      patch.saveUp = null;
+    }
   }
 
   // "From when?" travels only with a change to a dated field: the server answers `400` to a date

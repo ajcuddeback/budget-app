@@ -20,8 +20,9 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
-import { Account } from '../../accounts/data/account.models';
-import { magnitude } from '../../../core/money';
+import { Account, isCard } from '../../accounts/data/account.models';
+import { compareAmounts, magnitude } from '../../../core/money';
+import { SaveUp } from '../data/bills.models';
 import {
   ExistingPayment,
   RecordedCandidates,
@@ -95,12 +96,19 @@ export class MarkPaidDialogComponent {
   readonly recorded = input<RecordedOffer | null>(null);
   /** The card the bill's debt is paid through: no Paid from, and Pay a card in its place. */
   readonly paysCard = input<PaysCard | null>(null);
+  /**
+   * The bill's savings while it saves up (#212): paid from another account that is not a card, the
+   * sheet offers "Also move {covered} from Savings", ticked. `null` for every other bill.
+   */
+  readonly saveUp = input<SaveUp | null>(null);
 
   readonly paidFrom = output<{
     accountId: string;
     recordDebtPayment: boolean;
     bankMatchToken?: string;
     bankRowsDeclined?: boolean;
+    /** "Also move from Savings" was shown and left ticked (#212). */
+    moveFromSavings?: boolean;
   }>();
   /** The suggested transaction already recorded was kept: link it, record nothing. */
   /** `recordDebtPayment` is undefined when no debt box was shown (0.8.2: absent pays when certain). */
@@ -118,6 +126,7 @@ export class MarkPaidDialogComponent {
   readonly form = this.fb.group({
     accountId: ['', [Validators.required]],
     recordDebt: [true],
+    moveFromSavings: [true],
   });
   /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
   protected readonly bankTokens = signal<readonly string[]>([]);
@@ -152,6 +161,21 @@ export class MarkPaidDialogComponent {
   protected readonly debtLogged = computed(() =>
     this.usingRecorded() ? (this.recorded()?.existingPayment ?? null) : this.existingPayment(),
   );
+  /**
+   * "Also move $600 from Savings" (D10): exactly what the fund covers, and only when recording from
+   * another account that is not a card (M5). Paid from Savings itself, nothing needs moving.
+   */
+  protected readonly moveAsked = computed(() => {
+    const saveUp = this.saveUp();
+    if (!saveUp || this.usingRecorded() || !this.canRecord()) {
+      return null;
+    }
+    const chosen = this.accounts().find((one) => one.id === this.chosen());
+    if (!chosen || chosen.id === saveUp.accountId || isCard(chosen)) {
+      return null;
+    }
+    return compareAmounts(saveUp.covered, '0') === 1 ? saveUp : null;
+  });
   /** Money out, so its size: the sentence already says which way it went. */
   protected readonly recordedSize = computed(() => magnitude(this.recorded()?.row.amount ?? ''));
   protected readonly submitKey = computed<MessageKey>(() =>
@@ -235,6 +259,9 @@ export class MarkPaidDialogComponent {
       ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       accountId: this.form.controls.accountId.value,
       recordDebtPayment: this.debtAsked() !== null && this.form.controls.recordDebt.value,
+      ...(this.moveAsked() !== null && this.form.controls.moveFromSavings.value
+        ? { moveFromSavings: true }
+        : {}),
     });
   }
 }

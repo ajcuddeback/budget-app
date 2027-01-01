@@ -108,6 +108,75 @@
       <p class="field-hint" id="bill-paid-from-hint">{{ 'bills.billPaidFromHint' | t }}</p>
     </div>
 
+    @if (offersSaveUp()) {
+      <!-- "Save up for it" (#212): shown only when the server offers it and the schedule allows. -->
+      <fieldset class="stack-tight save-up" formGroupName="saveUp">
+        <legend class="visually-hidden">{{ 'bills.saveUp.switch' | t }}</legend>
+        <label class="checkbox" for="bill-save-up">
+          <input id="bill-save-up" type="checkbox" role="switch" formControlName="on" />
+          <span>{{ 'bills.saveUp.switch' | t }}</span>
+        </label>
+        @if (savingUp()) {
+          <div class="cluster save-up-fields">
+            <div class="field">
+              <label for="bill-save-up-account">{{ 'bills.saveUp.into' | t }}</label>
+              <select
+                id="bill-save-up-account"
+                class="input"
+                formControlName="accountId"
+                aria-describedby="bill-save-up-hint bill-save-up-account-error"
+              >
+                <option value="" disabled>{{ 'bills.saveUp.choose' | t }}</option>
+                @for (account of savingsAccounts(); track account.id) {
+                  <option [value]="account.id">{{ account.name }}</option>
+                }
+              </select>
+              <app-field-error
+                [control]="form.controls.saveUp.controls.accountId"
+                errorId="bill-save-up-account-error"
+              />
+            </div>
+            @if (!saveUpPlan()) {
+              <div class="field">
+                <label for="bill-save-up-saved">{{ 'bills.saveUp.alreadySaved' | t }}</label>
+                <input
+                  id="bill-save-up-saved"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0.00"
+                  formControlName="alreadySaved"
+                  aria-describedby="bill-save-up-saved-error"
+                />
+                <app-field-error
+                  [control]="form.controls.saveUp.controls.alreadySaved"
+                  errorId="bill-save-up-saved-error"
+                />
+              </div>
+            }
+          </div>
+          <p class="field-hint" id="bill-save-up-hint">
+            @if (saveUpPlan(); as plan) {
+              {{
+                'bills.saveUp.plan'
+                  | t: { amount: (plan.monthly | money: currency()), date: (plan.dueOn | dateOnly) }
+              }}
+            } @else {
+              {{ 'bills.saveUp.hint' | t }}
+            }
+          </p>
+        } @else if (saveUpStays(); as stays) {
+          <p class="field-hint" role="status">
+            {{
+              'bills.saveUp.offStays'
+                | t: { amount: (stays.saved | money: currency()), account: stays.accountName }
+            }}
+          </p>
+        }
+      </fieldset>
+    }
+
     <div class="field">
       <label for="bill-pay-url">{{ 'bills.payUrl' | t }}</label>
       <input
@@ -131,7 +200,7 @@
           'bills.debt.openDebt' | t
         }}</a>
       </p>
-    } @else {
+    } @else if (!savingUp()) {
       <fieldset class="stack debt-choice" formGroupName="debt">
         <legend class="visually-hidden">{{ 'bills.debt.paysOff' | t }}</legend>
         <label class="checkbox" for="bill-pays-debt">
