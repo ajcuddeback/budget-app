@@ -1033,6 +1033,7 @@ public class GoalService {
                     "this was recorded with its transfer; change the transfer instead");
         }
 
+        java.math.BigDecimal amountBefore = contribution.amount();
         if (changes.date() != null) {
             contribution.on(requireNoLaterThanTomorrow(changes.date()));
         }
@@ -1065,8 +1066,22 @@ public class GoalService {
             }
         }
 
+        boolean reamounted = contribution.amount().compareTo(amountBefore) != 0;
+        if (reamounted
+                && !(changes.transactionId() instanceof Change.SetTo<UUID>)
+                && !contribution.recordedTransaction()
+                && contribution.transactionId().isPresent()) {
+            // A linked contribution whose amount or sign changes is judged again by the shared
+            // rule, with its new sign: a set-aside linked to money in cannot become a withdrawal
+            // that offsets notInPlan (the review of f4cd4178, N1).
+            requireLinkRule(
+                    goal,
+                    contribution.transactionId().get(),
+                    contribution.amount(),
+                    household.id());
+        }
         boolean relinkedOrReamounted =
-                changes.amount() != null || changes.transactionId() instanceof Change.SetTo<UUID>;
+                reamounted || changes.transactionId() instanceof Change.SetTo<UUID>;
         if (relinkedOrReamounted
                 && contribution.amount().signum() < 0
                 && !contribution.recordedTransaction()

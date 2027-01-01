@@ -122,6 +122,27 @@ class GoalLinkRuleIT extends PlannerTestBase {
     }
 
     @Test
+    void an_edit_cannot_turn_a_linked_set_aside_into_a_withdrawal() {
+        // N1: the direction rule runs again whenever a linked contribution's amount or sign moves.
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID savings = createAccount(owner, "Savings", null);
+        UUID holiday = goal(owner, "Holiday", savings);
+        UUID group = transfer(owner, checking, savings, "500.00");
+        ApiResponse linked = link(owner, holiday, "500", leg(group, savings));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        String id = linked.stringField("id");
+
+        ApiResponse flipped =
+                owner.patch(
+                        "/api/goals/" + holiday + "/contributions/" + id,
+                        "{\"amount\":\"-500\",\"version\":0}");
+        refusedAs(flipped, "link-is-spending");
+        assertThat(json(owner.get("/api/goals/" + holiday)).get("saved").asString())
+                .isEqualTo("500.0000");
+    }
+
+    @Test
     void a_withdrawal_never_links_a_purchase_from_the_goals_account() {
         ApiClient owner = seedHousehold().owner();
         UUID savings = createAccount(owner, "Savings", null);
