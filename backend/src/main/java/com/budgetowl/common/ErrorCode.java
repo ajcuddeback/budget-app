@@ -1038,6 +1038,8 @@ public enum ErrorCode {
     SAVE_UP_PAYS_A_DEBT("save-up-pays-a-debt", 409, "A bill that saves up cannot pay off a debt"),
     /** 50 open funds per household, 12 funds per bill (L1). */
     SAVE_UP_LIMIT("save-up-limit", 409, "No more bills can save up"),
+    /** Deleting the account a bill saving up keeps its money in (ADR-0093, H2). */
+    ACCOUNT_SAVES_FOR_A_BILL("account-saves-for-a-bill", 409, "A bill saves up in this account"),
     /** Set aside for a bill that is not saving up. */
     BILL_NOT_SAVING_UP("bill-not-saving-up", 409, "This bill is not saving up"),
     /** A move back from savings for a payment paid from savings itself. */

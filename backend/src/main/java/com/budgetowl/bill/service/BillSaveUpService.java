@@ -274,7 +274,7 @@ public class BillSaveUpService {
             Household household, Bill bill, UUID fundId, Account account, Money alreadySaved) {
         Currency currency = household.baseCurrency();
         Money target = amountOn(bill, currency);
-        Money unclaimed = unclaimed(household, account.id(), fundId, bill.id());
+        Money unclaimed = unclaimed(household, account.id(), fundId, true);
         if (alreadySaved.amount().compareTo(target.amount()) > 0
                 || alreadySaved.amount().compareTo(unclaimed.amount().max(BigDecimal.ZERO)) > 0) {
             throw new InvalidRequestException(
@@ -303,6 +303,7 @@ public class BillSaveUpService {
             UUID transactionId,
             LocalDate clientToday) {
         Household household = memberships.requireWriteAccess(actorId).household();
+        requireEnabled();
         Bill peeked =
                 bills.findByIdAndHouseholdId(billId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such bill"));
@@ -313,6 +314,10 @@ public class BillSaveUpService {
                                         new ConflictException(
                                                 ErrorCode.BILL_NOT_SAVING_UP,
                                                 "this bill is not saving up"));
+        if (peekedFund.accountId() == null) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED, "the bill's savings account is gone");
+        }
         if ((fromAccountId == null) == (transactionId == null)) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -379,7 +384,7 @@ public class BillSaveUpService {
             Money amount =
                     AmountText.parse(amountText, currency, AmountText.Sign.POSITIVE, "amount");
             if (from.id().equals(fund.accountId())) {
-                Money unclaimed = unclaimed(household, fund.accountId(), fund.fundId(), bill.id());
+                Money unclaimed = unclaimed(household, fund.accountId(), fund.fundId(), false);
                 if (amount.amount().compareTo(unclaimed.amount()) > 0) {
                     throw new InvalidRequestException(
                             ErrorCode.VALIDATION_FAILED,
@@ -457,7 +462,7 @@ public class BillSaveUpService {
                 && remainder
                                 .amount()
                                 .compareTo(
-                                        unclaimed(household, savings.id(), fund.fundId(), bill.id())
+                                        unclaimed(household, savings.id(), fund.fundId(), false)
                                                 .amount())
                         > 0) {
             return Optional.empty();
@@ -479,9 +484,38 @@ public class BillSaveUpService {
     @Transactional
     public void removeSetAside(UUID actorId, UUID billId, UUID setAsideId) {
         Household household = memberships.requireWriteAccess(actorId).household();
-        Bill bill =
+        Bill peeked =
                 bills.findByIdAndHouseholdId(billId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such bill"));
+        BillFunds.SetAside aside = funds.peekSetAside(household.id(), peeked.id(), setAsideId);
+        // Accounts in id order (its transfer's legs), then the bill, then the fund (L3).
+        SortedSet<UUID> accountIds = new TreeSet<>();
+        if (aside.recordedTransaction() && aside.transactionId() != null) {
+            transactions
+                    .findByIdAndHouseholdId(aside.transactionId(), household.id())
+                    .ifPresent(
+                            row -> {
+                                accountIds.add(row.accountId());
+                                row.transferGroupId()
+                                        .ifPresent(
+                                                group ->
+                                                        transactions
+                                                                .findTransferLegs(
+                                                                        household.id(), group)
+                                                                .forEach(
+                                                                        leg ->
+                                                                                accountIds.add(
+                                                                                        leg
+                                                                                                .accountId())));
+                            });
+        }
+        for (UUID id : accountIds) {
+            accounts.findByIdAndHouseholdIdForUpdate(id, household.id());
+        }
+        Bill bill =
+                bills.findByIdAndHouseholdIdForUpdate(billId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such bill"));
+        funds.lockFund(household.id(), bill.id(), aside.fundId());
         funds.remove(actorId, household, bill.id(), setAsideId);
         log.info(
                 "bill set-aside removed householdId={} billId={} setAsideId={} byUserId={}",
@@ -493,7 +527,8 @@ public class BillSaveUpService {
 
     /** The bill's set-asides, newest first. A {@code VIEWER} may read. */
     @Transactional(readOnly = true)
-    public List<BillFunds.SetAside> setAsides(UUID actorId, UUID billId, int page, int size) {
+    public org.springframework.data.domain.Page<BillFunds.SetAside> setAsides(
+            UUID actorId, UUID billId, int page, int size) {
         Household household = memberships.requireMembership(actorId).household();
         Bill bill =
                 bills.findByIdAndHouseholdId(billId, household.id())
@@ -528,6 +563,7 @@ public class BillSaveUpService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void moveBack(
             UUID actorId, Household household, BillOccurrence occurrence, UUID transactionId) {
+        requireEnabled();
         if (occurrence.status() != OccurrenceStatus.PAID) {
             throw new ConflictException(ErrorCode.CONFLICT, "this bill date is not paid");
         }
@@ -543,6 +579,10 @@ public class BillSaveUpService {
                                         new ConflictException(
                                                 ErrorCode.BILL_NOT_SAVING_UP,
                                                 "this bill was not saving up"));
+        if (fund.accountId() == null) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED, "the bill's savings account is gone");
+        }
         Transaction payment =
                 occurrence
                         .transactionId()
@@ -630,6 +670,7 @@ public class BillSaveUpService {
     public BillOccurrence moveLater(
             UUID actorId, UUID billId, LocalDate dueDate, UUID transactionId) {
         Household household = memberships.requireWriteAccess(actorId).household();
+        requireEnabled();
         CalendarRange.within(dueDate, "dueDate");
         BillOccurrence peeked =
                 occurrences
@@ -661,6 +702,30 @@ public class BillSaveUpService {
     }
 
     /**
+     * Locks the accounts of the move back this occurrence recorded, in id order: for an un-pay path
+     * that takes the bill next (accounts, then the bill; the review of 93a31058, L2).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockMoveAccounts(UUID householdId, BillOccurrence occurrence) {
+        if (!occurrence.fundMoveRecorded()) {
+            return;
+        }
+        SortedSet<UUID> ids = new TreeSet<>();
+        occurrence
+                .fundMoveTransactionId()
+                .flatMap(leg -> transactions.findByIdAndHouseholdId(leg, householdId))
+                .flatMap(Transaction::transferGroupId)
+                .ifPresent(
+                        group ->
+                                transactions
+                                        .findTransferLegs(householdId, group)
+                                        .forEach(leg -> ids.add(leg.accountId())));
+        for (UUID id : ids) {
+            accounts.findByIdAndHouseholdIdForUpdate(id, householdId);
+        }
+    }
+
+    /**
      * Undoes the move back with its payment (un-pay, N1): a recorded transfer is deleted, a linked
      * one unlinked.
      */
@@ -672,6 +737,10 @@ public class BillSaveUpService {
         }
         boolean recorded = occurrence.fundMoveRecorded();
         occurrence.fundMoveRemoved();
+        if (occurrence.id() != null) {
+            // Unlinked before its rows go, so nothing reads a move that is being deleted (L3).
+            occurrences.saveAndFlush(occurrence);
+        }
         if (!recorded) {
             return;
         }
@@ -703,9 +772,15 @@ public class BillSaveUpService {
     /**
      * The savings account's unclaimed balance (M4, N6): its balance over all its rows dated on or
      * before today; less what goals kept in it have saved; less what goals kept in no account have
-     * linked there; less every other active fund's {@code held} there, each at least 0.
+     * linked there; less what every active fund kept there holds now, this bill's own included (the
+     * security review of 93a31058, H1), each at least 0.
+     *
+     * @param ownFundId the fund being written to
+     * @param withoutOwnStarting for <i>Already saved</i>: the own fund's starting amount is the
+     *     figure being set, so only the rest of what it holds is subtracted
      */
-    public Money unclaimed(Household household, UUID accountId, UUID ownFundId, UUID ownBillId) {
+    public Money unclaimed(
+            Household household, UUID accountId, UUID ownFundId, boolean withoutOwnStarting) {
         Currency currency = household.baseCurrency();
         Account account = accounts.findByIdAndHouseholdId(accountId, household.id()).orElseThrow();
         BigDecimal balance =
@@ -713,24 +788,33 @@ public class BillSaveUpService {
                         .amount()
                         .add(transactions.sumUpTo(household.id(), accountId, today()));
         Money claimed = funds.claimedByGoals(household.id(), accountId, currency);
-        BigDecimal others = BigDecimal.ZERO;
+        BigDecimal held = BigDecimal.ZERO;
         YearMonth now = currentMonth();
-        for (BillFunds.Fund other : funds.activeIn(household.id(), now)) {
-            if (other.fundId().equals(ownFundId) || !other.accountId().equals(accountId)) {
+        for (BillFunds.Fund fund : funds.activeIn(household.id(), now)) {
+            if (!accountId.equals(fund.accountId())) {
                 continue;
             }
-            Bill otherBill =
-                    bills.findByIdAndHouseholdId(other.billId(), household.id()).orElse(null);
-            if (otherBill == null) {
+            Bill bill = bills.findByIdAndHouseholdId(fund.billId(), household.id()).orElse(null);
+            if (bill == null) {
                 continue;
             }
-            SaveUpPlan.Fund plan = planOf(household.id(), other.billId(), other.fundId(), currency);
-            SaveUpPlan.Figures shown =
-                    SaveUpPlan.figures(
-                            BillRow.of(otherBill), terms(otherBill), currency, plan, now);
-            others = others.add(shown.saved().amount().max(BigDecimal.ZERO));
+            SaveUpPlan.Fund plan = planOf(household.id(), fund.billId(), fund.fundId(), currency);
+            BigDecimal holds =
+                    heldNow(SaveUpPlan.figures(BillRow.of(bill), terms(bill), currency, plan, now));
+            if (withoutOwnStarting && fund.fundId().equals(ownFundId)) {
+                holds = holds.subtract(plan.startingAmount().amount());
+            }
+            held = held.add(holds.max(BigDecimal.ZERO));
         }
-        return Money.of(balance.subtract(claimed.amount()).subtract(others), currency);
+        return Money.of(balance.subtract(claimed.amount()).subtract(held), currency);
+    }
+
+    /** What a fund holds now: its set-asides so far, less a payment made from it this month. */
+    private static BigDecimal heldNow(SaveUpPlan.Figures figures) {
+        BigDecimal saved = figures.saved().amount();
+        return figures.dueThisMonth() && figures.paidThisCycle()
+                ? saved.subtract(figures.covered().amount())
+                : saved;
     }
 
     private SaveUpPlan.Fund planOf(UUID householdId, UUID billId, UUID fundId, Currency currency) {

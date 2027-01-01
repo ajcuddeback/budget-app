@@ -237,12 +237,14 @@ public class BillController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
         int clamped = Math.min(Math.max(size, 1), 200);
-        List<SetAsideResponse> found =
-                saveUps.setAsides(caller.userId(), id, page, clamped).stream()
-                        .map(SetAsideResponse::of)
-                        .toList();
+        org.springframework.data.domain.Page<SetAsideResponse> found =
+                saveUps.setAsides(caller.userId(), id, page, clamped).map(SetAsideResponse::of);
         return new com.budgetowl.common.web.PageResponse<>(
-                found, Math.max(page, 0), clamped, found.size(), found.isEmpty() ? 0 : 1);
+                found.getContent(),
+                Math.max(page, 0),
+                clamped,
+                found.getTotalElements(),
+                found.getTotalPages());
     }
 
     /** Removes a set-aside and what it recorded. Another bill's is a {@code 404}. */

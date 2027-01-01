@@ -603,14 +603,21 @@ public class GoalService {
             UUID linked =
                     requireUnattachedTransaction(requested.transactionId(), household.id(), null);
             Transaction row = requireLinkRule(goal, linked, contribution.amount(), household.id());
-            // On create the contribution takes the row's amount (ADR-0093, D9).
-            contribution.correctAmount(
-                    Money.of(
-                            contribution.amount().signum() < 0
-                                    ? row.amount().abs().negate()
-                                    : row.amount().abs(),
-                            goal.currency()),
-                    goal);
+            if (contribution.amount().signum() < 0) {
+                // A withdrawal is never re-amounted: a larger one would offset more of notInPlan
+                // than was taken out, and What's left and the check-in surplus would read high
+                // (the security review of 93a31058, M1). It must match its row.
+                if (contribution.amount().abs().compareTo(row.amount().abs()) != 0) {
+                    throw new InvalidRequestException(
+                            ErrorCode.VALIDATION_FAILED,
+                            "a linked withdrawal is the amount of the row it links",
+                            Map.of("field", "amount", "reason", "link-amount"));
+                }
+            } else {
+                // Money set aside takes the row's amount on create (ADR-0093, D9): more set aside
+                // only lowers What's left.
+                contribution.correctAmount(Money.of(row.amount().abs(), goal.currency()), goal);
+            }
             contribution.evidencedBy(linked);
         }
         List<String> offered = requested.bankMatchTokens();
@@ -1058,6 +1065,25 @@ public class GoalService {
             }
         }
 
+        boolean relinkedOrReamounted =
+                changes.amount() != null || changes.transactionId() instanceof Change.SetTo<UUID>;
+        if (relinkedOrReamounted
+                && contribution.amount().signum() < 0
+                && !contribution.recordedTransaction()
+                && contribution.transactionId().isPresent()) {
+            // The same rule as on create (M1): a linked withdrawal is its row's amount.
+            Transaction row =
+                    transactions
+                            .findByIdAndHouseholdId(
+                                    contribution.transactionId().get(), household.id())
+                            .orElseThrow(() -> new NotFoundException("no such transaction"));
+            if (contribution.amount().abs().compareTo(row.amount().abs()) != 0) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a linked withdrawal is the amount of the row it links",
+                        Map.of("field", "amount", "reason", "link-amount"));
+            }
+        }
         GoalContribution saved = saveContribution(contribution);
         log.info(
                 "goal contribution corrected householdId={} goalId={} contributionId={}"
@@ -1217,6 +1243,21 @@ public class GoalService {
     boolean holdsContribution(UUID contributionId, Goal fund, UUID householdId) {
         requireFund(fund);
         return contributions.findInGoal(contributionId, fund.id(), householdId).isPresent();
+    }
+
+    /** Every set-aside of these funds (one bill's), newest first, paged in the query (L7). */
+    org.springframework.data.domain.Page<GoalContribution> fundsHistory(
+            UUID householdId, List<Goal> funds, int page, int size) {
+        funds.forEach(GoalService::requireFund);
+        return contributions.findHistoryOfGoals(
+                householdId, funds.stream().map(Goal::id).toList(), pageable(page, size));
+    }
+
+    /** A fund's set-aside by id, or empty when it is not this fund's. */
+    java.util.Optional<GoalContribution> fundContribution(
+            UUID contributionId, Goal fund, UUID householdId) {
+        requireFund(fund);
+        return contributions.findInGoal(contributionId, fund.id(), householdId);
     }
 
     /** A fund's set-asides, newest first, for the bill's list. */

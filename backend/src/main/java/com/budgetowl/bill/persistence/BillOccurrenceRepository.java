@@ -110,8 +110,9 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
 
     /**
      * The bank's (or a left-behind) transfer from savings into {@code intoId} of exactly {@code
-     * amount}, dated in the window, that nothing owns: no move back, no goal contribution, no bill
-     * payment (N8). The arriving legs, oldest first.
+     * amount}, dated in the window, that nothing owns: no move back, bill payment, goal
+     * contribution, debt payment, envelope entry, paycheck, cash back or investment move, on either
+     * leg (N8; the security review of 93a31058, M3). The arriving legs, oldest first.
      */
     @Query(
             """
@@ -134,6 +135,21 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
               and not exists (select 1 from com.budgetowl.goal.domain.GoalContribution c
                               where c.householdId = :householdId
                                 and (c.transactionId = t.id or c.transactionId = o.id))
+              and not exists (select 1 from DebtPayment d
+                              where d.householdId = :householdId
+                                and (d.transactionId = t.id or d.transactionId = o.id))
+              and not exists (select 1 from EnvelopeEntry e
+                              where e.householdId = :householdId
+                                and (e.transactionId = t.id or e.transactionId = o.id))
+              and not exists (select 1 from IncomeReceipt r
+                              where r.householdId = :householdId
+                                and (r.transactionId = t.id or r.transactionId = o.id))
+              and not exists (select 1 from CardCashBack k
+                              where k.householdId = :householdId
+                                and (k.transactionId = t.id or k.transactionId = o.id))
+              and not exists (select 1 from InvestmentMove v
+                              where v.householdId = :householdId
+                                and (v.transactionId = t.id or v.transactionId = o.id))
             order by t.date asc, t.id asc
             """)
     List<com.budgetowl.transaction.domain.Transaction> findUnownedMoves(

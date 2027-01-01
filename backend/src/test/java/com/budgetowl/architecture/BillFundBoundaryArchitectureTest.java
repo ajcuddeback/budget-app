@@ -52,7 +52,9 @@ class BillFundBoundaryArchitectureTest {
                     "GoalContributionRepository#isFund",
                     "transaction-keyed: reads the flag so a fund's set-aside keeps its label (N1)",
                     "BillRepository#isSavingUp",
-                    "reads the flag so a debt link refuses a saving-up bill (D4)");
+                    "reads the flag so a debt link refuses a saving-up bill (D4)",
+                    "AccountRepository#keepsABillFund",
+                    "reads the flag so the account a fund is kept in is not deleted (H2)");
 
     private static final Pattern NAMES_GOAL =
             Pattern.compile(

@@ -513,7 +513,9 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   (`BillService` saves through one hook). `moveFromSavings` on the occurrence `PUT` and `POST
   .../move-from-savings` link the bank's unowned transfer of `covered` within 14 days when there is
   one, else record one (N8); never for a card, `409 bill-paid-from-savings`. Un-pay (`DUE`,
-  `SKIPPED`, forget, detach, deleting the payment row) removes the move it recorded. D13: `409
+  `SKIPPED`, forget, detach, deleting the payment row, undoing the import that matched it) removes
+  the move it recorded, through the transfer service, with the move's accounts locked before the
+  bill. D13: `409
   bill-fund-moved`. The move's legs are owned (M2): `RecordedTransactionGuard` and
   `TransferService` refuses an amount or date edit and a split (a leg is never paired again: it is
   already half of a transfer). A debt link to a saving-up bill is `409
@@ -522,12 +524,29 @@ fund can exist, and so no other path here is reachable; `GET /api/bills` sends
   refusals; set-asides with both balances; Also move and un-pay; D13; the fund on every goal path;
   the link rule; `VIEWER`, CSRF, bearer). ITs compile here and run in CI (no Docker locally).
 
+**The flag is a kill switch** (the review of 93a31058, L1). Off, switching a bill on, Set aside,
+Also move from Savings and Move later are refused (`save-up-unavailable`), and so is the check-in's
+Set aside (it records nothing). What is already there keeps working, on purpose: a fund switched on
+while the flag was on keeps counting its share in the summary (which reads low, never high), and
+un-paying, removing a set-aside and switching it off stay open, so nothing is stranded.
+
+**Deleting a move back from savings is refused** (`409 transaction-recorded-by-bill`, M2): undo the
+payment instead, which takes the move with it. So are splitting it and editing its amount or date.
+Deleting the account a fund is kept in, while the fund is open or still counts this month, is `409
+account-saves-for-a-bill`. A debt link to a bill whose fund still counts this month is `409
+save-up-pays-a-debt`, switched off this month included (L6).
+
+**Refusal reasons the clients word** (`error.validation-failed.<reason>`, under `params.reason`):
+`link-is-spending`, `link-amount` (a linked withdrawal is its row's amount, M1), `save-up-schedule`,
+`save-up-account`, `more-than-unclaimed`, `set-aside-month`, `not-the-move`, `save-up-unavailable`;
+and the codes `save-up-schedule`, `save-up-pays-a-debt`, `save-up-limit`, `bill-not-saving-up`,
+`bill-paid-from-savings`, `bill-fund-moved`, `account-saves-for-a-bill`.
+
 **Not built yet** (the next change, before the flag is turned on):
 
 - Web and phone: the bill form's switch and account picker, the Saving up card, Set aside, the
   Mark paid line, Home's *Coming up*, the `savedFor` chip, Move later, and the copy; goldens and
   `tools/ui-check.sh`; the user guide and the CHANGELOG line.
-- The check-in's step-3 `save.{billId}.{yyyy-mm}` item (D14).
 - Reports spreading by set-aside (D11), the switch-off return line, both `kept` checks, CSV marks.
 - `MoneyMovementMatrixIT` rows for the six movements; `GoalLinkRuleIT`, `BillFundPaymentIT`,
   `BillFundIsolationIT`, `SaveUpReportsIT`, `CheckInSaveUpIT` as separate classes (part of their

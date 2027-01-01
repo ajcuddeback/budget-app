@@ -2,6 +2,7 @@ package com.budgetowl.imports.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.persistence.AutoMatchedLink;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -61,6 +63,7 @@ public class ImportUndoEffects {
     private final ImportPairAllocationRepository allocations;
     private final BillOccurrenceRepository occurrences;
     private final BillRepository bills;
+    private final com.budgetowl.bill.service.BillSaveUpService saveUps;
 
     /** Nine collaborators: one for each thing an import can have done (rule 13). */
     public ImportUndoEffects(
@@ -73,7 +76,9 @@ public class ImportUndoEffects {
             ImportAdopter adopter,
             ImportPairAllocationRepository allocations,
             BillOccurrenceRepository occurrences,
-            BillRepository bills) {
+            BillRepository bills,
+            com.budgetowl.bill.service.BillSaveUpService saveUps) {
+        this.saveUps = saveUps;
         this.ledger = ledger;
         this.pairs = pairs;
         this.transactions = transactions;
@@ -105,23 +110,43 @@ public class ImportUndoEffects {
             legs.put(group, found);
             found.forEach(leg -> accountIds.add(leg.accountId()));
         }
+        // A saving-up bill's payment this batch's row settled may have moved its fund back from
+        // savings (ADR-0093): undoing the match un-pays it, and the move goes too, so both of the
+        // move's accounts are locked with the cards, before the rows and the bills (the security
+        // review of 93a31058, H3).
+        List<AutoMatchedLink> matched =
+                occurrences.findAutoMatchedByImportBatch(householdId, batchId);
+        SortedSet<UUID> moveAccounts = new TreeSet<>();
+        for (AutoMatchedLink link : matched) {
+            occurrences
+                    .findByIdAndHouseholdId(link.occurrenceId(), householdId)
+                    .filter(BillOccurrence::fundMoveRecorded)
+                    .flatMap(BillOccurrence::fundMoveTransactionId)
+                    .flatMap(leg -> transactions.findByIdAndHouseholdId(leg, householdId))
+                    .flatMap(Transaction::transferGroupId)
+                    .ifPresent(
+                            group ->
+                                    transactions
+                                            .findTransferLegs(householdId, group)
+                                            .forEach(leg -> moveAccounts.add(leg.accountId())));
+        }
+        SortedSet<UUID> toLock = new TreeSet<>(accountIds);
+        toLock.addAll(moveAccounts);
         Map<UUID, Account> cardsOf = new HashMap<>();
-        for (UUID id : accountIds) {
-            accounts.findByIdAndHouseholdId(id, householdId)
-                    .filter(Account::isCard)
-                    .flatMap(
-                            card ->
-                                    accounts.findByIdAndHouseholdIdForUpdate(
-                                            card.id(), householdId))
-                    .ifPresent(card -> cardsOf.put(card.id(), card));
+        for (UUID id : toLock) {
+            Optional<Account> card =
+                    accounts.findByIdAndHouseholdId(id, householdId).filter(Account::isCard);
+            if (card.isPresent() || moveAccounts.contains(id)) {
+                accounts.findByIdAndHouseholdIdForUpdate(id, householdId)
+                        .filter(Account::isCard)
+                        .ifPresent(locked -> cardsOf.put(locked.id(), locked));
+            }
         }
 
         // Bills a charge rule settled with this batch's rows go back to unpaid before the rows go
         // (#112); what a person attached by hand or in a check-in keeps its record. Locked in the
         // app's order, after the cards above: each transaction's row, then each bill, both in id
         // order, and only then are the occurrences read.
-        List<AutoMatchedLink> matched =
-                occurrences.findAutoMatchedByImportBatch(householdId, batchId);
         for (UUID transactionId :
                 new TreeSet<>(matched.stream().map(AutoMatchedLink::transactionId).toList())) {
             transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
@@ -142,6 +167,7 @@ public class ImportUndoEffects {
                                                     .isPresent())
                     .ifPresent(
                             occurrence -> {
+                                saveUps.undoMove(actorId, householdId, occurrence);
                                 occurrence.markDue();
                                 occurrences.saveAndFlush(occurrence);
                             });

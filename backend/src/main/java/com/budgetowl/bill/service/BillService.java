@@ -217,6 +217,12 @@ public class BillService {
                     ErrorCode.CONFLICT, "this household already has the most bills we allow");
         }
 
+        if (requested.saveUp() != null && requested.saveUp().accountId() != null) {
+            // The savings account before the bill (L3), so Already saved is checked under its
+            // lock (the review of 93a31058, L5). Not this household's: answered where it is used.
+            accounts.findByIdAndHouseholdIdForUpdate(
+                    requested.saveUp().accountId(), household.id());
+        }
         Currency currency = household.baseCurrency();
         Bill bill =
                 Bill.of(
@@ -266,6 +272,11 @@ public class BillService {
     public BillView update(UUID actorId, UUID billId, BillChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (changes.saveUp() instanceof Change.SetTo<BillSaveUpService.SaveUpRequest> on
+                && on.value().accountId() != null) {
+            // The savings account before the bill (L3, L5), as on create.
+            accounts.findByIdAndHouseholdIdForUpdate(on.value().accountId(), household.id());
+        }
         Bill bill = require(billId, household.id());
         Currency currency = household.baseCurrency();
 
@@ -1274,6 +1285,8 @@ public class BillService {
         if (occurrence == null) {
             return Optional.empty();
         }
+        // A move back from savings goes with the payment: its accounts first (L2).
+        saveUps.getObject().lockMoveAccounts(householdId, occurrence);
         // Locked as every writer of this bill's occurrences does, then read again under the lock.
         bills.findByIdAndHouseholdIdForUpdate(occurrence.billId(), householdId);
         BillOccurrence row = occurrences.findByTransaction(householdId, transactionId).orElse(null);

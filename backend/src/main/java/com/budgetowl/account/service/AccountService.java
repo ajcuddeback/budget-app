@@ -260,6 +260,17 @@ public class AccountService {
                     "the account has transactions; archive it instead");
         }
 
+        if (accounts.keepsABillFund(
+                accountId,
+                householdId,
+                java.time.YearMonth.now(java.time.ZoneOffset.UTC).atDay(1))) {
+            // A bill saving up keeps its money here (ADR-0093); point it at another account, or
+            // switch it off, first.
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_SAVES_FOR_A_BILL,
+                    "a bill saves up in this account; point it at another one first");
+        }
+
         if (bankFeed.isLinked(householdId, accountId)) {
             throw new ConflictException(
                     ErrorCode.ACCOUNT_BANK_LINKED, "the account is linked to a bank account");

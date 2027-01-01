@@ -138,6 +138,12 @@ public class TransactionService {
     private final IncomeReceiptRepository incomeReceipts;
     private final org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
             ownedChargeDeletion;
+
+    /** Resolved on use: the save-up service records and deletes transfers, which use this one. */
+    private final org.springframework.beans.factory.ObjectProvider<
+                    com.budgetowl.bill.service.BillSaveUpService>
+            saveUps;
+
     private final CardCashBackRepository cashBacks;
     private final TransactionSplits splits;
     private final TagService tags;
@@ -163,6 +169,9 @@ public class TransactionService {
             IncomeReceiptRepository incomeReceipts,
             org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
                     ownedChargeDeletion,
+            org.springframework.beans.factory.ObjectProvider<
+                            com.budgetowl.bill.service.BillSaveUpService>
+                    saveUps,
             CardCashBackRepository cashBacks,
             TransactionSplits splits,
             TagService tags,
@@ -191,6 +200,7 @@ public class TransactionService {
         this.events = events;
         this.incomeReceipts = incomeReceipts;
         this.ownedChargeDeletion = ownedChargeDeletion;
+        this.saveUps = saveUps;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -586,19 +596,12 @@ public class TransactionService {
                         occurrence -> {
                             if (occurrence.fundCovered().isPresent()) {
                                 // Deleting a saving-up bill's payment row is un-paying it: the
-                                // move back it recorded goes with it, a linked one is unlinked
-                                // (ADR-0093, N1). No 409; nothing is left behind.
-                                boolean recordedMove = occurrence.fundMoveRecorded();
+                                // move back it recorded goes with it through the transfer
+                                // service, as every other un-pay path takes it; a linked one is
+                                // unlinked (ADR-0093, N1; the review of 93a31058, M2).
+                                saveUps.getObject().undoMove(actorId, householdId, occurrence);
                                 occurrence.markDue();
                                 billOccurrences.saveAndFlush(occurrence);
-                                if (recordedMove) {
-                                    for (Transaction leg : moveLegs) {
-                                        events.publishEvent(
-                                                new LedgerRowChange.Deleting(
-                                                        householdId, leg.id()));
-                                        transactions.delete(leg);
-                                    }
-                                }
                                 return;
                             }
                             occurrence.transactionRemoved();

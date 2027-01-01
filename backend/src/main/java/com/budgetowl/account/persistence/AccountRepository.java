@@ -159,4 +159,22 @@ public interface AccountRepository extends Repository<Account, UUID> {
      * cheaper than asking for a page in order to read its total.
      */
     long countByHouseholdId(UUID householdId);
+
+    /**
+     * Whether a bill's fund that is open, or still counts this month, is kept in this account
+     * (ADR-0093): it is not deleted from under one (the security review of 93a31058, H2). Reads the
+     * flag, never the fund; allow-listed in {@code BillFundBoundaryArchitectureTest}.
+     */
+    @Query(
+            """
+            select count(g) > 0 from com.budgetowl.goal.domain.Goal g
+            where g.householdId = :householdId
+              and g.accountId = :accountId
+              and g.billId is not null
+              and (g.savingUntil is null or g.savingUntil > :periodStart)
+            """)
+    boolean keepsABillFund(
+            @Param("accountId") UUID accountId,
+            @Param("householdId") UUID householdId,
+            @Param("periodStart") java.time.LocalDate periodStart);
 }
