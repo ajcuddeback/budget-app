@@ -393,11 +393,13 @@ public class TransferService {
         if (!billOccurrences
                 .findByFundMove(householdId, legs.stream().map(Transaction::id).toList())
                 .isEmpty()) {
-            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2). A move leg
-            // is never paired again either: it is already half of a transfer.
+            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2): undo the
+            // payment, which takes the move with it. An import undo that reaches a bank transfer
+            // linked as a move stops here too, with the same reason (N3).
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
-                    "this moved a bill's savings back; undo the payment first");
+                    "this moved a bill's savings back; undo the payment first",
+                    Map.of("reason", "bill-fund-move"));
         }
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
@@ -648,11 +650,12 @@ public class TransferService {
         if (!billOccurrences
                 .findByFundMove(householdId, legs.stream().map(Transaction::id).toList())
                 .isEmpty()) {
-            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2). A move leg
-            // is never paired again either: it is already half of a transfer.
+            // A saving-up bill's move back is its payment's, both legs (ADR-0093, M2): undo the
+            // payment, which takes the move with it. Splitting it would leave it owned by nothing.
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
-                    "this moved a bill's savings back; undo the payment first");
+                    "this moved a bill's savings back; undo the payment first",
+                    Map.of("reason", "bill-fund-move"));
         }
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);

@@ -116,20 +116,7 @@ public class ImportUndoEffects {
         // review of 93a31058, H3).
         List<AutoMatchedLink> matched =
                 occurrences.findAutoMatchedByImportBatch(householdId, batchId);
-        SortedSet<UUID> moveAccounts = new TreeSet<>();
-        for (AutoMatchedLink link : matched) {
-            occurrences
-                    .findByIdAndHouseholdId(link.occurrenceId(), householdId)
-                    .filter(BillOccurrence::fundMoveRecorded)
-                    .flatMap(BillOccurrence::fundMoveTransactionId)
-                    .flatMap(leg -> transactions.findByIdAndHouseholdId(leg, householdId))
-                    .flatMap(Transaction::transferGroupId)
-                    .ifPresent(
-                            group ->
-                                    transactions
-                                            .findTransferLegs(householdId, group)
-                                            .forEach(leg -> moveAccounts.add(leg.accountId())));
-        }
+        SortedSet<UUID> moveAccounts = moveAccountsOf(householdId, matched);
         SortedSet<UUID> toLock = new TreeSet<>(accountIds);
         toLock.addAll(moveAccounts);
         Map<UUID, Account> cardsOf = new HashMap<>();
@@ -153,6 +140,14 @@ public class ImportUndoEffects {
         }
         for (UUID billId : new TreeSet<>(matched.stream().map(AutoMatchedLink::billId).toList())) {
             bills.findByIdAndHouseholdIdForUpdate(billId, householdId);
+        }
+        // Read again under the bills' locks, which every Move from Savings takes: a move recorded
+        // between the first read and the locks names an account not locked first, so the undo
+        // stops, writing nothing, and the person tries again (the review of f4cd4178, N2).
+        if (!moveAccounts.containsAll(moveAccountsOf(householdId, matched))) {
+            throw new com.budgetowl.common.ConflictException(
+                    com.budgetowl.common.ErrorCode.STALE_VERSION,
+                    "a bill this import paid moved money back from savings meanwhile; try again");
         }
         for (AutoMatchedLink link : matched) {
             occurrences
@@ -209,5 +204,27 @@ public class ImportUndoEffects {
                 split,
                 adopted);
         return new Undone(deleted, split, adopted);
+    }
+
+    /**
+     * The accounts of the moves back from savings that the occurrences this import auto-matched
+     * recorded (ADR-0093): locked with the cards, before the rows and the bills (H3).
+     */
+    private SortedSet<UUID> moveAccountsOf(UUID householdId, List<AutoMatchedLink> matched) {
+        SortedSet<UUID> found = new TreeSet<>();
+        for (AutoMatchedLink link : matched) {
+            occurrences
+                    .findByIdAndHouseholdId(link.occurrenceId(), householdId)
+                    .filter(BillOccurrence::fundMoveRecorded)
+                    .flatMap(BillOccurrence::fundMoveTransactionId)
+                    .flatMap(leg -> transactions.findByIdAndHouseholdId(leg, householdId))
+                    .flatMap(Transaction::transferGroupId)
+                    .ifPresent(
+                            group ->
+                                    transactions
+                                            .findTransferLegs(householdId, group)
+                                            .forEach(leg -> found.add(leg.accountId())));
+        }
+        return found;
     }
 }

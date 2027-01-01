@@ -282,6 +282,45 @@ class BillFundPaymentIT extends PlannerTestBase {
     }
 
     @Test
+    void a_linked_bank_transfer_is_not_deleted_while_it_is_the_move() {
+        // N3: an import undo, or a person, reaching it is told to undo the payment first.
+        Setup s = saving("250.00");
+        pay(s, false);
+        ApiResponse bank =
+                s.owner()
+                        .post(
+                                "/api/transfers",
+                                "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"250.00\"}"
+                                        .formatted(s.savings(), s.checking(), today()));
+        UUID group = UUID.fromString(bank.stringField("id"));
+        UUID arriving =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE transfer_group_id = ? AND amount > 0",
+                        UUID.class,
+                        group);
+        assertThat(moveLater(s, arriving).status()).isEqualTo(200);
+
+        ApiResponse deleted = s.owner().delete("/api/transfers/" + group);
+        assertThat(deleted.status()).isEqualTo(409);
+        assertThat(json(deleted).get("code").asString()).isEqualTo("transaction-recorded-by-bill");
+        assertThat(json(deleted).get("params").get("reason").asString())
+                .isEqualTo("bill-fund-move");
+    }
+
+    @Test
+    void the_savings_account_keeps_its_currency_while_a_fund_is_kept_in_it() {
+        Setup s = saving(null);
+        long version = s.owner().get("/api/accounts/" + s.savings()).numberField("version");
+        ApiResponse changed =
+                s.owner()
+                        .patch(
+                                "/api/accounts/" + s.savings(),
+                                "{\"version\":%d,\"currency\":\"EUR\"}".formatted(version));
+        assertThat(changed.status()).isEqualTo(409);
+        assertThat(changed.body()).contains("account-saves-for-a-bill");
+    }
+
+    @Test
     void the_savings_account_is_not_deleted_from_under_the_fund() {
         Setup s = saving(null);
         ApiResponse deleted = s.owner().delete("/api/accounts/" + s.savings());
